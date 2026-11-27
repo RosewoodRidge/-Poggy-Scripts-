@@ -181,6 +181,7 @@ admin. To keep one, set it in the config.
 
 ## Changelog
 
+- **1.3.1**: Open source under the MIT licence; every file ships readable. Nothing changes in game.
 - **1.3.0**: Blips attach to the player's ped when they are in range, so they move with the game instead of being moved by the server (`Config.METHOD = "hybrid"`, the new default). Players out of range still get a coordinate blip, now gliding between updates (`Config.GLIDE`), and the shipped update interval is 2000 ms because only those players need it. `/abtest` (`Config.TEST_COMMAND`) shows what each blip really is and switches method live. `Config.METHOD = "coords"` with `Config.UPDATE_INTERVAL_MS = 500` is the old behaviour exactly.
 - **1.2.2**: Every setting in `config.lua` is now read by the script (before, only the admin groups and allowed names were; the rest used fixed values). The shipped update interval is 500 ms, the value the script actually used. Hub page and in-game settings support (`/poggy`).
 - **1.2.1**: Net events renamed from `vorp_admin_blips:*` to `poggy_admin_blips:*`; nothing framework-specific is left in the resource. Admin groups and character names come from poggy_core (`perms.groups`, `char.get`), so it runs on any framework poggy_core supports.
@@ -190,6 +191,6 @@ admin. To keep one, set it in the config.
 ## Credits and licence
 
 - **Author:** Poggy
-- **Version:** 1.2.2
+- **Version:** 1.3.1
 
-Free Poggy script, provided as-is for use on RedM servers.
+Free and open source under the **MIT licence**; see `LICENSE`. You may read, change and share it, as long as the licence notice stays with the code.

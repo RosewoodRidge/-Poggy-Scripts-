@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_admin_blips'
 author 'Poggy'
 description 'Admin blips for tracking players on the map.'
-version '1.3.0'
+version '1.3.1'
 poggy_core_min '0.13.0'
 
 dependencies {
@@ -30,9 +30,10 @@ files {
     'docs/icon.png',
 }
 
+-- Free and open source (MIT, see LICENSE): nothing is encrypted when this
+-- goes through the Cfx portal.
 escrow_ignore {
     'config.lua',
+    'client/*.lua',
+    'server/*.lua',
 }
-
-dependency '/assetpacks'
-dependency '/assetpacks-redm'
