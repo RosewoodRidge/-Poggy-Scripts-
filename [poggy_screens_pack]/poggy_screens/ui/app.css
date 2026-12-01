@@ -1,0 +1,108 @@
+/* Built by tools/ui-vue from redm/poggy_screens/ui-src. Edit the source there, not this file. */
+
+/* Tokens only: this window names no colour of its own. */
+.ps-pack-preview { align-self: center; max-width: 60%; max-height: 30vh; aspect-ratio: 16 / 9; object-fit: fill; border: 1px solid var(--pg-border); border-radius: var(--pg-radius-sm);
+}
+.ps-pack-note { font-size: .85rem; overflow-wrap: anywhere;
+}
+.ps-pack-note.is-bad { border-color: var(--pg-danger);
+}
+
+.ps-home .pg-row .pg-btn { padding: .2rem .55rem; font-size: .8rem; text-transform: none; letter-spacing: 0;
+}
+.ps-home .pg-row-actions { flex-shrink: 0;
+}
+
+/* Tokens only: this page names no colour of its own. Swatches take theirs from the server's list. */
+.ps-dock { position: fixed; right: 22px; bottom: 22px; pointer-events: none;
+}
+.ps-dock > * { pointer-events: auto;
+}
+.ps-dock .pg-window { max-height: calc(100vh - 44px);
+}
+.ps-dock .pg-window-body { overflow-y: auto;
+}
+.ps-dock .pg-stack > * { flex-shrink: 0;
+}
+.ps-dock, .ps-dock * { user-select: none;
+}
+.ps-dock input, .ps-dock textarea, .ps-rich, .ps-rich * { user-select: text;
+}
+.ps-wrap { flex-wrap: wrap;
+}
+.ps-dock .pg-actions > .pg-btn { min-width: 5.5rem;
+}
+.ps-list { max-height: 30vh; display: flex; flex-direction: column; gap: 2px;
+}
+.ps-media { max-height: 44vh; display: flex; flex-direction: column; gap: 2px;
+}
+.ps-mini { width: 1.7rem; height: 1.7rem; border: 1px solid var(--pg-border-soft);
+}
+/* The words box wears the slide's own two colours (set inline from the slide), so what is typed looks like the screen. */
+.ps-rich {
+    min-height: 5.2rem; max-height: 11rem; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+    font-family: var(--pg-font-body); line-height: 1.25; text-align: center; cursor: text; outline: none;
+}
+.ps-rich.is-left { text-align: left;
+}
+/* a symbol among the letters: its picture cut out of the words' own colour, about as tall as a capital */
+.ps-sym { display: inline-block; height: .78em; vertical-align: -.06em; margin: 0 .08em; background: currentColor;
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.ps-sym.is-flourish { height: .28em; vertical-align: .2em;
+}
+.ps-sec .pg-group-head { font-size: .82rem; padding: .35rem .6rem;
+}
+.ps-symbols { display: flex; flex-wrap: wrap; gap: 4px;
+}
+.ps-sym-btn {
+    height: 34px; min-width: 34px; padding: 5px 7px; display: inline-flex; align-items: center; justify-content: center;
+    background: var(--pg-input-bg); border: 1px solid var(--pg-border-soft); border-radius: var(--pg-radius-sm);
+    color: var(--pg-text); cursor: pointer;
+}
+.ps-sym-btn:hover { border-color: var(--pg-accent); color: var(--pg-accent-hi);
+}
+.ps-sym-btn > span { display: block; height: 22px; background: currentColor;
+    -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+}
+.ps-sym-btn.is-wide > span { height: 9px;
+}
+.ps-rich > div { font-size: 15px;
+}
+.ps-rich > div[data-size="1"] { font-size: 11px;
+}
+.ps-rich > div[data-size="2"] { font-size: 14px;
+}
+.ps-rich > div[data-size="3"] { font-size: 18px;
+}
+.ps-rich > div[data-size="4"] { font-size: 23px;
+}
+.ps-rich > div[data-size="5"] { font-size: 29px;
+}
+.ps-rich > div[data-size="6"] { font-size: 36px;
+}
+.ps-rich > div[data-size="7"] { font-size: 44px;
+}
+.ps-rich > div[data-size="8"] { font-size: 54px;
+}
+.ps-pair { align-items: flex-end;
+}
+.ps-pair .pg-switch { min-width: 0;
+}
+.ps-hint { font-size: .8rem;
+}
+.ps-stepper { display: flex; flex-direction: column; gap: .3rem; min-width: 0;
+}
+.ps-stepper .pg-switch { min-width: 0;
+}
+.ps-swatches { display: flex; flex-wrap: wrap; gap: 4px;
+}
+.ps-swatch {
+    width: 22px; height: 22px; flex: none; cursor: pointer;
+    border: 2px solid var(--pg-border); border-radius: var(--pg-radius-sm);
+    transition: transform .12s, border-color .12s;
+}
+.ps-swatch:hover { transform: scale(1.12);
+}
+.ps-swatch.is-active { border-color: var(--pg-accent); box-shadow: 0 0 0 1px var(--pg-accent-glow);
+}
