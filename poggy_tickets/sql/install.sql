@@ -205,6 +205,10 @@ CREATE TABLE IF NOT EXISTS `poggy_ticket_chats` (
 --  poggy_ticket_canned (1.1.0): ready-made replies. `keywords` is a comma list;
 --  a reply whose words appear in what the player wrote is offered first.
 --  {player}, {staff} and {id} are filled in when it is used.
+--
+--  NEVER type a question mark anywhere in this file. The database layer reads
+--  every one as an empty placeholder and stores the word NULL in its place,
+--  even inside quotes. Write CHAR(63) and join the pieces with CONCAT.
 -- ----------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `poggy_ticket_canned` (
   `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -219,19 +223,38 @@ CREATE TABLE IF NOT EXISTS `poggy_ticket_canned` (
 INSERT IGNORE INTO `poggy_ticket_canned` (`id`, `label`, `body`, `keywords`) VALUES
   (1, 'On my way', 'Hello {player}, this is {staff}. I am on my way to you now.', 'help,stuck,where,come');
 INSERT IGNORE INTO `poggy_ticket_canned` (`id`, `label`, `body`, `keywords`) VALUES
-  (2, 'Need a clip', 'Thanks for the report. Do you have a video clip? Paste the link here and we can act much faster.', 'cheat,cheater,hack,hacker,aimbot,rdm,shot,killed,exploit');
+  (2, 'Need a clip', CONCAT('Thanks for the report. Do you have a video clip', CHAR(63), ' Paste the link here and we can act much faster.'), 'cheat,cheater,hack,hacker,aimbot,rdm,shot,killed,exploit');
 INSERT IGNORE INTO `poggy_ticket_canned` (`id`, `label`, `body`, `keywords`) VALUES
   (3, 'Checking now', 'Thanks {player}. We are checking this now and will write here as soon as we know more.', 'report,bug,broken');
 INSERT IGNORE INTO `poggy_ticket_canned` (`id`, `label`, `body`, `keywords`) VALUES
-  (4, 'Steps to repeat it', 'Thanks for the bug report. What were you doing just before it happened, and does it happen every time?', 'bug,glitch,error,broken,crash');
+  (4, 'Steps to repeat it', CONCAT('Thanks for the bug report. What were you doing just before it happened, and does it happen every time', CHAR(63)), 'bug,glitch,error,broken,crash');
 INSERT IGNORE INTO `poggy_ticket_canned` (`id`, `label`, `body`, `keywords`) VALUES
-  (5, 'Lost items', 'Sorry about that. Which items did you lose, how many, and roughly when? We will check the logs.', 'lost,items,inventory,missing,gone,disappeared,horse,wagon');
+  (5, 'Lost items', CONCAT('Sorry about that. Which items did you lose, how many, and roughly when', CHAR(63), ' We will check the logs.'), 'lost,items,inventory,missing,gone,disappeared,horse,wagon');
 INSERT IGNORE INTO `poggy_ticket_canned` (`id`, `label`, `body`, `keywords`) VALUES
   (6, 'Try relogging', 'Please log out fully and back in, then tell us here whether it is still happening.', 'invisible,frozen,loading,black screen,desync');
 INSERT IGNORE INTO `poggy_ticket_canned` (`id`, `label`, `body`, `keywords`) VALUES
   (7, 'Dealt with', 'This has been dealt with. Thank you for reporting it; it helps keep the server fair.', '');
 INSERT IGNORE INTO `poggy_ticket_canned` (`id`, `label`, `body`, `keywords`) VALUES
-  (8, 'Anything else?', 'Is there anything else we can help with? If not, we will close this ticket.', '');
+  (8, CONCAT('Anything else', CHAR(63)), CONCAT('Is there anything else we can help with', CHAR(63), ' If not, we will close this ticket.'), '');
+
+-- 1.2.1: the four replies above were stored with the word NULL where their
+-- question marks belonged. Put them right, but only a row still exactly as it
+-- was stored: a reply an owner has reworded is left alone.
+UPDATE `poggy_ticket_canned`
+   SET `body` = CONCAT('Thanks for the report. Do you have a video clip', CHAR(63), ' Paste the link here and we can act much faster.')
+ WHERE `id` = 2 AND `body` = 'Thanks for the report. Do you have a video clipNULL Paste the link here and we can act much faster.';
+UPDATE `poggy_ticket_canned`
+   SET `body` = CONCAT('Thanks for the bug report. What were you doing just before it happened, and does it happen every time', CHAR(63))
+ WHERE `id` = 4 AND `body` = 'Thanks for the bug report. What were you doing just before it happened, and does it happen every timeNULL';
+UPDATE `poggy_ticket_canned`
+   SET `body` = CONCAT('Sorry about that. Which items did you lose, how many, and roughly when', CHAR(63), ' We will check the logs.')
+ WHERE `id` = 5 AND `body` = 'Sorry about that. Which items did you lose, how many, and roughly whenNULL We will check the logs.';
+UPDATE `poggy_ticket_canned`
+   SET `label` = CONCAT('Anything else', CHAR(63))
+ WHERE `id` = 8 AND `label` = 'Anything elseNULL';
+UPDATE `poggy_ticket_canned`
+   SET `body` = CONCAT('Is there anything else we can help with', CHAR(63), ' If not, we will close this ticket.')
+ WHERE `id` = 8 AND `body` = 'Is there anything else we can help withNULL If not, we will close this ticket.';
 
 -- ----------------------------------------------------------------------------
 --  poggy_ticket_notes (1.1.0): staff notes about a player. Not a warning: the
