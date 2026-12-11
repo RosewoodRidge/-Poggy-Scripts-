@@ -61,6 +61,12 @@ end)
 -- ── NUI HELPERS ─────────────────────────────────────────────────────────
 --- Open the Scene Editor: empty to make a new scene, or on a scene to change it (press 5 beside your own).
 local function openSceneNUI(scene)
+    local textOff = Config.floatingtext == false
+    if textOff and not PoggySigns.Available() then
+        -- no floating text and no sign boards: there is nothing to write
+        notify(Config.Language.textoff or "Floating text is switched off here", 4000)
+        return
+    end
     local coords = GetEntityCoords(PlayerPedId())
     x = coords.x
     y = coords.y
@@ -86,7 +92,7 @@ local function openSceneNUI(scene)
     end
     -- Full keyboard capture for text entry (no game input pass-through)
     SetNuiFocus(true, true)
-    SendNUIMessage({ type = 'open_scene_text', signs = PoggySigns.NuiData(), edit = edit })
+    SendNUIMessage({ type = 'open_scene_text', signs = PoggySigns.NuiData(), edit = edit, textOff = textOff })
 end
 
 local function closeSceneNUI()

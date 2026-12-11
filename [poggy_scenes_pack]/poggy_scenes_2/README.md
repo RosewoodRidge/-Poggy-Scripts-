@@ -240,6 +240,7 @@ Every setting can be changed in game with **/poggy** (Poggy Hub). You can also e
 |---|---|---|
 | `Config.scenevisabilitydistance` | `5` | How close (metres) you must be to read scene text and status tags. |
 | `Config.sceneprompt` | `true` | The "Press 4 To Edit" / "Press 4 To Remove" text beside a scene, and the 4 key with it. `false` = no text and 4 stays the game's own key; use `/scene edit` and `/scene remove`. |
+| `Config.floatingtext` | `true` | Floating text scenes. `false` = players can only put up sign boards; `/scene` opens straight on Sign board. Floating text already placed stays until removed. Sign boards have their own switch, `Config.signs.enabled`. |
 | `Config.joblock` | `false` | Only allowed jobs can place scenes. |
 | `Config.allowjobs` | `{}` | Jobs that may place scenes while Job lock is on. |
 | `Config.removejobs` | `police`, `sheriff`, `marshal` | Jobs that can remove any scene. |

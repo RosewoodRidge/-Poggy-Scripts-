@@ -778,9 +778,10 @@
         background: boardFace.value || void 0,
         color: signPaintHex(signDefaultPaint())
       } : null);
+      const textOff = vue.ref(false);
       function setSceneMode(mode) {
         const was = ui.sceneMode === "sign";
-        ui.sceneMode = mode === "sign" && signData.value ? "sign" : "text";
+        ui.sceneMode = (mode === "sign" || textOff.value) && signData.value ? "sign" : "text";
         confirmDisabled.value = false;
         if (ui.sceneMode === "sign") {
           signRefresh();
@@ -871,6 +872,7 @@
       ui$1.onMessage("open_scene_text", (msg) => {
         textInput.value.innerHTML = "";
         show();
+        textOff.value = msg.textOff === true;
         signReset(msg.signs);
         editing.value = !!msg.edit;
         if (msg.edit && msg.edit.sign && signData.value) signLoad(msg.edit);
@@ -930,7 +932,7 @@
                   onMousedown: keepFocus
                 },
                 [
-                  signData.value ? (vue.openBlock(), vue.createBlock(_component_PgTabs, {
+                  signData.value && !textOff.value ? (vue.openBlock(), vue.createBlock(_component_PgTabs, {
                     key: 0,
                     id: "scene-mode",
                     "model-value": vue.unref(ui).sceneMode,

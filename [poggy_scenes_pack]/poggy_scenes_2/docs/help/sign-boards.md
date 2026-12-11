@@ -13,6 +13,9 @@ the Scene Editor simply offers no sign.
 Type `/scene` and click **Sign board** at the top of the editor. The sign stands
 in front of you as you make it and changes as you go.
 
+To have **only** sign boards on the server, switch **Floating text scenes** off in /poggy (General).
+`/scene` then opens straight on the sign, and floating text can no longer be placed.
+
 1. **Board:** step through the shapes with ◄ ►: Plank board, Crowned board, Oval, Tall board, or an Arrow pointing right or left.
 2. **Board colour:** Light (cream paint) or Dark (stained timber).
 3. **Lettering:** Rocks (tall, narrow) or Serif (an old printed face).

@@ -23,6 +23,11 @@ Config.scenevisabilitydistance = 5
 -- false = no hint, and 4 stays the game's own key there. Scenes are then changed with /scene edit
 -- and removed with /scene remove (both always work, standing beside the scene).
 Config.sceneprompt = true
+-- Floating text scenes. false = players can no longer place floating text: /scene opens straight on
+-- Sign board, so everything players put up is a physical sign. Floating text already placed stays
+-- until it is removed (its owner can still remove it, or turn it into a sign).
+-- Sign boards have their own switch: Config.signs.enabled, below.
+Config.floatingtext = true
 Config.removejobs = {"police", "sheriff", "marshal"} -- jobs that can remove any scene (exact job names, case-sensitive)
 Config.webhook = "YOUR DISCORD WEBHOOK HERE"
 Config.joblock = false
@@ -125,6 +130,7 @@ Config.Language = {
     notinhideout = "Cant place scene in hideout",
     notjob = "You Dont Have The Right Job",
     signoff = "Sign boards are switched off here",
+    textoff = "Floating text is switched off here",
     signnofit = "Those words do not fit the sign",
     signtoomany = "You already have %d signs up. Remove one first",
 }
