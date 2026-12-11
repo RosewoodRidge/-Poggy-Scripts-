@@ -86,14 +86,15 @@ is left out. In Rocks the `&` is drawn as a plus sign.
 
 ## Changing or removing a sign
 
-Stand close to a sign you put up yourself and press **4**. The Scene Editor opens on it, where it is:
+Stand close to a sign you put up yourself and press **4**, or type `/scene edit` (the only way when
+the Scene hint is switched off in /poggy). The Scene Editor opens on it, where it is:
 
 - change the words, the board or anything else, move it if you like, and click **✓ Save**;
 - or click **Remove** (twice, to be sure) to take it down;
 - **Cancel** leaves it as it was.
 
 The admin group can do the same to anyone's sign. The remove jobs cannot change someone else's sign,
-but pressing 4 beside it removes it. Staff can also delete signs from **/poggy** → **Poggy Scene** →
+but pressing 4 beside it (or `/scene remove`) removes it. Staff can also delete signs from **/poggy** → **Poggy Scene** →
 **Scenes**.
 
 ## Settings

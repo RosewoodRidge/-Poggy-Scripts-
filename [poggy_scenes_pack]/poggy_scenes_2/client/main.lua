@@ -356,7 +356,38 @@ AddEventHandler('poggy_scene:receiveStatusPresets', function(presets)
     SendNUIMessage({ type = 'status_presets', presets = presets })
 end)
 
+--- The nearest scene within arm's reach that this player may change (wantEdit) or remove.
+local function nearestSceneFor(wantEdit)
+    local playerCoords = GetEntityCoords(PlayerPedId())
+    local found, foundDist = nil, math.huge
+    for _, v in pairs(scenes) do
+        local d = GetDistanceBetweenCoords(playerCoords, v.coords.x, v.coords.y, v.coords.z, true)
+        if d < (v.sign and 2.0 or 1.5) and d < foundDist then
+            local isOwn = tonumber(v.charid) == tonumber(myCharId)
+            if isOwn or (wantEdit and editAny) or (not wantEdit and removeAny) then
+                found, foundDist = v, d
+            end
+        end
+    end
+    return found
+end
+
 RegisterCommand(Config.scenecommand, function(source, args)
+    -- /scene edit and /scene remove: the same as 4 beside a scene, for servers that switch the hint
+    -- off (Config.sceneprompt) and for anyone who would rather type. The server checks a removal again.
+    local word = tostring(args[1] or ''):lower()
+    if word == 'edit' or word == 'remove' then
+        if nuiPhase ~= nil then return end
+        local found = nearestSceneFor(word == 'edit')
+        if not found then
+            notify(Config.Language.noscenenear or "No scene within reach that you may change", 4000)
+        elseif word == 'edit' then
+            openSceneNUI(found)
+        else
+            TriggerServerEvent("poggy_scene:removescene", found.id, found.charid, GetPlayers())
+        end
+        return
+    end
     if allowscene and allowscene2 then
         openSceneNUI()
     else
@@ -449,7 +480,8 @@ Citizen.CreateThread(function()
         local isOwn     = nearestScene and tonumber(nearestScene.charid) == tonumber(myCharId)
         local canEdit   = nearestScene and (isOwn or editAny)
         local canRemove = nearestScene and (isOwn or removeAny)
-        if nearestScene and (canEdit or canRemove) then
+        -- Config.sceneprompt = false: no hint and no key; /scene edit and /scene remove do the same.
+        if nearestScene and (canEdit or canRemove) and Config.sceneprompt ~= false then
             -- One key, 4. On a scene you may change (your own; any, for the admin group) it opens the
             -- Scene Editor on it, where there is also a Remove button. On someone else's it removes,
             -- for the jobs in Config.removejobs.

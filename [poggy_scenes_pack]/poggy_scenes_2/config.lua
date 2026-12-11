@@ -19,6 +19,10 @@ Config.stopdisplay = "cstatus" -- /cstatus stop displaying status.
 Config.id = "id" -- /id
 Config.cash = "cash" -- /cash
 Config.scenevisabilitydistance = 5
+-- The "Press 4 To Edit" / "Press 4 To Remove" hint shown beside a scene, and the 4 key that goes with it.
+-- false = no hint, and 4 stays the game's own key there. Scenes are then changed with /scene edit
+-- and removed with /scene remove (both always work, standing beside the scene).
+Config.sceneprompt = true
 Config.removejobs = {"police", "sheriff", "marshal"} -- jobs that can remove any scene (exact job names, case-sensitive)
 Config.webhook = "YOUR DISCORD WEBHOOK HERE"
 Config.joblock = false
@@ -110,6 +114,7 @@ Config.Language = {
     pressg2 = "Press 4 To Remove",
     pressedit = "Press 4 To Edit",
     pressb = "Press B To Cancel",
+    noscenenear = "No scene within reach that you may change",
     scenereg = "Scene Registered",
     sceneremoved = "Scene Removed",
     sceneedited = "Scene Changed",

@@ -38,7 +38,7 @@ Scenes never expire on their own, so this is how you keep the world tidy.
 
 ## Good to know
 
-- Removing here is the same as a player pressing **4** by the scene: it
+- Removing here is the same as a player pressing **4** by the scene, or typing `/scene remove` there: it
   disappears for everyone at once and is deleted from the database.
 - Only people who may edit settings in `/poggy` can use this panel.
 - Every change is printed to the server console with who made it, and shows in

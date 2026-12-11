@@ -27,10 +27,12 @@
       "command": "/scene",
       "configPath": "Config.scenecommand",
       "who": "Everyone",
-      "description": "Opens the Scene Editor to write coloured text, or a painted sign board, and place it in the world. With Job lock on, only the allowed jobs, the remove jobs and the admin group can use it.",
-      "usage": "/scene",
+      "description": "Opens the Scene Editor to write coloured text, or a painted sign board, and place it in the world. With Job lock on, only the allowed jobs, the remove jobs and the admin group can use it. /scene edit opens the scene you stand beside in the editor (your own; any, for the admin group). /scene remove removes it (your own; any, for the remove jobs and the admin group). Both do what 4 does beside a scene.",
+      "usage": "/scene [edit | remove]",
       "examples": [
-        "/scene"
+        "/scene",
+        "/scene edit",
+        "/scene remove"
       ]
     },
     {
@@ -165,6 +167,12 @@
       "max": 50,
       "step": 0.5,
       "unit": "metres"
+    },
+    "Config.sceneprompt": {
+      "label": "Scene hint",
+      "tooltip": "On: a player standing beside a scene they may change or remove sees Press 4 To Edit or Press 4 To Remove, and 4 does it. Off: no text is shown and 4 stays the game's own key there; players change a scene with /scene edit and remove one with /scene remove, standing beside it.",
+      "tab": "general",
+      "group": "Scenes"
     },
     "Config.denysceneinhideout": {
       "label": "Block scenes near the hideout",
@@ -368,6 +376,10 @@
     "Config.Language.notjob": {
       "label": "Cannot remove",
       "tooltip": "Shown when someone tries to remove a scene they may not remove."
+    },
+    "Config.Language.noscenenear": {
+      "label": "No scene in reach",
+      "tooltip": "Shown when /scene edit or /scene remove finds no scene within reach that the player may change or remove."
     },
     "Config.Language.ooc": {
       "label": "/do prefix",

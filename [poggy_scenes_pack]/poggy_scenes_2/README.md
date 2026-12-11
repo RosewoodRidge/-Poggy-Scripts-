@@ -76,6 +76,8 @@ If you manage the database yourself, set `PoggyCoreConfig.Sql.AutoInstall = fals
 | Command | Example | What it does |
 |---|---|---|
 | `/scene` | `/scene` | Opens the Scene Editor to place world text. |
+| `/scene edit` | `/scene edit` | Opens the scene you stand beside in the editor. The same as pressing **4** there. |
+| `/scene remove` | `/scene remove` | Removes the scene you stand beside, if you may. |
 | `/me` | `/me tips his hat` | An in-character action. Floats above you and goes into nearby `/me` boxes. |
 | `/do` | `/do The wanted poster is torn` | A scene description, in red above you. |
 | `/status` | `/status Injured, left arm` | Sets a status tag above you. Alone, `/status` opens the Status Editor. |
@@ -237,6 +239,7 @@ Every setting can be changed in game with **/poggy** (Poggy Hub). You can also e
 | Setting | Default | What it does |
 |---|---|---|
 | `Config.scenevisabilitydistance` | `5` | How close (metres) you must be to read scene text and status tags. |
+| `Config.sceneprompt` | `true` | The "Press 4 To Edit" / "Press 4 To Remove" text beside a scene, and the 4 key with it. `false` = no text and 4 stays the game's own key; use `/scene edit` and `/scene remove`. |
 | `Config.joblock` | `false` | Only allowed jobs can place scenes. |
 | `Config.allowjobs` | `{}` | Jobs that may place scenes while Job lock is on. |
 | `Config.removejobs` | `police`, `sheriff`, `marshal` | Jobs that can remove any scene. |
