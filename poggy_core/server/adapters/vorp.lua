@@ -864,16 +864,44 @@ function VORP:stAddItem(id, item, qty, meta, charId)
     return true
 end
 
+-- removeItemFromCustomInventory changed shape in vorp_inventory 4.3 (July 2025):
+--   before 4.3      (id, name, amount, callback)
+--   4.3 to 4.6, v2  (id, name, amount, item_crafted_id, callback)
+-- The wrong shape does not error: the item is removed and the callback lands in
+-- a parameter that ignores it, so the call times out. A server can run an old
+-- or hand-edited inventory whose version number says nothing, so the answer is
+-- read from the function's own parameter list, once. Unreadable, or not written
+-- this way (v2): the current five-parameter shape.
+local removeTakesCraftedId
+local function stRemoveTakesCraftedId()
+    if removeTakesCraftedId ~= nil then return removeTakesCraftedId end
+    removeTakesCraftedId = true
+    local ok, src = pcall(LoadResourceFile, "vorp_inventory", "server/services/inventoryApiService.lua")
+    if ok and type(src) == "string" then
+        local params = src:match("function%s+InventoryAPI%.removeItemFromCustomInventory%s*%(([^)]*)%)")
+        if params then
+            local n = 0
+            for _ in params:gmatch("[%w_]+") do n = n + 1 end
+            removeTakesCraftedId = n >= 5
+        end
+    end
+    return removeTakesCraftedId
+end
+
 function VORP:stRemoveItem(id, item, qty)
     local ok, answer = Util.Await(function(resolve)
-        -- Five parameters, not four: (id, name, amount, item_crafted_id, callback).
-        -- Passing resolve in fourth place put a FUNCTION where the crafted-item
-        -- id goes, so vorp_inventory took the "specific instance" branch and
-        -- queried `WHERE item_crafted_id = <function>` — hence the SQL error
-        -- "val.slice is not a function" — while `callback` stayed nil, so our
-        -- resolve was never called and every remove timed out.
-        -- nil means "any instance of this item", which is what we want.
-        self.inv:removeItemFromCustomInventory(id, item, qty, nil, resolve)
+        if stRemoveTakesCraftedId() then
+            -- Five parameters, not four: (id, name, amount, item_crafted_id, callback).
+            -- Passing resolve in fourth place put a FUNCTION where the crafted-item
+            -- id goes, so vorp_inventory took the "specific instance" branch and
+            -- queried `WHERE item_crafted_id = <function>` — hence the SQL error
+            -- "val.slice is not a function" — while `callback` stayed nil, so our
+            -- resolve was never called and every remove timed out.
+            -- nil means "any instance of this item", which is what we want.
+            self.inv:removeItemFromCustomInventory(id, item, qty, nil, resolve)
+        else
+            self.inv:removeItemFromCustomInventory(id, item, qty, resolve)
+        end
     end)
     if not ok then return false, Err.TIMEOUT end
     if not accepted(answer) then return false, Err.FRAMEWORK_ERR end

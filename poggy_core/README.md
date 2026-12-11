@@ -1,31 +1,44 @@
-# poggy_core
+# poggy_core: free framework layer for RedM (VORP Core, RSG Core, QBCore RedM)
 
-One documented framework API. Write a script once; run it on **RedM** (VORP, RSG
-Core, QBCore RedM) or **FiveM** (ESX, QBCore).
+poggy_core sits between a RedM framework and the scripts on a server. It works
+out which framework is running and gives scripts one documented API for
+characters, money, jobs, inventory, storage, notifications, menus and
+permissions. For a server owner it installs script updates, merges config
+files, creates database tables and puts every setting in an in-game screen
+(`/poggy`). It is free and every file is readable.
 
-The two games ship as separate products built from one source: the folder is
-`poggy_core` on both, the feed id is `poggy_core` on RedM and
-`poggy_core_fivem` on FiveM, so a server is never sent the other game's files.
-See [FiveM](#fivem-esx-and-qbcore-0210).
+Every [Poggy script](https://poggy.app/store) runs on it, and any script author
+can build on it. Made by Poggy Scripts: store and documentation at
+<https://poggy.app>, full documentation at
+<https://poggy.app/documentation/poggy-core>.
 
-**Version 0.17.1.** Admins on the framework's user record now pass `perms.isAdmin`; see [Fixed in 0.17.1](#fixed-in-0171-admins-on-the-user-record). The VORP adapter is complete and every Poggy resource runs
-on it through `Poggy(verb, payload)`; see [Verbs added in 0.11.0](#verbs-added-in-0110).
-Scripts are known by their `poggy_id`, so a server owner may rename any
-script's folder; see [Script identity](#script-identity). `restart poggy_core`
-brings the scripts that stopped with it back; see
-[Restarting poggy_core](#restarting-poggy_core-0150). After the start-up update
-check it lists, once, the Poggy scripts a server does not have; see
-[The catalogue](#the-catalogue-0150).
-poggy_core is a hard dependency of every script, and it no longer needs
-poggy_util, vorp_menu or vorp_inputs for anything: it draws notifications,
-menus and text boxes itself; see [Menu and input](#menu-and-input-0140). The RSG
-adapter (rsg-core 2.3.13 / rsg-inventory 2.8.5) is proven in game; see
-[RSG](#rsg). The QBR adapter is written against qbr-core 1.0.3 / qbr-inventory
-1.0.1 and **proven in game on 14 September 2026** (`poggycore selftest full` passes); see [QBR](#qbr). RedEM:RP and RPX are
-detected but not supported, and no adapter is planned for them: on those
-poggy_core falls back to standalone, which refuses every framework call
-honestly rather than pretending to succeed, and reports
-`Core.HasAdapter() == false`. See [What is not built yet](#what-is-not-built-yet).
+| Framework | Status |
+|---|---|
+| VORP Core | Proven in game; every Poggy script runs on it |
+| RSG Core (rsg-core 2.3.13 / rsg-inventory 2.8.5) | Proven in game; see [RSG](#rsg) |
+| QBCore RedM, QBR (qbr-core 1.0.3 / qbr-inventory 1.0.1) | Proven in game on 14 September 2026; see [QBR](#qbr) |
+| FiveM: ESX, QBCore | Built from the same source as a separate product, not yet proven in game; see [FiveM](#fivem-esx-and-qbcore-0210) |
+| RedEM:RP, RPX | Detected but not supported; see [What is not built yet](#what-is-not-built-yet) |
+
+The current version is the `version` line in `fxmanifest.lua`; what each version
+changed is in the sections below, and [Minimum poggy_core](#minimum-poggy_core)
+says how a script declares the version it needs.
+
+Things worth knowing before the detail:
+
+- Scripts call it through `Poggy(verb, payload)`, or the `Core` object below.
+  Every call returns a result or a reason, never a silent failure.
+- It needs no poggy_util, vorp_menu or vorp_inputs: it draws notifications,
+  menus and text boxes itself. See [Menu and input](#menu-and-input-0140).
+- Scripts are known by their `poggy_id`, so a server owner may rename any
+  script's folder. See [Script identity](#script-identity).
+- `restart poggy_core` brings back the scripts that stopped with it. See
+  [Restarting poggy_core](#restarting-poggy_core-0150).
+- On a framework it has no adapter for, it refuses every framework call
+  honestly and reports `Core.HasAdapter() == false`.
+- The two games ship as separate products: the feed id is `poggy_core` on RedM
+  and `poggy_core_fivem` on FiveM, so a server is never sent the other game's
+  files.
 
 ```lua
 local Core = exports.poggy_core:Get()
