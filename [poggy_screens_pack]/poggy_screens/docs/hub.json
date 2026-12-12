@@ -210,7 +210,7 @@
     },
     "Config.Packs.Everyone": {
       "label": "Everyone may upload pictures",
-      "tooltip": "On: every player sees Upload a picture on the /screen panel and may make pictures from a link. Off: only admins and the jobs and characters listed here. A player can remove only the pictures they made.",
+      "tooltip": "On: every player sees Upload a picture on the /screen panel and in the editor's gallery (so a renter can put their own picture on a space) and may make pictures from a link. Off: only admins and the jobs and characters listed here. A player can remove only the pictures they made.",
       "tab": "media",
       "group": "Pack maker"
     },
@@ -305,7 +305,7 @@
     },
     "Config.Screens.DefaultRange": {
       "label": "Range of a new screen",
-      "tooltip": "How near, in metres, a player must be to see and hear a new screen.",
+      "tooltip": "How near, in metres, a player must be to hear a new screen. Its picture is seen from further (Look, Pictures are seen from), or from this range if that is larger.",
       "tab": "general",
       "group": "New screens",
       "min": 5,
@@ -437,9 +437,25 @@
       "step": 1,
       "unit": "seconds"
     },
+    "Config.Draw.SeeFrom": {
+      "label": "Pictures are seen from",
+      "tooltip": "Every screen's picture is seen from this far, in metres, however short the screen's own range. The range is then how far its sound carries. 0: a picture is seen only inside its screen's range. Only the nearest six screens of one shape and size show a picture at once.",
+      "tab": "look",
+      "group": "Drawing",
+      "min": 0,
+      "max": 115,
+      "step": 5,
+      "unit": "metres"
+    },
+    "Config.Draw.Fade": {
+      "label": "Pictures fade in and out",
+      "tooltip": "On: a picture comes in and goes out softly over the last fifth of the distance it is seen from. Off: it appears and goes all at once.",
+      "tab": "look",
+      "group": "Drawing"
+    },
     "Config.Draw.MaxDistance": {
-      "label": "Furthest a screen is drawn",
-      "tooltip": "Screens farther than this, in metres, are never drawn, whatever their own range.",
+      "label": "Most a screen's range counts for",
+      "tooltip": "A screen's own range never counts for more than this, in metres, however large it was set.",
       "tab": "look",
       "group": "Drawing",
       "min": 10,
@@ -448,8 +464,8 @@
       "unit": "metres"
     },
     "Config.Draw.HideBehind": {
-      "label": "Skip screens seen from behind",
-      "tooltip": "A screen cannot be seen from behind, so it is not drawn for a player standing there. Leave on.",
+      "label": "Screens seen from behind give way first",
+      "tooltip": "At most six screens of one shape and size are drawn at once. On: the ones a player stands behind are the first to go without. Leave on.",
       "tab": "look",
       "group": "Drawing",
       "advanced": true
@@ -662,7 +678,37 @@
     },
     "Config.Rent.ShowToRentCard": {
       "label": "Empty spaces say Space to rent",
-      "tooltip": "On: a space nobody rents shows Space to rent and its price. Off: it is blank.",
+      "tooltip": "On: a space nobody rents shows Space for rent, Advertise here and its price, or your own picture for its shape (below). Off: it is blank.",
+      "tab": "rent",
+      "group": "Spaces"
+    },
+    "Config.Rent.ToRentPictures.landscape": {
+      "label": "Empty landscape space shows",
+      "tooltip": "A picture of your own for an empty landscape space, in place of the words. Give its name as /screen media lists it, such as live/space_landscape. Leave empty for the words. Best made at 1024 x 576.",
+      "tab": "rent",
+      "group": "Spaces"
+    },
+    "Config.Rent.ToRentPictures.portrait": {
+      "label": "Empty portrait space shows",
+      "tooltip": "A picture of your own for an empty portrait space, in place of the words. Give its name as /screen media lists it, such as live/space_portrait. Leave empty for the words. Best made at 576 x 1024.",
+      "tab": "rent",
+      "group": "Spaces"
+    },
+    "Config.Rent.ToRentPictures.square": {
+      "label": "Empty square space shows",
+      "tooltip": "A picture of your own for an empty square space, in place of the words. Give its name as /screen media lists it, such as live/space_square. Leave empty for the words. Best made at 768 x 768.",
+      "tab": "rent",
+      "group": "Spaces"
+    },
+    "Config.Rent.ToRentPictures.banner": {
+      "label": "Empty banner space shows",
+      "tooltip": "A picture of your own for an empty banner space, in place of the words. Give its name as /screen media lists it, such as live/space_banner. Leave empty for the words. Best made at 1536 x 512.",
+      "tab": "rent",
+      "group": "Spaces"
+    },
+    "Config.Rent.ToRentPictures.nameplate": {
+      "label": "Empty nameplate space shows",
+      "tooltip": "A picture of your own for an empty nameplate space, in place of the words. Give its name as /screen media lists it, such as live/space_nameplate. Leave empty for the words. Best made at 1536 x 512.",
       "tab": "rent",
       "group": "Spaces"
     },
@@ -916,15 +962,15 @@
         },
         "wide": {
           "label": "Letters across",
-          "min": 8,
-          "max": 60,
-          "tooltip": "How many letters of this lettering cross a screen at normal size. Raise it if long lines run off the edge, lower it if they stop well short."
+          "min": 0,
+          "max": 120,
+          "tooltip": "How much room this lettering takes. 0 (or 20, the old value) uses the measured width. Set a number only if long lines in this lettering run off the edge (lower it) or stop well short (raise it). Poster is 40."
         }
       },
       "template": {
         "name": "New lettering",
         "id": 1,
-        "wide": 20
+        "wide": 0
       }
     },
     "Config.Rent.FreeJobs": {

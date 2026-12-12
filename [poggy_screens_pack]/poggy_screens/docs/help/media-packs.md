@@ -43,7 +43,7 @@ A player only sees the media they may use, in the editor and in **/screen media*
 
 ## Make a picture in game
 
-Admins, and anyone you list in **/poggy** → **Poggy Screens** → **Media**, see **Upload a picture** on the **/screen** panel and in the gallery (or type **/screen pack**). Switch on **Everyone may upload pictures** to give that button to every player: each may then make up to **Pictures per character** pictures and remove only their own.
+Admins, and anyone you list in **/poggy** → **Poggy Screens** → **Media**, see **Upload a picture** on the **/screen** panel, in its gallery, and in the gallery inside the editor when choosing a picture or a background for a slide (or type **/screen pack**). From the editor, the screen being edited waits and the new picture is there to pick when the window closes. Switch on **Everyone may upload pictures** to give that button to every player: each may then make up to **Pictures per character** pictures and remove only their own.
 
 1. Paste a link to a picture (PNG, JPG, WebP, GIF or BMP).
 2. Give it a short name and a title, pick the quality, and choose who may use it.

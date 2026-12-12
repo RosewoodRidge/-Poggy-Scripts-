@@ -58,7 +58,8 @@ Config.Shows = {
 Config.Packs = {
     -- false = nobody can use the pack maker
     Enabled = true,
-    -- true = every player sees "Upload a picture" on the /screen panel and may make pictures.
+    -- true = every player sees "Upload a picture" on the /screen panel and in the editor's gallery
+    -- (so somebody renting a space can put their own picture on it) and may make pictures.
     -- false = only admins and the jobs and characters below (they are the pack maker's own people:
     -- they may remove anyone's picture and are not held to the limit per character).
     Everyone = false,
@@ -108,6 +109,12 @@ Config.Rent = {
     RemoveAfterDays = 0,
     -- true = a space nobody rents shows "Space to rent" and its price. false = it is blank.
     ShowToRentCard = true,
+    -- A picture of your own for empty spaces, in place of those words: one for each shape of
+    -- screen, because a banner and a poster are not the same shape. Give the picture's name as
+    -- /screen media lists it, such as "live/space_banner". "" = the words. Make one with
+    -- /screen pack: 1024 x 576 for landscape, 576 x 1024 for portrait, 768 x 768 for square,
+    -- 1536 x 512 for a banner or a nameplate.
+    ToRentPictures = { landscape = "", portrait = "", square = "", banner = "", nameplate = "" },
     -- Most spaces one character may rent at once. 0 = no limit.
     MaxSpacesPerCharacter = 1,
     -- Jobs that pay no rent on screens they place anywhere. Admins never pay. Example: { job = "sheriff", rank = 0 },
@@ -138,7 +145,8 @@ Config.Screens = {
     DefaultKind = "l",
     -- May players choose the glowing kind? false = only world-lit screens can be placed.
     AllowGlow = true,
-    -- How near (metres) a player must be to see and hear a new screen.
+    -- How near (metres) a player must be to hear a new screen. Its picture is seen from
+    -- Config.Draw.SeeFrom, or from this range if that is larger.
     DefaultRange = 25.0,
     -- The smallest and largest range a player may give a screen.
     MinRange = 5.0,
@@ -179,9 +187,18 @@ Config.Slides = {
 
 -- ── Drawing ───────────────────────────────────────────────────────────────
 Config.Draw = {
-    -- Screens farther than this (metres) are never drawn, whatever their own range.
+    -- The most a screen's own range counts for (metres), however large it was set.
     MaxDistance = 60.0,
-    -- true = a screen is not drawn for a player standing behind it (it cannot be seen from there).
+    -- Every screen's picture is seen from this far (metres), however short its own range. A
+    -- screen's range is then how far its sound carries. 0 = a picture is seen only inside its
+    -- screen's range, as before 0.7.1. 115 is the most: the game draws the models to 120.
+    -- Only six screens of one shape and size can show a picture at once (the nearest six).
+    SeeFrom = 100.0,
+    -- true = a picture comes in and goes out softly over the last fifth of that distance.
+    -- false = it appears and goes all at once.
+    Fade = true,
+    -- true = when more screens of one shape and size are near than can be drawn at once (six),
+    -- the ones a player stands behind give way first (they cannot be seen from there).
     HideBehind = true,
     -- Words and plain colours come out paler on a screen than asked for; they are darkened by
     -- this power first. 2.2 suits most displays; 1 = no correction.
@@ -248,38 +265,40 @@ Config.Colours = {
 }
 
 -- ── Letterings offered in the editor ──────────────────────────────────────
--- name is shown to the player. id is the game's own number for the lettering. wide is how
--- many of its letters cross a screen at normal size: raise it if long lines run off the
--- edge in that lettering, lower it if they stop well short.
--- Only "Poster" (1) has been seen in game; the rest are the game's other font numbers, named
--- until someone gives them a better name. A number that shows no words on a screen can be removed.
+-- name is shown to the player. id is the game's own number for the lettering.
+-- wide is how much room the lettering takes. 0 = the width Poggy Screens has measured for it
+-- (20, the old value, means the same). Set a number only if that lettering's long lines run
+-- off the edge of a screen (lower it) or stop well short (raise it): Poster is 40, a broad
+-- lettering about 28, a narrow one about 60.
+-- The names are the game's other font numbers until someone gives them a better name. A number
+-- that shows no words on a screen can be removed.
 Config.Fonts = {
-    { name = "Poster",       id = 1,  wide = 20 },
-    { name = "Lettering 2",  id = 6,  wide = 20 },
-    { name = "Lettering 3",  id = 7,  wide = 20 },
-    { name = "Lettering 4",  id = 9,  wide = 20 },
-    { name = "Lettering 5",  id = 10, wide = 20 },
-    { name = "Lettering 6",  id = 11, wide = 20 },
-    { name = "Lettering 7",  id = 15, wide = 20 },
-    { name = "Lettering 8",  id = 23, wide = 20 },
-    { name = "Lettering 9",  id = 0,  wide = 20 },
-    { name = "Lettering 10", id = 2,  wide = 20 },
-    { name = "Lettering 11", id = 3,  wide = 20 },
-    { name = "Lettering 12", id = 4,  wide = 20 },
-    { name = "Lettering 13", id = 5,  wide = 20 },
-    { name = "Lettering 14", id = 8,  wide = 20 },
-    { name = "Lettering 15", id = 12, wide = 20 },
-    { name = "Lettering 16", id = 13, wide = 20 },
-    { name = "Lettering 17", id = 14, wide = 20 },
-    { name = "Lettering 18", id = 16, wide = 20 },
-    { name = "Lettering 19", id = 17, wide = 20 },
-    { name = "Lettering 20", id = 18, wide = 20 },
-    { name = "Lettering 21", id = 19, wide = 20 },
-    { name = "Lettering 22", id = 20, wide = 20 },
-    { name = "Lettering 23", id = 21, wide = 20 },
-    { name = "Lettering 24", id = 22, wide = 20 },
-    { name = "Lettering 25", id = 24, wide = 20 },
-    { name = "Lettering 26", id = 25, wide = 20 },
+    { name = "Poster",       id = 1,  wide = 0 },
+    { name = "Lettering 2",  id = 6,  wide = 0 },
+    { name = "Lettering 3",  id = 7,  wide = 0 },
+    { name = "Lettering 4",  id = 9,  wide = 0 },
+    { name = "Lettering 5",  id = 10, wide = 0 },
+    { name = "Lettering 6",  id = 11, wide = 0 },
+    { name = "Lettering 7",  id = 15, wide = 0 },
+    { name = "Lettering 8",  id = 23, wide = 0 },
+    { name = "Lettering 9",  id = 0,  wide = 0 },
+    { name = "Lettering 10", id = 2,  wide = 0 },
+    { name = "Lettering 11", id = 3,  wide = 0 },
+    { name = "Lettering 12", id = 4,  wide = 0 },
+    { name = "Lettering 13", id = 5,  wide = 0 },
+    { name = "Lettering 14", id = 8,  wide = 0 },
+    { name = "Lettering 15", id = 12, wide = 0 },
+    { name = "Lettering 16", id = 13, wide = 0 },
+    { name = "Lettering 17", id = 14, wide = 0 },
+    { name = "Lettering 18", id = 16, wide = 0 },
+    { name = "Lettering 19", id = 17, wide = 0 },
+    { name = "Lettering 20", id = 18, wide = 0 },
+    { name = "Lettering 21", id = 19, wide = 0 },
+    { name = "Lettering 22", id = 20, wide = 0 },
+    { name = "Lettering 23", id = 21, wide = 0 },
+    { name = "Lettering 24", id = 22, wide = 0 },
+    { name = "Lettering 25", id = 24, wide = 0 },
+    { name = "Lettering 26", id = 25, wide = 0 },
 }
 
 -- Prints what the script is doing to the console (F8 and the server console). Leave off on a live server.

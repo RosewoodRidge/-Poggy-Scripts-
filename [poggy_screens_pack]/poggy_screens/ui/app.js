@@ -2826,7 +2826,8 @@
       const lineTrack = vue.ref(0);
       const shows = vue.ref([]);
       const text = vue.ref({});
-      const rights = vue.reactive({ shows: false });
+      const rights = vue.reactive({ shows: false, packs: false });
+      const packing = vue.ref(false);
       const limits = vue.reactive({
         maxSlides: 20,
         maxText: 300,
@@ -3186,6 +3187,8 @@
           fonts.value = (Array.isArray(msg.fonts) ? msg.fonts : []).filter((f) => f && Number.isFinite(Number(f.id))).map((f) => ({ id: Number(f.id), name: String(f.name || f.id) }));
           Object.assign(limits, msg.limits || {});
           rights.shows = !!(msg.rights && msg.rights.shows);
+          rights.packs = !!(msg.rights && msg.rights.packs);
+          packing.value = false;
           const d = msg.draft || {};
           moved.side = 0;
           moved.depth = 0;
@@ -3236,6 +3239,16 @@
           open.value = false;
           aiming.value = false;
         },
+        // the pictures and videos changed while the editor is open (a picture was just uploaded)
+        media(msg) {
+          media.value = Array.isArray(msg.media) ? msg.media : [];
+        },
+        pack_open() {
+          if (open.value) packing.value = true;
+        },
+        pack_close() {
+          packing.value = false;
+        },
         // the mouse has set the screen (or put it back): the panel returns with where it now stands
         aimed(msg) {
           aiming.value = false;
@@ -3273,7 +3286,7 @@
       }
       let cameraHeld = false;
       function onKey(e) {
-        if (e.key !== "Escape" || !open.value) return;
+        if (e.key !== "Escape" || !open.value || packing.value) return;
         if (picking.value) picking.value = null;
         else cancel();
       }
@@ -3314,14 +3327,16 @@
         const _component_PgWindow = vue.resolveComponent("PgWindow");
         return vue.openBlock(), vue.createElementBlock("div", _hoisted_1, [
           vue.createCommentVNode(" choosing a picture, a video or a background: the gallery stands in for the editor "),
-          open.value && picking.value ? (vue.openBlock(), vue.createBlock(_sfc_main$3, {
+          open.value && picking.value && !packing.value ? (vue.openBlock(), vue.createBlock(_sfc_main$3, {
             key: 0,
             items: media.value,
             mode: picking.value,
             t,
+            "can-upload": rights.packs && picking.value !== "video",
             onPick: pick,
-            onClose: _cache[0] || (_cache[0] = ($event) => picking.value = null)
-          }, null, 8, ["items", "mode"])) : vue.createCommentVNode("v-if", true),
+            onUpload: _cache[0] || (_cache[0] = ($event) => vue.unref(ui.post)("editor_pack")),
+            onClose: _cache[1] || (_cache[1] = ($event) => picking.value = null)
+          }, null, 8, ["items", "mode", "can-upload"])) : vue.createCommentVNode("v-if", true),
           open.value && aiming.value ? (vue.openBlock(), vue.createElementBlock(
             "div",
             _hoisted_2,
@@ -3367,7 +3382,7 @@
                       vue.createVNode(_component_PgButton, {
                         id: "ps-add-picture",
                         disabled: full.value,
-                        onClick: _cache[1] || (_cache[1] = ($event) => startPick("picture"))
+                        onClick: _cache[2] || (_cache[2] = ($event) => startPick("picture"))
                       }, {
                         default: vue.withCtx(() => [
                           vue.createTextVNode(
@@ -3382,7 +3397,7 @@
                       vue.createVNode(_component_PgButton, {
                         id: "ps-add-video",
                         disabled: full.value,
-                        onClick: _cache[2] || (_cache[2] = ($event) => startPick("video"))
+                        onClick: _cache[3] || (_cache[3] = ($event) => startPick("video"))
                       }, {
                         default: vue.withCtx(() => [
                           vue.createTextVNode(
@@ -3491,7 +3506,7 @@
                           symbols.value.length ? (vue.openBlock(), vue.createBlock(_component_PgGroup, {
                             key: 0,
                             open: symbolsOpen.value,
-                            "onUpdate:open": _cache[4] || (_cache[4] = ($event) => symbolsOpen.value = $event),
+                            "onUpdate:open": _cache[5] || (_cache[5] = ($event) => symbolsOpen.value = $event),
                             class: "ps-sec",
                             title: t("ui_symbols")
                           }, {
@@ -3513,7 +3528,7 @@
                                       type: "button",
                                       class: vue.normalizeClass(["ps-sym-btn", { "is-wide": y.flourish }]),
                                       title: y.label,
-                                      onMousedown: _cache[3] || (_cache[3] = vue.withModifiers(() => {
+                                      onMousedown: _cache[4] || (_cache[4] = vue.withModifiers(() => {
                                       }, ["prevent"])),
                                       onClick: ($event) => addSymbol(y.key)
                                     }, [
@@ -3549,7 +3564,7 @@
                                 id: "ps-font",
                                 "model-value": lineFont.value === null ? slide.value.font : lineFont.value,
                                 options: fontOptions.value,
-                                "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => setLine("font", $event))
+                                "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => setLine("font", $event))
                               }, null, 8, ["model-value", "options"])
                             ]),
                             vue.createElementVNode("div", _hoisted_20, [
@@ -3581,7 +3596,7 @@
                                 id: "ps-line-weight",
                                 "model-value": lineBold.value,
                                 options: weightOptions.value,
-                                "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => setLine("bold", $event))
+                                "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => setLine("bold", $event))
                               }, null, 8, ["model-value", "options"])
                             ]),
                             vue.createElementVNode("div", _hoisted_25, [
@@ -3595,7 +3610,7 @@
                               vue.createVNode(_component_PgSwitcher, {
                                 "model-value": slide.value.valign,
                                 options: valignOptions.value,
-                                "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => setOn(slide.value, "valign", $event))
+                                "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => setOn(slide.value, "valign", $event))
                               }, null, 8, ["model-value", "options"])
                             ])
                           ]),
@@ -3613,7 +3628,7 @@
                             max: 8,
                             step: 1,
                             "model-value": lineTrack.value,
-                            "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => setLine("track", $event))
+                            "onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => setLine("track", $event))
                           }, null, 8, ["label", "model-value"]),
                           vue.createVNode(_sfc_main$6, {
                             id: "ps-gap",
@@ -3622,7 +3637,7 @@
                             max: 200,
                             step: 5,
                             "model-value": Number(slide.value.gap) || 0,
-                            "onUpdate:modelValue": _cache[9] || (_cache[9] = ($event) => setSlideNumber("gap", $event))
+                            "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => setSlideNumber("gap", $event))
                           }, null, 8, ["label", "model-value"]),
                           vue.createVNode(_sfc_main$6, {
                             id: "ps-shift",
@@ -3631,7 +3646,7 @@
                             max: 45,
                             step: 1,
                             "model-value": Number(slide.value.shift) || 0,
-                            "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => setSlideNumber("shift", $event))
+                            "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => setSlideNumber("shift", $event))
                           }, null, 8, ["label", "model-value"]),
                           vue.createElementVNode("div", _hoisted_28, [
                             vue.createElementVNode(
@@ -3695,7 +3710,7 @@
                             ),
                             vue.createVNode(_component_PgButton, {
                               id: "ps-pick-background",
-                              onClick: _cache[11] || (_cache[11] = ($event) => startPick("background"))
+                              onClick: _cache[12] || (_cache[12] = ($event) => startPick("background"))
                             }, {
                               default: vue.withCtx(() => [
                                 vue.createTextVNode(
@@ -3720,7 +3735,7 @@
                               vue.createVNode(_component_PgSwitcher, {
                                 "model-value": slide.value.align,
                                 options: alignOptions.value,
-                                "onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => setOn(slide.value, "align", $event))
+                                "onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => setOn(slide.value, "align", $event))
                               }, null, 8, ["model-value", "options"])
                             ])
                           ])
@@ -3740,7 +3755,7 @@
                           id: "ps-fit",
                           "model-value": slide.value.fit === "whole" ? "whole" : "fill",
                           options: fitOptions.value,
-                          "onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => setOn(slide.value, "fit", $event === "whole" ? "whole" : null))
+                          "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => setOn(slide.value, "fit", $event === "whole" ? "whole" : null))
                         }, null, 8, ["model-value", "options"])
                       ])) : vue.createCommentVNode("v-if", true),
                       slide.value.type !== "video" ? (vue.openBlock(), vue.createBlock(_sfc_main$7, {
@@ -3776,7 +3791,7 @@
                           id: "ps-shape",
                           "model-value": draft.shape,
                           options: shapeOptions.value,
-                          "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => setLook("shape", $event))
+                          "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => setLook("shape", $event))
                         }, null, 8, ["model-value", "options"])
                       ])) : vue.createCommentVNode("v-if", true),
                       vue.createElementVNode("div", _hoisted_46, [
@@ -3791,7 +3806,7 @@
                           id: "ps-size",
                           "model-value": draft.size,
                           options: sizeOptions.value,
-                          "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => setLook("size", $event))
+                          "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => setLook("size", $event))
                         }, null, 8, ["model-value", "options"])
                       ])
                     ]),
@@ -3807,7 +3822,7 @@
                         id: "ps-style",
                         "model-value": draft.style,
                         options: styleOptions.value,
-                        "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => setLook("style", $event))
+                        "onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => setLook("style", $event))
                       }, null, 8, ["model-value", "options"])
                     ])) : vue.createCommentVNode("v-if", true),
                     kindOptions.value.length > 1 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_50, [
@@ -3821,7 +3836,7 @@
                       vue.createVNode(_component_PgSwitcher, {
                         "model-value": draft.kind,
                         options: kindOptions.value,
-                        "onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => setLook("kind", $event))
+                        "onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => setLook("kind", $event))
                       }, null, 8, ["model-value", "options"])
                     ])) : vue.createCommentVNode("v-if", true),
                     vue.createElementVNode("div", _hoisted_52, [
@@ -3842,12 +3857,12 @@
                       ]),
                       vue.createVNode(_sfc_main$7, {
                         class: "pg-grow",
-                        label: t("ui_range"),
+                        label: t("ui_range_m"),
                         shown: draft.range,
                         onStep: stepRange
                       }, null, 8, ["label", "shown"])
                     ]),
-                    _cache[30] || (_cache[30] = vue.createElementVNode(
+                    _cache[31] || (_cache[31] = vue.createElementVNode(
                       "div",
                       { class: "pg-rule" },
                       null,
@@ -3890,7 +3905,7 @@
                       max: 100,
                       step: 0.1,
                       "model-value": cm(moved.side),
-                      "onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => slideTo("side", $event))
+                      "onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => slideTo("side", $event))
                     }, null, 8, ["label", "model-value"]),
                     vue.createVNode(_sfc_main$6, {
                       id: "ps-move-depth",
@@ -3899,7 +3914,7 @@
                       max: 100,
                       step: 0.1,
                       "model-value": cm(-moved.depth),
-                      "onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => slideTo("depth", $event))
+                      "onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => slideTo("depth", $event))
                     }, null, 8, ["label", "model-value"]),
                     vue.createVNode(_sfc_main$6, {
                       id: "ps-move-up",
@@ -3908,7 +3923,7 @@
                       max: 100,
                       step: 0.1,
                       "model-value": cm(moved.up),
-                      "onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => slideTo("up", $event))
+                      "onUpdate:modelValue": _cache[21] || (_cache[21] = ($event) => slideTo("up", $event))
                     }, null, 8, ["label", "model-value"]),
                     vue.createVNode(_sfc_main$6, {
                       id: "ps-turn",
@@ -3961,7 +3976,7 @@
                       vue.Fragment,
                       { key: 2 },
                       [
-                        _cache[29] || (_cache[29] = vue.createElementVNode(
+                        _cache[30] || (_cache[30] = vue.createElementVNode(
                           "div",
                           { class: "pg-rule" },
                           null,
@@ -3980,7 +3995,7 @@
                             vue.createVNode(_component_PgSwitcher, {
                               id: "ps-space",
                               modelValue: space.on,
-                              "onUpdate:modelValue": _cache[21] || (_cache[21] = ($event) => space.on = $event),
+                              "onUpdate:modelValue": _cache[22] || (_cache[22] = ($event) => space.on = $event),
                               options: yesNo.value
                             }, null, 8, ["modelValue", "options"])
                           ]),
@@ -4004,7 +4019,7 @@
                           vue.createVNode(_component_PgSwitcher, {
                             id: "ps-space-job",
                             modelValue: space.job,
-                            "onUpdate:modelValue": _cache[22] || (_cache[22] = ($event) => space.job = $event),
+                            "onUpdate:modelValue": _cache[23] || (_cache[23] = ($event) => space.job = $event),
                             options: jobOptions.value
                           }, null, 8, ["modelValue", "options"])
                         ])) : space.on && space.job ? (vue.openBlock(), vue.createElementBlock(
@@ -4017,7 +4032,7 @@
                         vue.createElementVNode(
                           "div",
                           _hoisted_65,
-                          vue.toDisplayString(t(space.on ? "ui_rent_space_note" : "ui_rent_space_off_note")),
+                          vue.toDisplayString(t(space.on ? "ui_rent_space_hint" : "ui_rent_space_off_note")),
                           1
                           /* TEXT */
                         )
@@ -4116,13 +4131,13 @@
                                 ),
                                 vue.createVNode(_component_PgSwitcher, {
                                   modelValue: show.media,
-                                  "onUpdate:modelValue": _cache[23] || (_cache[23] = ($event) => show.media = $event),
+                                  "onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => show.media = $event),
                                   options: showMedia.value
                                 }, null, 8, ["modelValue", "options"])
                               ]),
                               vue.createVNode(_component_PgInput, {
                                 modelValue: show.title,
-                                "onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => show.title = $event),
+                                "onUpdate:modelValue": _cache[25] || (_cache[25] = ($event) => show.title = $event),
                                 label: t("ui_show_title")
                               }, null, 8, ["modelValue", "label"]),
                               vue.createElementVNode("div", _hoisted_72, [
@@ -4135,26 +4150,26 @@
                                 ),
                                 vue.createVNode(_component_PgSwitcher, {
                                   modelValue: show.mode,
-                                  "onUpdate:modelValue": _cache[25] || (_cache[25] = ($event) => show.mode = $event),
+                                  "onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => show.mode = $event),
                                   options: modeOptions.value
                                 }, null, 8, ["modelValue", "options"])
                               ]),
                               show.mode === "daily" ? (vue.openBlock(), vue.createBlock(_component_PgInput, {
                                 key: 0,
                                 modelValue: show.times,
-                                "onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => show.times = $event),
+                                "onUpdate:modelValue": _cache[27] || (_cache[27] = ($event) => show.times = $event),
                                 label: t("ui_show_times"),
                                 placeholder: "18:00, 21:30"
                               }, null, 8, ["modelValue", "label"])) : (vue.openBlock(), vue.createBlock(_sfc_main$7, {
                                 key: 1,
                                 label: t("ui_show_minutes"),
                                 shown: show.every,
-                                onStep: _cache[27] || (_cache[27] = ($event) => show.every = Math.max(limits.minEvery, Math.min(1440, show.every + $event * 5)))
+                                onStep: _cache[28] || (_cache[28] = ($event) => show.every = Math.max(limits.minEvery, Math.min(1440, show.every + $event * 5)))
                               }, null, 8, ["label", "shown"])),
                               vue.createVNode(_sfc_main$7, {
                                 label: t("ui_show_notice"),
                                 shown: show.announce,
-                                onStep: _cache[28] || (_cache[28] = ($event) => show.announce = Math.max(0, Math.min(30, show.announce + $event)))
+                                onStep: _cache[29] || (_cache[29] = ($event) => show.announce = Math.max(0, Math.min(30, show.announce + $event)))
                               }, null, 8, ["label", "shown"]),
                               vue.createVNode(_component_PgButton, {
                                 id: "ps-show-add",
@@ -4269,7 +4284,7 @@
             _: 1
             /* STABLE */
           }, 8, ["title"])), [
-            [vue.vShow, !picking.value && !aiming.value]
+            [vue.vShow, !picking.value && !aiming.value && !packing.value]
           ]) : vue.createCommentVNode("v-if", true),
           vue.createCommentVNode(" /screen pack: a window of its own (PackMaker.vue), never open with the editor "),
           vue.createCommentVNode(" renting a space, or paying for more days (Rent.vue) "),

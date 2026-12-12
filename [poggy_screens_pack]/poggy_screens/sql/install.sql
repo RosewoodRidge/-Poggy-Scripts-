@@ -15,7 +15,8 @@
 --   style       what stands round the picture: plain, or a frame, billboard, easel ...
 --   fit         the lamp fitting on it ('' = none)
 --   view_range  how near (metres) a player must be to see and hear it
---   slides      the playlist, as JSON
+--   slides      the playlist, as JSON (on a space nobody rents: its own sign)
+--   vacant_slides  a space's own sign, kept here while a player rents it; it comes back when the space is empty
 --   anchor      when the playlist began (milliseconds), so every player sees the same slide
 --   space       1 = a space staff put up for players to rent (owner is its renter, '' = nobody)
 --   price       a space's own price a day (0 = the price of its size)
@@ -38,6 +39,7 @@ CREATE TABLE IF NOT EXISTS `poggy_screens` (
     `fit`        VARCHAR(16)  NOT NULL DEFAULT '',
     `view_range` FLOAT        NOT NULL DEFAULT 25,
     `slides`     LONGTEXT     NULL DEFAULT NULL,
+    `vacant_slides` LONGTEXT  NULL DEFAULT NULL,
     `anchor`     BIGINT       NOT NULL DEFAULT 0,
     `space`      TINYINT(1)   NOT NULL DEFAULT 0,
     `price`      INT(11)      NOT NULL DEFAULT 0,
@@ -58,6 +60,8 @@ ALTER TABLE `poggy_screens` ADD COLUMN `price` INT(11) NOT NULL DEFAULT 0;
 ALTER TABLE `poggy_screens` ADD COLUMN `paid_until` BIGINT NOT NULL DEFAULT 0;
 ALTER TABLE `poggy_screens` ADD COLUMN `job` VARCHAR(64) NOT NULL DEFAULT '';
 ALTER TABLE `poggy_screens` ADD COLUMN `tilt` FLOAT NOT NULL DEFAULT 0;
+-- Added in 0.7.1 (a space's own sign).
+ALTER TABLE `poggy_screens` ADD COLUMN `vacant_slides` LONGTEXT NULL DEFAULT NULL;
 
 -- Rent paid for a job's spaces, waiting to be collected by the job.
 --   amount     what is waiting now        collected  everything collected so far

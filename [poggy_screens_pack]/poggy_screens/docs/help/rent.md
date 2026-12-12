@@ -19,9 +19,19 @@ Switch on **Spaces to rent**.
 
 1. Staff place a screen where the advertising space should be: on a wall, as a billboard, any shape, size and style.
 2. In the editor, on the **Screen** tab, set **A space players rent** to Yes and choose its **price a day** (or leave it at the price of its size). Save.
-3. The space shows "Space to rent" and its price. A player standing beside it is offered **Rent this space**.
+3. Whatever slides you give the space are its own sign: it shows them while nobody rents it. With no slides it shows "Space for rent, advertise here" and its price. A player standing beside it is offered **Rent this space**.
 4. The player picks the days and pays. The space is theirs for that time: the editor opens with only the **Slides** tab, so they choose what it shows but cannot move it or change its look.
-5. When the time is up the space is **empty** again, for the next player. The renter can add days before then from **/screen**, or give the space up.
+5. When the time is up the space is **empty** again, for the next player, and its own sign comes back. The renter can add days before then from **/screen**, or give the space up.
+
+### Your own picture on empty spaces
+
+The quickest way is to put the picture on the space itself, as a slide, while it is empty: that space then shows it whenever nobody rents it. To give every empty space of one shape the same picture without touching each one, use the Rent tab instead. A banner and a poster are not the same shape, so there is one picture for each shape; a shape with no picture keeps the words.
+
+1. Make the picture in the shape of the screen: 1024 x 576 for landscape, 576 x 1024 for portrait, 768 x 768 for square, 1536 x 512 for a banner or a nameplate.
+2. Put it on the server with `/screen pack` (paste a link to it, give it a short name such as `space_banner`, choose the sharper quality if it is offered).
+3. In **/poggy** → **Poggy Screens** → **Rent**, type its name under **Empty banner space shows** (or the shape it is for), as `/screen media` lists it: `live/space_banner`.
+
+The picture fills the screen. It does not show the price: the player sees that when they stand beside the space.
 
 Who may put up spaces: admins, the characters under **Spaces** on the Rent tab, and the **jobs that run spaces**.
 

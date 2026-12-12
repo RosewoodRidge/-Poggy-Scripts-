@@ -30,7 +30,7 @@ A player puts up a screen, gives it slides (words, pictures, video with sound) a
 ## Features
 
 - **Real screens in the world.** Five shapes (landscape, portrait, square, a wide banner and a small nameplate), each in three sizes, as a painted board lit by the sun and lamps or (landscape only) as a glowing screen.
-- **Nine styles.** Put a screen in a timber board, a billboard on posts, a gilt or dark wood frame, a poster board, an easel, a hanging sign, a cloth banner between poles or a theatre front with bulbs. They have depth and a back, and are solid.
+- **Eleven styles.** Put a screen in a timber board, a billboard on posts (the wood one, a rough one of bleached boards on crooked poles with an oil lantern, or a grand one in green and gold between iron columns), a gilt or dark wood frame, a poster board, an easel, a hanging sign, a cloth banner between poles or a theatre front with bulbs. They have depth and a back, and are solid.
 - **Nameplates.** A small plate for a door, a wall or a desk, 21, 30 or 45 cm wide, with four styles of its own: a dark plate with brass screws, a brass rim, a wood plaque and a desk stand. The words and the plate's colour are chosen like any screen's. Needs `poggy_screens_props` 0.6.0.
 - **Lights you can see.** A plain light, or a fitting on the style: gooseneck lamps, a picture light, a hanging lantern or footlights.
 - **Slides.** Words in your own colours or over a background picture, pictures, and video. A screen plays its slides in a loop.
@@ -50,7 +50,7 @@ A player puts up a screen, gives it slides (words, pictures, video with sound) a
 |---|---|
 | `poggy_core` 0.28.0 or newer | The framework layer, the settings hub and the editor's look. Start it first. |
 | `oxmysql` | Saves the screens. |
-| `poggy_screens_props` 0.4.0 or newer (0.5.0 for a smaller props pack, 0.6.0 for nameplates) | The screen models. Without it nothing is shown; with an older one, words on portrait, square and banner screens are stretched to the screen's shape. |
+| `poggy_screens_props` 0.4.0 or newer (0.5.0 for a smaller props pack, 0.6.0 for nameplates, 0.7.0 for the rough and grand billboards) | The screen models. Without it nothing is shown; with an older one, words on portrait, square and banner screens are stretched to the screen's shape. |
 | A media pack, for example `poggy_screens_pack_basics` | Pictures and videos. Words work without one. |
 | `poggy_screens_pack_live` | Only for the pack maker (`/screen pack`): it holds the pictures made in game. |
 
@@ -74,7 +74,7 @@ A media pack added later needs **no restart**: put its folder in resources, then
 
 ### A smaller props pack
 
-`poggy_screens_props` declares 194 models to the game. A server with many maps and prop packs can be close to the game's limit on models (players crash with a RAGE error about too many objects), and every model counts whether a screen uses it or not. From props 0.5.0 the models are in folders inside `poggy_screens_props/stream`, and you can delete the ones your server does not use:
+`poggy_screens_props` declares 204 models to the game. A server with many maps and prop packs can be close to the game's limit on models (players crash with a RAGE error about too many objects), and every model counts whether a screen uses it or not. From props 0.5.0 the models are in folders inside `poggy_screens_props/stream`, and you can delete the ones your server does not use:
 
 | Folder | What is in it |
 |---|---|
@@ -83,7 +83,7 @@ A media pack added later needs **no restart**: put its folder in resources, then
 | `faces_square_small`, `_medium`, `_large` | The square screens of that size. |
 | `faces_banner_small`, `_medium`, `_large` | The long banner screens of that size. |
 | `faces_nameplate_small`, `_medium`, `_large` | The nameplates of that size. |
-| `style_timber_board`, `style_billboard`, `style_gilt_frame`, `style_wood_frame`, `style_poster_board`, `style_easel`, `style_hanging_sign`, `style_cloth_banner`, `style_theatre_front` | One style each, in every shape and size it is made in. |
+| `style_timber_board`, `style_billboard`, `style_gilt_frame`, `style_wood_frame`, `style_poster_board`, `style_easel`, `style_hanging_sign`, `style_cloth_banner`, `style_theatre_front` | One style each, in every shape and size it is made in. `style_billboard` holds the three billboards (Billboard, Rough billboard, Grand billboard; the last two need props 0.7.0). |
 | `style_dark_plate`, `style_brass_rim`, `style_wood_plaque`, `style_desk_stand` | The four nameplate styles. |
 | `lamps` | The gooseneck lamps, picture light, footlights and oil lantern. |
 
@@ -110,7 +110,7 @@ The command name is set in the config (`Config.Command`, `screen` by default).
 | `/screen time <seconds>` | How long each slide stays |
 | `/screen clear` | Takes every slide off |
 | `/screen lamp` | Lamp on or off |
-| `/screen range <metres>` | How near a player must be to see and hear it |
+| `/screen range <metres>` | How near a player must be to hear it. Its picture is seen from 100 m (`Config.Draw.SeeFrom`), or from the range if that is larger |
 | `/screen size <s\|m\|l>` / `/screen kind <glow\|lit>` | Change the screen itself |
 | `/screen move` | Brings the screen in front of you |
 | `/screen remove` | Takes the screen down |
@@ -119,6 +119,7 @@ The command name is set in the config (`Config.Command`, `screen` by default).
 | `/screen show ...` | Schedule shows: see [Shows](#shows) |
 | `/screen pack` | Staff: opens the pack maker. See [The pack maker](#the-pack-maker) |
 | `/screen info` | How many screens there are and how many are drawn near you |
+| `/screen letters <page\|off>` | A test on your own game only: every screen you see shows the capital alphabet in each lettering, five to a page, with the game number in front. For checking how wide a lettering is (`Config.Fonts`, `wide`) |
 | `/screen rt <number\|off>` | A test on your own game only: what the game's words are pointed back at after the screens are drawn (`Config.Draw.ResetTarget`) |
 | `/screen help` | The list above, in game |
 
@@ -130,7 +131,7 @@ Type `/screen`. One panel holds everything a player does with screens:
 
 - **Screens**: *Place a new screen*, *Edit the screen beside me*, then **My screens** (with how far away each is, and *x of 3* when there is a limit) and the screens near you that you may change. A screen in reach has **Edit**; one farther off has **Show the way** (a route on the map) and, for your own, **Bring here** (moves it in front of you). **Remove** asks you to press twice.
 - **Gallery** (a button on the Screens tab): the pictures and videos you may use, as thumbnails. Search, filter and sort them; pick one and **Put on a new screen** opens the editor for a new screen already showing it.
-- **Upload a picture** (a button on the Screens tab, for those who may): opens the pack maker.
+- **Upload a picture** (a button on the Screens tab, for those who may): opens the pack maker. The same button is in the gallery inside the editor, when you choose a picture or a background for a slide: the editor waits, and the new picture is in the gallery when you come back. So a picture can go straight onto a screen that is already placed, or onto a space a player rents.
 - **Settings**: your own screen sound and how many screens there are.
 
 A screen with rent on it shows the time left, with **Add days**. See [Rent](#rent).
@@ -227,7 +228,7 @@ Off until you switch it on in `/poggy` → Poggy Screens → **Rent** (`Config.R
 
 **Screens placed anywhere** (`Config.Rent.Anywhere`). A screen costs so much a day by its size (`Config.Rent.Prices`). The player pays for the first days when placing it and adds days from `/screen`. When the time is up the screen goes blank for everyone; the slides are kept and come back when the owner pays. `Config.Rent.RemoveAfterDays` takes a blank screen down for good after that many days (0 = never). Admins and `FreeJobs` / `FreeCharacters` pay nothing. Screens already up when you switch it on stay free.
 
-**Spaces** (`Config.Rent.Spaces`). Staff place a screen, then on the editor's Screen tab set **A space players rent** to Yes and give it a price a day (or leave the price of its size). A player standing beside it is offered **Rent this space**, pays for the days they want, and chooses its slides; they cannot move it or change its look. When the time is up the space is empty for the next player. Admins may put up spaces, and so may `SpaceCharacters` and the jobs in `SpaceJobs`.
+**Spaces** (`Config.Rent.Spaces`). Staff place a screen, then on the editor's Screen tab set **A space players rent** to Yes and give it a price a day (or leave the price of its size). A player standing beside it is offered **Rent this space**, pays for the days they want, and chooses its slides; they cannot move it or change its look. When the time is up the space is empty for the next player. An empty space shows the slides staff gave it (its own sign, which comes back each time a renter leaves); with none it reads "Space for rent, advertise here" and its price, or shows a picture of your own for its shape (`Config.Rent.ToRentPictures`: the picture's name as `/screen media` lists it, one each for landscape, portrait, square, banner and nameplate), or nothing (`Config.Rent.ShowToRentCard = false`). Admins may put up spaces, and so may `SpaceCharacters` and the jobs in `SpaceJobs`.
 
 **A job that sells advertising** (`Config.Rent.SpaceJobs`, for example `{ job = "newspaper", rank = 0, collect = 2 }`). Members of `rank` or above put up spaces for the job and run them: move them, change their look and price, remove them, and change what a renter put on one. They cannot touch other screens. The rent players pay for the job's spaces is kept as the job's takings, shown at the top of `/screen`; members of rank `collect` or above press **Collect** and receive it. Admins can give any space to a job, or to nobody, with **The rent goes to** in the editor; rent for a space that belongs to nobody leaves the game. With **Poggy Banking 3.1.0** or newer, a job that has a job account there (`Config.JobAccounts`) is paid straight into it instead, and its members take the money out at any bank counter (`Config.Rent.PayToBank`, on by default).
 
@@ -269,7 +270,7 @@ Everything is in `config.lua` and in `/poggy`. The main groups:
 - `Config.Screens.EditPrompt`: whether the *Edit screen* prompt is shown beside a screen you may change. Off: no prompt; use the `/screen` panel or `/screen edit`.
 - `Config.Screens.Collision`: whether frames, billboards, easels and the like are solid.
 - `Config.Colours`: the colours offered in the editor.
-- `Config.Fonts`: the letterings offered in the editor (only Poster has been checked in game; remove any that show no words). Each has a name, the game's number for it, and how many of its letters cross a screen at normal size (raise that if long lines run off the edge in that lettering).
+- `Config.Fonts`: the letterings offered in the editor (only Poster has been checked in game; remove any that show no words). Each has a name, the game's number for it, and `wide`, the room it takes: 0 uses the width Poggy Screens has measured (lower it if long lines run off the edge in that lettering, raise it if they stop well short; Poster is 40). `/screen letters` shows every lettering to compare.
 
 Words players read are in `translations.lua`.
 
