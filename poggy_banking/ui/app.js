@@ -32,6 +32,7 @@
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   }
   const days = (n) => `${n} day${n === 1 ? "" : "s"}`;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
   function hours(h) {
     h = Number(h) || 0;
     if (h === 0) return "no time at all";
@@ -71,7 +72,13 @@
     loan_repaid: "Loan repaid",
     fine: "Fine",
     collateral: "Collateral kept",
-    expense: "Paid out"
+    expense: "Paid out",
+    shop_sale: "Shop sold to the bank",
+    shop_bought: "Shop bought back",
+    treasury_in: "From the treasury",
+    treasury_out: "To the treasury",
+    job_funding: "Paid to a job account",
+    job_return: "Returned by a job account"
   };
   const kindLabel = (k) => KIND[k] || String(k || "").replace(/_/g, " ");
   const STATEMENT_KINDS = [
@@ -152,7 +159,7 @@
   }
   function moneyMoved(fresh) {
     const d = S.data || {};
-    const now = [d.cash].concat((d.accounts || []).map((a) => a.balance)).map((v) => Math.round((Number(v) || 0) * 100)).join("|");
+    const now = [d.cash].concat((d.accounts || []).map((a) => a.balance), (d.jobAccounts || []).map((a) => a.balance)).map((v) => Math.round((Number(v) || 0) * 100)).join("|");
     if (!fresh && moneyWas !== null && now !== moneyWas) sndCoin();
     moneyWas = now;
   }
@@ -231,16 +238,16 @@
     n.start(t);
   }
   const APPLY_NOTE = "Put up something you own, or cash, and borrow against it on the spot.";
-  const _hoisted_1$f = ["data-lien"];
-  const _hoisted_2$f = { class: "pg-num" };
-  const _hoisted_3$f = { key: 0 };
-  const _hoisted_4$f = { class: "pg-num" };
-  const _hoisted_5$f = { key: 1 };
-  const _hoisted_6$e = { class: "pg-num" };
-  const _hoisted_7$e = { key: 2 };
-  const _hoisted_8$d = { class: "pg-num" };
-  const _hoisted_9$c = { class: "pg-num" };
-  const _sfc_main$g = {
+  const _hoisted_1$h = ["data-lien"];
+  const _hoisted_2$h = { class: "pg-num" };
+  const _hoisted_3$h = { key: 0 };
+  const _hoisted_4$h = { class: "pg-num" };
+  const _hoisted_5$h = { key: 1 };
+  const _hoisted_6$g = { class: "pg-num" };
+  const _hoisted_7$g = { key: 2 };
+  const _hoisted_8$f = { class: "pg-num" };
+  const _hoisted_9$e = { class: "pg-num" };
+  const _sfc_main$i = {
     __name: "Warnings",
     setup(__props) {
       const list = vue.computed(() => (S.data && S.data.loans || []).map((l) => {
@@ -315,7 +322,7 @@
                       _cache[0] || (_cache[0] = vue.createTextVNode("Pay ")),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_2$f,
+                        _hoisted_2$h,
                         vue.toDisplayString(vue.unref(money)(n.amount)),
                         1
                         /* TEXT */
@@ -325,7 +332,7 @@
                     _: 2
                     /* DYNAMIC */
                   }, 1032, ["onClick"])) : vue.createCommentVNode("v-if", true)
-                ], 8, _hoisted_1$f);
+                ], 8, _hoisted_1$h);
               }),
               128
               /* KEYED_FRAGMENT */
@@ -338,7 +345,7 @@
                   key: w.l.id,
                   class: "bk-warn"
                 }, [
-                  w.kind === "called" ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_3$f, [
+                  w.kind === "called" ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_3$h, [
                     vue.createElementVNode(
                       "b",
                       null,
@@ -365,7 +372,7 @@
                     _cache[4] || (_cache[4] = vue.createTextVNode(" to pay ")),
                     vue.createElementVNode(
                       "span",
-                      _hoisted_4$f,
+                      _hoisted_4$h,
                       vue.toDisplayString(vue.unref(money)(w.l.payoff)),
                       1
                       /* TEXT */
@@ -380,7 +387,7 @@
                       64
                       /* STABLE_FRAGMENT */
                     )) : vue.createCommentVNode("v-if", true)
-                  ])) : w.kind === "missed" ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_5$f, [
+                  ])) : w.kind === "missed" ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_5$h, [
                     vue.createElementVNode(
                       "b",
                       null,
@@ -391,7 +398,7 @@
                     _cache[7] || (_cache[7] = vue.createTextVNode()),
                     vue.createElementVNode(
                       "span",
-                      _hoisted_6$e,
+                      _hoisted_6$g,
                       vue.toDisplayString(vue.unref(money)(w.l.due_now)),
                       1
                       /* TEXT */
@@ -430,7 +437,7 @@
                       /* STABLE_FRAGMENT */
                     )),
                     _cache[10] || (_cache[10] = vue.createTextVNode(". "))
-                  ])) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_7$e, [
+                  ])) : (vue.openBlock(), vue.createElementBlock("span", _hoisted_7$g, [
                     vue.createElementVNode(
                       "b",
                       null,
@@ -460,7 +467,7 @@
                       [
                         vue.createElementVNode(
                           "span",
-                          _hoisted_8$d,
+                          _hoisted_8$f,
                           vue.toDisplayString(vue.unref(money)(w.l.remaining)),
                           1
                           /* TEXT */
@@ -493,7 +500,7 @@
                       _cache[16] || (_cache[16] = vue.createTextVNode("Pay ")),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_9$c,
+                        _hoisted_9$e,
                         vue.toDisplayString(vue.unref(money)(w.l.due_now)),
                         1
                         /* TEXT */
@@ -515,25 +522,25 @@
       };
     }
   };
-  const _hoisted_1$e = { class: "bk-page" };
-  const _hoisted_2$e = { class: "bk-cols" };
-  const _hoisted_3$e = { class: "bk-col" };
-  const _hoisted_4$e = { class: "pg-list" };
-  const _hoisted_5$e = { class: "pg-row-title" };
-  const _hoisted_6$d = { class: "pg-row-sub" };
-  const _hoisted_7$d = { class: "bk-held" };
-  const _hoisted_8$c = { class: "pg-price bk-big" };
-  const _hoisted_9$b = {
+  const _hoisted_1$g = { class: "bk-page" };
+  const _hoisted_2$g = { class: "bk-cols" };
+  const _hoisted_3$g = { class: "bk-col" };
+  const _hoisted_4$g = { class: "pg-list" };
+  const _hoisted_5$g = { class: "pg-row-title" };
+  const _hoisted_6$f = { class: "pg-row-sub" };
+  const _hoisted_7$f = { class: "bk-held" };
+  const _hoisted_8$e = { class: "pg-price bk-big" };
+  const _hoisted_9$d = {
     key: 0,
     class: "pg-text"
   };
-  const _hoisted_10$a = { class: "bk-col" };
-  const _hoisted_11$9 = { class: "bk-quick" };
-  const _hoisted_12$8 = { class: "pg-num" };
-  const _hoisted_13$7 = { class: "pg-line" };
-  const _hoisted_14$6 = { class: "pg-line" };
-  const _hoisted_15$6 = { class: "pg-text" };
-  const _sfc_main$f = {
+  const _hoisted_10$c = { class: "bk-col" };
+  const _hoisted_11$b = { class: "bk-quick" };
+  const _hoisted_12$b = { class: "pg-num" };
+  const _hoisted_13$a = { class: "pg-line" };
+  const _hoisted_14$9 = { class: "pg-line" };
+  const _hoisted_15$9 = { class: "pg-text" };
+  const _sfc_main$h = {
     __name: "Counter",
     setup(__props) {
       const amount = vue.ref("");
@@ -557,10 +564,10 @@
         const _component_PgRow = vue.resolveComponent("PgRow");
         const _component_PgInput = vue.resolveComponent("PgInput");
         const _component_PgButton = vue.resolveComponent("PgButton");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$e, [
-          vue.createVNode(_sfc_main$g),
-          vue.createElementVNode("div", _hoisted_2$e, [
-            vue.createElementVNode("div", _hoisted_3$e, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$g, [
+          vue.createVNode(_sfc_main$i),
+          vue.createElementVNode("div", _hoisted_2$g, [
+            vue.createElementVNode("div", _hoisted_3$g, [
               _cache[7] || (_cache[7] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -568,7 +575,7 @@
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("div", _hoisted_4$e, [
+              vue.createElementVNode("div", _hoisted_4$g, [
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -582,7 +589,7 @@
                       actions: vue.withCtx(() => [
                         vue.createElementVNode(
                           "b",
-                          _hoisted_8$c,
+                          _hoisted_8$e,
                           vue.toDisplayString(a.open ? vue.unref(money)(a.balance) : "—"),
                           1
                           /* TEXT */
@@ -591,12 +598,12 @@
                       default: vue.withCtx(() => [
                         vue.createElementVNode(
                           "div",
-                          _hoisted_5$e,
+                          _hoisted_5$g,
                           vue.toDisplayString(a.label),
                           1
                           /* TEXT */
                         ),
-                        vue.createElementVNode("div", _hoisted_6$d, [
+                        vue.createElementVNode("div", _hoisted_6$f, [
                           vue.createTextVNode(
                             vue.toDisplayString(a.branch === vue.unref(S).branch ? "This counter" : a.open ? "Account open" : "No account"),
                             1
@@ -609,7 +616,7 @@
                               _cache[6] || (_cache[6] = vue.createTextVNode(" · ")),
                               vue.createElementVNode(
                                 "b",
-                                _hoisted_7$d,
+                                _hoisted_7$f,
                                 vue.toDisplayString(vue.unref(money)(held(a))) + " held by the bank against a loan",
                                 1
                                 /* TEXT */
@@ -630,13 +637,13 @@
               ]),
               rates.value.withdrawalLevy > 0 ? (vue.openBlock(), vue.createElementBlock(
                 "p",
-                _hoisted_9$b,
+                _hoisted_9$d,
                 "Withdrawal levy " + vue.toDisplayString(rates.value.withdrawalLevy) + "%.",
                 1
                 /* TEXT */
               )) : vue.createCommentVNode("v-if", true)
             ]),
-            vue.createElementVNode("div", _hoisted_10$a, [
+            vue.createElementVNode("div", _hoisted_10$c, [
               _cache[12] || (_cache[12] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -653,7 +660,7 @@
                 placeholder: "0.00",
                 "data-field": "counter-amount"
               }, null, 8, ["modelValue"]),
-              vue.createElementVNode("div", _hoisted_11$9, [
+              vue.createElementVNode("div", _hoisted_11$b, [
                 (vue.openBlock(), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -666,7 +673,7 @@
                       default: vue.withCtx(() => [
                         vue.createElementVNode(
                           "span",
-                          _hoisted_12$8,
+                          _hoisted_12$b,
                           vue.toDisplayString(vue.unref(S).currency) + vue.toDisplayString(q),
                           1
                           /* TEXT */
@@ -690,7 +697,7 @@
                   /* STABLE */
                 })
               ]),
-              vue.createElementVNode("div", _hoisted_13$7, [
+              vue.createElementVNode("div", _hoisted_13$a, [
                 vue.createVNode(_component_PgButton, {
                   variant: "primary",
                   "data-act": "deposit",
@@ -739,7 +746,7 @@
                 placeholder: "0.00",
                 "data-field": "transfer-amount"
               }, null, 8, ["modelValue"]),
-              vue.createElementVNode("div", _hoisted_14$6, [
+              vue.createElementVNode("div", _hoisted_14$9, [
                 vue.createVNode(_component_PgButton, {
                   "data-act": "transfer",
                   onClick: transfer
@@ -752,7 +759,7 @@
                 }),
                 vue.createElementVNode(
                   "span",
-                  _hoisted_15$6,
+                  _hoisted_15$9,
                   "Fee " + vue.toDisplayString(rates.value.transferFeePct || 0) + "% (at least " + vue.toDisplayString(vue.unref(money)(rates.value.transferFeeMin || 0)) + ")",
                   1
                   /* TEXT */
@@ -764,19 +771,19 @@
       };
     }
   };
-  const _hoisted_1$d = { class: "bk-page" };
-  const _hoisted_2$d = { class: "bk-cols" };
-  const _hoisted_3$d = { class: "bk-col" };
-  const _hoisted_4$d = { class: "pg-text" };
-  const _hoisted_5$d = { class: "pg-field" };
-  const _hoisted_6$c = { class: "pg-field" };
-  const _hoisted_7$c = { class: "pg-line" };
-  const _hoisted_8$b = { class: "pg-text" };
-  const _hoisted_9$a = { class: "bk-col" };
-  const _hoisted_10$9 = { class: "pg-list" };
-  const _hoisted_11$8 = { class: "pg-row-title bk-plain-title" };
-  const _hoisted_12$7 = { class: "pg-row-sub" };
-  const _sfc_main$e = {
+  const _hoisted_1$f = { class: "bk-page" };
+  const _hoisted_2$f = { class: "bk-cols" };
+  const _hoisted_3$f = { class: "bk-col" };
+  const _hoisted_4$f = { class: "pg-text" };
+  const _hoisted_5$f = { class: "pg-field" };
+  const _hoisted_6$e = { class: "pg-field" };
+  const _hoisted_7$e = { class: "pg-line" };
+  const _hoisted_8$d = { class: "pg-text" };
+  const _hoisted_9$c = { class: "bk-col" };
+  const _hoisted_10$b = { class: "pg-list" };
+  const _hoisted_11$a = { class: "pg-row-title bk-plain-title" };
+  const _hoisted_12$a = { class: "pg-row-sub" };
+  const _sfc_main$g = {
     __name: "Wires",
     setup(__props) {
       const rates = vue.computed(() => S.data.rates || {});
@@ -803,9 +810,9 @@
         const _component_PgButton = vue.resolveComponent("PgButton");
         const _component_PgRow = vue.resolveComponent("PgRow");
         const _component_PgEmpty = vue.resolveComponent("PgEmpty");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$d, [
-          vue.createElementVNode("div", _hoisted_2$d, [
-            vue.createElementVNode("div", _hoisted_3$d, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$f, [
+          vue.createElementVNode("div", _hoisted_2$f, [
+            vue.createElementVNode("div", _hoisted_3$f, [
               _cache[6] || (_cache[6] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -815,12 +822,12 @@
               )),
               vue.createElementVNode(
                 "p",
-                _hoisted_4$d,
+                _hoisted_4$f,
                 "A wire leaves at once and arrives after about " + vue.toDisplayString(vue.unref(hours)(rates.value.wireHours)) + ". Fee " + vue.toDisplayString(rates.value.wireFeePct || 0) + "%, at least " + vue.toDisplayString(vue.unref(money)(rates.value.wireFeeMin || 0)) + ".",
                 1
                 /* TEXT */
               ),
-              vue.createElementVNode("label", _hoisted_5$d, [
+              vue.createElementVNode("label", _hoisted_5$f, [
                 _cache[3] || (_cache[3] = vue.createElementVNode(
                   "span",
                   { class: "pg-label" },
@@ -835,7 +842,7 @@
                   "data-field": "wire-to"
                 }, null, 8, ["modelValue", "options"])
               ]),
-              vue.createElementVNode("label", _hoisted_6$c, [
+              vue.createElementVNode("label", _hoisted_6$e, [
                 _cache[4] || (_cache[4] = vue.createElementVNode(
                   "span",
                   { class: "pg-label" },
@@ -871,7 +878,7 @@
                 placeholder: "0.00",
                 "data-field": "wire-amount"
               }, null, 8, ["modelValue"]),
-              vue.createElementVNode("div", _hoisted_7$c, [
+              vue.createElementVNode("div", _hoisted_7$e, [
                 vue.createVNode(_component_PgButton, {
                   variant: "primary",
                   "data-act": "wire",
@@ -885,14 +892,14 @@
                 }),
                 vue.createElementVNode(
                   "span",
-                  _hoisted_8$b,
+                  _hoisted_8$d,
                   vue.toDisplayString(fee.value),
                   1
                   /* TEXT */
                 )
               ])
             ]),
-            vue.createElementVNode("div", _hoisted_9$a, [
+            vue.createElementVNode("div", _hoisted_9$c, [
               _cache[8] || (_cache[8] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -900,7 +907,7 @@
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("div", _hoisted_10$9, [
+              vue.createElementVNode("div", _hoisted_10$b, [
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -923,14 +930,14 @@
                         default: vue.withCtx(() => [
                           vue.createElementVNode(
                             "div",
-                            _hoisted_11$8,
+                            _hoisted_11$a,
                             vue.toDisplayString(route(w)),
                             1
                             /* TEXT */
                           ),
                           vue.createElementVNode(
                             "div",
-                            _hoisted_12$7,
+                            _hoisted_12$a,
                             "Arrives in " + vue.toDisplayString(w.arrivesIn),
                             1
                             /* TEXT */
@@ -960,15 +967,15 @@
       };
     }
   };
-  const _hoisted_1$c = { class: "bk-page" };
-  const _hoisted_2$c = { class: "pg-line bk-toolbar" };
-  const _hoisted_3$c = { class: "pg-muted pg-num" };
-  const _hoisted_4$c = { class: "pg-table-wrap pg-grow" };
-  const _hoisted_5$c = { class: "pg-table bk-table" };
-  const _hoisted_6$b = { class: "pg-num" };
-  const _hoisted_7$b = { class: "bk-r pg-num" };
-  const _hoisted_8$a = { key: 0 };
-  const _sfc_main$d = {
+  const _hoisted_1$e = { class: "bk-page" };
+  const _hoisted_2$e = { class: "pg-line bk-toolbar" };
+  const _hoisted_3$e = { class: "pg-muted pg-num" };
+  const _hoisted_4$e = { class: "pg-table-wrap pg-grow" };
+  const _hoisted_5$e = { class: "pg-table bk-table" };
+  const _hoisted_6$d = { class: "pg-num" };
+  const _hoisted_7$d = { class: "bk-r pg-num" };
+  const _hoisted_8$c = { key: 0 };
+  const _sfc_main$f = {
     __name: "Statement",
     setup(__props) {
       const branch = vue.ref("all");
@@ -992,8 +999,8 @@
       return (_ctx, _cache) => {
         const _component_PgSwitcher = vue.resolveComponent("PgSwitcher");
         const _component_PgButton = vue.resolveComponent("PgButton");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$c, [
-          vue.createElementVNode("div", _hoisted_2$c, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$e, [
+          vue.createElementVNode("div", _hoisted_2$e, [
             vue.createVNode(_component_PgSwitcher, {
               modelValue: branch.value,
               "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => branch.value = $event),
@@ -1026,7 +1033,7 @@
             }),
             vue.createElementVNode(
               "span",
-              _hoisted_3$c,
+              _hoisted_3$e,
               "Page " + vue.toDisplayString(page.value),
               1
               /* TEXT */
@@ -1043,8 +1050,8 @@
               /* STABLE */
             })
           ]),
-          vue.createElementVNode("div", _hoisted_4$c, [
-            vue.createElementVNode("table", _hoisted_5$c, [
+          vue.createElementVNode("div", _hoisted_4$e, [
+            vue.createElementVNode("table", _hoisted_5$e, [
               _cache[8] || (_cache[8] = vue.createElementVNode(
                 "thead",
                 null,
@@ -1069,7 +1076,7 @@
                     return vue.openBlock(), vue.createElementBlock("tr", { key: i }, [
                       vue.createElementVNode(
                         "td",
-                        _hoisted_6$b,
+                        _hoisted_6$d,
                         vue.toDisplayString(vue.unref(when)(r.at)),
                         1
                         /* TEXT */
@@ -1106,7 +1113,7 @@
                       ),
                       vue.createElementVNode(
                         "td",
-                        _hoisted_7$b,
+                        _hoisted_7$d,
                         vue.toDisplayString(r.balance_after == null ? "" : vue.unref(money)(r.balance_after)),
                         1
                         /* TEXT */
@@ -1116,7 +1123,7 @@
                   128
                   /* KEYED_FRAGMENT */
                 )),
-                !rows.value.length ? (vue.openBlock(), vue.createElementBlock("tr", _hoisted_8$a, _cache[7] || (_cache[7] = [
+                !rows.value.length ? (vue.openBlock(), vue.createElementBlock("tr", _hoisted_8$c, _cache[7] || (_cache[7] = [
                   vue.createElementVNode(
                     "td",
                     {
@@ -1135,19 +1142,19 @@
       };
     }
   };
-  const _hoisted_1$b = { class: "bk-page" };
-  const _hoisted_2$b = { class: "bk-vault" };
-  const _hoisted_3$b = { class: "pg-stack" };
-  const _hoisted_4$b = { class: "pg-text" };
-  const _hoisted_5$b = {
+  const _hoisted_1$d = { class: "bk-page" };
+  const _hoisted_2$d = { class: "bk-vault" };
+  const _hoisted_3$d = { class: "pg-stack" };
+  const _hoisted_4$d = { class: "pg-text" };
+  const _hoisted_5$d = {
     class: "pg-num",
     "data-sb-slots": ""
   };
-  const _hoisted_6$a = { class: "pg-num" };
-  const _hoisted_7$a = { class: "pg-line" };
-  const _hoisted_8$9 = { class: "pg-line" };
-  const _hoisted_9$9 = { class: "pg-text bk-under" };
-  const _sfc_main$c = {
+  const _hoisted_6$c = { class: "pg-num" };
+  const _hoisted_7$c = { class: "pg-line" };
+  const _hoisted_8$b = { class: "pg-line" };
+  const _hoisted_9$b = { class: "pg-text bk-under" };
+  const _sfc_main$e = {
     __name: "SafeBox",
     setup(__props) {
       const sb = vue.computed(() => S.data.safebox || {});
@@ -1156,8 +1163,8 @@
       return (_ctx, _cache) => {
         const _component_PgButton = vue.resolveComponent("PgButton");
         const _component_PgInput = vue.resolveComponent("PgInput");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$b, [
-          vue.createElementVNode("div", _hoisted_2$b, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$d, [
+          vue.createElementVNode("div", _hoisted_2$d, [
             _cache[10] || (_cache[10] = vue.createElementVNode(
               "div",
               {
@@ -1170,7 +1177,7 @@
               -1
               /* HOISTED */
             )),
-            vue.createElementVNode("div", _hoisted_3$b, [
+            vue.createElementVNode("div", _hoisted_3$d, [
               _cache[8] || (_cache[8] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -1178,11 +1185,11 @@
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("p", _hoisted_4$b, [
+              vue.createElementVNode("p", _hoisted_4$d, [
                 _cache[3] || (_cache[3] = vue.createTextVNode("Your box at this branch holds ")),
                 vue.createElementVNode(
                   "b",
-                  _hoisted_5$b,
+                  _hoisted_5$d,
                   vue.toDisplayString(sb.value.slots || 0),
                   1
                   /* TEXT */
@@ -1190,14 +1197,14 @@
                 _cache[4] || (_cache[4] = vue.createTextVNode(" items (")),
                 vue.createElementVNode(
                   "span",
-                  _hoisted_6$a,
+                  _hoisted_6$c,
                   vue.toDisplayString(sb.value.maxSlots || 0),
                   1
                   /* TEXT */
                 ),
                 _cache[5] || (_cache[5] = vue.createTextVNode(" at most)."))
               ]),
-              vue.createElementVNode("div", _hoisted_7$a, [
+              vue.createElementVNode("div", _hoisted_7$c, [
                 vue.createVNode(_component_PgButton, {
                   variant: "primary",
                   "data-act": "safebox-open",
@@ -1217,7 +1224,7 @@
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("div", _hoisted_8$9, [
+              vue.createElementVNode("div", _hoisted_8$b, [
                 vue.createVNode(_component_PgInput, {
                   modelValue: count.value,
                   "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => count.value = $event),
@@ -1240,7 +1247,7 @@
                 }),
                 vue.createElementVNode(
                   "span",
-                  _hoisted_9$9,
+                  _hoisted_9$b,
                   vue.toDisplayString(vue.unref(money)(n.value * (sb.value.slotPrice || 0))) + " for " + vue.toDisplayString(n.value) + " slot" + vue.toDisplayString(n.value > 1 ? "s" : ""),
                   1
                   /* TEXT */
@@ -1252,7 +1259,7 @@
       };
     }
   };
-  const _sfc_main$b = {
+  const _sfc_main$d = {
     __name: "ConfirmButton",
     props: { variant: { type: String, default: "danger" } },
     emits: ["confirm"],
@@ -1297,38 +1304,38 @@
       };
     }
   };
-  const _hoisted_1$a = ["data-loan"];
-  const _hoisted_2$a = { class: "bk-note-head" };
-  const _hoisted_3$a = { class: "pg-num" };
-  const _hoisted_4$a = { class: "pg-num" };
-  const _hoisted_5$a = { class: "bk-line" };
-  const _hoisted_6$9 = { class: "pg-num" };
-  const _hoisted_7$9 = { class: "bk-line" };
-  const _hoisted_8$8 = { class: "pg-num" };
-  const _hoisted_9$8 = {
+  const _hoisted_1$c = ["data-loan"];
+  const _hoisted_2$c = { class: "bk-note-head" };
+  const _hoisted_3$c = { class: "pg-num" };
+  const _hoisted_4$c = { class: "pg-num" };
+  const _hoisted_5$c = { class: "bk-line" };
+  const _hoisted_6$b = { class: "pg-num" };
+  const _hoisted_7$b = { class: "bk-line" };
+  const _hoisted_8$a = { class: "pg-num" };
+  const _hoisted_9$a = {
     key: 0,
     class: "bk-line"
   };
-  const _hoisted_10$8 = {
+  const _hoisted_10$a = {
     key: 1,
     class: "bk-line bk-late"
   };
-  const _hoisted_11$7 = { class: "pg-num" };
-  const _hoisted_12$6 = {
+  const _hoisted_11$9 = { class: "pg-num" };
+  const _hoisted_12$9 = {
     key: 2,
     class: "bk-line bk-late"
   };
-  const _hoisted_13$6 = {
+  const _hoisted_13$9 = {
     key: 3,
     class: "bk-note-actions"
   };
-  const _hoisted_14$5 = ["placeholder"];
-  const _hoisted_15$5 = { class: "pg-num" };
-  const _hoisted_16$5 = {
+  const _hoisted_14$8 = ["placeholder"];
+  const _hoisted_15$8 = { class: "pg-num" };
+  const _hoisted_16$8 = {
     key: 4,
     class: "bk-note-actions"
   };
-  const _sfc_main$a = {
+  const _sfc_main$c = {
     __name: "LoanNote",
     props: {
       loan: { type: Object, required: true },
@@ -1355,11 +1362,11 @@
           class: "bk-note pg-box",
           "data-loan": l.value.id
         }, [
-          vue.createElementVNode("div", _hoisted_2$a, [
+          vue.createElementVNode("div", _hoisted_2$c, [
             vue.createElementVNode("b", null, [
               vue.createElementVNode(
                 "span",
-                _hoisted_3$a,
+                _hoisted_3$c,
                 vue.toDisplayString(vue.unref(money)(l.value.amount)),
                 1
                 /* TEXT */
@@ -1367,7 +1374,7 @@
               _cache[5] || (_cache[5] = vue.createTextVNode(" at ")),
               vue.createElementVNode(
                 "span",
-                _hoisted_4$a,
+                _hoisted_4$c,
                 vue.toDisplayString(l.value.rate_pct) + "%",
                 1
                 /* TEXT */
@@ -1390,7 +1397,7 @@
               /* STABLE */
             }, 8, ["variant"])
           ]),
-          vue.createElementVNode("div", _hoisted_5$a, [
+          vue.createElementVNode("div", _hoisted_5$c, [
             vue.createTextVNode(
               vue.toDisplayString(l.value.branchLabel) + " · ",
               1
@@ -1407,7 +1414,7 @@
                 ),
                 vue.createElementVNode(
                   "b",
-                  _hoisted_6$9,
+                  _hoisted_6$b,
                   vue.toDisplayString(vue.unref(money)(l.value.due_now)),
                   1
                   /* TEXT */
@@ -1442,11 +1449,11 @@
               /* STABLE_FRAGMENT */
             ))
           ]),
-          vue.createElementVNode("div", _hoisted_7$9, [
+          vue.createElementVNode("div", _hoisted_7$b, [
             _cache[6] || (_cache[6] = vue.createTextVNode("Still owed: ")),
             vue.createElementVNode(
               "b",
-              _hoisted_8$8,
+              _hoisted_8$a,
               vue.toDisplayString(vue.unref(money)(l.value.remaining)),
               1
               /* TEXT */
@@ -1493,12 +1500,12 @@
           ]),
           put.value ? (vue.openBlock(), vue.createElementBlock(
             "div",
-            _hoisted_9$8,
+            _hoisted_9$a,
             "Put up: " + vue.toDisplayString(put.value),
             1
             /* TEXT */
           )) : vue.createCommentVNode("v-if", true),
-          st.value === "active" && l.value.called ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_10$8, [
+          st.value === "active" && l.value.called ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_10$a, [
             vue.createTextVNode(
               "Called in · " + vue.toDisplayString(vue.unref(days)(l.value.called_days)) + " to pay ",
               1
@@ -1506,7 +1513,7 @@
             ),
             vue.createElementVNode(
               "span",
-              _hoisted_11$7,
+              _hoisted_11$9,
               vue.toDisplayString(vue.unref(money)(l.value.payoff)),
               1
               /* TEXT */
@@ -1514,12 +1521,12 @@
             _cache[7] || (_cache[7] = vue.createTextVNode(" or get it back"))
           ])) : !__props.mine && st.value === "active" && l.value.grace_days !== void 0 ? (vue.openBlock(), vue.createElementBlock(
             "div",
-            _hoisted_12$6,
+            _hoisted_12$9,
             "Payment missed · " + vue.toDisplayString(vue.unref(days)(l.value.grace_days)) + " of grace left",
             1
             /* TEXT */
           )) : vue.createCommentVNode("v-if", true),
-          __props.mine && open.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_13$6, [
+          __props.mine && open.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_13$9, [
             vue.withDirectives(vue.createElementVNode("input", {
               "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => amount.value = $event),
               class: "pg-input bk-repay",
@@ -1527,7 +1534,7 @@
               min: "0",
               step: "0.01",
               placeholder: vue.unref(money)(l.value.remaining)
-            }, null, 8, _hoisted_14$5), [
+            }, null, 8, _hoisted_14$8), [
               [vue.vModelText, amount.value]
             ]),
             vue.createVNode(_component_PgButton, {
@@ -1550,7 +1557,7 @@
                 _cache[9] || (_cache[9] = vue.createTextVNode("Pay ")),
                 vue.createElementVNode(
                   "span",
-                  _hoisted_15$5,
+                  _hoisted_15$8,
                   vue.toDisplayString(vue.unref(money)(l.value.due_now)),
                   1
                   /* TEXT */
@@ -1560,8 +1567,8 @@
               _: 1
               /* STABLE */
             })
-          ])) : !__props.mine ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_16$5, [
-            st.value === "active" && l.value.payments_remaining === l.value.payments_total ? (vue.openBlock(), vue.createBlock(_sfc_main$b, {
+          ])) : !__props.mine ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_16$8, [
+            st.value === "active" && l.value.payments_remaining === l.value.payments_total ? (vue.openBlock(), vue.createBlock(_sfc_main$d, {
               key: 0,
               "data-act": "desk-cancel",
               onConfirm: _cache[2] || (_cache[2] = ($event) => vue.unref(post)("deskCancel", { loanId: l.value.id }))
@@ -1572,7 +1579,7 @@
               _: 1
               /* STABLE */
             })) : vue.createCommentVNode("v-if", true),
-            st.value === "defaulted" && put.value && vue.unref(S).canSeize ? (vue.openBlock(), vue.createBlock(_sfc_main$b, {
+            st.value === "defaulted" && put.value && vue.unref(S).canSeize ? (vue.openBlock(), vue.createBlock(_sfc_main$d, {
               key: 1,
               "data-act": "desk-seize",
               onConfirm: _cache[3] || (_cache[3] = ($event) => vue.unref(post)("deskSeize", { loanId: l.value.id }))
@@ -1583,7 +1590,7 @@
               _: 1
               /* STABLE */
             })) : vue.createCommentVNode("v-if", true),
-            open.value && vue.unref(S).canSeize ? (vue.openBlock(), vue.createBlock(_sfc_main$b, {
+            open.value && vue.unref(S).canSeize ? (vue.openBlock(), vue.createBlock(_sfc_main$d, {
               key: 2,
               "data-act": "desk-writeoff",
               onConfirm: _cache[4] || (_cache[4] = ($event) => vue.unref(post)("deskWriteOff", { loanId: l.value.id }))
@@ -1595,33 +1602,33 @@
               /* STABLE */
             })) : vue.createCommentVNode("v-if", true)
           ])) : vue.createCommentVNode("v-if", true)
-        ], 8, _hoisted_1$a);
+        ], 8, _hoisted_1$c);
       };
     }
   };
-  const _hoisted_1$9 = {
+  const _hoisted_1$b = {
     key: 0,
     class: "bk-credit pg-box"
   };
-  const _hoisted_2$9 = {
+  const _hoisted_2$b = {
     viewBox: "0 0 200 112",
     "aria-hidden": "true"
   };
-  const _hoisted_3$9 = ["stroke-dasharray"];
-  const _hoisted_4$9 = { class: "bk-dial-score" };
-  const _hoisted_5$9 = { class: "pg-num" };
-  const _hoisted_6$8 = { class: "pg-label" };
-  const _hoisted_7$8 = { class: "bk-dial-ends pg-num" };
-  const _hoisted_8$7 = { class: "bk-credit-facts" };
-  const _hoisted_9$7 = { class: "pg-num" };
-  const _hoisted_10$7 = { class: "pg-muted" };
-  const _hoisted_11$6 = { class: "bk-small pg-muted" };
-  const _hoisted_12$5 = { class: "bk-small pg-muted" };
-  const _hoisted_13$5 = {
+  const _hoisted_3$b = ["stroke-dasharray"];
+  const _hoisted_4$b = { class: "bk-dial-score" };
+  const _hoisted_5$b = { class: "pg-num" };
+  const _hoisted_6$a = { class: "pg-label" };
+  const _hoisted_7$a = { class: "bk-dial-ends pg-num" };
+  const _hoisted_8$9 = { class: "bk-credit-facts" };
+  const _hoisted_9$9 = { class: "pg-num" };
+  const _hoisted_10$9 = { class: "pg-muted" };
+  const _hoisted_11$8 = { class: "bk-small pg-muted" };
+  const _hoisted_12$8 = { class: "bk-small pg-muted" };
+  const _hoisted_13$8 = {
     key: 1,
     class: "pg-text"
   };
-  const _sfc_main$9 = {
+  const _sfc_main$b = {
     __name: "CreditDial",
     props: {
       credit: { type: Object, default: null },
@@ -1648,14 +1655,14 @@
         ].filter(Boolean).join(" · ");
       });
       return (_ctx, _cache) => {
-        return __props.credit && __props.credit.enabled ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_1$9, [
+        return __props.credit && __props.credit.enabled ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_1$b, [
           vue.createElementVNode(
             "div",
             {
               class: vue.normalizeClass(["bk-dial", "is-" + c.value.band])
             },
             [
-              (vue.openBlock(), vue.createElementBlock("svg", _hoisted_2$9, [
+              (vue.openBlock(), vue.createElementBlock("svg", _hoisted_2$b, [
                 _cache[0] || (_cache[0] = vue.createElementVNode(
                   "path",
                   {
@@ -1670,25 +1677,25 @@
                   class: "bk-dial-fill",
                   d: "M20 100 A80 80 0 0 1 180 100",
                   "stroke-dasharray": dash.value
-                }, null, 8, _hoisted_3$9)
+                }, null, 8, _hoisted_3$b)
               ])),
-              vue.createElementVNode("div", _hoisted_4$9, [
+              vue.createElementVNode("div", _hoisted_4$b, [
                 vue.createElementVNode(
                   "b",
-                  _hoisted_5$9,
+                  _hoisted_5$b,
                   vue.toDisplayString(c.value.score),
                   1
                   /* TEXT */
                 ),
                 vue.createElementVNode(
                   "span",
-                  _hoisted_6$8,
+                  _hoisted_6$a,
                   vue.toDisplayString(BAND[c.value.band] || c.value.band),
                   1
                   /* TEXT */
                 )
               ]),
-              vue.createElementVNode("div", _hoisted_7$8, [
+              vue.createElementVNode("div", _hoisted_7$a, [
                 vue.createElementVNode(
                   "span",
                   null,
@@ -1708,7 +1715,7 @@
             2
             /* CLASS */
           ),
-          vue.createElementVNode("div", _hoisted_8$7, [
+          vue.createElementVNode("div", _hoisted_8$9, [
             vue.createElementVNode("div", null, [
               vue.createTextVNode(
                 vue.toDisplayString(__props.other ? "Their rate" : "Your rate") + ": ",
@@ -1717,7 +1724,7 @@
               ),
               vue.createElementVNode(
                 "b",
-                _hoisted_9$7,
+                _hoisted_9$9,
                 vue.toDisplayString(c.value.ratePct) + "%",
                 1
                 /* TEXT */
@@ -1725,7 +1732,7 @@
               _cache[1] || (_cache[1] = vue.createTextVNode()),
               vue.createElementVNode(
                 "span",
-                _hoisted_10$7,
+                _hoisted_10$9,
                 vue.toDisplayString(rate.value),
                 1
                 /* TEXT */
@@ -1737,14 +1744,14 @@
               [
                 vue.createElementVNode(
                   "div",
-                  _hoisted_11$6,
+                  _hoisted_11$8,
                   vue.toDisplayString(history.value || "No history with the bank yet. It rises with each payment taken on its day, and when a loan that has run a while is paid off."),
                   1
                   /* TEXT */
                 ),
                 vue.createElementVNode(
                   "div",
-                  _hoisted_12$5,
+                  _hoisted_12$8,
                   "A better standing lowers your rate (down to " + vue.toDisplayString(c.value.bestRatePct) + "%) and raises what the bank lends against your property.",
                   1
                   /* TEXT */
@@ -1754,30 +1761,30 @@
               /* STABLE_FRAGMENT */
             )) : vue.createCommentVNode("v-if", true)
           ])
-        ])) : !__props.compact ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_13$5, "The bank keeps no score here.")) : vue.createCommentVNode("v-if", true);
+        ])) : !__props.compact ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_13$8, "The bank keeps no score here.")) : vue.createCommentVNode("v-if", true);
       };
     }
   };
-  const _hoisted_1$8 = { class: "bk-page" };
-  const _hoisted_2$8 = { class: "bk-cols" };
-  const _hoisted_3$8 = { class: "bk-col" };
-  const _hoisted_4$8 = {
+  const _hoisted_1$a = { class: "bk-page" };
+  const _hoisted_2$a = { class: "bk-cols" };
+  const _hoisted_3$a = { class: "bk-col" };
+  const _hoisted_4$a = {
     key: 0,
     class: "bk-chips"
   };
-  const _hoisted_5$8 = { class: "pg-num" };
-  const _hoisted_6$7 = { class: "pg-num" };
-  const _hoisted_7$7 = { class: "pg-stack" };
-  const _hoisted_8$6 = {
+  const _hoisted_5$a = { class: "pg-num" };
+  const _hoisted_6$9 = { class: "pg-num" };
+  const _hoisted_7$9 = { class: "pg-stack" };
+  const _hoisted_8$8 = {
     key: 0,
     class: "bk-col"
   };
-  const _hoisted_9$6 = {
+  const _hoisted_9$8 = {
     class: "pg-text",
     "data-apply-note": ""
   };
-  const _hoisted_10$6 = { class: "pg-line" };
-  const _sfc_main$8 = {
+  const _hoisted_10$8 = { class: "pg-line" };
+  const _sfc_main$a = {
     __name: "Loans",
     setup(__props) {
       const view = vue.ref("open");
@@ -1789,10 +1796,10 @@
       return (_ctx, _cache) => {
         const _component_PgEmpty = vue.resolveComponent("PgEmpty");
         const _component_PgButton = vue.resolveComponent("PgButton");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$8, [
-          vue.createVNode(_sfc_main$g),
-          vue.createElementVNode("div", _hoisted_2$8, [
-            vue.createElementVNode("div", _hoisted_3$8, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$a, [
+          vue.createVNode(_sfc_main$i),
+          vue.createElementVNode("div", _hoisted_2$a, [
+            vue.createElementVNode("div", _hoisted_3$a, [
               _cache[5] || (_cache[5] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -1800,7 +1807,7 @@
                 -1
                 /* HOISTED */
               )),
-              closed.value.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$8, [
+              closed.value.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$a, [
                 vue.createElementVNode(
                   "button",
                   {
@@ -1813,7 +1820,7 @@
                     _cache[3] || (_cache[3] = vue.createTextVNode("Open ")),
                     vue.createElementVNode(
                       "span",
-                      _hoisted_5$8,
+                      _hoisted_5$a,
                       vue.toDisplayString(open.value.length),
                       1
                       /* TEXT */
@@ -1834,7 +1841,7 @@
                     _cache[4] || (_cache[4] = vue.createTextVNode("Closed ")),
                     vue.createElementVNode(
                       "span",
-                      _hoisted_6$7,
+                      _hoisted_6$9,
                       vue.toDisplayString(closed.value.length),
                       1
                       /* TEXT */
@@ -1844,12 +1851,12 @@
                   /* CLASS */
                 )
               ])) : vue.createCommentVNode("v-if", true),
-              vue.createElementVNode("div", _hoisted_7$7, [
+              vue.createElementVNode("div", _hoisted_7$9, [
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
                   vue.renderList(shown.value, (l) => {
-                    return vue.openBlock(), vue.createBlock(_sfc_main$a, {
+                    return vue.openBlock(), vue.createBlock(_sfc_main$c, {
                       key: l.id,
                       loan: l,
                       mine: ""
@@ -1871,7 +1878,7 @@
                 })) : vue.createCommentVNode("v-if", true)
               ])
             ]),
-            (vue.unref(S).data.modules || {}).apply ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_8$6, [
+            (vue.unref(S).data.modules || {}).apply ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_8$8, [
               _cache[7] || (_cache[7] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -1879,7 +1886,7 @@
                 -1
                 /* HOISTED */
               )),
-              vue.createVNode(_sfc_main$9, {
+              vue.createVNode(_sfc_main$b, {
                 credit: vue.unref(S).credit
               }, null, 8, ["credit"]),
               _cache[8] || (_cache[8] = vue.createElementVNode(
@@ -1891,12 +1898,12 @@
               )),
               vue.createElementVNode(
                 "p",
-                _hoisted_9$6,
+                _hoisted_9$8,
                 vue.toDisplayString(vue.unref(S).applyNote),
                 1
                 /* TEXT */
               ),
-              vue.createElementVNode("div", _hoisted_10$6, [
+              vue.createElementVNode("div", _hoisted_10$8, [
                 vue.createVNode(_component_PgButton, {
                   variant: "primary",
                   class: "bk-bigbtn",
@@ -1916,94 +1923,94 @@
       };
     }
   };
-  const _hoisted_1$7 = { class: "bk-la" };
-  const _hoisted_2$7 = { class: "pg-panel bk-la-panel" };
-  const _hoisted_3$7 = { class: "bk-la-head" };
-  const _hoisted_4$7 = { class: "pg-title" };
-  const _hoisted_5$7 = { class: "bk-steps" };
-  const _hoisted_6$6 = { class: "pg-num" };
-  const _hoisted_7$6 = { class: "bk-la-body pg-scroll" };
-  const _hoisted_8$5 = { "data-la": "1" };
-  const _hoisted_9$5 = { class: "bk-bubble-head" };
-  const _hoisted_10$5 = {
+  const _hoisted_1$9 = { class: "bk-la" };
+  const _hoisted_2$9 = { class: "pg-panel bk-la-panel" };
+  const _hoisted_3$9 = { class: "bk-la-head" };
+  const _hoisted_4$9 = { class: "pg-title" };
+  const _hoisted_5$9 = { class: "bk-steps" };
+  const _hoisted_6$8 = { class: "pg-num" };
+  const _hoisted_7$8 = { class: "bk-la-body pg-scroll" };
+  const _hoisted_8$7 = { "data-la": "1" };
+  const _hoisted_9$7 = { class: "bk-bubble-head" };
+  const _hoisted_10$7 = {
     class: "bk-ico",
     viewBox: "0 0 32 32",
     "aria-hidden": "true"
   };
-  const _hoisted_11$5 = { class: "pg-muted bk-small" };
-  const _hoisted_12$4 = { class: "pg-num" };
-  const _hoisted_13$4 = { class: "bk-cards" };
-  const _hoisted_14$4 = ["data-card", "onClick"];
-  const _hoisted_15$4 = { class: "bk-card-name" };
-  const _hoisted_16$4 = { class: "bk-card-kind" };
-  const _hoisted_17$4 = { class: "bk-card-worth" };
-  const _hoisted_18$3 = { class: "pg-num" };
-  const _hoisted_19$3 = { class: "bk-card-lend" };
-  const _hoisted_20$3 = { class: "pg-num" };
-  const _hoisted_21$3 = { class: "pg-num" };
-  const _hoisted_22$3 = {
+  const _hoisted_11$7 = { class: "pg-muted bk-small" };
+  const _hoisted_12$7 = { class: "pg-num" };
+  const _hoisted_13$7 = { class: "bk-cards" };
+  const _hoisted_14$7 = ["data-card", "onClick"];
+  const _hoisted_15$7 = { class: "bk-card-name" };
+  const _hoisted_16$7 = { class: "bk-card-kind" };
+  const _hoisted_17$7 = { class: "bk-card-worth" };
+  const _hoisted_18$6 = { class: "pg-num" };
+  const _hoisted_19$6 = { class: "bk-card-lend" };
+  const _hoisted_20$6 = { class: "pg-num" };
+  const _hoisted_21$5 = { class: "pg-num" };
+  const _hoisted_22$5 = {
     key: 0,
     class: "bk-bubble"
   };
-  const _hoisted_23$3 = { class: "bk-bubble-head" };
-  const _hoisted_24$3 = { class: "pg-muted bk-small" };
-  const _hoisted_25$3 = { class: "pg-num" };
-  const _hoisted_26$3 = { class: "pg-text" };
-  const _hoisted_27$3 = { class: "pg-num" };
-  const _hoisted_28$3 = { class: "pg-line bk-wrap" };
-  const _hoisted_29$3 = { class: "bk-amount is-small" };
-  const _hoisted_30$3 = { class: "bk-chips" };
-  const _hoisted_31$3 = {
+  const _hoisted_23$5 = { class: "bk-bubble-head" };
+  const _hoisted_24$4 = { class: "pg-muted bk-small" };
+  const _hoisted_25$4 = { class: "pg-num" };
+  const _hoisted_26$4 = { class: "pg-text" };
+  const _hoisted_27$4 = { class: "pg-num" };
+  const _hoisted_28$4 = { class: "pg-line bk-wrap" };
+  const _hoisted_29$4 = { class: "bk-amount is-small" };
+  const _hoisted_30$4 = { class: "bk-chips" };
+  const _hoisted_31$4 = {
     key: 2,
     class: "pg-text"
   };
-  const _hoisted_32$3 = {
+  const _hoisted_32$4 = {
     class: "bk-terms",
     "data-la": "2"
   };
-  const _hoisted_33$3 = { class: "pg-stack" };
-  const _hoisted_34$3 = { class: "bk-amount" };
-  const _hoisted_35$2 = ["max", "step", "value"];
-  const _hoisted_36$2 = { class: "bk-chips" };
-  const _hoisted_37$2 = ["onClick"];
-  const _hoisted_38$1 = { class: "pg-text" };
-  const _hoisted_39$1 = { class: "pg-num" };
-  const _hoisted_40$1 = { class: "pg-field" };
-  const _hoisted_41$1 = { class: "pg-field" };
-  const _hoisted_42$1 = { class: "pg-field" };
-  const _hoisted_43$1 = { class: "pg-stack" };
-  const _hoisted_44$1 = {
+  const _hoisted_33$4 = { class: "pg-stack" };
+  const _hoisted_34$4 = { class: "bk-amount" };
+  const _hoisted_35$3 = ["max", "step", "value"];
+  const _hoisted_36$3 = { class: "bk-chips" };
+  const _hoisted_37$3 = ["onClick"];
+  const _hoisted_38$2 = { class: "pg-text" };
+  const _hoisted_39$2 = { class: "pg-num" };
+  const _hoisted_40$2 = { class: "pg-field" };
+  const _hoisted_41$2 = { class: "pg-field" };
+  const _hoisted_42$2 = { class: "pg-field" };
+  const _hoisted_43$2 = { class: "pg-stack" };
+  const _hoisted_44$2 = {
     class: "pg-box bk-cost",
     "data-cost": ""
   };
-  const _hoisted_45$1 = {
+  const _hoisted_45$2 = {
     key: 0,
     class: "pg-text"
   };
-  const _hoisted_46$1 = {
+  const _hoisted_46$2 = {
     key: 1,
     class: "pg-text pg-loss"
   };
-  const _hoisted_47$1 = { class: "bk-costrow" };
-  const _hoisted_48$1 = { class: "pg-num" };
-  const _hoisted_49$1 = { class: "bk-costrow" };
-  const _hoisted_50$1 = { class: "pg-muted pg-num" };
-  const _hoisted_51$1 = { class: "pg-num" };
-  const _hoisted_52$1 = { class: "bk-costrow is-total" };
-  const _hoisted_53$1 = { class: "pg-num" };
-  const _hoisted_54$1 = { class: "bk-costrow" };
-  const _hoisted_55$1 = { class: "pg-num" };
-  const _hoisted_56$1 = {
+  const _hoisted_47$2 = { class: "bk-costrow" };
+  const _hoisted_48$2 = { class: "pg-num" };
+  const _hoisted_49$2 = { class: "bk-costrow" };
+  const _hoisted_50$2 = { class: "pg-muted pg-num" };
+  const _hoisted_51$2 = { class: "pg-num" };
+  const _hoisted_52$2 = { class: "bk-costrow is-total" };
+  const _hoisted_53$2 = { class: "pg-num" };
+  const _hoisted_54$2 = { class: "bk-costrow" };
+  const _hoisted_55$2 = { class: "pg-num" };
+  const _hoisted_56$2 = {
     key: 0,
     class: "bk-costrow"
   };
-  const _hoisted_57$1 = { class: "pg-num" };
-  const _hoisted_58$1 = {
+  const _hoisted_57$2 = { class: "pg-num" };
+  const _hoisted_58$2 = {
     key: 0,
     class: "bk-deed-wrap",
     "data-la": "3"
   };
-  const _hoisted_59$1 = { class: "bk-deed-top" };
+  const _hoisted_59$2 = { class: "bk-deed-top" };
   const _hoisted_60$1 = { class: "bk-deed-title" };
   const _hoisted_61$1 = { class: "bk-deed-name" };
   const _hoisted_62$1 = { class: "bk-fig" };
@@ -2035,7 +2042,7 @@
   };
   const _hoisted_83 = { class: "pg-num" };
   const _hoisted_84 = { class: "pg-line" };
-  const _sfc_main$7 = {
+  const _sfc_main$9 = {
     __name: "LoanApp",
     setup(__props) {
       const o = S.la.o;
@@ -2200,9 +2207,9 @@
         const _component_PgEmpty = vue.resolveComponent("PgEmpty");
         const _component_PgSwitcher = vue.resolveComponent("PgSwitcher");
         const _component_PgButton = vue.resolveComponent("PgButton");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$7, [
-          vue.createElementVNode("section", _hoisted_2$7, [
-            vue.createElementVNode("header", _hoisted_3$7, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$9, [
+          vue.createElementVNode("section", _hoisted_2$9, [
+            vue.createElementVNode("header", _hoisted_3$9, [
               vue.createElementVNode("div", null, [
                 _cache[10] || (_cache[10] = vue.createElementVNode(
                   "span",
@@ -2213,13 +2220,13 @@
                 )),
                 vue.createElementVNode(
                   "h1",
-                  _hoisted_4$7,
+                  _hoisted_4$9,
                   vue.toDisplayString(vue.unref(bank)),
                   1
                   /* TEXT */
                 )
               ]),
-              vue.createElementVNode("ol", _hoisted_5$7, [
+              vue.createElementVNode("ol", _hoisted_5$9, [
                 (vue.openBlock(), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -2233,7 +2240,7 @@
                       [
                         vue.createElementVNode(
                           "i",
-                          _hoisted_6$6,
+                          _hoisted_6$8,
                           vue.toDisplayString(i + 1),
                           1
                           /* TEXT */
@@ -2260,11 +2267,11 @@
                 onClick: close
               }, "×")
             ]),
-            vue.createElementVNode("div", _hoisted_7$6, [
+            vue.createElementVNode("div", _hoisted_7$8, [
               vue.createCommentVNode(" 1 "),
               vue.withDirectives(vue.createElementVNode(
                 "div",
-                _hoisted_8$5,
+                _hoisted_8$7,
                 [
                   _cache[33] || (_cache[33] = vue.createElementVNode(
                     "p",
@@ -2281,8 +2288,8 @@
                         key: g.label,
                         class: "bk-bubble"
                       }, [
-                        vue.createElementVNode("div", _hoisted_9$5, [
-                          (vue.openBlock(), vue.createElementBlock("svg", _hoisted_10$5, [
+                        vue.createElementVNode("div", _hoisted_9$7, [
+                          (vue.openBlock(), vue.createElementBlock("svg", _hoisted_10$7, [
                             iconOf(g.label) === "house" ? (vue.openBlock(), vue.createElementBlock(
                               vue.Fragment,
                               { key: 0 },
@@ -2415,10 +2422,10 @@
                             1
                             /* TEXT */
                           ),
-                          vue.createElementVNode("span", _hoisted_11$5, [
+                          vue.createElementVNode("span", _hoisted_11$7, [
                             vue.createElementVNode(
                               "span",
-                              _hoisted_12$4,
+                              _hoisted_12$7,
                               vue.toDisplayString(g.items.length),
                               1
                               /* TEXT */
@@ -2426,7 +2433,7 @@
                             _cache[23] || (_cache[23] = vue.createTextVNode(" you can put up"))
                           ])
                         ]),
-                        vue.createElementVNode("div", _hoisted_13$4, [
+                        vue.createElementVNode("div", _hoisted_13$7, [
                           (vue.openBlock(true), vue.createElementBlock(
                             vue.Fragment,
                             null,
@@ -2450,46 +2457,46 @@
                                 )),
                                 vue.createElementVNode(
                                   "b",
-                                  _hoisted_15$4,
+                                  _hoisted_15$7,
                                   vue.toDisplayString(it.name),
                                   1
                                   /* TEXT */
                                 ),
                                 vue.createElementVNode(
                                   "span",
-                                  _hoisted_16$4,
+                                  _hoisted_16$7,
                                   vue.toDisplayString(it.what && it.what !== it.name ? vue.unref(nice)(it.what) : it.label),
                                   1
                                   /* TEXT */
                                 ),
-                                vue.createElementVNode("span", _hoisted_17$4, [
+                                vue.createElementVNode("span", _hoisted_17$7, [
                                   _cache[24] || (_cache[24] = vue.createTextVNode("worth ")),
                                   vue.createElementVNode(
                                     "span",
-                                    _hoisted_18$3,
+                                    _hoisted_18$6,
                                     vue.toDisplayString(vue.unref(money)(it.value)),
                                     1
                                     /* TEXT */
                                   )
                                 ]),
-                                vue.createElementVNode("span", _hoisted_19$3, [
+                                vue.createElementVNode("span", _hoisted_19$6, [
                                   _cache[25] || (_cache[25] = vue.createTextVNode("the bank lends ")),
                                   vue.createElementVNode(
                                     "b",
-                                    _hoisted_20$3,
+                                    _hoisted_20$6,
                                     vue.toDisplayString(vue.unref(money)(it.loanValue)),
                                     1
                                     /* TEXT */
                                   ),
                                   vue.createElementVNode(
                                     "i",
-                                    _hoisted_21$3,
+                                    _hoisted_21$5,
                                     vue.toDisplayString(Math.round(it.percent || 0)) + "%",
                                     1
                                     /* TEXT */
                                   )
                                 ])
-                              ], 10, _hoisted_14$4);
+                              ], 10, _hoisted_14$7);
                             }),
                             128
                             /* KEYED_FRAGMENT */
@@ -2500,8 +2507,8 @@
                     128
                     /* KEYED_FRAGMENT */
                   )),
-                  cashOn ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_22$3, [
-                    vue.createElementVNode("div", _hoisted_23$3, [
+                  cashOn ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_22$5, [
+                    vue.createElementVNode("div", _hoisted_23$5, [
                       _cache[28] || (_cache[28] = vue.createElementVNode(
                         "svg",
                         {
@@ -2529,10 +2536,10 @@
                         -1
                         /* HOISTED */
                       )),
-                      vue.createElementVNode("span", _hoisted_24$3, [
+                      vue.createElementVNode("span", _hoisted_24$4, [
                         vue.createElementVNode(
                           "span",
-                          _hoisted_25$3,
+                          _hoisted_25$4,
                           vue.toDisplayString(vue.unref(money)(vue.unref(o).balanceHere)),
                           1
                           /* TEXT */
@@ -2540,19 +2547,19 @@
                         _cache[27] || (_cache[27] = vue.createTextVNode(" in your account here"))
                       ])
                     ]),
-                    vue.createElementVNode("p", _hoisted_26$3, [
+                    vue.createElementVNode("p", _hoisted_26$4, [
                       _cache[30] || (_cache[30] = vue.createTextVNode("Set money aside as your surety. It stays yours, but the bank holds it out of reach until the loan is paid. The bank lends ")),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_27$3,
+                        _hoisted_27$4,
                         vue.toDisplayString(Math.round(vue.unref(o).cash.percent)) + "%",
                         1
                         /* TEXT */
                       ),
                       _cache[31] || (_cache[31] = vue.createTextVNode(" of it."))
                     ]),
-                    vue.createElementVNode("div", _hoisted_28$3, [
-                      vue.createElementVNode("div", _hoisted_29$3, [
+                    vue.createElementVNode("div", _hoisted_28$4, [
+                      vue.createElementVNode("div", _hoisted_29$4, [
                         vue.createElementVNode(
                           "span",
                           null,
@@ -2577,7 +2584,7 @@
                           [vue.vModelText, cashText.value]
                         ])
                       ]),
-                      vue.createElementVNode("div", _hoisted_30$3, [
+                      vue.createElementVNode("div", _hoisted_30$4, [
                         vue.createElementVNode("button", {
                           type: "button",
                           class: "bk-chip",
@@ -2610,7 +2617,7 @@
                   })) : vue.createCommentVNode("v-if", true),
                   notShown.value ? (vue.openBlock(), vue.createElementBlock(
                     "p",
-                    _hoisted_31$3,
+                    _hoisted_31$4,
                     "Not shown: " + vue.toDisplayString(notShown.value) + ".",
                     1
                     /* TEXT */
@@ -2624,9 +2631,9 @@
               vue.createCommentVNode(" 2 "),
               vue.withDirectives(vue.createElementVNode(
                 "div",
-                _hoisted_32$3,
+                _hoisted_32$4,
                 [
-                  vue.createElementVNode("div", _hoisted_33$3, [
+                  vue.createElementVNode("div", _hoisted_33$4, [
                     _cache[38] || (_cache[38] = vue.createElementVNode(
                       "span",
                       { class: "pg-label" },
@@ -2634,7 +2641,7 @@
                       -1
                       /* HOISTED */
                     )),
-                    vue.createElementVNode("div", _hoisted_34$3, [
+                    vue.createElementVNode("div", _hoisted_34$4, [
                       vue.createElementVNode(
                         "span",
                         null,
@@ -2667,8 +2674,8 @@
                       step: sliderStep.value,
                       value: Math.min(amt.value, limit.value),
                       onInput: _cache[6] || (_cache[6] = ($event) => amount.value = $event.target.value)
-                    }, null, 40, _hoisted_35$2),
-                    vue.createElementVNode("div", _hoisted_36$2, [
+                    }, null, 40, _hoisted_35$3),
+                    vue.createElementVNode("div", _hoisted_36$3, [
                       (vue.openBlock(), vue.createElementBlock(
                         vue.Fragment,
                         null,
@@ -2678,17 +2685,17 @@
                             type: "button",
                             class: "bk-chip",
                             onClick: ($event) => amount.value = Math.floor(limit.value * q[0])
-                          }, vue.toDisplayString(q[1]), 9, _hoisted_37$2);
+                          }, vue.toDisplayString(q[1]), 9, _hoisted_37$3);
                         }),
                         64
                         /* STABLE_FRAGMENT */
                       ))
                     ]),
-                    vue.createElementVNode("p", _hoisted_38$1, [
+                    vue.createElementVNode("p", _hoisted_38$2, [
                       _cache[34] || (_cache[34] = vue.createTextVNode("Up to ")),
                       vue.createElementVNode(
                         "b",
-                        _hoisted_39$1,
+                        _hoisted_39$2,
                         vue.toDisplayString(vue.unref(money)(limit.value)),
                         1
                         /* TEXT */
@@ -2699,7 +2706,7 @@
                         /* TEXT */
                       )
                     ]),
-                    vue.createElementVNode("label", _hoisted_40$1, [
+                    vue.createElementVNode("label", _hoisted_40$2, [
                       _cache[35] || (_cache[35] = vue.createElementVNode(
                         "span",
                         { class: "pg-label" },
@@ -2714,7 +2721,7 @@
                         "data-field": "la-schedule"
                       }, null, 8, ["modelValue", "options"])
                     ]),
-                    vue.createElementVNode("label", _hoisted_41$1, [
+                    vue.createElementVNode("label", _hoisted_41$2, [
                       _cache[36] || (_cache[36] = vue.createElementVNode(
                         "span",
                         { class: "pg-label" },
@@ -2729,7 +2736,7 @@
                         "data-field": "la-terms"
                       }, null, 8, ["modelValue", "options"])
                     ]),
-                    vue.createElementVNode("label", _hoisted_42$1, [
+                    vue.createElementVNode("label", _hoisted_42$2, [
                       _cache[37] || (_cache[37] = vue.createElementVNode(
                         "span",
                         { class: "pg-label" },
@@ -2758,17 +2765,17 @@
                       ])
                     ])
                   ]),
-                  vue.createElementVNode("div", _hoisted_43$1, [
-                    vue.createVNode(_sfc_main$9, {
+                  vue.createElementVNode("div", _hoisted_43$2, [
+                    vue.createVNode(_sfc_main$b, {
                       credit: vue.unref(o).credit,
                       compact: ""
                     }, null, 8, ["credit"]),
-                    vue.createElementVNode("div", _hoisted_44$1, [
-                      !price.value ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_45$1, "Enter an amount to see what it costs.")) : over.value ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_46$1, "That is more than what you have put up covers.")) : (vue.openBlock(), vue.createElementBlock(
+                    vue.createElementVNode("div", _hoisted_44$2, [
+                      !price.value ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_45$2, "Enter an amount to see what it costs.")) : over.value ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_46$2, "That is more than what you have put up covers.")) : (vue.openBlock(), vue.createElementBlock(
                         vue.Fragment,
                         { key: 2 },
                         [
-                          vue.createElementVNode("div", _hoisted_47$1, [
+                          vue.createElementVNode("div", _hoisted_47$2, [
                             _cache[39] || (_cache[39] = vue.createElementVNode(
                               "span",
                               null,
@@ -2778,18 +2785,18 @@
                             )),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_48$1,
+                              _hoisted_48$2,
                               vue.toDisplayString(vue.unref(money)(amt.value)),
                               1
                               /* TEXT */
                             )
                           ]),
-                          vue.createElementVNode("div", _hoisted_49$1, [
+                          vue.createElementVNode("div", _hoisted_49$2, [
                             vue.createElementVNode("span", null, [
                               _cache[40] || (_cache[40] = vue.createTextVNode("Interest ")),
                               vue.createElementVNode(
                                 "i",
-                                _hoisted_50$1,
+                                _hoisted_50$2,
                                 vue.toDisplayString(vue.unref(o).ratePct) + "% " + vue.toDisplayString(vue.unref(o).interest === "flat" ? "once" : "of what is owed, each payment"),
                                 1
                                 /* TEXT */
@@ -2797,13 +2804,13 @@
                             ]),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_51$1,
+                              _hoisted_51$2,
                               vue.toDisplayString(vue.unref(money)(price.value.total - amt.value)),
                               1
                               /* TEXT */
                             )
                           ]),
-                          vue.createElementVNode("div", _hoisted_52$1, [
+                          vue.createElementVNode("div", _hoisted_52$2, [
                             _cache[41] || (_cache[41] = vue.createElementVNode(
                               "span",
                               null,
@@ -2813,13 +2820,13 @@
                             )),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_53$1,
+                              _hoisted_53$2,
                               vue.toDisplayString(vue.unref(money)(price.value.total)),
                               1
                               /* TEXT */
                             )
                           ]),
-                          vue.createElementVNode("div", _hoisted_54$1, [
+                          vue.createElementVNode("div", _hoisted_54$2, [
                             vue.createElementVNode(
                               "span",
                               null,
@@ -2829,13 +2836,13 @@
                             ),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_55$1,
+                              _hoisted_55$2,
                               vue.toDisplayString(vue.unref(money)(price.value.first)),
                               1
                               /* TEXT */
                             )
                           ]),
-                          !price.value.even ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_56$1, [
+                          !price.value.even ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_56$2, [
                             _cache[42] || (_cache[42] = vue.createElementVNode(
                               "span",
                               null,
@@ -2845,7 +2852,7 @@
                             )),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_57$1,
+                              _hoisted_57$2,
                               vue.toDisplayString(vue.unref(money)(price.value.last)),
                               1
                               /* TEXT */
@@ -2899,14 +2906,14 @@
                 [vue.vShow, step.value === 2]
               ]),
               vue.createCommentVNode(" 3: a printed bank form of the period, on old paper in every theme "),
-              step.value === 3 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_58$1, [
+              step.value === 3 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_58$2, [
                 vue.createElementVNode(
                   "div",
                   {
                     class: vue.normalizeClass(["bk-deed", { "is-signed": signed.value, "is-stamped": pending.value }])
                   },
                   [
-                    vue.createElementVNode("div", _hoisted_59$1, [
+                    vue.createElementVNode("div", _hoisted_59$2, [
                       _cache[45] || (_cache[45] = vue.createElementVNode(
                         "span",
                         { class: "bk-deed-kicker" },
@@ -3417,60 +3424,60 @@
       };
     }
   };
-  const _hoisted_1$6 = { class: "bk-page" };
-  const _hoisted_2$6 = { class: "bk-cols" };
-  const _hoisted_3$6 = { class: "bk-col" };
-  const _hoisted_4$6 = { class: "pg-line" };
-  const _hoisted_5$6 = {
+  const _hoisted_1$8 = { class: "bk-page" };
+  const _hoisted_2$8 = { class: "bk-cols" };
+  const _hoisted_3$8 = { class: "bk-col" };
+  const _hoisted_4$8 = { class: "pg-line" };
+  const _hoisted_5$8 = {
     key: 0,
     class: "pg-text pg-muted",
     "data-desk-problem": ""
   };
-  const _hoisted_6$5 = {
+  const _hoisted_6$7 = {
     class: "pg-box",
     "data-desk-borrower": ""
   };
-  const _hoisted_7$5 = { class: "bk-line" };
-  const _hoisted_8$4 = { class: "pg-num" };
-  const _hoisted_9$4 = { class: "pg-num" };
-  const _hoisted_10$4 = { class: "pg-num" };
-  const _hoisted_11$4 = {
+  const _hoisted_7$7 = { class: "bk-line" };
+  const _hoisted_8$6 = { class: "pg-num" };
+  const _hoisted_9$6 = { class: "pg-num" };
+  const _hoisted_10$6 = { class: "pg-num" };
+  const _hoisted_11$6 = {
     key: 0,
     class: "pg-stack"
   };
-  const _hoisted_12$3 = { class: "bk-two" };
-  const _hoisted_13$3 = { class: "pg-field" };
-  const _hoisted_14$3 = { class: "pg-field" };
-  const _hoisted_15$3 = { class: "pg-field" };
-  const _hoisted_16$3 = { class: "pg-list" };
-  const _hoisted_17$3 = { class: "pg-row-title bk-plain-title" };
-  const _hoisted_18$2 = { class: "pg-row-sub" };
-  const _hoisted_19$2 = { class: "bk-worth" };
-  const _hoisted_20$2 = { class: "pg-num" };
-  const _hoisted_21$2 = { class: "pg-row-sub pg-num" };
-  const _hoisted_22$2 = { class: "pg-row-sub" };
-  const _hoisted_23$2 = {
+  const _hoisted_12$6 = { class: "bk-two" };
+  const _hoisted_13$6 = { class: "pg-field" };
+  const _hoisted_14$6 = { class: "pg-field" };
+  const _hoisted_15$6 = { class: "pg-field" };
+  const _hoisted_16$6 = { class: "pg-list" };
+  const _hoisted_17$6 = { class: "pg-row-title bk-plain-title" };
+  const _hoisted_18$5 = { class: "pg-row-sub" };
+  const _hoisted_19$5 = { class: "bk-worth" };
+  const _hoisted_20$5 = { class: "pg-num" };
+  const _hoisted_21$4 = { class: "pg-row-sub pg-num" };
+  const _hoisted_22$4 = { class: "pg-row-sub" };
+  const _hoisted_23$4 = {
     key: 1,
     class: "pg-text"
   };
-  const _hoisted_24$2 = {
+  const _hoisted_24$3 = {
     class: "pg-text",
     "data-loan-preview": ""
   };
-  const _hoisted_25$2 = { class: "pg-line" };
-  const _hoisted_26$2 = { class: "bk-col" };
-  const _hoisted_27$2 = { class: "pg-text" };
-  const _hoisted_28$2 = { class: "pg-stack" };
-  const _hoisted_29$2 = { class: "pg-stack" };
-  const _hoisted_30$2 = ["data-held"];
-  const _hoisted_31$2 = { class: "bk-note-head" };
-  const _hoisted_32$2 = { class: "bk-line" };
-  const _hoisted_33$2 = { class: "pg-num" };
-  const _hoisted_34$2 = {
+  const _hoisted_25$3 = { class: "pg-line" };
+  const _hoisted_26$3 = { class: "bk-col" };
+  const _hoisted_27$3 = { class: "pg-text" };
+  const _hoisted_28$3 = { class: "pg-stack" };
+  const _hoisted_29$3 = { class: "pg-stack" };
+  const _hoisted_30$3 = ["data-held"];
+  const _hoisted_31$3 = { class: "bk-note-head" };
+  const _hoisted_32$3 = { class: "bk-line" };
+  const _hoisted_33$3 = { class: "pg-num" };
+  const _hoisted_34$3 = {
     key: 0,
     class: "bk-note-actions"
   };
-  const _sfc_main$6 = {
+  const _sfc_main$8 = {
     __name: "Desk",
     setup(__props) {
       const cfg = vue.computed(() => S.data.loanCfg || {});
@@ -3549,9 +3556,9 @@
         const _component_PgRow = vue.resolveComponent("PgRow");
         const _component_PgEmpty = vue.resolveComponent("PgEmpty");
         const _component_PgPill = vue.resolveComponent("PgPill");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$6, [
-          vue.createElementVNode("div", _hoisted_2$6, [
-            vue.createElementVNode("div", _hoisted_3$6, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$8, [
+          vue.createElementVNode("div", _hoisted_2$8, [
+            vue.createElementVNode("div", _hoisted_3$8, [
               _cache[21] || (_cache[21] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -3559,7 +3566,7 @@
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("div", _hoisted_4$6, [
+              vue.createElementVNode("div", _hoisted_4$8, [
                 vue.withDirectives(vue.createElementVNode(
                   "input",
                   {
@@ -3589,7 +3596,7 @@
               ]),
               problem.value ? (vue.openBlock(), vue.createElementBlock(
                 "p",
-                _hoisted_5$6,
+                _hoisted_5$8,
                 vue.toDisplayString(problem.value),
                 1
                 /* TEXT */
@@ -3598,7 +3605,7 @@
                 vue.Fragment,
                 { key: 1 },
                 [
-                  vue.createElementVNode("div", _hoisted_6$5, [
+                  vue.createElementVNode("div", _hoisted_6$7, [
                     vue.createElementVNode(
                       "b",
                       null,
@@ -3606,11 +3613,11 @@
                       1
                       /* TEXT */
                     ),
-                    vue.createElementVNode("div", _hoisted_7$5, [
+                    vue.createElementVNode("div", _hoisted_7$7, [
                       _cache[10] || (_cache[10] = vue.createTextVNode("Balance here ")),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_8$4,
+                        _hoisted_8$6,
                         vue.toDisplayString(vue.unref(money)(borrower.value.balanceHere)),
                         1
                         /* TEXT */
@@ -3618,7 +3625,7 @@
                       _cache[11] || (_cache[11] = vue.createTextVNode(" · all branches ")),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_9$4,
+                        _hoisted_9$6,
                         vue.toDisplayString(vue.unref(money)(borrower.value.total)),
                         1
                         /* TEXT */
@@ -3626,7 +3633,7 @@
                       _cache[12] || (_cache[12] = vue.createTextVNode(" · ")),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_10$4,
+                        _hoisted_10$6,
                         vue.toDisplayString(borrower.value.active),
                         1
                         /* TEXT */
@@ -3638,12 +3645,12 @@
                       )
                     ])
                   ]),
-                  (borrower.value.loans || []).length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_11$4, [
+                  (borrower.value.loans || []).length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_11$6, [
                     (vue.openBlock(true), vue.createElementBlock(
                       vue.Fragment,
                       null,
                       vue.renderList(borrower.value.loans, (l) => {
-                        return vue.openBlock(), vue.createBlock(_sfc_main$a, {
+                        return vue.openBlock(), vue.createBlock(_sfc_main$c, {
                           key: l.id,
                           loan: l
                         }, null, 8, ["loan"]);
@@ -3659,7 +3666,7 @@
                     -1
                     /* HOISTED */
                   )),
-                  vue.createElementVNode("div", _hoisted_12$3, [
+                  vue.createElementVNode("div", _hoisted_12$6, [
                     vue.createVNode(_component_PgInput, {
                       modelValue: form.amount,
                       "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => form.amount = $event),
@@ -3678,7 +3685,7 @@
                       max: cfg.value.maxRate,
                       "data-field": "loan-rate"
                     }, null, 8, ["modelValue", "min", "max"]),
-                    vue.createElementVNode("label", _hoisted_13$3, [
+                    vue.createElementVNode("label", _hoisted_13$6, [
                       _cache[13] || (_cache[13] = vue.createElementVNode(
                         "span",
                         { class: "pg-label" },
@@ -3692,7 +3699,7 @@
                         options: schedules.value
                       }, null, 8, ["modelValue", "options"])
                     ]),
-                    vue.createElementVNode("label", _hoisted_14$3, [
+                    vue.createElementVNode("label", _hoisted_14$6, [
                       _cache[14] || (_cache[14] = vue.createElementVNode(
                         "span",
                         { class: "pg-label" },
@@ -3707,7 +3714,7 @@
                       }, null, 8, ["modelValue", "options"])
                     ])
                   ]),
-                  vue.createElementVNode("label", _hoisted_15$3, [
+                  vue.createElementVNode("label", _hoisted_15$6, [
                     _cache[15] || (_cache[15] = vue.createElementVNode(
                       "span",
                       { class: "pg-label" },
@@ -3742,7 +3749,7 @@
                     -1
                     /* HOISTED */
                   )),
-                  vue.createElementVNode("div", _hoisted_16$3, [
+                  vue.createElementVNode("div", _hoisted_16$6, [
                     (vue.openBlock(true), vue.createElementBlock(
                       vue.Fragment,
                       null,
@@ -3755,17 +3762,17 @@
                           onClick: ($event) => ticked[keyOf(it)] = !ticked[keyOf(it)]
                         }, {
                           actions: vue.withCtx(() => [
-                            vue.createElementVNode("span", _hoisted_19$2, [
+                            vue.createElementVNode("span", _hoisted_19$5, [
                               vue.createElementVNode(
                                 "span",
-                                _hoisted_20$2,
+                                _hoisted_20$5,
                                 "worth " + vue.toDisplayString(vue.unref(money)(it.value)),
                                 1
                                 /* TEXT */
                               ),
                               vue.createElementVNode(
                                 "span",
-                                _hoisted_21$2,
+                                _hoisted_21$4,
                                 "bank lends " + vue.toDisplayString(vue.unref(money)(it.loanValue)),
                                 1
                                 /* TEXT */
@@ -3773,7 +3780,7 @@
                             ])
                           ]),
                           default: vue.withCtx(() => [
-                            vue.createElementVNode("div", _hoisted_17$3, [
+                            vue.createElementVNode("div", _hoisted_17$6, [
                               vue.createElementVNode(
                                 "span",
                                 {
@@ -3789,7 +3796,7 @@
                                 /* TEXT */
                               )
                             ]),
-                            vue.createElementVNode("div", _hoisted_18$2, [
+                            vue.createElementVNode("div", _hoisted_18$5, [
                               vue.createTextVNode(
                                 vue.toDisplayString(it.label),
                                 1
@@ -3847,7 +3854,7 @@
                         )),
                         vue.createElementVNode(
                           "div",
-                          _hoisted_22$2,
+                          _hoisted_22$4,
                           "It stays theirs but is held by the bank until the loan is paid · " + vue.toDisplayString(vue.unref(money)(borrower.value.balanceHere)) + " in the account",
                           1
                           /* TEXT */
@@ -3866,19 +3873,19 @@
                   ]),
                   notShown.value ? (vue.openBlock(), vue.createElementBlock(
                     "p",
-                    _hoisted_23$2,
+                    _hoisted_23$4,
                     "Not shown: " + vue.toDisplayString(notShown.value) + ".",
                     1
                     /* TEXT */
                   )) : vue.createCommentVNode("v-if", true),
                   vue.createElementVNode(
                     "p",
-                    _hoisted_24$2,
+                    _hoisted_24$3,
                     vue.toDisplayString(preview.value),
                     1
                     /* TEXT */
                   ),
-                  vue.createElementVNode("div", _hoisted_25$2, [
+                  vue.createElementVNode("div", _hoisted_25$3, [
                     vue.createVNode(_component_PgButton, {
                       variant: "primary",
                       "data-act": "desk-issue",
@@ -3896,7 +3903,7 @@
                 /* STABLE_FRAGMENT */
               )) : vue.createCommentVNode("v-if", true)
             ]),
-            vue.createElementVNode("div", _hoisted_26$2, [
+            vue.createElementVNode("div", _hoisted_26$3, [
               _cache[25] || (_cache[25] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -3906,17 +3913,17 @@
               )),
               vue.createElementVNode(
                 "p",
-                _hoisted_27$2,
+                _hoisted_27$3,
                 vue.toDisplayString(desk.onDefault === "auto" ? "Collateral is taken by the bank itself when a loan defaults." : "A defaulted loan waits here until its collateral is seized or the borrower pays."),
                 1
                 /* TEXT */
               ),
-              vue.createElementVNode("div", _hoisted_28$2, [
+              vue.createElementVNode("div", _hoisted_28$3, [
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
                   vue.renderList(desk.loans, (l) => {
-                    return vue.openBlock(), vue.createBlock(_sfc_main$a, {
+                    return vue.openBlock(), vue.createBlock(_sfc_main$c, {
                       key: l.id,
                       loan: l
                     }, null, 8, ["loan"]);
@@ -3939,7 +3946,7 @@
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("div", _hoisted_29$2, [
+              vue.createElementVNode("div", _hoisted_29$3, [
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -3949,7 +3956,7 @@
                       class: "bk-note pg-box",
                       "data-held": r.id
                     }, [
-                      vue.createElementVNode("div", _hoisted_31$2, [
+                      vue.createElementVNode("div", _hoisted_31$3, [
                         vue.createElementVNode(
                           "b",
                           null,
@@ -3975,7 +3982,7 @@
                           /* DYNAMIC_SLOTS */
                         )
                       ]),
-                      vue.createElementVNode("div", _hoisted_32$2, [
+                      vue.createElementVNode("div", _hoisted_32$3, [
                         vue.createTextVNode(
                           "Taken from " + vue.toDisplayString(r.ownerName) + " for loan #" + vue.toDisplayString(r.loan_id) + " on " + vue.toDisplayString(vue.unref(when)(r.taken)) + " · worth ",
                           1
@@ -3983,14 +3990,14 @@
                         ),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_33$2,
+                          _hoisted_33$3,
                           vue.toDisplayString(vue.unref(money)(r.value)),
                           1
                           /* TEXT */
                         )
                       ]),
-                      vue.unref(S).canSeize ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_34$2, [
-                        vue.createVNode(_sfc_main$b, {
+                      vue.unref(S).canSeize ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_34$3, [
+                        vue.createVNode(_sfc_main$d, {
                           variant: "",
                           "data-act": "desk-restore",
                           onConfirm: ($event) => vue.unref(post)("deskRestore", { pledgeId: r.id })
@@ -4002,7 +4009,7 @@
                           /* DYNAMIC */
                         }, 1032, ["onConfirm"])
                       ])) : vue.createCommentVNode("v-if", true)
-                    ], 8, _hoisted_30$2);
+                    ], 8, _hoisted_30$3);
                   }),
                   128
                   /* KEYED_FRAGMENT */
@@ -4021,32 +4028,99 @@
       };
     }
   };
-  const _hoisted_1$5 = { class: "bk-page" };
-  const _hoisted_2$5 = { class: "pg-line bk-toolbar" };
-  const _hoisted_3$5 = { class: "pg-table-wrap pg-grow" };
-  const _hoisted_4$5 = { class: "pg-table bk-table" };
-  const _hoisted_5$5 = ["data-row"];
-  const _hoisted_6$4 = { class: "pg-muted pg-num" };
-  const _hoisted_7$4 = { class: "bk-r pg-num" };
-  const _hoisted_8$3 = { class: "pg-line" };
-  const _hoisted_9$3 = ["onUpdate:modelValue"];
-  const _hoisted_10$3 = ["onUpdate:modelValue"];
-  const _hoisted_11$3 = { key: 0 };
-  const _sfc_main$5 = {
+  const _hoisted_1$7 = { class: "bk-page" };
+  const _hoisted_2$7 = { class: "pg-line bk-toolbar" };
+  const _hoisted_3$7 = { class: "pg-text bk-small" };
+  const _hoisted_4$7 = { class: "pg-num" };
+  const _hoisted_5$7 = { class: "pg-num" };
+  const _hoisted_6$6 = { class: "pg-num" };
+  const _hoisted_7$6 = { class: "pg-list pg-grow bk-holders" };
+  const _hoisted_8$5 = ["data-holder"];
+  const _hoisted_9$5 = { class: "pg-row-title" };
+  const _hoisted_10$5 = { class: "pg-row-sub" };
+  const _hoisted_11$5 = { class: "pg-num" };
+  const _hoisted_12$5 = { class: "pg-num" };
+  const _hoisted_13$5 = { class: "pg-price bk-big" };
+  const _hoisted_14$5 = { class: "bk-fold-val" };
+  const _hoisted_15$5 = {
+    key: 0,
+    class: "pg-table bk-table bk-holder-accounts"
+  };
+  const _hoisted_16$5 = ["data-row"];
+  const _hoisted_17$5 = { class: "bk-r pg-num" };
+  const _hoisted_18$4 = { class: "pg-line" };
+  const _hoisted_19$4 = ["onUpdate:modelValue", "onKeydown"];
+  const _hoisted_20$4 = ["onUpdate:modelValue", "onKeydown"];
+  const _sfc_main$7 = {
     __name: "Accounts",
     setup(__props) {
       const term = vue.ref("");
       const rows = vue.ref([]);
+      const sort = vue.ref("recent");
+      const openIds = vue.reactive({});
       const adj = vue.reactive({});
       const keyOf = (r) => `${r.charidentifier}|${r.branch}`;
       const of = (r) => adj[keyOf(r)] = adj[keyOf(r)] || { amount: "", reason: "" };
+      const sorts = [
+        { value: "recent", label: "Last used first" },
+        { value: "name", label: "Name, A to Z" },
+        { value: "most", label: "Most money first" },
+        { value: "least", label: "Least money first" },
+        { value: "accounts", label: "Most accounts first" }
+      ];
+      const order = vue.ref([]);
+      function holdersOf(list) {
+        const by = /* @__PURE__ */ new Map();
+        for (const r of list) {
+          const id = String(r.charidentifier);
+          let h = by.get(id);
+          if (!h) {
+            h = { id, name: r.name, accounts: [], total: 0, used: 0 };
+            by.set(id, h);
+          }
+          h.accounts.push(r);
+          h.total += Number(r.balance) || 0;
+          h.used = Math.max(h.used, Number(r.used) || 0);
+        }
+        return [...by.values()];
+      }
+      function reorder() {
+        const list = holdersOf(rows.value);
+        const cmp = {
+          recent: (a, b) => b.used - a.used,
+          name: (a, b) => String(a.name).localeCompare(String(b.name)),
+          most: (a, b) => b.total - a.total,
+          least: (a, b) => a.total - b.total,
+          accounts: (a, b) => b.accounts.length - a.accounts.length || String(a.name).localeCompare(String(b.name))
+        }[sort.value];
+        order.value = list.sort((a, b) => cmp(a, b) || a.id.localeCompare(b.id)).map((h) => h.id);
+      }
+      const holders = vue.computed(() => {
+        const by = new Map(holdersOf(rows.value).map((h) => [h.id, h]));
+        return order.value.map((id) => by.get(id)).filter(Boolean);
+      });
+      const grand = vue.computed(() => rows.value.reduce((n, r) => n + (Number(r.balance) || 0), 0));
       const search = () => post("adminSearch", { term: term.value });
+      function clear() {
+        term.value = "";
+        search();
+      }
       vue.watch(() => S.tab, (t) => {
         if (t === "admin") search();
       });
-      ui.onMessage("admin", (m) => {
-        rows.value = m.rows || [];
-        for (const k of Object.keys(adj)) delete adj[k];
+      vue.watch(sort, reorder);
+      ui.onMessage({
+        admin(m) {
+          rows.value = m.rows || [];
+          for (const k of Object.keys(adj)) delete adj[k];
+          reorder();
+          if (order.value.length === 1) openIds[order.value[0]] = true;
+        },
+        adminRow(m) {
+          const r = rows.value.find((x) => String(x.charidentifier) === String(m.charId) && x.branch === m.branch);
+          if (r) r.balance = m.balance;
+          delete adj[`${m.charId}|${m.branch}`];
+        }
       });
       function apply(r) {
         const a = of(r), delta = Number(a.amount) || 0;
@@ -4054,8 +4128,11 @@
       }
       return (_ctx, _cache) => {
         const _component_PgButton = vue.resolveComponent("PgButton");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$5, [
-          vue.createElementVNode("div", _hoisted_2$5, [
+        const _component_PgSwitcher = vue.resolveComponent("PgSwitcher");
+        const _component_PgRow = vue.resolveComponent("PgRow");
+        const _component_PgEmpty = vue.resolveComponent("PgEmpty");
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$7, [
+          vue.createElementVNode("div", _hoisted_2$7, [
             vue.withDirectives(vue.createElementVNode(
               "input",
               {
@@ -4076,121 +4153,541 @@
               "data-act": "admin-search",
               onClick: search
             }, {
-              default: vue.withCtx(() => _cache[1] || (_cache[1] = [
+              default: vue.withCtx(() => _cache[2] || (_cache[2] = [
                 vue.createTextVNode("Search")
               ])),
               _: 1
               /* STABLE */
-            })
+            }),
+            term.value ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+              key: 0,
+              variant: "quiet",
+              "data-act": "admin-clear",
+              onClick: clear
+            }, {
+              default: vue.withCtx(() => _cache[3] || (_cache[3] = [
+                vue.createTextVNode("Show everyone")
+              ])),
+              _: 1
+              /* STABLE */
+            })) : vue.createCommentVNode("v-if", true),
+            _cache[4] || (_cache[4] = vue.createElementVNode(
+              "span",
+              { class: "pg-grow" },
+              null,
+              -1
+              /* HOISTED */
+            )),
+            vue.createVNode(_component_PgSwitcher, {
+              modelValue: sort.value,
+              "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => sort.value = $event),
+              options: sorts,
+              "data-field": "admin-sort"
+            }, null, 8, ["modelValue"])
           ]),
-          vue.createElementVNode("div", _hoisted_3$5, [
-            vue.createElementVNode("table", _hoisted_4$5, [
-              _cache[5] || (_cache[5] = vue.createElementVNode(
-                "thead",
-                null,
-                [
-                  vue.createElementVNode("tr", null, [
-                    vue.createElementVNode("th", null, "Holder"),
-                    vue.createElementVNode("th", null, "Branch"),
-                    vue.createElementVNode("th", { class: "bk-r" }, "Balance"),
-                    vue.createElementVNode("th", null, "Adjust")
-                  ])
-                ],
-                -1
-                /* HOISTED */
-              )),
-              vue.createElementVNode("tbody", null, [
-                (vue.openBlock(true), vue.createElementBlock(
-                  vue.Fragment,
-                  null,
-                  vue.renderList(rows.value, (r) => {
-                    return vue.openBlock(), vue.createElementBlock("tr", {
-                      key: keyOf(r),
-                      "data-row": keyOf(r)
-                    }, [
-                      vue.createElementVNode("td", null, [
-                        vue.createTextVNode(
-                          vue.toDisplayString(r.name),
+          vue.createElementVNode("p", _hoisted_3$7, [
+            vue.createElementVNode(
+              "span",
+              _hoisted_4$7,
+              vue.toDisplayString(holders.value.length),
+              1
+              /* TEXT */
+            ),
+            vue.createTextVNode(
+              " " + vue.toDisplayString(holders.value.length === 1 ? "holder" : "holders") + ", ",
+              1
+              /* TEXT */
+            ),
+            vue.createElementVNode(
+              "span",
+              _hoisted_5$7,
+              vue.toDisplayString(rows.value.length),
+              1
+              /* TEXT */
+            ),
+            vue.createTextVNode(
+              " " + vue.toDisplayString(rows.value.length === 1 ? "account" : "accounts") + ", ",
+              1
+              /* TEXT */
+            ),
+            vue.createElementVNode(
+              "span",
+              _hoisted_6$6,
+              vue.toDisplayString(vue.unref(money)(grand.value)),
+              1
+              /* TEXT */
+            ),
+            _cache[5] || (_cache[5] = vue.createTextVNode(" in all. ")),
+            !term.value ? (vue.openBlock(), vue.createElementBlock(
+              vue.Fragment,
+              { key: 0 },
+              [
+                vue.createTextVNode(" Showing the holders who used the bank most recently; search for anyone else.")
+              ],
+              64
+              /* STABLE_FRAGMENT */
+            )) : vue.createCommentVNode("v-if", true)
+          ]),
+          vue.createElementVNode("div", _hoisted_7$6, [
+            (vue.openBlock(true), vue.createElementBlock(
+              vue.Fragment,
+              null,
+              vue.renderList(holders.value, (h) => {
+                return vue.openBlock(), vue.createElementBlock("div", {
+                  key: h.id,
+                  class: vue.normalizeClass(["bk-holder-box", { "is-open": openIds[h.id] }]),
+                  "data-holder": h.id
+                }, [
+                  vue.createVNode(_component_PgRow, {
+                    current: !!openIds[h.id],
+                    onClick: ($event) => openIds[h.id] = !openIds[h.id]
+                  }, {
+                    actions: vue.withCtx(() => [
+                      vue.createElementVNode(
+                        "b",
+                        _hoisted_13$5,
+                        vue.toDisplayString(vue.unref(money)(h.total)),
+                        1
+                        /* TEXT */
+                      ),
+                      vue.createElementVNode(
+                        "span",
+                        _hoisted_14$5,
+                        vue.toDisplayString(openIds[h.id] ? "–" : "+"),
+                        1
+                        /* TEXT */
+                      )
+                    ]),
+                    default: vue.withCtx(() => [
+                      vue.createElementVNode(
+                        "div",
+                        _hoisted_9$5,
+                        vue.toDisplayString(h.name),
+                        1
+                        /* TEXT */
+                      ),
+                      vue.createElementVNode("div", _hoisted_10$5, [
+                        _cache[6] || (_cache[6] = vue.createTextVNode("Character ")),
+                        vue.createElementVNode(
+                          "span",
+                          _hoisted_11$5,
+                          vue.toDisplayString(h.id),
                           1
                           /* TEXT */
                         ),
-                        _cache[2] || (_cache[2] = vue.createElementVNode(
-                          "br",
-                          null,
-                          null,
-                          -1
-                          /* HOISTED */
-                        )),
+                        _cache[7] || (_cache[7] = vue.createTextVNode(" · ")),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_6$4,
-                          vue.toDisplayString(r.charidentifier),
+                          _hoisted_12$5,
+                          vue.toDisplayString(h.accounts.length),
+                          1
+                          /* TEXT */
+                        ),
+                        vue.createTextVNode(
+                          " " + vue.toDisplayString(h.accounts.length === 1 ? "account" : "accounts"),
+                          1
+                          /* TEXT */
+                        ),
+                        h.used ? (vue.openBlock(), vue.createElementBlock(
+                          vue.Fragment,
+                          { key: 0 },
+                          [
+                            vue.createTextVNode(
+                              " · last used " + vue.toDisplayString(vue.unref(when)(h.used)),
+                              1
+                              /* TEXT */
+                            )
+                          ],
+                          64
+                          /* STABLE_FRAGMENT */
+                        )) : vue.createCommentVNode("v-if", true)
+                      ])
+                    ]),
+                    _: 2
+                    /* DYNAMIC */
+                  }, 1032, ["current", "onClick"]),
+                  openIds[h.id] ? (vue.openBlock(), vue.createElementBlock("table", _hoisted_15$5, [
+                    _cache[9] || (_cache[9] = vue.createElementVNode(
+                      "thead",
+                      null,
+                      [
+                        vue.createElementVNode("tr", null, [
+                          vue.createElementVNode("th", null, "Branch"),
+                          vue.createElementVNode("th", { class: "bk-r" }, "Balance"),
+                          vue.createElementVNode("th", null, "Add or take away")
+                        ])
+                      ],
+                      -1
+                      /* HOISTED */
+                    )),
+                    vue.createElementVNode("tbody", null, [
+                      (vue.openBlock(true), vue.createElementBlock(
+                        vue.Fragment,
+                        null,
+                        vue.renderList(h.accounts, (r) => {
+                          return vue.openBlock(), vue.createElementBlock("tr", {
+                            key: keyOf(r),
+                            "data-row": keyOf(r)
+                          }, [
+                            vue.createElementVNode(
+                              "td",
+                              null,
+                              vue.toDisplayString(r.branchLabel),
+                              1
+                              /* TEXT */
+                            ),
+                            vue.createElementVNode(
+                              "td",
+                              _hoisted_17$5,
+                              vue.toDisplayString(vue.unref(money)(r.balance)),
+                              1
+                              /* TEXT */
+                            ),
+                            vue.createElementVNode("td", null, [
+                              vue.createElementVNode("div", _hoisted_18$4, [
+                                vue.withDirectives(vue.createElementVNode("input", {
+                                  "onUpdate:modelValue": ($event) => of(r).amount = $event,
+                                  class: "pg-input bk-repay",
+                                  type: "number",
+                                  step: "0.01",
+                                  placeholder: "+/-",
+                                  onKeydown: vue.withKeys(($event) => apply(r), ["enter"])
+                                }, null, 40, _hoisted_19$4), [
+                                  [vue.vModelText, of(r).amount]
+                                ]),
+                                vue.withDirectives(vue.createElementVNode("input", {
+                                  "onUpdate:modelValue": ($event) => of(r).reason = $event,
+                                  class: "pg-input",
+                                  type: "text",
+                                  placeholder: "reason",
+                                  onKeydown: vue.withKeys(($event) => apply(r), ["enter"])
+                                }, null, 40, _hoisted_20$4), [
+                                  [vue.vModelText, of(r).reason]
+                                ]),
+                                vue.createVNode(_component_PgButton, {
+                                  "data-act": "admin-adjust",
+                                  onClick: ($event) => apply(r)
+                                }, {
+                                  default: vue.withCtx(() => _cache[8] || (_cache[8] = [
+                                    vue.createTextVNode("Apply")
+                                  ])),
+                                  _: 2
+                                  /* DYNAMIC */
+                                }, 1032, ["onClick"])
+                              ])
+                            ])
+                          ], 8, _hoisted_16$5);
+                        }),
+                        128
+                        /* KEYED_FRAGMENT */
+                      ))
+                    ])
+                  ])) : vue.createCommentVNode("v-if", true)
+                ], 10, _hoisted_8$5);
+              }),
+              128
+              /* KEYED_FRAGMENT */
+            )),
+            !holders.value.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 0 }, {
+              default: vue.withCtx(() => _cache[10] || (_cache[10] = [
+                vue.createTextVNode("No accounts found.")
+              ])),
+              _: 1
+              /* STABLE */
+            })) : vue.createCommentVNode("v-if", true)
+          ])
+        ]);
+      };
+    }
+  };
+  const _hoisted_1$6 = { class: "bk-page" };
+  const _hoisted_2$6 = { class: "bk-cols" };
+  const _hoisted_3$6 = { class: "bk-col" };
+  const _hoisted_4$6 = { class: "pg-list" };
+  const _hoisted_5$6 = { class: "pg-row-title" };
+  const _hoisted_6$5 = { class: "pg-row-sub" };
+  const _hoisted_7$5 = { class: "pg-price bk-big" };
+  const _hoisted_8$4 = { class: "pg-label bk-gap" };
+  const _hoisted_9$4 = { class: "pg-line" };
+  const _hoisted_10$4 = { class: "bk-col" };
+  const _hoisted_11$4 = { class: "pg-label" };
+  const _hoisted_12$4 = { class: "pg-table-wrap" };
+  const _hoisted_13$4 = { class: "pg-table bk-table" };
+  const _hoisted_14$4 = { class: "pg-num" };
+  const _hoisted_15$4 = { class: "pg-muted" };
+  const _hoisted_16$4 = { class: "bk-r pg-num" };
+  const _hoisted_17$4 = { key: 0 };
+  const _sfc_main$6 = {
+    __name: "JobAccounts",
+    setup(__props) {
+      const picked = vue.ref("");
+      const amount = vue.ref("");
+      const list = vue.computed(() => S.data && S.data.jobAccounts || []);
+      const acc = vue.computed(() => list.value.find((a) => a.job === picked.value) || list.value[0] || null);
+      const sum = (v) => {
+        v = Number(v);
+        return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0;
+      };
+      function act(name) {
+        const a = sum(amount.value);
+        if (a && acc.value) post(name, { job: acc.value.job, amount: a });
+      }
+      return (_ctx, _cache) => {
+        const _component_PgRow = vue.resolveComponent("PgRow");
+        const _component_PgInput = vue.resolveComponent("PgInput");
+        const _component_PgButton = vue.resolveComponent("PgButton");
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$6, [
+          vue.createElementVNode("div", _hoisted_2$6, [
+            vue.createElementVNode("div", _hoisted_3$6, [
+              _cache[6] || (_cache[6] = vue.createElementVNode(
+                "h2",
+                { class: "pg-label" },
+                "Your job's accounts",
+                -1
+                /* HOISTED */
+              )),
+              vue.createElementVNode("div", _hoisted_4$6, [
+                (vue.openBlock(true), vue.createElementBlock(
+                  vue.Fragment,
+                  null,
+                  vue.renderList(list.value, (a) => {
+                    return vue.openBlock(), vue.createBlock(_component_PgRow, {
+                      key: a.job,
+                      current: acc.value && a.job === acc.value.job,
+                      "data-job-account": a.job,
+                      onClick: ($event) => picked.value = a.job
+                    }, {
+                      actions: vue.withCtx(() => [
+                        vue.createElementVNode(
+                          "b",
+                          _hoisted_7$5,
+                          vue.toDisplayString(vue.unref(money)(a.balance)),
                           1
                           /* TEXT */
                         )
                       ]),
-                      vue.createElementVNode(
-                        "td",
-                        null,
-                        vue.toDisplayString(r.branchLabel),
-                        1
-                        /* TEXT */
-                      ),
-                      vue.createElementVNode(
-                        "td",
-                        _hoisted_7$4,
-                        vue.toDisplayString(vue.unref(money)(r.balance)),
-                        1
-                        /* TEXT */
-                      ),
-                      vue.createElementVNode("td", null, [
-                        vue.createElementVNode("div", _hoisted_8$3, [
-                          vue.withDirectives(vue.createElementVNode("input", {
-                            "onUpdate:modelValue": ($event) => of(r).amount = $event,
-                            class: "pg-input bk-repay",
-                            type: "number",
-                            step: "0.01",
-                            placeholder: "+/-"
-                          }, null, 8, _hoisted_9$3), [
-                            [vue.vModelText, of(r).amount]
-                          ]),
-                          vue.withDirectives(vue.createElementVNode("input", {
-                            "onUpdate:modelValue": ($event) => of(r).reason = $event,
-                            class: "pg-input",
-                            type: "text",
-                            placeholder: "reason"
-                          }, null, 8, _hoisted_10$3), [
-                            [vue.vModelText, of(r).reason]
-                          ]),
-                          vue.createVNode(_component_PgButton, {
-                            "data-act": "admin-adjust",
-                            onClick: ($event) => apply(r)
-                          }, {
-                            default: vue.withCtx(() => _cache[3] || (_cache[3] = [
-                              vue.createTextVNode("Apply")
-                            ])),
-                            _: 2
-                            /* DYNAMIC */
-                          }, 1032, ["onClick"])
+                      default: vue.withCtx(() => [
+                        vue.createElementVNode(
+                          "div",
+                          _hoisted_5$6,
+                          vue.toDisplayString(a.label),
+                          1
+                          /* TEXT */
+                        ),
+                        vue.createElementVNode("div", _hoisted_6$5, [
+                          !a.withdraw ? (vue.openBlock(), vue.createElementBlock(
+                            vue.Fragment,
+                            { key: 0 },
+                            [
+                              vue.createTextVNode("Deposits only at your rank")
+                            ],
+                            64
+                            /* STABLE_FRAGMENT */
+                          )) : a.limit ? (vue.openBlock(), vue.createElementBlock(
+                            vue.Fragment,
+                            { key: 1 },
+                            [
+                              vue.createTextVNode(
+                                "You may take out " + vue.toDisplayString(vue.unref(money)(a.left)) + " more today (limit " + vue.toDisplayString(vue.unref(money)(a.limit)) + " a day)",
+                                1
+                                /* TEXT */
+                              )
+                            ],
+                            64
+                            /* STABLE_FRAGMENT */
+                          )) : (vue.openBlock(), vue.createElementBlock(
+                            vue.Fragment,
+                            { key: 2 },
+                            [
+                              vue.createTextVNode("No daily limit at your rank")
+                            ],
+                            64
+                            /* STABLE_FRAGMENT */
+                          ))
                         ])
-                      ])
-                    ], 8, _hoisted_5$5);
+                      ]),
+                      _: 2
+                      /* DYNAMIC */
+                    }, 1032, ["current", "data-job-account", "onClick"]);
                   }),
                   128
                   /* KEYED_FRAGMENT */
-                )),
-                !rows.value.length ? (vue.openBlock(), vue.createElementBlock("tr", _hoisted_11$3, _cache[4] || (_cache[4] = [
+                ))
+              ]),
+              acc.value ? (vue.openBlock(), vue.createElementBlock(
+                vue.Fragment,
+                { key: 0 },
+                [
                   vue.createElementVNode(
-                    "td",
-                    {
-                      colspan: "4",
-                      class: "pg-empty"
-                    },
-                    "No accounts found.",
+                    "h2",
+                    _hoisted_8$4,
+                    vue.toDisplayString(acc.value.label),
+                    1
+                    /* TEXT */
+                  ),
+                  vue.createVNode(_component_PgInput, {
+                    modelValue: amount.value,
+                    "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => amount.value = $event),
+                    label: "Amount",
+                    type: "number",
+                    min: "0",
+                    placeholder: "0.00",
+                    "data-field": "job-amount"
+                  }, null, 8, ["modelValue"]),
+                  vue.createElementVNode("div", _hoisted_9$4, [
+                    vue.createVNode(_component_PgButton, {
+                      variant: "primary",
+                      "data-act": "job-deposit",
+                      onClick: _cache[1] || (_cache[1] = ($event) => act("jobDeposit"))
+                    }, {
+                      default: vue.withCtx(() => _cache[3] || (_cache[3] = [
+                        vue.createTextVNode("Deposit cash")
+                      ])),
+                      _: 1
+                      /* STABLE */
+                    }),
+                    acc.value.withdraw ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                      key: 0,
+                      "data-act": "job-withdraw",
+                      onClick: _cache[2] || (_cache[2] = ($event) => act("jobWithdraw"))
+                    }, {
+                      default: vue.withCtx(() => _cache[4] || (_cache[4] = [
+                        vue.createTextVNode("Withdraw cash")
+                      ])),
+                      _: 1
+                      /* STABLE */
+                    })) : vue.createCommentVNode("v-if", true)
+                  ]),
+                  _cache[5] || (_cache[5] = vue.createElementVNode(
+                    "p",
+                    { class: "pg-text" },
+                    "Deposits come from the cash on your person; withdrawals are paid to you in cash.",
                     -1
                     /* HOISTED */
-                  )
-                ]))) : vue.createCommentVNode("v-if", true)
+                  ))
+                ],
+                64
+                /* STABLE_FRAGMENT */
+              )) : vue.createCommentVNode("v-if", true)
+            ]),
+            vue.createElementVNode("div", _hoisted_10$4, [
+              vue.createElementVNode("h2", _hoisted_11$4, [
+                _cache[7] || (_cache[7] = vue.createTextVNode("Latest entries")),
+                acc.value ? (vue.openBlock(), vue.createElementBlock(
+                  vue.Fragment,
+                  { key: 0 },
+                  [
+                    vue.createTextVNode(
+                      " · " + vue.toDisplayString(acc.value.label),
+                      1
+                      /* TEXT */
+                    )
+                  ],
+                  64
+                  /* STABLE_FRAGMENT */
+                )) : vue.createCommentVNode("v-if", true)
+              ]),
+              vue.createElementVNode("div", _hoisted_12$4, [
+                vue.createElementVNode("table", _hoisted_13$4, [
+                  _cache[10] || (_cache[10] = vue.createElementVNode(
+                    "thead",
+                    null,
+                    [
+                      vue.createElementVNode("tr", null, [
+                        vue.createElementVNode("th", null, "Date"),
+                        vue.createElementVNode("th", null, "Entry"),
+                        vue.createElementVNode("th", null, "By"),
+                        vue.createElementVNode("th", { class: "bk-r" }, "Amount"),
+                        vue.createElementVNode("th", { class: "bk-r" }, "Balance")
+                      ])
+                    ],
+                    -1
+                    /* HOISTED */
+                  )),
+                  vue.createElementVNode("tbody", null, [
+                    (vue.openBlock(true), vue.createElementBlock(
+                      vue.Fragment,
+                      null,
+                      vue.renderList(acc.value ? acc.value.lines : [], (r, i) => {
+                        return vue.openBlock(), vue.createElementBlock("tr", { key: i }, [
+                          vue.createElementVNode(
+                            "td",
+                            _hoisted_14$4,
+                            vue.toDisplayString(vue.unref(when)(r.at)),
+                            1
+                            /* TEXT */
+                          ),
+                          vue.createElementVNode("td", null, [
+                            vue.createTextVNode(
+                              vue.toDisplayString(vue.unref(kindLabel)(r.kind)),
+                              1
+                              /* TEXT */
+                            ),
+                            r.note && r.note !== r.kind ? (vue.openBlock(), vue.createElementBlock(
+                              vue.Fragment,
+                              { key: 0 },
+                              [
+                                _cache[8] || (_cache[8] = vue.createElementVNode(
+                                  "br",
+                                  null,
+                                  null,
+                                  -1
+                                  /* HOISTED */
+                                )),
+                                vue.createElementVNode(
+                                  "span",
+                                  _hoisted_15$4,
+                                  vue.toDisplayString(r.note),
+                                  1
+                                  /* TEXT */
+                                )
+                              ],
+                              64
+                              /* STABLE_FRAGMENT */
+                            )) : vue.createCommentVNode("v-if", true)
+                          ]),
+                          vue.createElementVNode(
+                            "td",
+                            null,
+                            vue.toDisplayString(r.who || ""),
+                            1
+                            /* TEXT */
+                          ),
+                          vue.createElementVNode(
+                            "td",
+                            {
+                              class: vue.normalizeClass(["bk-r pg-num", Number(r.amount) < 0 ? "pg-loss" : "pg-gain"])
+                            },
+                            vue.toDisplayString(vue.unref(money)(r.amount)),
+                            3
+                            /* TEXT, CLASS */
+                          ),
+                          vue.createElementVNode(
+                            "td",
+                            _hoisted_16$4,
+                            vue.toDisplayString(r.balance_after == null ? "" : vue.unref(money)(r.balance_after)),
+                            1
+                            /* TEXT */
+                          )
+                        ]);
+                      }),
+                      128
+                      /* KEYED_FRAGMENT */
+                    )),
+                    !acc.value || !acc.value.lines.length ? (vue.openBlock(), vue.createElementBlock("tr", _hoisted_17$4, _cache[9] || (_cache[9] = [
+                      vue.createElementVNode(
+                        "td",
+                        {
+                          colspan: "5",
+                          class: "pg-empty"
+                        },
+                        "Nothing yet.",
+                        -1
+                        /* HOISTED */
+                      )
+                    ]))) : vue.createCommentVNode("v-if", true)
+                  ])
+                ])
               ])
             ])
           ])
@@ -4198,100 +4695,427 @@
       };
     }
   };
-  const _hoisted_1$4 = { class: "bk-page" };
-  const _hoisted_2$4 = { class: "bk-cols" };
-  const _hoisted_3$4 = { class: "bk-col" };
-  const _hoisted_4$4 = { class: "pg-label" };
-  const _hoisted_5$4 = { class: "pg-row-sub" };
-  const _hoisted_6$3 = {
+  const _hoisted_1$5 = { class: "bk-page" };
+  const _hoisted_2$5 = { class: "bk-figures" };
+  const _hoisted_3$5 = {
+    key: 0,
+    class: "bk-figure"
+  };
+  const _hoisted_4$5 = { class: "pg-label" };
+  const _hoisted_5$5 = {
     class: "pg-price bk-big",
     "data-tr-balance": ""
   };
-  const _hoisted_7$3 = { class: "pg-list" };
-  const _hoisted_8$2 = { class: "pg-row-title bk-plain-title" };
-  const _hoisted_9$2 = { class: "pg-num" };
-  const _hoisted_10$2 = { class: "pg-field" };
-  const _hoisted_11$2 = { class: "pg-field" };
-  const _hoisted_12$2 = { class: "pg-line" };
-  const _hoisted_13$2 = { class: "bk-col" };
-  const _hoisted_14$2 = { class: "pg-table-wrap" };
-  const _hoisted_15$2 = { class: "pg-table bk-table" };
-  const _hoisted_16$2 = { class: "pg-num" };
-  const _hoisted_17$2 = { key: 0 };
-  const _sfc_main$4 = {
+  const _hoisted_6$4 = { class: "bk-figure" };
+  const _hoisted_7$4 = { class: "pg-label" };
+  const _hoisted_8$3 = { class: "pg-price bk-big" };
+  const _hoisted_9$3 = {
+    key: 1,
+    class: "bk-figure"
+  };
+  const _hoisted_10$3 = { class: "pg-price bk-big" };
+  const _hoisted_11$3 = { class: "bk-cols" };
+  const _hoisted_12$3 = { class: "bk-col" };
+  const _hoisted_13$3 = { class: "pg-list" };
+  const _hoisted_14$3 = { class: "pg-row-title" };
+  const _hoisted_15$3 = { class: "pg-row-sub" };
+  const _hoisted_16$3 = { class: "bk-share" };
+  const _hoisted_17$3 = { class: "pg-muted pg-num" };
+  const _hoisted_18$3 = { class: "pg-price bk-big" };
+  const _hoisted_19$3 = { class: "pg-row-title" };
+  const _hoisted_20$3 = { class: "pg-row-sub" };
+  const _hoisted_21$3 = { class: "pg-num" };
+  const _hoisted_22$3 = { class: "bk-share" };
+  const _hoisted_23$3 = { class: "pg-muted pg-num" };
+  const _hoisted_24$2 = { class: "pg-price bk-big" };
+  const _hoisted_25$2 = {
+    key: 0,
+    class: "pg-text"
+  };
+  const _hoisted_26$2 = {
+    key: 0,
+    class: "bk-col"
+  };
+  const _hoisted_27$2 = { class: "pg-label" };
+  const _hoisted_28$2 = { class: "pg-list" };
+  const _hoisted_29$2 = { class: "pg-row-title bk-plain-title" };
+  const _hoisted_30$2 = { class: "pg-table-wrap" };
+  const _hoisted_31$2 = { class: "pg-table bk-table" };
+  const _hoisted_32$2 = { class: "pg-num" };
+  const _hoisted_33$2 = { key: 0 };
+  const _hoisted_34$2 = { class: "bk-fold-val" };
+  const _hoisted_35$2 = {
+    key: 0,
+    class: "bk-fold-body bk-col"
+  };
+  const _hoisted_36$2 = { class: "bk-jobform" };
+  const _hoisted_37$2 = { class: "pg-line" };
+  const _hoisted_38$1 = { class: "bk-col" };
+  const _hoisted_39$1 = { class: "pg-label" };
+  const _hoisted_40$1 = {
+    key: 0,
+    class: "pg-text"
+  };
+  const _hoisted_41$1 = { class: "bk-jobform" };
+  const _hoisted_42$1 = { class: "pg-line" };
+  const _hoisted_43$1 = { class: "pg-text" };
+  const _hoisted_44$1 = {
+    key: 2,
+    class: "pg-text"
+  };
+  const _hoisted_45$1 = {
+    key: 1,
+    class: "pg-label"
+  };
+  const _hoisted_46$1 = { class: "bk-fold-val" };
+  const _hoisted_47$1 = { class: "bk-jobform" };
+  const _hoisted_48$1 = {
+    key: 0,
+    class: "pg-text"
+  };
+  const _hoisted_49$1 = { class: "pg-line" };
+  const _hoisted_50$1 = {
+    key: 2,
+    class: "pg-text"
+  };
+  const _hoisted_51$1 = {
+    key: 3,
+    class: "pg-text"
+  };
+  const _hoisted_52$1 = {
+    key: 4,
+    class: "pg-text"
+  };
+  const _hoisted_53$1 = { class: "pg-label bk-gap" };
+  const _hoisted_54$1 = { class: "pg-table-wrap" };
+  const _hoisted_55$1 = { class: "pg-table bk-table" };
+  const _hoisted_56$1 = { class: "pg-num" };
+  const _hoisted_57$1 = { class: "pg-muted" };
+  const _hoisted_58$1 = { class: "bk-r pg-num" };
+  const _hoisted_59$1 = { key: 0 };
+  const NEW = "+new", TREASURY = "*treasury";
+  const _sfc_main$5 = {
     __name: "Treasury",
     setup(__props) {
-      const led = vue.reactive({ label: "Treasury", balance: 0, lends: false, week: [], rows: [] });
-      const amount = vue.ref("");
-      const reason = vue.ref("");
-      ui.onMessage("ledger", (m) => {
-        led.label = m.label || "Treasury";
-        led.balance = m.balance;
-        led.lends = !!m.lends;
-        led.week = m.week || [];
-        led.rows = m.rows || [];
-        amount.value = "";
-        reason.value = "";
+      const desk = vue.reactive({ on: false, label: "Treasury", balance: 0, lends: false, week: [], rows: [], accounts: [], admin: false });
+      const picked = vue.ref(TREASURY);
+      const openRules = vue.ref(false), openFix = vue.ref(false);
+      ui.onMessage("treasury", (m) => {
+        Object.assign(desk, { on: false, label: "Treasury", balance: 0, lends: false, week: [], rows: [], accounts: [], admin: false }, m.desk || {});
+        if (!desk.on && picked.value === TREASURY) picked.value = desk.accounts.length ? desk.accounts[0].job : NEW;
+        if (picked.value !== TREASURY && picked.value !== NEW && !desk.accounts.some((a) => a.job === picked.value)) {
+          picked.value = desk.on ? TREASURY : desk.accounts.length ? desk.accounts[0].job : NEW;
+        }
+        move.amount = "";
+        move.reason = "";
+        fix.amount = "";
+        fix.reason = "";
+        load();
       });
-      function apply() {
-        const delta = Number(amount.value) || 0;
-        if (delta) post("ledgerAdjust", { delta, reason: reason.value });
+      vue.watch(() => S.tab, (t) => {
+        if (t === "treasury") post("treasury");
+      });
+      const acc = vue.computed(() => desk.accounts.find((a) => a.job === picked.value) || null);
+      const inJobs = vue.computed(() => desk.accounts.reduce((n, a) => n + (Number(a.balance) || 0), 0));
+      const total = vue.computed(() => (desk.on ? Number(desk.balance) || 0 : 0) + inJobs.value);
+      const share = (n) => total.value > 0 ? Math.max(0, Math.min(100, (Number(n) || 0) * 100 / total.value)) : 0;
+      const pct = (n) => {
+        if (!(total.value > 0)) return "";
+        const p = share(n);
+        return p > 0 && p < 1 ? "under 1%" : Math.round(p) + "%";
+      };
+      const sum = (v) => {
+        v = Number(v);
+        return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0;
+      };
+      const move = vue.reactive({ dir: "in", amount: "", reason: "" });
+      const dirs = vue.computed(() => acc.value ? [
+        !acc.value.closed && { value: "in", label: `${desk.label} → ${acc.value.label}` },
+        { value: "out", label: `${acc.value.label} → ${desk.label}` }
+      ].filter(Boolean) : []);
+      vue.watch(acc, (a) => {
+        if (a && a.closed) move.dir = "out";
+      });
+      const after = vue.computed(() => {
+        const a = sum(move.amount);
+        if (!a || !acc.value) return "";
+        const t = desk.balance + (move.dir === "in" ? -a : a), j = acc.value.balance + (move.dir === "in" ? a : -a);
+        if (t < 0) return `The ${desk.label.toLowerCase()} only holds ${money(desk.balance)}.`;
+        if (move.dir === "in" && desk.moveLimit && a > desk.moveLeft) return `You may move ${money(desk.moveLeft)} more out of the treasury today.`;
+        if (j < 0) return `${acc.value.label} only holds ${money(acc.value.balance)}.`;
+        return `Afterwards: ${desk.label} ${money(t)}, ${acc.value.label} ${money(j)}.`;
+      });
+      function doMove() {
+        const a = sum(move.amount);
+        if (a && acc.value) post("treasuryMove", { job: acc.value.job, dir: move.dir, amount: a, reason: move.reason });
+      }
+      const form = vue.reactive({ job: "", label: "", view: 0, withdraw: 0, dailyLimit: 0, noLimit: 99, senior: "all" });
+      const seniorOptions = [{ value: "all", label: "Everyone has the limit" }, { value: "some", label: "Senior ranks have none" }];
+      function load() {
+        const a = acc.value;
+        Object.assign(form, a ? {
+          job: a.job,
+          label: a.label,
+          view: a.view,
+          withdraw: a.withdraw,
+          dailyLimit: a.dailyLimit,
+          noLimit: a.noLimit >= 99 ? a.withdraw : a.noLimit,
+          senior: a.noLimit >= 99 ? "all" : "some"
+        } : { job: "", label: "", view: 0, withdraw: 0, dailyLimit: 0, noLimit: 0, senior: "all" });
+      }
+      vue.watch(picked, () => {
+        load();
+        openRules.value = false;
+      });
+      function save() {
+        const job = String(form.job).trim();
+        if (!job) return;
+        post("jobSave", {
+          job,
+          label: form.label,
+          view: Number(form.view) || 0,
+          withdraw: Number(form.withdraw) || 0,
+          dailyLimit: Number(form.dailyLimit) || 0,
+          noLimit: form.senior === "some" ? Number(form.noLimit) || 0 : 99
+        });
+        picked.value = job.toLowerCase();
+      }
+      const rules = (a) => a.closed ? "Closed · its money is still here" : (a.dailyLimit > 0 ? `Members take out up to ${money(a.dailyLimit)} a day` : "No daily limit") + ` · from rank ${a.withdraw}` + (a.paid30 > 0 ? ` · ${money(a.paid30)} from the treasury in 30 days` : "");
+      const fix = vue.reactive({ way: "add", amount: "", reason: "" });
+      const ways = [{ value: "add", label: "Add money" }, { value: "take", label: "Take money away" }];
+      function doFix() {
+        const a = sum(fix.amount);
+        if (a) post("ledgerAdjust", { delta: fix.way === "take" ? -a : a, reason: fix.reason });
       }
       return (_ctx, _cache) => {
         const _component_PgRow = vue.resolveComponent("PgRow");
         const _component_PgEmpty = vue.resolveComponent("PgEmpty");
+        const _component_PgSwitcher = vue.resolveComponent("PgSwitcher");
+        const _component_PgInput = vue.resolveComponent("PgInput");
         const _component_PgButton = vue.resolveComponent("PgButton");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$4, [
-          vue.createElementVNode("div", _hoisted_2$4, [
-            vue.createElementVNode("div", _hoisted_3$4, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$5, [
+          vue.createCommentVNode(" how much money is where "),
+          vue.createElementVNode("div", _hoisted_2$5, [
+            desk.on ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_3$5, [
               vue.createElementVNode(
-                "h2",
-                _hoisted_4$4,
-                vue.toDisplayString(led.label),
+                "span",
+                _hoisted_4$5,
+                "In the " + vue.toDisplayString(desk.label.toLowerCase()),
                 1
                 /* TEXT */
               ),
-              vue.createVNode(_component_PgRow, { current: "" }, {
-                actions: vue.withCtx(() => [
-                  vue.createElementVNode(
-                    "b",
-                    _hoisted_6$3,
-                    vue.toDisplayString(vue.unref(money)(led.balance)),
-                    1
-                    /* TEXT */
-                  )
-                ]),
-                default: vue.withCtx(() => [
-                  _cache[2] || (_cache[2] = vue.createElementVNode(
-                    "div",
-                    { class: "pg-row-title" },
-                    "Balance",
-                    -1
-                    /* HOISTED */
-                  )),
-                  vue.createElementVNode(
-                    "div",
-                    _hoisted_5$4,
-                    vue.toDisplayString(led.lends ? "Fees and interest land here, and loans are paid out of it" : "Every fee and all loan interest lands here"),
-                    1
-                    /* TEXT */
-                  )
-                ]),
-                _: 1
-                /* STABLE */
-              }),
-              _cache[7] || (_cache[7] = vue.createElementVNode(
-                "h2",
-                { class: "pg-label bk-gap" },
-                "Last 7 days",
+              vue.createElementVNode(
+                "b",
+                _hoisted_5$5,
+                vue.toDisplayString(vue.unref(money)(desk.balance)),
+                1
+                /* TEXT */
+              )
+            ])) : vue.createCommentVNode("v-if", true),
+            vue.createElementVNode("div", _hoisted_6$4, [
+              vue.createElementVNode(
+                "span",
+                _hoisted_7$4,
+                "In job accounts (" + vue.toDisplayString(desk.accounts.length) + ")",
+                1
+                /* TEXT */
+              ),
+              vue.createElementVNode(
+                "b",
+                _hoisted_8$3,
+                vue.toDisplayString(vue.unref(money)(inJobs.value)),
+                1
+                /* TEXT */
+              )
+            ]),
+            desk.on ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_9$3, [
+              _cache[18] || (_cache[18] = vue.createElementVNode(
+                "span",
+                { class: "pg-label" },
+                "Together",
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("div", _hoisted_7$3, [
+              vue.createElementVNode(
+                "b",
+                _hoisted_10$3,
+                vue.toDisplayString(vue.unref(money)(total.value)),
+                1
+                /* TEXT */
+              )
+            ])) : vue.createCommentVNode("v-if", true)
+          ]),
+          vue.createElementVNode("div", _hoisted_11$3, [
+            vue.createElementVNode("div", _hoisted_12$3, [
+              _cache[21] || (_cache[21] = vue.createElementVNode(
+                "h2",
+                { class: "pg-label" },
+                "Where the money is",
+                -1
+                /* HOISTED */
+              )),
+              vue.createElementVNode("div", _hoisted_13$3, [
+                desk.on ? (vue.openBlock(), vue.createBlock(_component_PgRow, {
+                  key: 0,
+                  current: picked.value === TREASURY,
+                  "data-desk-row": "treasury",
+                  onClick: _cache[0] || (_cache[0] = ($event) => picked.value = TREASURY)
+                }, {
+                  actions: vue.withCtx(() => [
+                    vue.createElementVNode(
+                      "span",
+                      _hoisted_17$3,
+                      vue.toDisplayString(pct(desk.balance)),
+                      1
+                      /* TEXT */
+                    ),
+                    vue.createElementVNode(
+                      "b",
+                      _hoisted_18$3,
+                      vue.toDisplayString(vue.unref(money)(desk.balance)),
+                      1
+                      /* TEXT */
+                    )
+                  ]),
+                  default: vue.withCtx(() => [
+                    vue.createElementVNode(
+                      "div",
+                      _hoisted_14$3,
+                      vue.toDisplayString(desk.label),
+                      1
+                      /* TEXT */
+                    ),
+                    vue.createElementVNode(
+                      "div",
+                      _hoisted_15$3,
+                      vue.toDisplayString(desk.lends ? "Fees, taxes and loan interest arrive here; loans are paid out of it" : "Fees, taxes and loan interest arrive here"),
+                      1
+                      /* TEXT */
+                    ),
+                    vue.createElementVNode("div", _hoisted_16$3, [
+                      vue.createElementVNode(
+                        "i",
+                        {
+                          style: vue.normalizeStyle({ width: share(desk.balance) + "%" })
+                        },
+                        null,
+                        4
+                        /* STYLE */
+                      )
+                    ])
+                  ]),
+                  _: 1
+                  /* STABLE */
+                }, 8, ["current"])) : vue.createCommentVNode("v-if", true),
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
-                  vue.renderList(led.week, (w) => {
+                  vue.renderList(desk.accounts, (a) => {
+                    return vue.openBlock(), vue.createBlock(_component_PgRow, {
+                      key: a.job,
+                      current: picked.value === a.job,
+                      "data-desk-row": a.job,
+                      onClick: ($event) => picked.value = a.job
+                    }, {
+                      actions: vue.withCtx(() => [
+                        vue.createElementVNode(
+                          "span",
+                          _hoisted_23$3,
+                          vue.toDisplayString(pct(a.balance)),
+                          1
+                          /* TEXT */
+                        ),
+                        vue.createElementVNode(
+                          "b",
+                          _hoisted_24$2,
+                          vue.toDisplayString(vue.unref(money)(a.balance)),
+                          1
+                          /* TEXT */
+                        )
+                      ]),
+                      default: vue.withCtx(() => [
+                        vue.createElementVNode(
+                          "div",
+                          _hoisted_19$3,
+                          vue.toDisplayString(a.label),
+                          1
+                          /* TEXT */
+                        ),
+                        vue.createElementVNode("div", _hoisted_20$3, [
+                          _cache[19] || (_cache[19] = vue.createTextVNode("Job ")),
+                          vue.createElementVNode(
+                            "span",
+                            _hoisted_21$3,
+                            vue.toDisplayString(a.job),
+                            1
+                            /* TEXT */
+                          ),
+                          vue.createTextVNode(
+                            " · " + vue.toDisplayString(rules(a)),
+                            1
+                            /* TEXT */
+                          )
+                        ]),
+                        vue.createElementVNode("div", _hoisted_22$3, [
+                          vue.createElementVNode(
+                            "i",
+                            {
+                              style: vue.normalizeStyle({ width: share(a.balance) + "%" })
+                            },
+                            null,
+                            4
+                            /* STYLE */
+                          )
+                        ])
+                      ]),
+                      _: 2
+                      /* DYNAMIC */
+                    }, 1032, ["current", "data-desk-row", "onClick"]);
+                  }),
+                  128
+                  /* KEYED_FRAGMENT */
+                )),
+                vue.createVNode(_component_PgRow, {
+                  current: picked.value === NEW,
+                  "data-desk-row": "new",
+                  onClick: _cache[1] || (_cache[1] = ($event) => picked.value = NEW)
+                }, {
+                  default: vue.withCtx(() => _cache[20] || (_cache[20] = [
+                    vue.createElementVNode(
+                      "div",
+                      { class: "pg-row-title" },
+                      "+ Open a new job account",
+                      -1
+                      /* HOISTED */
+                    ),
+                    vue.createElementVNode(
+                      "div",
+                      { class: "pg-row-sub" },
+                      "For a newspaper, a saloon, the sheriff's office…",
+                      -1
+                      /* HOISTED */
+                    )
+                  ])),
+                  _: 1
+                  /* STABLE */
+                }, 8, ["current"])
+              ]),
+              !desk.on ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_25$2, "The treasury is switched off on this server, so money cannot be moved into job accounts from here.")) : vue.createCommentVNode("v-if", true)
+            ]),
+            vue.createCommentVNode(" the treasury "),
+            picked.value === TREASURY ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_26$2, [
+              vue.createElementVNode(
+                "h2",
+                _hoisted_27$2,
+                vue.toDisplayString(desk.label) + " · last 7 days",
+                1
+                /* TEXT */
+              ),
+              vue.createElementVNode("div", _hoisted_28$2, [
+                (vue.openBlock(true), vue.createElementBlock(
+                  vue.Fragment,
+                  null,
+                  vue.renderList(desk.week, (w) => {
                     return vue.openBlock(), vue.createBlock(
                       _component_PgRow,
                       {
@@ -4301,16 +5125,18 @@
                         actions: vue.withCtx(() => [
                           vue.createElementVNode(
                             "b",
-                            _hoisted_9$2,
+                            {
+                              class: vue.normalizeClass(["pg-num", w.total < 0 ? "pg-loss" : "pg-gain"])
+                            },
                             vue.toDisplayString(vue.unref(money)(w.total)),
-                            1
-                            /* TEXT */
+                            3
+                            /* TEXT, CLASS */
                           )
                         ]),
                         default: vue.withCtx(() => [
                           vue.createElementVNode(
                             "div",
-                            _hoisted_8$2,
+                            _hoisted_29$2,
                             vue.toDisplayString(vue.unref(kindLabel)(w.kind)),
                             1
                             /* TEXT */
@@ -4326,98 +5152,24 @@
                   128
                   /* KEYED_FRAGMENT */
                 )),
-                !led.week.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 0 }, {
-                  default: vue.withCtx(() => _cache[3] || (_cache[3] = [
+                !desk.week.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 0 }, {
+                  default: vue.withCtx(() => _cache[22] || (_cache[22] = [
                     vue.createTextVNode("Nothing this week.")
                   ])),
                   _: 1
                   /* STABLE */
                 })) : vue.createCommentVNode("v-if", true)
               ]),
-              _cache[8] || (_cache[8] = vue.createElementVNode(
+              _cache[28] || (_cache[28] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label bk-gap" },
-                "Adjust",
+                "Latest entries",
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("label", _hoisted_10$2, [
-                _cache[4] || (_cache[4] = vue.createElementVNode(
-                  "span",
-                  { class: "pg-label" },
-                  [
-                    vue.createTextVNode("Amount "),
-                    vue.createElementVNode("span", { class: "bk-plain" }, "(a minus takes from it)")
-                  ],
-                  -1
-                  /* HOISTED */
-                )),
-                vue.withDirectives(vue.createElementVNode(
-                  "input",
-                  {
-                    "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => amount.value = $event),
-                    class: "pg-input",
-                    type: "number",
-                    step: "0.01",
-                    placeholder: "+/-",
-                    "data-field": "tr-amount"
-                  },
-                  null,
-                  512
-                  /* NEED_PATCH */
-                ), [
-                  [vue.vModelText, amount.value]
-                ])
-              ]),
-              vue.createElementVNode("label", _hoisted_11$2, [
-                _cache[5] || (_cache[5] = vue.createElementVNode(
-                  "span",
-                  { class: "pg-label" },
-                  "Reason",
-                  -1
-                  /* HOISTED */
-                )),
-                vue.withDirectives(vue.createElementVNode(
-                  "input",
-                  {
-                    "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => reason.value = $event),
-                    class: "pg-input",
-                    type: "text",
-                    maxlength: "150",
-                    placeholder: "why",
-                    "data-field": "tr-reason"
-                  },
-                  null,
-                  512
-                  /* NEED_PATCH */
-                ), [
-                  [vue.vModelText, reason.value]
-                ])
-              ]),
-              vue.createElementVNode("div", _hoisted_12$2, [
-                vue.createVNode(_component_PgButton, {
-                  "data-act": "ledger-adjust",
-                  onClick: apply
-                }, {
-                  default: vue.withCtx(() => _cache[6] || (_cache[6] = [
-                    vue.createTextVNode("Apply")
-                  ])),
-                  _: 1
-                  /* STABLE */
-                })
-              ])
-            ]),
-            vue.createElementVNode("div", _hoisted_13$2, [
-              _cache[11] || (_cache[11] = vue.createElementVNode(
-                "h2",
-                { class: "pg-label" },
-                "Lines",
-                -1
-                /* HOISTED */
-              )),
-              vue.createElementVNode("div", _hoisted_14$2, [
-                vue.createElementVNode("table", _hoisted_15$2, [
-                  _cache[10] || (_cache[10] = vue.createElementVNode(
+              vue.createElementVNode("div", _hoisted_30$2, [
+                vue.createElementVNode("table", _hoisted_31$2, [
+                  _cache[24] || (_cache[24] = vue.createElementVNode(
                     "thead",
                     null,
                     [
@@ -4435,11 +5187,11 @@
                     (vue.openBlock(true), vue.createElementBlock(
                       vue.Fragment,
                       null,
-                      vue.renderList(led.rows, (r, i) => {
+                      vue.renderList(desk.rows, (r, i) => {
                         return vue.openBlock(), vue.createElementBlock("tr", { key: i }, [
                           vue.createElementVNode(
                             "td",
-                            _hoisted_16$2,
+                            _hoisted_32$2,
                             vue.toDisplayString(vue.unref(when)(r.at)),
                             1
                             /* TEXT */
@@ -4472,44 +5224,469 @@
                       128
                       /* KEYED_FRAGMENT */
                     )),
-                    !led.rows.length ? (vue.openBlock(), vue.createElementBlock("tr", _hoisted_17$2, _cache[9] || (_cache[9] = [
+                    !desk.rows.length ? (vue.openBlock(), vue.createElementBlock("tr", _hoisted_33$2, _cache[23] || (_cache[23] = [
                       vue.createElementVNode(
                         "td",
                         {
                           colspan: "4",
                           class: "pg-empty"
                         },
-                        "No lines yet.",
+                        "No entries yet.",
                         -1
                         /* HOISTED */
                       )
                     ]))) : vue.createCommentVNode("v-if", true)
                   ])
                 ])
-              ])
-            ])
+              ]),
+              desk.admin ? (vue.openBlock(), vue.createElementBlock(
+                "div",
+                {
+                  key: 0,
+                  class: vue.normalizeClass(["bk-fold", { "is-open": openFix.value }])
+                },
+                [
+                  vue.createElementVNode("button", {
+                    type: "button",
+                    class: "bk-fold-head",
+                    "data-act": "fix-open",
+                    onClick: _cache[2] || (_cache[2] = ($event) => openFix.value = !openFix.value)
+                  }, [
+                    _cache[25] || (_cache[25] = vue.createElementVNode(
+                      "span",
+                      null,
+                      [
+                        vue.createTextVNode("Correct the balance "),
+                        vue.createElementVNode("span", { class: "pg-muted bk-small" }, "admins only")
+                      ],
+                      -1
+                      /* HOISTED */
+                    )),
+                    vue.createElementVNode(
+                      "b",
+                      _hoisted_34$2,
+                      vue.toDisplayString(openFix.value ? "–" : "+"),
+                      1
+                      /* TEXT */
+                    )
+                  ]),
+                  openFix.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_35$2, [
+                    _cache[27] || (_cache[27] = vue.createElementVNode(
+                      "p",
+                      { class: "pg-text" },
+                      "This makes money, or removes it, with no other account involved. To pay a job, pick its account instead.",
+                      -1
+                      /* HOISTED */
+                    )),
+                    vue.createVNode(_component_PgSwitcher, {
+                      modelValue: fix.way,
+                      "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => fix.way = $event),
+                      options: ways,
+                      "data-field": "tr-way"
+                    }, null, 8, ["modelValue"]),
+                    vue.createElementVNode("div", _hoisted_36$2, [
+                      vue.createVNode(_component_PgInput, {
+                        modelValue: fix.amount,
+                        "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => fix.amount = $event),
+                        label: "Amount",
+                        type: "number",
+                        min: "0",
+                        placeholder: "0.00",
+                        "data-field": "tr-amount"
+                      }, null, 8, ["modelValue"]),
+                      vue.createVNode(_component_PgInput, {
+                        modelValue: fix.reason,
+                        "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => fix.reason = $event),
+                        label: "Reason",
+                        placeholder: "why",
+                        "data-field": "tr-reason"
+                      }, null, 8, ["modelValue"])
+                    ]),
+                    vue.createElementVNode("div", _hoisted_37$2, [
+                      vue.createVNode(_component_PgButton, {
+                        "data-act": "ledger-adjust",
+                        onClick: doFix
+                      }, {
+                        default: vue.withCtx(() => _cache[26] || (_cache[26] = [
+                          vue.createTextVNode("Apply")
+                        ])),
+                        _: 1
+                        /* STABLE */
+                      })
+                    ])
+                  ])) : vue.createCommentVNode("v-if", true)
+                ],
+                2
+                /* CLASS */
+              )) : vue.createCommentVNode("v-if", true)
+            ])) : (vue.openBlock(), vue.createElementBlock(
+              vue.Fragment,
+              { key: 1 },
+              [
+                vue.createCommentVNode(" a job account "),
+                vue.createElementVNode("div", _hoisted_38$1, [
+                  acc.value ? (vue.openBlock(), vue.createElementBlock(
+                    vue.Fragment,
+                    { key: 0 },
+                    [
+                      vue.createElementVNode(
+                        "h2",
+                        _hoisted_39$1,
+                        "Move money · " + vue.toDisplayString(acc.value.label),
+                        1
+                        /* TEXT */
+                      ),
+                      acc.value.own ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_40$1, "You hold this job yourself, so an admin has to move its money and set its rules.")) : desk.on ? (vue.openBlock(), vue.createElementBlock(
+                        vue.Fragment,
+                        { key: 1 },
+                        [
+                          dirs.value.length > 1 ? (vue.openBlock(), vue.createBlock(_component_PgSwitcher, {
+                            key: 0,
+                            modelValue: move.dir,
+                            "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => move.dir = $event),
+                            options: dirs.value,
+                            "data-field": "move-dir"
+                          }, null, 8, ["modelValue", "options"])) : vue.createCommentVNode("v-if", true),
+                          vue.createElementVNode("div", _hoisted_41$1, [
+                            vue.createVNode(_component_PgInput, {
+                              modelValue: move.amount,
+                              "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => move.amount = $event),
+                              label: "Amount",
+                              type: "number",
+                              min: "0",
+                              placeholder: "0.00",
+                              "data-field": "move-amount"
+                            }, null, 8, ["modelValue"]),
+                            vue.createVNode(_component_PgInput, {
+                              modelValue: move.reason,
+                              "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => move.reason = $event),
+                              label: "Reason",
+                              placeholder: "needed: monthly budget",
+                              "data-field": "move-reason"
+                            }, null, 8, ["modelValue"])
+                          ]),
+                          vue.createElementVNode("div", _hoisted_42$1, [
+                            vue.createVNode(_component_PgButton, {
+                              variant: "primary",
+                              "data-act": "treasury-move",
+                              onClick: doMove
+                            }, {
+                              default: vue.withCtx(() => _cache[29] || (_cache[29] = [
+                                vue.createTextVNode("Move")
+                              ])),
+                              _: 1
+                              /* STABLE */
+                            }),
+                            vue.createElementVNode(
+                              "span",
+                              _hoisted_43$1,
+                              vue.toDisplayString(after.value),
+                              1
+                              /* TEXT */
+                            )
+                          ])
+                        ],
+                        64
+                        /* STABLE_FRAGMENT */
+                      )) : (vue.openBlock(), vue.createElementBlock("p", _hoisted_44$1, "The treasury is switched off, so there is nothing to move money from."))
+                    ],
+                    64
+                    /* STABLE_FRAGMENT */
+                  )) : vue.createCommentVNode("v-if", true),
+                  !acc.value ? (vue.openBlock(), vue.createElementBlock("h2", _hoisted_45$1, "A new job account")) : vue.createCommentVNode("v-if", true),
+                  !acc.value || !acc.value.own ? (vue.openBlock(), vue.createElementBlock(
+                    "div",
+                    {
+                      key: 2,
+                      class: vue.normalizeClass(acc.value ? ["bk-fold", { "is-open": openRules.value }] : "bk-col")
+                    },
+                    [
+                      acc.value ? (vue.openBlock(), vue.createElementBlock("button", {
+                        key: 0,
+                        type: "button",
+                        class: "bk-fold-head",
+                        "data-act": "rules-open",
+                        onClick: _cache[9] || (_cache[9] = ($event) => openRules.value = !openRules.value)
+                      }, [
+                        vue.createElementVNode("span", null, [
+                          vue.createTextVNode(
+                            vue.toDisplayString(acc.value.closed ? "Open it again" : "Rules") + " ",
+                            1
+                            /* TEXT */
+                          ),
+                          _cache[30] || (_cache[30] = vue.createElementVNode(
+                            "span",
+                            { class: "pg-muted bk-small" },
+                            "who may use it, and the daily limit",
+                            -1
+                            /* HOISTED */
+                          ))
+                        ]),
+                        vue.createElementVNode(
+                          "b",
+                          _hoisted_46$1,
+                          vue.toDisplayString(openRules.value ? "–" : "+"),
+                          1
+                          /* TEXT */
+                        )
+                      ])) : vue.createCommentVNode("v-if", true),
+                      !acc.value || openRules.value ? (vue.openBlock(), vue.createElementBlock(
+                        "div",
+                        {
+                          key: 1,
+                          class: vue.normalizeClass(acc.value ? "bk-fold-body bk-col" : "bk-col")
+                        },
+                        [
+                          vue.createElementVNode("div", _hoisted_47$1, [
+                            !acc.value ? (vue.openBlock(), vue.createBlock(_component_PgInput, {
+                              key: 0,
+                              modelValue: form.job,
+                              "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => form.job = $event),
+                              label: "Job code",
+                              placeholder: "newspaper",
+                              "data-field": "job-def-job"
+                            }, null, 8, ["modelValue"])) : vue.createCommentVNode("v-if", true),
+                            vue.createVNode(_component_PgInput, {
+                              modelValue: form.label,
+                              "onUpdate:modelValue": _cache[11] || (_cache[11] = ($event) => form.label = $event),
+                              label: "Account name",
+                              placeholder: "The Tribune",
+                              "data-field": "job-def-label"
+                            }, null, 8, ["modelValue"]),
+                            vue.createVNode(_component_PgInput, {
+                              modelValue: form.view,
+                              "onUpdate:modelValue": _cache[12] || (_cache[12] = ($event) => form.view = $event),
+                              label: "Sees it and pays in, from rank",
+                              type: "number",
+                              min: "0",
+                              max: "99",
+                              "data-field": "job-def-view"
+                            }, null, 8, ["modelValue"]),
+                            vue.createVNode(_component_PgInput, {
+                              modelValue: form.withdraw,
+                              "onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => form.withdraw = $event),
+                              label: "Takes money out, from rank",
+                              type: "number",
+                              min: "0",
+                              max: "99",
+                              "data-field": "job-def-withdraw"
+                            }, null, 8, ["modelValue"]),
+                            vue.createVNode(_component_PgInput, {
+                              modelValue: form.dailyLimit,
+                              "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => form.dailyLimit = $event),
+                              label: "Daily limit, each member",
+                              type: "number",
+                              min: "0",
+                              "data-field": "job-def-limit"
+                            }, null, 8, ["modelValue"])
+                          ]),
+                          !acc.value ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_48$1, "The job code is the job's name in your server's files. A daily limit of 0 means no limit.")) : vue.createCommentVNode("v-if", true),
+                          Number(form.dailyLimit) > 0 ? (vue.openBlock(), vue.createElementBlock(
+                            vue.Fragment,
+                            { key: 1 },
+                            [
+                              vue.createVNode(_component_PgSwitcher, {
+                                modelValue: form.senior,
+                                "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => form.senior = $event),
+                                options: seniorOptions,
+                                "data-field": "job-def-senior"
+                              }, null, 8, ["modelValue"]),
+                              form.senior === "some" ? (vue.openBlock(), vue.createBlock(_component_PgInput, {
+                                key: 0,
+                                modelValue: form.noLimit,
+                                "onUpdate:modelValue": _cache[16] || (_cache[16] = ($event) => form.noLimit = $event),
+                                label: "No limit from rank",
+                                type: "number",
+                                min: "0",
+                                max: "99",
+                                "data-field": "job-def-nolimit"
+                              }, null, 8, ["modelValue"])) : vue.createCommentVNode("v-if", true)
+                            ],
+                            64
+                            /* STABLE_FRAGMENT */
+                          )) : vue.createCommentVNode("v-if", true),
+                          vue.createElementVNode("div", _hoisted_49$1, [
+                            vue.createVNode(_component_PgButton, {
+                              variant: acc.value ? void 0 : "primary",
+                              "data-act": "job-save",
+                              onClick: save
+                            }, {
+                              default: vue.withCtx(() => [
+                                vue.createTextVNode(
+                                  vue.toDisplayString(acc.value && !acc.value.closed ? "Save the rules" : "Open the account"),
+                                  1
+                                  /* TEXT */
+                                )
+                              ]),
+                              _: 1
+                              /* STABLE */
+                            }, 8, ["variant"]),
+                            acc.value && acc.value.menu ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                              key: 0,
+                              variant: "quiet",
+                              "data-act": "job-remove",
+                              onClick: _cache[17] || (_cache[17] = ($event) => vue.unref(post)("jobRemove", { job: acc.value.job }))
+                            }, {
+                              default: vue.withCtx(() => _cache[31] || (_cache[31] = [
+                                vue.createTextVNode("Close the account")
+                              ])),
+                              _: 1
+                              /* STABLE */
+                            })) : vue.createCommentVNode("v-if", true)
+                          ]),
+                          acc.value && acc.value.closed ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_50$1, "This account was closed with money still in it. Send the money back to the treasury, or open the account again.")) : acc.value && !acc.value.menu ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_51$1, "This account is set in the settings file. Saving here keeps your changes in the bank instead.")) : acc.value ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_52$1, "Closing an account keeps its money. It stays in this list until the money is sent back to the treasury.")) : vue.createCommentVNode("v-if", true)
+                        ],
+                        2
+                        /* CLASS */
+                      )) : vue.createCommentVNode("v-if", true)
+                    ],
+                    2
+                    /* CLASS */
+                  )) : vue.createCommentVNode("v-if", true),
+                  acc.value ? (vue.openBlock(), vue.createElementBlock(
+                    vue.Fragment,
+                    { key: 3 },
+                    [
+                      vue.createElementVNode(
+                        "h2",
+                        _hoisted_53$1,
+                        "Latest entries · " + vue.toDisplayString(acc.value.label),
+                        1
+                        /* TEXT */
+                      ),
+                      vue.createElementVNode("div", _hoisted_54$1, [
+                        vue.createElementVNode("table", _hoisted_55$1, [
+                          _cache[34] || (_cache[34] = vue.createElementVNode(
+                            "thead",
+                            null,
+                            [
+                              vue.createElementVNode("tr", null, [
+                                vue.createElementVNode("th", null, "Date"),
+                                vue.createElementVNode("th", null, "Entry"),
+                                vue.createElementVNode("th", null, "By"),
+                                vue.createElementVNode("th", { class: "bk-r" }, "Amount"),
+                                vue.createElementVNode("th", { class: "bk-r" }, "Balance")
+                              ])
+                            ],
+                            -1
+                            /* HOISTED */
+                          )),
+                          vue.createElementVNode("tbody", null, [
+                            (vue.openBlock(true), vue.createElementBlock(
+                              vue.Fragment,
+                              null,
+                              vue.renderList(acc.value.lines, (r, i) => {
+                                return vue.openBlock(), vue.createElementBlock("tr", { key: i }, [
+                                  vue.createElementVNode(
+                                    "td",
+                                    _hoisted_56$1,
+                                    vue.toDisplayString(vue.unref(when)(r.at)),
+                                    1
+                                    /* TEXT */
+                                  ),
+                                  vue.createElementVNode("td", null, [
+                                    vue.createTextVNode(
+                                      vue.toDisplayString(vue.unref(kindLabel)(r.kind)),
+                                      1
+                                      /* TEXT */
+                                    ),
+                                    r.note && r.note !== r.kind ? (vue.openBlock(), vue.createElementBlock(
+                                      vue.Fragment,
+                                      { key: 0 },
+                                      [
+                                        _cache[32] || (_cache[32] = vue.createElementVNode(
+                                          "br",
+                                          null,
+                                          null,
+                                          -1
+                                          /* HOISTED */
+                                        )),
+                                        vue.createElementVNode(
+                                          "span",
+                                          _hoisted_57$1,
+                                          vue.toDisplayString(r.note),
+                                          1
+                                          /* TEXT */
+                                        )
+                                      ],
+                                      64
+                                      /* STABLE_FRAGMENT */
+                                    )) : vue.createCommentVNode("v-if", true)
+                                  ]),
+                                  vue.createElementVNode(
+                                    "td",
+                                    null,
+                                    vue.toDisplayString(r.who || ""),
+                                    1
+                                    /* TEXT */
+                                  ),
+                                  vue.createElementVNode(
+                                    "td",
+                                    {
+                                      class: vue.normalizeClass(["bk-r pg-num", Number(r.amount) < 0 ? "pg-loss" : "pg-gain"])
+                                    },
+                                    vue.toDisplayString(vue.unref(money)(r.amount)),
+                                    3
+                                    /* TEXT, CLASS */
+                                  ),
+                                  vue.createElementVNode(
+                                    "td",
+                                    _hoisted_58$1,
+                                    vue.toDisplayString(r.balance_after == null ? "" : vue.unref(money)(r.balance_after)),
+                                    1
+                                    /* TEXT */
+                                  )
+                                ]);
+                              }),
+                              128
+                              /* KEYED_FRAGMENT */
+                            )),
+                            !acc.value.lines.length ? (vue.openBlock(), vue.createElementBlock("tr", _hoisted_59$1, _cache[33] || (_cache[33] = [
+                              vue.createElementVNode(
+                                "td",
+                                {
+                                  colspan: "5",
+                                  class: "pg-empty"
+                                },
+                                "Nothing yet.",
+                                -1
+                                /* HOISTED */
+                              )
+                            ]))) : vue.createCommentVNode("v-if", true)
+                          ])
+                        ])
+                      ])
+                    ],
+                    64
+                    /* STABLE_FRAGMENT */
+                  )) : vue.createCommentVNode("v-if", true)
+                ])
+              ],
+              2112
+              /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */
+            ))
           ])
         ]);
       };
     }
   };
-  const _hoisted_1$3 = ["data-fold"];
-  const _hoisted_2$3 = {
+  const _hoisted_1$4 = ["data-fold"];
+  const _hoisted_2$4 = {
     key: 0,
     class: "pg-muted bk-small"
   };
-  const _hoisted_3$3 = { class: "bk-fold-val" };
-  const _hoisted_4$3 = {
+  const _hoisted_3$4 = { class: "bk-fold-val" };
+  const _hoisted_4$4 = {
     key: 0,
     class: "bk-fold-body"
   };
-  const _hoisted_5$3 = { class: "bk-chips" };
-  const _hoisted_6$2 = ["data-v", "onClick"];
-  const _hoisted_7$2 = {
+  const _hoisted_5$4 = { class: "bk-chips" };
+  const _hoisted_6$3 = ["data-v", "onClick"];
+  const _hoisted_7$3 = {
     key: 0,
     class: "pg-muted bk-small"
   };
-  const _sfc_main$3 = {
+  const _sfc_main$4 = {
     __name: "Fold",
     props: {
       modelValue: { type: [String, Number], default: "" },
@@ -4553,7 +5730,7 @@
               ),
               __props.hint ? (vue.openBlock(), vue.createElementBlock(
                 "span",
-                _hoisted_2$3,
+                _hoisted_2$4,
                 vue.toDisplayString(__props.hint),
                 1
                 /* TEXT */
@@ -4561,15 +5738,15 @@
             ]),
             vue.createElementVNode(
               "b",
-              _hoisted_3$3,
+              _hoisted_3$4,
               vue.toDisplayString(text.value || (__props.required ? "pick one" : "not used")),
               1
               /* TEXT */
             )
           ]),
-          __props.open ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$3, [
+          __props.open ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$4, [
             vue.renderSlot(_ctx.$slots, "default", {}, () => [
-              vue.createElementVNode("div", _hoisted_5$3, [
+              vue.createElementVNode("div", _hoisted_5$4, [
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -4580,52 +5757,52 @@
                       class: vue.normalizeClass(["bk-chip", { "is-on": String(__props.modelValue) === String(o.value) && (!empty.value || o.value === "") }]),
                       "data-v": o.value,
                       onClick: ($event) => pick(o.value)
-                    }, vue.toDisplayString(o.label), 11, _hoisted_6$2);
+                    }, vue.toDisplayString(o.label), 11, _hoisted_6$3);
                   }),
                   128
                   /* KEYED_FRAGMENT */
                 )),
-                !list.value.length ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_7$2, "nothing to pick")) : vue.createCommentVNode("v-if", true)
+                !list.value.length ? (vue.openBlock(), vue.createElementBlock("span", _hoisted_7$3, "nothing to pick")) : vue.createCommentVNode("v-if", true)
               ])
             ])
           ])) : vue.createCommentVNode("v-if", true)
-        ], 10, _hoisted_1$3);
+        ], 10, _hoisted_1$4);
       };
     }
   };
-  const _hoisted_1$2 = { class: "bk-page" };
-  const _hoisted_2$2 = { class: "bk-cols" };
-  const _hoisted_3$2 = { class: "bk-col" };
-  const _hoisted_4$2 = { class: "pg-text" };
-  const _hoisted_5$2 = { class: "pg-stack" };
-  const _hoisted_6$1 = {
+  const _hoisted_1$3 = { class: "bk-page" };
+  const _hoisted_2$3 = { class: "bk-cols" };
+  const _hoisted_3$3 = { class: "bk-col" };
+  const _hoisted_4$3 = { class: "pg-text" };
+  const _hoisted_5$3 = { class: "pg-stack" };
+  const _hoisted_6$2 = {
     key: 0,
     class: "bk-note pg-box"
   };
-  const _hoisted_7$1 = { class: "bk-note-head" };
-  const _hoisted_8$1 = { class: "bk-line" };
-  const _hoisted_9$1 = { class: "pg-num" };
-  const _hoisted_10$1 = ["data-type"];
-  const _hoisted_11$1 = { class: "bk-note-head" };
-  const _hoisted_12$1 = { class: "bk-line" };
-  const _hoisted_13$1 = { class: "bk-line" };
-  const _hoisted_14$1 = { class: "bk-note-actions" };
-  const _hoisted_15$1 = {
+  const _hoisted_7$2 = { class: "bk-note-head" };
+  const _hoisted_8$2 = { class: "bk-line" };
+  const _hoisted_9$2 = { class: "pg-num" };
+  const _hoisted_10$2 = ["data-type"];
+  const _hoisted_11$2 = { class: "bk-note-head" };
+  const _hoisted_12$2 = { class: "bk-line" };
+  const _hoisted_13$2 = { class: "bk-line" };
+  const _hoisted_14$2 = { class: "bk-note-actions" };
+  const _hoisted_15$2 = {
     key: 1,
     class: "pg-text"
   };
-  const _hoisted_16$1 = { class: "pg-line bk-gap" };
-  const _hoisted_17$1 = { class: "bk-col" };
-  const _hoisted_18$1 = {
+  const _hoisted_16$2 = { class: "pg-line bk-gap" };
+  const _hoisted_17$2 = { class: "bk-col" };
+  const _hoisted_18$2 = {
     key: 1,
     class: "pg-stack",
     "data-editor": ""
   };
-  const _hoisted_19$1 = { class: "pg-label" };
-  const _hoisted_20$1 = { class: "bk-step" };
-  const _hoisted_21$1 = { class: "pg-text" };
-  const _hoisted_22$1 = { class: "pg-list bk-tall pg-scroll" };
-  const _hoisted_23$1 = { class: "pg-row-title bk-plain-title" };
+  const _hoisted_19$2 = { class: "pg-label" };
+  const _hoisted_20$2 = { class: "bk-step" };
+  const _hoisted_21$2 = { class: "pg-text" };
+  const _hoisted_22$2 = { class: "pg-list bk-tall pg-scroll" };
+  const _hoisted_23$2 = { class: "pg-row-title bk-plain-title" };
   const _hoisted_24$1 = { class: "pg-row-sub" };
   const _hoisted_25$1 = { class: "pg-num pg-muted" };
   const _hoisted_26$1 = {
@@ -4727,7 +5904,7 @@
     class: "pg-line"
   };
   const OWN_NAME = "the entry's own name";
-  const _sfc_main$2 = {
+  const _sfc_main$3 = {
     __name: "Collateral",
     setup(__props) {
       const VALUE = [
@@ -5073,9 +6250,9 @@
         const _component_PgSwitcher = vue.resolveComponent("PgSwitcher");
         const _component_PgInput = vue.resolveComponent("PgInput");
         const _component_PgEmpty = vue.resolveComponent("PgEmpty");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$2, [
-          vue.createElementVNode("div", _hoisted_2$2, [
-            vue.createElementVNode("div", _hoisted_3$2, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$3, [
+          vue.createElementVNode("div", _hoisted_2$3, [
+            vue.createElementVNode("div", _hoisted_3$3, [
               _cache[57] || (_cache[57] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -5085,14 +6262,14 @@
               )),
               vue.createElementVNode(
                 "p",
-                _hoisted_4$2,
+                _hoisted_4$3,
                 vue.toDisplayString(list.onDefault === "auto" ? "When a loan defaults the bank takes what was put up by itself." : "When a loan defaults, what was put up waits for staff to press Seize at the Loans Desk."),
                 1
                 /* TEXT */
               ),
-              vue.createElementVNode("div", _hoisted_5$2, [
-                list.cash && list.cash.enabled ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_6$1, [
-                  vue.createElementVNode("div", _hoisted_7$1, [
+              vue.createElementVNode("div", _hoisted_5$3, [
+                list.cash && list.cash.enabled ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_6$2, [
+                  vue.createElementVNode("div", _hoisted_7$2, [
                     _cache[50] || (_cache[50] = vue.createElementVNode(
                       "b",
                       null,
@@ -5108,11 +6285,11 @@
                       /* STABLE */
                     })
                   ]),
-                  vue.createElementVNode("div", _hoisted_8$1, [
+                  vue.createElementVNode("div", _hoisted_8$2, [
                     _cache[51] || (_cache[51] = vue.createTextVNode("Held from the borrower's account until the loan is paid · bank lends ")),
                     vue.createElementVNode(
                       "span",
-                      _hoisted_9$1,
+                      _hoisted_9$2,
                       vue.toDisplayString(list.cash.percent) + "%",
                       1
                       /* TEXT */
@@ -5136,7 +6313,7 @@
                       class: "bk-note pg-box",
                       "data-type": t.id
                     }, [
-                      vue.createElementVNode("div", _hoisted_11$1, [
+                      vue.createElementVNode("div", _hoisted_11$2, [
                         vue.createElementVNode(
                           "b",
                           null,
@@ -5160,12 +6337,12 @@
                       ]),
                       vue.createElementVNode(
                         "div",
-                        _hoisted_12$1,
+                        _hoisted_12$2,
                         vue.toDisplayString(typeLine(t)),
                         1
                         /* TEXT */
                       ),
-                      vue.createElementVNode("div", _hoisted_13$1, [
+                      vue.createElementVNode("div", _hoisted_13$2, [
                         vue.createTextVNode(
                           vue.toDisplayString(seizeLabel(t.seize_mode)),
                           1
@@ -5185,7 +6362,7 @@
                           /* STABLE_FRAGMENT */
                         )) : vue.createCommentVNode("v-if", true)
                       ]),
-                      vue.createElementVNode("div", _hoisted_14$1, [
+                      vue.createElementVNode("div", _hoisted_14$2, [
                         vue.createVNode(_component_PgButton, {
                           "data-act": "col-edit",
                           onClick: ($event) => edit(t)
@@ -5210,7 +6387,7 @@
                           _: 2
                           /* DYNAMIC */
                         }, 1032, ["onClick"]),
-                        vue.createVNode(_sfc_main$b, {
+                        vue.createVNode(_sfc_main$d, {
                           "data-act": "col-delete",
                           onConfirm: ($event) => vue.unref(post)("colDelete", { id: Number(t.id) })
                         }, {
@@ -5221,14 +6398,14 @@
                           /* DYNAMIC */
                         }, 1032, ["onConfirm"])
                       ])
-                    ], 8, _hoisted_10$1);
+                    ], 8, _hoisted_10$2);
                   }),
                   128
                   /* KEYED_FRAGMENT */
                 )),
-                !list.types.length ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_15$1, "No types yet. Only cash can be put up until you add one.")) : vue.createCommentVNode("v-if", true)
+                !list.types.length ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_15$2, "No types yet. Only cash can be put up until you add one.")) : vue.createCommentVNode("v-if", true)
               ]),
-              vue.createElementVNode("div", _hoisted_16$1, [
+              vue.createElementVNode("div", _hoisted_16$2, [
                 vue.createVNode(_component_PgButton, {
                   variant: "primary",
                   "data-act": "col-add",
@@ -5242,7 +6419,7 @@
                 })
               ])
             ]),
-            vue.createElementVNode("div", _hoisted_17$1, [
+            vue.createElementVNode("div", _hoisted_17$2, [
               !col.value ? (vue.openBlock(), vue.createElementBlock(
                 vue.Fragment,
                 { key: 0 },
@@ -5268,15 +6445,15 @@
                 ],
                 64
                 /* STABLE_FRAGMENT */
-              )) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_18$1, [
+              )) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_18$2, [
                 vue.createElementVNode(
                   "h2",
-                  _hoisted_19$1,
+                  _hoisted_19$2,
                   vue.toDisplayString(col.value.id ? `Change: ${col.value.label}` : "New collateral type"),
                   1
                   /* TEXT */
                 ),
-                vue.createElementVNode("div", _hoisted_20$1, [
+                vue.createElementVNode("div", _hoisted_20$2, [
                   _cache[63] || (_cache[63] = vue.createElementVNode(
                     "h3",
                     null,
@@ -5284,7 +6461,7 @@
                     -1
                     /* HOISTED */
                   )),
-                  vue.createElementVNode("p", _hoisted_21$1, [
+                  vue.createElementVNode("p", _hoisted_21$2, [
                     col.value.table_name ? (vue.openBlock(), vue.createElementBlock(
                       vue.Fragment,
                       { key: 0 },
@@ -5328,7 +6505,7 @@
                   ), [
                     [vue.vModelText, search.value]
                   ]),
-                  vue.createElementVNode("div", _hoisted_22$1, [
+                  vue.createElementVNode("div", _hoisted_22$2, [
                     (vue.openBlock(true), vue.createElementBlock(
                       vue.Fragment,
                       null,
@@ -5352,7 +6529,7 @@
                           default: vue.withCtx(() => [
                             vue.createElementVNode(
                               "div",
-                              _hoisted_23$1,
+                              _hoisted_23$2,
                               vue.toDisplayString(t.table),
                               1
                               /* TEXT */
@@ -5437,7 +6614,7 @@
                         -1
                         /* HOISTED */
                       )),
-                      vue.createVNode(_sfc_main$3, {
+                      vue.createVNode(_sfc_main$4, {
                         modelValue: col.value.owner_column,
                         "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => col.value.owner_column = $event),
                         open: folds.owner_column,
@@ -5448,7 +6625,7 @@
                         options: columns.value,
                         required: ""
                       }, null, 8, ["modelValue", "open", "options"]),
-                      vue.createVNode(_sfc_main$3, {
+                      vue.createVNode(_sfc_main$4, {
                         modelValue: col.value.id_column,
                         "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => col.value.id_column = $event),
                         open: folds.id_column,
@@ -5459,7 +6636,7 @@
                         options: columns.value,
                         required: ""
                       }, null, 8, ["modelValue", "open", "options"]),
-                      vue.createVNode(_sfc_main$3, {
+                      vue.createVNode(_sfc_main$4, {
                         modelValue: col.value.name_column,
                         "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => col.value.name_column = $event),
                         open: folds.name_column,
@@ -5469,7 +6646,7 @@
                         hint: "optional, shown to the player",
                         options: columns.value
                       }, null, 8, ["modelValue", "open", "options"]),
-                      vue.createVNode(_sfc_main$3, {
+                      vue.createVNode(_sfc_main$4, {
                         modelValue: col.value.type_column,
                         "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => col.value.type_column = $event),
                         open: folds.type_column,
@@ -5479,7 +6656,7 @@
                         hint: "optional: the model or breed, used to look up a price",
                         options: columns.value
                       }, null, 8, ["modelValue", "open", "options"]),
-                      vue.createVNode(_sfc_main$3, {
+                      vue.createVNode(_sfc_main$4, {
                         "model-value": col.value.filter_column,
                         open: folds.filter_column,
                         "onUpdate:open": _cache[12] || (_cache[12] = ($event) => folds.filter_column = $event),
@@ -5489,7 +6666,7 @@
                         options: columns.value,
                         "onUpdate:modelValue": setFilterColumn
                       }, null, 8, ["model-value", "open", "options"]),
-                      col.value.filter_column ? (vue.openBlock(), vue.createBlock(_sfc_main$3, {
+                      col.value.filter_column ? (vue.openBlock(), vue.createBlock(_sfc_main$4, {
                         key: 0,
                         modelValue: col.value.filter_value,
                         "onUpdate:modelValue": _cache[13] || (_cache[13] = ($event) => col.value.filter_value = $event),
@@ -5500,7 +6677,7 @@
                         options: filterValues.value,
                         required: ""
                       }, null, 8, ["modelValue", "open", "options"])) : vue.createCommentVNode("v-if", true),
-                      vue.createVNode(_sfc_main$3, {
+                      vue.createVNode(_sfc_main$4, {
                         "model-value": "",
                         open: folds.rules,
                         "onUpdate:open": _cache[16] || (_cache[16] = ($event) => folds.rules = $event),
@@ -5675,7 +6852,7 @@
                         placeholder: "0.00",
                         "data-field": "col-fixed"
                       }, null, 8, ["modelValue"])) : vue.createCommentVNode("v-if", true),
-                      col.value.value_mode === "column" ? (vue.openBlock(), vue.createBlock(_sfc_main$3, {
+                      col.value.value_mode === "column" ? (vue.openBlock(), vue.createBlock(_sfc_main$4, {
                         key: 1,
                         modelValue: col.value.value_column,
                         "onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => col.value.value_column = $event),
@@ -5894,7 +7071,7 @@
                                 vue.Fragment,
                                 { key: 0 },
                                 [
-                                  vue.createVNode(_sfc_main$3, {
+                                  vue.createVNode(_sfc_main$4, {
                                     modelValue: col.value.config_price_field,
                                     "onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => col.value.config_price_field = $event),
                                     open: folds.config_price_field,
@@ -5905,7 +7082,7 @@
                                     required: "",
                                     shown: col.value.config_price_field === "" ? "the value itself" : col.value.config_price_field
                                   }, null, 8, ["modelValue", "open", "options", "shown"]),
-                                  vue.createVNode(_sfc_main$3, {
+                                  vue.createVNode(_sfc_main$4, {
                                     modelValue: col.value.config_key_field,
                                     "onUpdate:modelValue": _cache[28] || (_cache[28] = ($event) => col.value.config_key_field = $event),
                                     open: folds.config_key_field,
@@ -5984,7 +7161,7 @@
                             vue.Fragment,
                             { key: 0 },
                             [
-                              vue.createVNode(_sfc_main$3, {
+                              vue.createVNode(_sfc_main$4, {
                                 modelValue: col.value.price_key_column,
                                 "onUpdate:modelValue": _cache[31] || (_cache[31] = ($event) => col.value.price_key_column = $event),
                                 open: folds.price_key_column,
@@ -5995,7 +7172,7 @@
                                 options: priceColumns.value,
                                 required: ""
                               }, null, 8, ["modelValue", "open", "options"]),
-                              vue.createVNode(_sfc_main$3, {
+                              vue.createVNode(_sfc_main$4, {
                                 modelValue: col.value.price_column,
                                 "onUpdate:modelValue": _cache[33] || (_cache[33] = ($event) => col.value.price_column = $event),
                                 open: folds.price_column,
@@ -6172,7 +7349,7 @@
                         vue.Fragment,
                         { key: 1 },
                         [
-                          vue.createVNode(_sfc_main$3, {
+                          vue.createVNode(_sfc_main$4, {
                             modelValue: col.value.flag_column,
                             "onUpdate:modelValue": _cache[41] || (_cache[41] = ($event) => col.value.flag_column = $event),
                             open: folds.flag_column,
@@ -6396,40 +7573,40 @@
       };
     }
   };
-  const _hoisted_1$1 = { class: "bk-page" };
-  const _hoisted_2$1 = { class: "pg-line bk-toolbar" };
-  const _hoisted_3$1 = {
+  const _hoisted_1$2 = { class: "bk-page" };
+  const _hoisted_2$2 = { class: "pg-line bk-toolbar" };
+  const _hoisted_3$2 = {
     key: 0,
     class: "pg-text pg-muted",
     "data-rec-problem": ""
   };
-  const _hoisted_4$1 = {
+  const _hoisted_4$2 = {
     key: 2,
     class: "bk-cols",
     "data-record": ""
   };
-  const _hoisted_5$1 = { class: "bk-col" };
-  const _hoisted_6 = { class: "pg-label" };
-  const _hoisted_7 = { class: "bk-facts" };
-  const _hoisted_8 = { class: "pg-box bk-fact" };
-  const _hoisted_9 = { class: "pg-num" };
-  const _hoisted_10 = { class: "pg-box bk-fact" };
-  const _hoisted_11 = { class: "pg-box bk-fact" };
-  const _hoisted_12 = { class: "pg-stack" };
-  const _hoisted_13 = { class: "bk-note-head" };
-  const _hoisted_14 = { class: "bk-line" };
-  const _hoisted_15 = { class: "pg-num" };
-  const _hoisted_16 = { class: "bk-col" };
-  const _hoisted_17 = {
+  const _hoisted_5$2 = { class: "bk-col" };
+  const _hoisted_6$1 = { class: "pg-label" };
+  const _hoisted_7$1 = { class: "bk-facts" };
+  const _hoisted_8$1 = { class: "pg-box bk-fact" };
+  const _hoisted_9$1 = { class: "pg-num" };
+  const _hoisted_10$1 = { class: "pg-box bk-fact" };
+  const _hoisted_11$1 = { class: "pg-box bk-fact" };
+  const _hoisted_12$1 = { class: "pg-stack" };
+  const _hoisted_13$1 = { class: "bk-note-head" };
+  const _hoisted_14$1 = { class: "bk-line" };
+  const _hoisted_15$1 = { class: "pg-num" };
+  const _hoisted_16$1 = { class: "bk-col" };
+  const _hoisted_17$1 = {
     key: 0,
     class: "pg-line bk-toolbar"
   };
-  const _hoisted_18 = { class: "bk-chips" };
-  const _hoisted_19 = ["data-rec-view", "onClick"];
-  const _hoisted_20 = { class: "pg-num" };
-  const _hoisted_21 = { class: "pg-stack" };
-  const _hoisted_22 = ["data-rec-loan"];
-  const _hoisted_23 = { class: "bk-note-head" };
+  const _hoisted_18$1 = { class: "bk-chips" };
+  const _hoisted_19$1 = ["data-rec-view", "onClick"];
+  const _hoisted_20$1 = { class: "pg-num" };
+  const _hoisted_21$1 = { class: "pg-stack" };
+  const _hoisted_22$1 = ["data-rec-loan"];
+  const _hoisted_23$1 = { class: "bk-note-head" };
   const _hoisted_24 = { class: "pg-num" };
   const _hoisted_25 = { class: "pg-num" };
   const _hoisted_26 = { class: "pg-num" };
@@ -6453,7 +7630,7 @@
     key: 2,
     class: "bk-line"
   };
-  const _sfc_main$1 = {
+  const _sfc_main$2 = {
     __name: "Records",
     setup(__props) {
       const name = vue.ref("");
@@ -6513,8 +7690,8 @@
         const _component_PgButton = vue.resolveComponent("PgButton");
         const _component_PgEmpty = vue.resolveComponent("PgEmpty");
         const _component_PgPill = vue.resolveComponent("PgPill");
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$1, [
-          vue.createElementVNode("div", _hoisted_2$1, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$2, [
+          vue.createElementVNode("div", _hoisted_2$2, [
             vue.withDirectives(vue.createElementVNode(
               "input",
               {
@@ -6551,7 +7728,7 @@
           ]),
           problem.value ? (vue.openBlock(), vue.createElementBlock(
             "p",
-            _hoisted_3$1,
+            _hoisted_3$2,
             vue.toDisplayString(problem.value),
             1
             /* TEXT */
@@ -6563,17 +7740,17 @@
             _: 1
             /* STABLE */
           })) : vue.createCommentVNode("v-if", true),
-          rec.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$1, [
-            vue.createElementVNode("div", _hoisted_5$1, [
+          rec.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_4$2, [
+            vue.createElementVNode("div", _hoisted_5$2, [
               vue.createElementVNode(
                 "h2",
-                _hoisted_6,
+                _hoisted_6$1,
                 vue.toDisplayString(rec.value.name),
                 1
                 /* TEXT */
               ),
-              vue.createElementVNode("div", _hoisted_7, [
-                vue.createElementVNode("div", _hoisted_8, [
+              vue.createElementVNode("div", _hoisted_7$1, [
+                vue.createElementVNode("div", _hoisted_8$1, [
                   _cache[5] || (_cache[5] = vue.createElementVNode(
                     "span",
                     { class: "pg-label" },
@@ -6583,13 +7760,13 @@
                   )),
                   vue.createElementVNode(
                     "b",
-                    _hoisted_9,
+                    _hoisted_9$1,
                     vue.toDisplayString(rec.value.open),
                     1
                     /* TEXT */
                   )
                 ]),
-                vue.createElementVNode("div", _hoisted_10, [
+                vue.createElementVNode("div", _hoisted_10$1, [
                   _cache[6] || (_cache[6] = vue.createElementVNode(
                     "span",
                     { class: "pg-label" },
@@ -6607,7 +7784,7 @@
                     /* TEXT, CLASS */
                   )
                 ]),
-                vue.createElementVNode("div", _hoisted_11, [
+                vue.createElementVNode("div", _hoisted_11$1, [
                   _cache[7] || (_cache[7] = vue.createElementVNode(
                     "span",
                     { class: "pg-label" },
@@ -6627,7 +7804,7 @@
                   )
                 ])
               ]),
-              rec.value.credit && rec.value.credit.enabled ? (vue.openBlock(), vue.createBlock(_sfc_main$9, {
+              rec.value.credit && rec.value.credit.enabled ? (vue.openBlock(), vue.createBlock(_sfc_main$b, {
                 key: 0,
                 credit: rec.value.credit,
                 compact: "",
@@ -6640,7 +7817,7 @@
                 -1
                 /* HOISTED */
               )),
-              vue.createElementVNode("div", _hoisted_12, [
+              vue.createElementVNode("div", _hoisted_12$1, [
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -6649,7 +7826,7 @@
                       key: n.id,
                       class: "bk-note pg-box is-bad"
                     }, [
-                      vue.createElementVNode("div", _hoisted_13, [
+                      vue.createElementVNode("div", _hoisted_13$1, [
                         vue.createElementVNode(
                           "b",
                           null,
@@ -6675,7 +7852,7 @@
                           /* DYNAMIC_SLOTS */
                         )
                       ]),
-                      vue.createElementVNode("div", _hoisted_14, [
+                      vue.createElementVNode("div", _hoisted_14$1, [
                         _cache[8] || (_cache[8] = vue.createTextVNode("Put up by ")),
                         vue.createElementVNode(
                           "b",
@@ -6691,7 +7868,7 @@
                         ),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_15,
+                          _hoisted_15$1,
                           vue.toDisplayString(vue.unref(money)(n.amount)),
                           1
                           /* TEXT */
@@ -6716,7 +7893,7 @@
                 })) : vue.createCommentVNode("v-if", true)
               ])
             ]),
-            vue.createElementVNode("div", _hoisted_16, [
+            vue.createElementVNode("div", _hoisted_16$1, [
               _cache[22] || (_cache[22] = vue.createElementVNode(
                 "h2",
                 { class: "pg-label" },
@@ -6724,8 +7901,8 @@
                 -1
                 /* HOISTED */
               )),
-              rec.value.loans.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_17, [
-                vue.createElementVNode("div", _hoisted_18, [
+              rec.value.loans.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_17$1, [
+                vue.createElementVNode("div", _hoisted_18$1, [
                   (vue.openBlock(), vue.createElementBlock(
                     vue.Fragment,
                     null,
@@ -6744,12 +7921,12 @@
                         ),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_20,
+                          _hoisted_20$1,
                           vue.toDisplayString(groups.value[k].length),
                           1
                           /* TEXT */
                         )
-                      ], 10, _hoisted_19);
+                      ], 10, _hoisted_19$1);
                     }),
                     64
                     /* STABLE_FRAGMENT */
@@ -6771,7 +7948,7 @@
                   [vue.vModelText, q.value]
                 ])
               ])) : vue.createCommentVNode("v-if", true),
-              vue.createElementVNode("div", _hoisted_21, [
+              vue.createElementVNode("div", _hoisted_21$1, [
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -6781,7 +7958,7 @@
                       class: vue.normalizeClass(["bk-note pg-box", { "is-bad": l.called || l.state === "defaulted" || l.state === "seized" }]),
                       "data-rec-loan": l.id
                     }, [
-                      vue.createElementVNode("div", _hoisted_23, [
+                      vue.createElementVNode("div", _hoisted_23$1, [
                         vue.createElementVNode("b", null, [
                           _cache[11] || (_cache[11] = vue.createTextVNode("#")),
                           vue.createElementVNode(
@@ -6967,7 +8144,7 @@
                         /* KEYED_FRAGMENT */
                       )),
                       !(l.collateral || []).length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_37, "Nothing put up.")) : vue.createCommentVNode("v-if", true)
-                    ], 10, _hoisted_22);
+                    ], 10, _hoisted_22$1);
                   }),
                   128
                   /* KEYED_FRAGMENT */
@@ -6988,6 +8165,328 @@
               ])
             ])
           ])) : vue.createCommentVNode("v-if", true)
+        ]);
+      };
+    }
+  };
+  const _hoisted_1$1 = { class: "bk-page" };
+  const _hoisted_2$1 = { class: "pg-text" };
+  const _hoisted_3$1 = { class: "pg-stack" };
+  const _hoisted_4$1 = ["data-shop"];
+  const _hoisted_5$1 = { class: "bk-note-head" };
+  const _hoisted_6 = { class: "bk-note-actions" };
+  const _hoisted_7 = { class: "bk-line" };
+  const _hoisted_8 = { class: "pg-num" };
+  const _hoisted_9 = { class: "bk-note-actions" };
+  const _hoisted_10 = { class: "bk-sum" };
+  const _hoisted_11 = { class: "pg-num" };
+  const _hoisted_12 = { class: "pg-muted" };
+  const _hoisted_13 = { class: "pg-num" };
+  const _hoisted_14 = { class: "pg-muted" };
+  const _hoisted_15 = { class: "pg-num" };
+  const _hoisted_16 = { class: "pg-num" };
+  const _hoisted_17 = { class: "is-total" };
+  const _hoisted_18 = {
+    class: "pg-num pg-gain",
+    "data-shop-total": ""
+  };
+  const _hoisted_19 = { class: "bk-line" };
+  const _hoisted_20 = { class: "bk-note-actions" };
+  const _hoisted_21 = { class: "pg-num" };
+  const _hoisted_22 = {
+    key: 3,
+    class: "bk-line"
+  };
+  const _hoisted_23 = {
+    key: 4,
+    class: "bk-line"
+  };
+  const _sfc_main$1 = {
+    __name: "SellShop",
+    setup(__props) {
+      const b = vue.computed(() => S.data.buyback || { shops: [] });
+      function salesNote(s) {
+        if (s.why === "young") return `Owned ${days(s.ownedDays)}. Sales count once a shop has been owned ${days(b.value.minDays)}.`;
+        if (s.why === "quiet") return `Sold on ${plural(s.saleDays, "day")} of the last ${b.value.windowDays}. The bank wants ${b.value.minSaleDays} before sales count.`;
+        return `About ${money(s.weekly)} a week, sold on ${plural(s.saleDays, "day")} of the last ${b.value.windowDays}${s.why === "capped" ? "; held to the bank's limit" : ""}.`;
+      }
+      return (_ctx, _cache) => {
+        const _component_PgPill = vue.resolveComponent("PgPill");
+        const _component_PgButton = vue.resolveComponent("PgButton");
+        const _component_PgEmpty = vue.resolveComponent("PgEmpty");
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$1, [
+          vue.createElementVNode(
+            "p",
+            _hoisted_2$1,
+            "The bank will buy your shop. Ask, and it takes about " + vue.toDisplayString(b.value.waitHours) + " " + vue.toDisplayString(b.value.waitHours === 1 ? "hour" : "hours") + " to look it over. Its offer stays open " + vue.toDisplayString(vue.unref(days)(b.value.offerDays)) + ". Everything in the shop goes with it: stock, sold items, staff and the ledger.",
+            1
+            /* TEXT */
+          ),
+          vue.createElementVNode("div", _hoisted_3$1, [
+            (vue.openBlock(true), vue.createElementBlock(
+              vue.Fragment,
+              null,
+              vue.renderList(b.value.shops, (s) => {
+                return vue.openBlock(), vue.createElementBlock("div", {
+                  key: s.id,
+                  class: vue.normalizeClass(["bk-note pg-box", { "is-bad": s.state === "repo" || s.state === "pledged" }]),
+                  "data-shop": s.id
+                }, [
+                  vue.createElementVNode("div", _hoisted_5$1, [
+                    vue.createElementVNode(
+                      "b",
+                      null,
+                      vue.toDisplayString(s.name),
+                      1
+                      /* TEXT */
+                    ),
+                    s.state === "ready" ? (vue.openBlock(), vue.createBlock(_component_PgPill, {
+                      key: 0,
+                      variant: "success"
+                    }, {
+                      default: vue.withCtx(() => _cache[0] || (_cache[0] = [
+                        vue.createTextVNode("Offer ready")
+                      ])),
+                      _: 1
+                      /* STABLE */
+                    })) : s.state === "waiting" ? (vue.openBlock(), vue.createBlock(_component_PgPill, {
+                      key: 1,
+                      variant: "warning"
+                    }, {
+                      default: vue.withCtx(() => _cache[1] || (_cache[1] = [
+                        vue.createTextVNode("Being looked over")
+                      ])),
+                      _: 1
+                      /* STABLE */
+                    })) : s.state === "pledged" ? (vue.openBlock(), vue.createBlock(_component_PgPill, {
+                      key: 2,
+                      variant: "danger"
+                    }, {
+                      default: vue.withCtx(() => _cache[2] || (_cache[2] = [
+                        vue.createTextVNode("Put up against a loan")
+                      ])),
+                      _: 1
+                      /* STABLE */
+                    })) : s.state === "repo" ? (vue.openBlock(), vue.createBlock(_component_PgPill, {
+                      key: 3,
+                      variant: "danger"
+                    }, {
+                      default: vue.withCtx(() => _cache[3] || (_cache[3] = [
+                        vue.createTextVNode("Repossessed")
+                      ])),
+                      _: 1
+                      /* STABLE */
+                    })) : vue.createCommentVNode("v-if", true)
+                  ]),
+                  s.state === "none" ? (vue.openBlock(), vue.createElementBlock(
+                    vue.Fragment,
+                    { key: 0 },
+                    [
+                      _cache[5] || (_cache[5] = vue.createElementVNode(
+                        "div",
+                        { class: "bk-line" },
+                        "The bank has not looked at this shop.",
+                        -1
+                        /* HOISTED */
+                      )),
+                      vue.createElementVNode("div", _hoisted_6, [
+                        vue.createVNode(_component_PgButton, {
+                          "data-act": "shop-ask",
+                          onClick: ($event) => vue.unref(post)("shopAsk", { shopId: s.id })
+                        }, {
+                          default: vue.withCtx(() => _cache[4] || (_cache[4] = [
+                            vue.createTextVNode("Ask for an offer")
+                          ])),
+                          _: 2
+                          /* DYNAMIC */
+                        }, 1032, ["onClick"])
+                      ])
+                    ],
+                    64
+                    /* STABLE_FRAGMENT */
+                  )) : s.state === "waiting" ? (vue.openBlock(), vue.createElementBlock(
+                    vue.Fragment,
+                    { key: 1 },
+                    [
+                      vue.createElementVNode("div", _hoisted_7, [
+                        _cache[6] || (_cache[6] = vue.createTextVNode("The bank's offer will be ready in about ")),
+                        vue.createElementVNode(
+                          "span",
+                          _hoisted_8,
+                          vue.toDisplayString(s.hours),
+                          1
+                          /* TEXT */
+                        ),
+                        vue.createTextVNode(
+                          " " + vue.toDisplayString(s.hours === 1 ? "hour" : "hours") + ".",
+                          1
+                          /* TEXT */
+                        )
+                      ]),
+                      vue.createElementVNode("div", _hoisted_9, [
+                        vue.createVNode(_component_PgButton, {
+                          "data-act": "shop-cancel",
+                          onClick: ($event) => vue.unref(post)("shopDecline", { offerId: s.offerId })
+                        }, {
+                          default: vue.withCtx(() => _cache[7] || (_cache[7] = [
+                            vue.createTextVNode("Never mind")
+                          ])),
+                          _: 2
+                          /* DYNAMIC */
+                        }, 1032, ["onClick"])
+                      ])
+                    ],
+                    64
+                    /* STABLE_FRAGMENT */
+                  )) : s.state === "ready" ? (vue.openBlock(), vue.createElementBlock(
+                    vue.Fragment,
+                    { key: 2 },
+                    [
+                      vue.createElementVNode("div", _hoisted_10, [
+                        vue.createElementVNode("div", null, [
+                          vue.createElementVNode(
+                            "span",
+                            null,
+                            "The price paid, less " + vue.toDisplayString(b.value.earlyCut) + "%",
+                            1
+                            /* TEXT */
+                          ),
+                          vue.createElementVNode(
+                            "b",
+                            _hoisted_11,
+                            vue.toDisplayString(vue.unref(money)(s.base)),
+                            1
+                            /* TEXT */
+                          )
+                        ]),
+                        vue.createElementVNode("div", null, [
+                          vue.createElementVNode("span", null, [
+                            _cache[8] || (_cache[8] = vue.createTextVNode("Its sales ")),
+                            vue.createElementVNode(
+                              "span",
+                              _hoisted_12,
+                              vue.toDisplayString(salesNote(s)),
+                              1
+                              /* TEXT */
+                            )
+                          ]),
+                          vue.createElementVNode(
+                            "b",
+                            _hoisted_13,
+                            vue.toDisplayString(vue.unref(money)(s.sales)),
+                            1
+                            /* TEXT */
+                          )
+                        ]),
+                        vue.createElementVNode("div", null, [
+                          vue.createElementVNode("span", null, [
+                            _cache[9] || (_cache[9] = vue.createTextVNode("Stock left in it ")),
+                            vue.createElementVNode(
+                              "span",
+                              _hoisted_14,
+                              vue.toDisplayString(b.value.stockPercent) + "% of store prices, as it stands now",
+                              1
+                              /* TEXT */
+                            )
+                          ]),
+                          vue.createElementVNode(
+                            "b",
+                            _hoisted_15,
+                            vue.toDisplayString(vue.unref(money)(s.stock)),
+                            1
+                            /* TEXT */
+                          )
+                        ]),
+                        vue.createElementVNode("div", null, [
+                          _cache[10] || (_cache[10] = vue.createElementVNode(
+                            "span",
+                            null,
+                            [
+                              vue.createTextVNode("Cash in its ledger "),
+                              vue.createElementVNode("span", { class: "pg-muted" }, "as it stands now")
+                            ],
+                            -1
+                            /* HOISTED */
+                          )),
+                          vue.createElementVNode(
+                            "b",
+                            _hoisted_16,
+                            vue.toDisplayString(vue.unref(money)(s.ledger)),
+                            1
+                            /* TEXT */
+                          )
+                        ]),
+                        vue.createElementVNode("div", _hoisted_17, [
+                          _cache[11] || (_cache[11] = vue.createElementVNode(
+                            "span",
+                            null,
+                            "The bank pays",
+                            -1
+                            /* HOISTED */
+                          )),
+                          vue.createElementVNode(
+                            "b",
+                            _hoisted_18,
+                            vue.toDisplayString(vue.unref(money)(s.total)),
+                            1
+                            /* TEXT */
+                          )
+                        ])
+                      ]),
+                      vue.createElementVNode(
+                        "div",
+                        _hoisted_19,
+                        "Paid into your account at this branch. The offer lapses in " + vue.toDisplayString(vue.unref(days)(s.daysLeft)) + ". This cannot be undone.",
+                        1
+                        /* TEXT */
+                      ),
+                      vue.createElementVNode("div", _hoisted_20, [
+                        vue.createVNode(_sfc_main$d, {
+                          variant: "primary",
+                          "data-act": "shop-accept",
+                          onConfirm: ($event) => vue.unref(post)("shopAccept", { offerId: s.offerId })
+                        }, {
+                          default: vue.withCtx(() => [
+                            _cache[12] || (_cache[12] = vue.createTextVNode("Sell for ")),
+                            vue.createElementVNode(
+                              "span",
+                              _hoisted_21,
+                              vue.toDisplayString(vue.unref(money)(s.total)),
+                              1
+                              /* TEXT */
+                            )
+                          ]),
+                          _: 2
+                          /* DYNAMIC */
+                        }, 1032, ["onConfirm"]),
+                        vue.createVNode(_component_PgButton, {
+                          "data-act": "shop-decline",
+                          onClick: ($event) => vue.unref(post)("shopDecline", { offerId: s.offerId })
+                        }, {
+                          default: vue.withCtx(() => _cache[13] || (_cache[13] = [
+                            vue.createTextVNode("Turn it down")
+                          ])),
+                          _: 2
+                          /* DYNAMIC */
+                        }, 1032, ["onClick"])
+                      ])
+                    ],
+                    64
+                    /* STABLE_FRAGMENT */
+                  )) : s.state === "pledged" ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_22, "Pay the loan off first, then the bank can buy it.")) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_23, "The shop has been repossessed. It is not yours to sell just now."))
+                ], 10, _hoisted_4$1);
+              }),
+              128
+              /* KEYED_FRAGMENT */
+            )),
+            !b.value.shops.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 0 }, {
+              default: vue.withCtx(() => _cache[14] || (_cache[14] = [
+                vue.createTextVNode("You do not own a shop.")
+              ])),
+              _: 1
+              /* STABLE */
+            })) : vue.createCommentVNode("v-if", true)
+          ])
         ]);
       };
     }
@@ -7015,19 +8514,20 @@
           { value: "counter", label: "Counter" },
           { value: "wires", label: "Wires" },
           { value: "history", label: "Statement" },
+          d.jobAccounts && d.jobAccounts.length && { value: "jobs", label: "Job Accounts" },
           m.safebox && { value: "safebox", label: "Safe Box" },
           m.loans && { value: "loans", label: "Loans" },
+          d.buyback && d.buyback.shops.length && { value: "sell", label: "Sell a Shop" },
           m.staffLoans && r.banker && { value: "desk", label: "Loans Desk" },
           m.loans && r.records && { value: "records", label: "Records" },
-          r.manager && { value: "admin", label: "Accounts" },
-          m.treasury && r.admin && { value: "treasury", label: "Treasury" },
+          r.manager && { value: "admin", label: "Customer Accounts" },
+          r.treasurer && { value: "treasury", label: "Treasury" },
           m.loans && r.admin && { value: "collateral", label: "Collateral" }
         ].filter(Boolean);
       });
       const has = (t) => tabs.value.some((x) => x.value === t);
       vue.watch(() => S.tab, (t) => {
         if (t === "desk") post("desk");
-        if (t === "treasury") post("ledger");
         if (t === "collateral") post("colTypes");
       });
       function shut() {
@@ -7067,6 +8567,12 @@
           S.data.wires = m.wires || [];
           moneyMoved(false);
         },
+        jobAccounts(m) {
+          if (!S.data) return;
+          S.data.jobAccounts = m.jobAccounts || [];
+          if (S.tab === "jobs" && !S.data.jobAccounts.length) S.tab = "counter";
+          moneyMoved(false);
+        },
         safebox(m) {
           if (S.data && S.data.safebox) S.data.safebox.slots = m.slots;
         },
@@ -7074,6 +8580,11 @@
           if (S.data) S.data.loans = m.loans || [];
           if (S.data && m.liens) S.data.liens = m.liens;
           if (m.credit) S.credit = m.credit;
+        },
+        buyback(m) {
+          if (!S.data) return;
+          S.data.buyback = m.buyback;
+          if (S.tab === "sell" && !(m.buyback && m.buyback.shops.length)) S.tab = "counter";
         },
         loanOptions(m) {
           const o = m.options || {};
@@ -7088,6 +8599,9 @@
         },
         loanApplied() {
           if (!S.la) toast("The loan is in your account.", true);
+        },
+        notice(m) {
+          toast(m.text, true);
         },
         error(m) {
           if (!S.la) toast(m.text);
@@ -7158,7 +8672,7 @@
                   class: "bk-pages pg-grow"
                 }, [
                   vue.withDirectives(vue.createVNode(
-                    _sfc_main$f,
+                    _sfc_main$h,
                     null,
                     null,
                     512
@@ -7167,7 +8681,7 @@
                     [vue.vShow, vue.unref(S).tab === "counter"]
                   ]),
                   vue.withDirectives(vue.createVNode(
-                    _sfc_main$e,
+                    _sfc_main$g,
                     null,
                     null,
                     512
@@ -7176,7 +8690,7 @@
                     [vue.vShow, vue.unref(S).tab === "wires"]
                   ]),
                   vue.withDirectives(vue.createVNode(
-                    _sfc_main$d,
+                    _sfc_main$f,
                     null,
                     null,
                     512
@@ -7184,9 +8698,18 @@
                   ), [
                     [vue.vShow, vue.unref(S).tab === "history"]
                   ]),
-                  has("safebox") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
-                    _sfc_main$c,
+                  has("jobs") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
+                    _sfc_main$6,
                     { key: 0 },
+                    null,
+                    512
+                    /* NEED_PATCH */
+                  )), [
+                    [vue.vShow, vue.unref(S).tab === "jobs"]
+                  ]) : vue.createCommentVNode("v-if", true),
+                  has("safebox") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
+                    _sfc_main$e,
+                    { key: 1 },
                     null,
                     512
                     /* NEED_PATCH */
@@ -7194,17 +8717,26 @@
                     [vue.vShow, vue.unref(S).tab === "safebox"]
                   ]) : vue.createCommentVNode("v-if", true),
                   has("loans") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
-                    _sfc_main$8,
-                    { key: 1 },
+                    _sfc_main$a,
+                    { key: 2 },
                     null,
                     512
                     /* NEED_PATCH */
                   )), [
                     [vue.vShow, vue.unref(S).tab === "loans"]
                   ]) : vue.createCommentVNode("v-if", true),
+                  has("sell") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
+                    _sfc_main$1,
+                    { key: 3 },
+                    null,
+                    512
+                    /* NEED_PATCH */
+                  )), [
+                    [vue.vShow, vue.unref(S).tab === "sell"]
+                  ]) : vue.createCommentVNode("v-if", true),
                   has("desk") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
-                    _sfc_main$6,
-                    { key: 2 },
+                    _sfc_main$8,
+                    { key: 4 },
                     null,
                     512
                     /* NEED_PATCH */
@@ -7212,8 +8744,8 @@
                     [vue.vShow, vue.unref(S).tab === "desk"]
                   ]) : vue.createCommentVNode("v-if", true),
                   has("records") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
-                    _sfc_main$1,
-                    { key: 3 },
+                    _sfc_main$2,
+                    { key: 5 },
                     null,
                     512
                     /* NEED_PATCH */
@@ -7221,8 +8753,8 @@
                     [vue.vShow, vue.unref(S).tab === "records"]
                   ]) : vue.createCommentVNode("v-if", true),
                   has("admin") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
-                    _sfc_main$5,
-                    { key: 4 },
+                    _sfc_main$7,
+                    { key: 6 },
                     null,
                     512
                     /* NEED_PATCH */
@@ -7230,8 +8762,8 @@
                     [vue.vShow, vue.unref(S).tab === "admin"]
                   ]) : vue.createCommentVNode("v-if", true),
                   has("treasury") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
-                    _sfc_main$4,
-                    { key: 5 },
+                    _sfc_main$5,
+                    { key: 7 },
                     null,
                     512
                     /* NEED_PATCH */
@@ -7239,8 +8771,8 @@
                     [vue.vShow, vue.unref(S).tab === "treasury"]
                   ]) : vue.createCommentVNode("v-if", true),
                   has("collateral") ? vue.withDirectives((vue.openBlock(), vue.createBlock(
-                    _sfc_main$2,
-                    { key: 6 },
+                    _sfc_main$3,
+                    { key: 8 },
                     null,
                     512
                     /* NEED_PATCH */
@@ -7271,7 +8803,7 @@
               _: 1
               /* STABLE */
             }, 8, ["title"])),
-            vue.unref(S).la && vue.unref(S).data ? (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+            vue.unref(S).la && vue.unref(S).data ? (vue.openBlock(), vue.createBlock(_sfc_main$9, {
               key: "la" + vue.unref(S).seq
             })) : vue.createCommentVNode("v-if", true)
           ]),

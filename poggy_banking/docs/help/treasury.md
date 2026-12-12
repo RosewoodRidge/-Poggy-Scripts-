@@ -11,13 +11,14 @@ money simply leaves the game.
 
 ## Read it
 
-- In game: open a bank as an admin → **Treasury** tab. The balance, the last
-  7 days by kind, and the newest lines.
+- In game: open a bank as an admin or a treasurer → **Treasury** tab → click
+  the treasury. The balance, the last 7 days by kind, and the newest entries.
+  The same tab runs the job accounts: see *The treasury and job accounts*.
 - `/poggy` → **Banking** → **Ledger**.
 
 ## Add to it or take from it
 
-The **Adjust** form on the Treasury tab, or:
+**Correct the balance** on the Treasury tab (admins), or:
 
 ```
 /bankledger 500 start-up money

@@ -173,3 +173,61 @@ Config.Collateral = {
     -- it is read again (minutes).
     priceCacheMinutes = 10,
 }
+
+-- ---------------------------------------------------------------------------
+--  Buying shops back (needs Poggy Markets 1.9.0 or newer)
+--  OFF until you switch it on. On, the owner of a Poggy Markets shop can ask
+--  the bank, at any counter, to buy it. The bank takes waitHours to answer,
+--  and its offer stays open for offerDays. Accepting puts the money in the
+--  owner's account. A storefront goes back on sale with the stock on its
+--  shelves still in it; the sold items in its back room, its staff and its
+--  ledger are cleared. With the ledger on, the money comes out of it.
+--
+--  The offer is:
+--    * what the owner paid for the shop (or its price in Poggy Markets when
+--      nothing was recorded), less earlyCutPercent;
+--    * plus weeksOfSales weeks of its average sales, once it has been owned
+--      for minDays and sold on at least minSaleDays separate days of the
+--      last windowDays. What the owner and the staff buy never counts, no
+--      one customer counts for more than customerSharePercent of the trade,
+--      and this part is never more than capPercent of what was paid;
+--    * plus stockPercent of what stores pay for the stock left in it (items
+--      no store in Poggy Markets trades are worth nothing to the bank);
+--    * plus the cash in the shop's ledger.
+--  A shop put up against a loan, or repossessed, cannot be sold.
+-- ---------------------------------------------------------------------------
+Config.ShopBuyback = {
+    enabled = false,
+
+    waitHours = 24,          -- how long the bank takes to make its offer
+    offerDays = 3,           -- how long the offer stays open
+
+    earlyCutPercent = 20,    -- taken off what was paid for the shop
+    minShopValue    = 1000,  -- the least the bank offers for the shop itself, before sales, stock and ledger
+
+    -- A shop founded with a deed (Poggy Markets' creation item) has no
+    -- purchase price. Say here what a deed costs on your server and the bank
+    -- treats that as the price paid. 0 = such a shop cost nothing.
+    deedPrice = 0,
+    -- true = what the owner spent on extra storage slots counts as paid too.
+    countSlotUpgrades = true,
+
+    minDays     = 30,        -- owned this long before sales count at all
+    windowDays  = 30,        -- sales are read this far back
+    minSaleDays = 10,        -- and must fall on this many separate days
+    weeksOfSales = 8,        -- weeks of average sales added to the offer
+    capPercent  = 200,       -- the sales part, at most this share of what was paid
+    customerSharePercent = 25,
+    countGhostSales = true,  -- Poggy Markets' ghost buyers count as sales
+
+    stockPercent = 50,       -- share of store prices paid for stock left in the shop
+
+    maxOffer = 0,            -- the most the bank offers before stock and ledger (0 = no limit)
+
+    -- What the shop is sold for next. true = a storefront goes back on sale
+    -- for what the bank gave for the shop and the stock left on its shelves,
+    -- plus resaleMarkupPercent; that stock stays in it for the buyer. false =
+    -- it goes back on sale at its usual price in Poggy Markets.
+    setResalePrice      = true,
+    resaleMarkupPercent = 25,
+}

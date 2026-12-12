@@ -20,6 +20,10 @@
     {
       "title": "Media packs: adding pictures and videos",
       "file": "docs/help/media-packs.md"
+    },
+    {
+      "title": "Rent: screens and spaces by the day",
+      "file": "docs/help/rent.md"
     }
   ],
   "commands": [
@@ -27,7 +31,7 @@
       "command": "/screen",
       "configPath": "Config.Command",
       "who": "Everyone",
-      "description": "Opens the screens panel: place a new screen, edit the one beside you, find, bring or remove your screens, browse the media and put it on a new screen, set your own sound, and (staff) open the pack maker. The words after it are shortcuts for the same things. Who may place, change and schedule is set under Permissions; the server checks it on every action.",
+      "description": "Opens the screens panel: place a new screen, edit the one beside you, find, bring or remove your screens, pay rent, open the gallery and put a picture or video on a new screen, set your own sound, and (those who may) upload a picture. The words after it are shortcuts for the same things. Who may place, change and schedule is set under Permissions; the server checks it on every action.",
       "usage": "/screen [help | edit | new | place [s|m|l] [glow|lit] | say <words> | add text <words> | add picture <pack/name> [seconds] | add video <pack/name> [times] | clear | time <seconds> | lamp | range <metres> | size <s|m|l> | kind <glow|lit> | move | remove | media | info | rt <number|off> | sound <0-100|on|off> | show list | show add <pack/name> daily <HH:MM ...> | show add <pack/name> every <minutes> | show remove <number> | pack]",
       "examples": [
         "/screen",
@@ -59,6 +63,11 @@
       "id": "permissions",
       "label": "Permissions",
       "icon": "lock"
+    },
+    {
+      "id": "rent",
+      "label": "Rent",
+      "icon": "coins"
     },
     {
       "id": "shows",
@@ -199,6 +208,12 @@
       "tab": "media",
       "group": "Pack maker"
     },
+    "Config.Packs.Everyone": {
+      "label": "Everyone may upload pictures",
+      "tooltip": "On: every player sees Upload a picture on the /screen panel and may make pictures from a link. Off: only admins and the jobs and characters listed here. A player can remove only the pictures they made.",
+      "tab": "media",
+      "group": "Pack maker"
+    },
     "Config.Packs.Characters": {
       "label": "Characters who may use the pack maker",
       "tooltip": "Character ids that may make pictures in game, whatever their job. Admins always may.",
@@ -221,6 +236,15 @@
       "tab": "media",
       "group": "Limits",
       "min": 1,
+      "max": 200,
+      "step": 1
+    },
+    "Config.Packs.MaxPerCharacter": {
+      "label": "Pictures per character",
+      "tooltip": "The most pictures one character may have made. 0 means no limit. Admins and the listed jobs and characters are not limited.",
+      "tab": "media",
+      "group": "Limits",
+      "min": 0,
       "max": 200,
       "step": 1
     },
@@ -338,6 +362,12 @@
       "max": 15,
       "step": 0.5,
       "unit": "metres"
+    },
+    "Config.Screens.EditPrompt": {
+      "label": "Edit prompt",
+      "tooltip": "On: a player standing beside a screen they may change is offered Edit screen and the Edit key opens the editor. Off: no prompt is shown and the key does nothing there; players change a screen from the /screen panel or with /screen edit.",
+      "tab": "general",
+      "group": "Placing"
     },
     "Config.Screens.HomeNearby": {
       "label": "Panel lists screens within",
@@ -548,6 +578,129 @@
       "tab": "general",
       "group": "Placing",
       "tooltip": "On: frames, billboards, easels and the like are solid. Off: players walk through them."
+    },
+    "Config.Rent.Anywhere": {
+      "label": "Rent on screens placed anywhere",
+      "tooltip": "On: a screen a player places costs rent for each day it is up, by its size. When the time is up it goes blank until they pay again. Screens already up when you switch this on stay free.",
+      "tab": "rent",
+      "group": "What is rented"
+    },
+    "Config.Rent.Spaces": {
+      "label": "Spaces to rent",
+      "tooltip": "On: staff mark a screen as a space in the editor, and a player standing beside it can rent it by the day and choose what it shows. When the time is up it is empty for the next player.",
+      "tab": "rent",
+      "group": "What is rented"
+    },
+    "Config.Rent.Prices.s": {
+      "label": "Small screen, a day",
+      "tooltip": "What a small screen costs for one day.",
+      "tab": "rent",
+      "group": "Prices",
+      "min": 0,
+      "max": 1000000,
+      "step": 1
+    },
+    "Config.Rent.Prices.m": {
+      "label": "Medium screen, a day",
+      "tooltip": "What a medium screen costs for one day.",
+      "tab": "rent",
+      "group": "Prices",
+      "min": 0,
+      "max": 1000000,
+      "step": 1
+    },
+    "Config.Rent.Prices.l": {
+      "label": "Large screen, a day",
+      "tooltip": "What a large screen costs for one day. A space can have a price of its own, set in the editor.",
+      "tab": "rent",
+      "group": "Prices",
+      "min": 0,
+      "max": 1000000,
+      "step": 1
+    },
+    "Config.Rent.Currency": {
+      "label": "Paid in",
+      "tooltip": "The money rent is paid in: money (cash), or another currency your framework has, such as gold.",
+      "tab": "rent",
+      "group": "Prices"
+    },
+    "Config.Rent.MinDays": {
+      "label": "Fewest days",
+      "tooltip": "The fewest days that can be paid for at once.",
+      "tab": "rent",
+      "group": "Time",
+      "min": 1,
+      "max": 365,
+      "step": 1
+    },
+    "Config.Rent.MaxDays": {
+      "label": "Most days ahead",
+      "tooltip": "Nobody can be paid up further ahead than this many days.",
+      "tab": "rent",
+      "group": "Time",
+      "min": 1,
+      "max": 365,
+      "step": 1
+    },
+    "Config.Rent.DayHours": {
+      "label": "Length of a day (real hours)",
+      "tooltip": "How long one rented day lasts, in real hours. 24 is a real day.",
+      "tab": "rent",
+      "group": "Time",
+      "min": 0.05,
+      "max": 240,
+      "step": 1
+    },
+    "Config.Rent.RemoveAfterDays": {
+      "label": "Take blank screens down after (days)",
+      "tooltip": "A screen placed anywhere is taken down for good this many days after its rent ran out. 0 means never: it stays up, blank, until its owner pays or removes it. Spaces are never taken down.",
+      "tab": "rent",
+      "group": "Time",
+      "min": 0,
+      "max": 365,
+      "step": 1
+    },
+    "Config.Rent.ShowToRentCard": {
+      "label": "Empty spaces say Space to rent",
+      "tooltip": "On: a space nobody rents shows Space to rent and its price. Off: it is blank.",
+      "tab": "rent",
+      "group": "Spaces"
+    },
+    "Config.Rent.MaxSpacesPerCharacter": {
+      "label": "Spaces per character",
+      "tooltip": "The most spaces one character may rent at once. 0 means no limit.",
+      "tab": "rent",
+      "group": "Spaces",
+      "min": 0,
+      "max": 50,
+      "step": 1
+    },
+    "Config.Rent.FreeCharacters": {
+      "label": "Characters who pay no rent",
+      "tooltip": "Character ids that pay nothing for screens they place anywhere. Admins never pay.",
+      "tab": "rent",
+      "group": "Who pays"
+    },
+    "Config.Rent.SpaceCharacters": {
+      "label": "Characters who may put up spaces",
+      "tooltip": "Character ids that may mark a screen as a space and set its price, whatever their job. To change spaces later they must also be allowed to change any screen (Permissions). Admins always may.",
+      "tab": "rent",
+      "group": "Spaces"
+    },
+    "Config.Draw.GallerySoften": {
+      "label": "Soften gallery thumbnails (%)",
+      "tooltip": "Thumbnails in the gallery are drawn straight onto the display, where a picture looks stronger than on a screen in the world. This softens them a little. Raise it if they look too strong, lower it if they look washed out. 0 means not softened.",
+      "tab": "look",
+      "group": "Drawing",
+      "min": 0,
+      "max": 60,
+      "step": 5
+    },
+    "Config.Rent.PayToBank": {
+      "tab": "rent",
+      "group": "Spaces",
+      "label": "Pay job rent into the bank",
+      "tooltip": "With Poggy Banking 3.1.0 or newer: rent for a job's spaces goes straight into the job's account at the bank, when it has one. A job with no job account keeps its takings on /screen. Off: never use the bank."
     }
   },
   "lists": {
@@ -772,6 +925,89 @@
         "name": "New lettering",
         "id": 1,
         "wide": 20
+      }
+    },
+    "Config.Rent.FreeJobs": {
+      "label": "Jobs that pay no rent",
+      "itemLabel": "job",
+      "tab": "rent",
+      "kind": "list",
+      "titleField": "job",
+      "subtitleField": "rank",
+      "tooltip": "Jobs that pay nothing for screens they place anywhere. Admins never pay.",
+      "columns": [
+        {
+          "field": "job",
+          "label": "Job"
+        },
+        {
+          "field": "rank",
+          "label": "Lowest rank"
+        }
+      ],
+      "fields": {
+        "job": {
+          "label": "Job",
+          "picker": "job",
+          "tooltip": "The job name, exactly as your framework spells it."
+        },
+        "rank": {
+          "label": "Lowest rank",
+          "min": 0,
+          "max": 99,
+          "tooltip": "The lowest rank of that job that is allowed. 0 means every rank."
+        }
+      },
+      "template": {
+        "job": "newspaper",
+        "rank": 0
+      }
+    },
+    "Config.Rent.SpaceJobs": {
+      "label": "Jobs that run spaces",
+      "itemLabel": "job",
+      "tab": "rent",
+      "kind": "list",
+      "titleField": "job",
+      "subtitleField": "rank",
+      "tooltip": "Jobs that run spaces of their own, such as a newspaper selling advertising. Members put up spaces for the job, set the price, move and remove them. The rent players pay is the job's takings, collected from the /screen panel.",
+      "columns": [
+        {
+          "field": "job",
+          "label": "Job"
+        },
+        {
+          "field": "rank",
+          "label": "Lowest rank"
+        },
+        {
+          "field": "collect",
+          "label": "Collects from rank"
+        }
+      ],
+      "fields": {
+        "job": {
+          "label": "Job",
+          "picker": "job",
+          "tooltip": "The job name, exactly as your framework spells it."
+        },
+        "rank": {
+          "label": "Lowest rank",
+          "min": 0,
+          "max": 99,
+          "tooltip": "The lowest rank that may put up and run the job's spaces. 0 means every rank."
+        },
+        "collect": {
+          "label": "Collects from rank",
+          "min": 0,
+          "max": 99,
+          "tooltip": "The lowest rank that may collect the job's takings. 0 means every rank that runs its spaces."
+        }
+      },
+      "template": {
+        "job": "newspaper",
+        "rank": 0,
+        "collect": 2
       }
     }
   }

@@ -8,7 +8,7 @@ The game can only show pictures that are files on the server, so screens cannot 
 2. In the server console, type `refresh`, then `ensure <pack folder>`. **No restart needed**: the pack is there for everyone a few seconds later.
 3. Add `ensure <pack folder>` to `server.cfg`, before `ensure poggy_screens`, so it also loads after the next restart.
 
-Type **/screen media** in game to see everything your packs hold. Each item is named `pack/name`, for example `basics/last_train`.
+Open **/screen** and press **Gallery** to see everything you may use, as thumbnails. Search by name, show only pictures or videos, only the ones you made, or one pack, and sort by name, newest, size or pack. The same gallery opens in the editor when you add a picture, a video or a background. **/screen media** lists the same in chat. Each item is named `pack/name`, for example `basics/last_train`.
 
 ## What is in a pack
 
@@ -43,7 +43,7 @@ A player only sees the media they may use, in the editor and in **/screen media*
 
 ## Make a picture in game
 
-Admins, and anyone you list in **/poggy** → **Poggy Screens** → **Media**, can type **/screen pack**:
+Admins, and anyone you list in **/poggy** → **Poggy Screens** → **Media**, see **Upload a picture** on the **/screen** panel and in the gallery (or type **/screen pack**). Switch on **Everyone may upload pictures** to give that button to every player: each may then make up to **Pictures per character** pictures and remove only their own.
 
 1. Paste a link to a picture (PNG, JPG, WebP, GIF or BMP).
 2. Give it a short name and a title, pick the quality, and choose who may use it.

@@ -171,6 +171,35 @@ Config.Jobs = {
     -- loans, what they put up, and who holds it now. Read only. Meant for
     -- the law. Bank staff and admins always can.
     records = { jobs = { "sheriff", "marshal", "police" }, minGrade = 0 },
+    -- Can open the Treasury tab: see what the treasury and every job account
+    -- holds, move money between the treasury and a job account, open job
+    -- accounts and set their ranks and daily limit. They cannot do any of
+    -- that for a job they hold themselves, and cannot make money: correcting
+    -- the treasury's balance is for admins. An empty list means admins only.
+    -- Example: jobs = { "treasurer" }
+    treasurer = { jobs = {}, minGrade = 0 },
+}
+
+-- Job accounts: one account for a job (a newspaper, a saloon, the sheriff's
+-- office). Its members open it at any counter, on the Job Accounts tab.
+-- Other scripts can pay into it; Poggy Screens sends a job's advertising
+-- rent there by itself. They can also be set up in game from the bank menu
+-- (admins and Config.Jobs.treasurer); for the same job, that one wins.
+--   job         the job's name, exactly as your framework has it
+--   label       the account's name on the bank screen
+--   view        lowest rank that sees the account and may deposit
+--   withdraw    lowest rank that may take money out
+--   dailyLimit  the most one member may take out in 24 hours (0 = no limit)
+--   noLimit     lowest rank the daily limit does not apply to (99 = everyone has it)
+-- Admins and the treasurer job run them from the Treasury tab.
+Config.JobAccounts = {
+    -- The most one treasurer (not an admin) may move out of the treasury into
+    -- job accounts in 24 hours. 0 = no limit.
+    treasurerDailyLimit = 0,
+
+    accounts = {
+        -- { job = "newspaper", label = "The Tribune", view = 0, withdraw = 2, dailyLimit = 100, noLimit = 3 },
+    },
 }
 
 -- ===========================================================================

@@ -273,3 +273,52 @@ CREATE TABLE IF NOT EXISTS `bank_credit` (
     `updated_at`     TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`charidentifier`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------------------------------------------------------
+--  11. Job accounts (Config.JobAccounts): one balance per job. Their lines are
+--      in bank_transactions under the holder 'job:<name>'.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bank_job_accounts` (
+    `job`       VARCHAR(64)   NOT NULL,
+    `balance`   DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+    `opened_at` TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `managed`       TINYINT(1)    NOT NULL DEFAULT 0,
+    `label`         VARCHAR(80)   NOT NULL DEFAULT '',
+    `view_rank`     INT           NOT NULL DEFAULT 0,
+    `withdraw_rank` INT           NOT NULL DEFAULT 0,
+    `daily_limit`   DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+    `no_limit_rank` INT           NOT NULL DEFAULT 99,
+    PRIMARY KEY (`job`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- An account set up in the bank menu (managed = 1) keeps its name, ranks and limit here.
+ALTER TABLE `bank_job_accounts` ADD COLUMN `managed` TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE `bank_job_accounts` ADD COLUMN `label` VARCHAR(80) NOT NULL DEFAULT '';
+ALTER TABLE `bank_job_accounts` ADD COLUMN `view_rank` INT NOT NULL DEFAULT 0;
+ALTER TABLE `bank_job_accounts` ADD COLUMN `withdraw_rank` INT NOT NULL DEFAULT 0;
+ALTER TABLE `bank_job_accounts` ADD COLUMN `daily_limit` DECIMAL(14,2) NOT NULL DEFAULT 0.00;
+ALTER TABLE `bank_job_accounts` ADD COLUMN `no_limit_rank` INT NOT NULL DEFAULT 99;
+
+-- ----------------------------------------------------------------------------
+--  10. Shops the bank is asked to buy back (Config.ShopBuyback). One row per
+--      request: waiting -> ready -> paid, or declined / lapsed / void. Times
+--      are unix seconds.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bank_shop_offers` (
+    `id`             INT           NOT NULL AUTO_INCREMENT,
+    `charidentifier` VARCHAR(64)   NOT NULL,
+    `shop_id`        INT           NOT NULL,
+    `shop_name`      VARCHAR(100)  NOT NULL DEFAULT '',
+    `branch`         VARCHAR(64)   NOT NULL DEFAULT '',
+    `state`          VARCHAR(16)   NOT NULL DEFAULT 'waiting',
+    `amount`         DOUBLE        NOT NULL DEFAULT 0,
+    `paid`           DOUBLE        NOT NULL DEFAULT 0,
+    `detail`         TEXT          NULL,
+    `requested_at`   INT           NOT NULL DEFAULT 0,
+    `ready_at`       INT           NOT NULL DEFAULT 0,
+    `expires_at`     INT           NOT NULL DEFAULT 0,
+    `closed_at`      INT           NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_shop_state` (`shop_id`, `state`),
+    KEY `idx_state_ready` (`state`, `ready_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

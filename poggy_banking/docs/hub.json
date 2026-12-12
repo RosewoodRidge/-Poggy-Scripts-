@@ -20,6 +20,10 @@
     {
       "title": "Accounts, loans and the ledger in /poggy",
       "file": "docs/help/panels.md"
+    },
+    {
+      "title": "The treasury and job accounts",
+      "file": "docs/help/job-accounts.md"
     }
   ],
   "commands": [
@@ -546,57 +550,83 @@
     "Config.Loans.credit.startScore": {
       "label": "Starting score",
       "tooltip": "The score of someone the bank has never lent to. At this score they get the base rate and each collateral type's usual share.",
-      "min": 0, "max": 1000, "step": 10
+      "min": 0,
+      "max": 1000,
+      "step": 10
     },
     "Config.Loans.credit.minScore": {
       "label": "Lowest score",
       "tooltip": "The score cannot fall below this. At this score a borrower pays the worst rate.",
-      "min": 0, "max": 1000, "step": 10
+      "min": 0,
+      "max": 1000,
+      "step": 10
     },
     "Config.Loans.credit.maxScore": {
       "label": "Highest score",
       "tooltip": "The score cannot rise above this. At this score a borrower pays the best rate.",
-      "min": 1, "max": 1000, "step": 10
+      "min": 1,
+      "max": 1000,
+      "step": 10
     },
     "Config.Loans.credit.onTimePayment": {
       "label": "Points for a payment on time",
       "tooltip": "Added each time a payment is taken on its day without being missed first.",
-      "min": 0, "max": 500, "step": 1
+      "min": 0,
+      "max": 500,
+      "step": 1
     },
     "Config.Loans.credit.loanPaidOff": {
       "label": "Points for paying a loan off",
       "tooltip": "Added when a loan is paid in full.",
-      "min": 0, "max": 500, "step": 1
+      "min": 0,
+      "max": 500,
+      "step": 1
     },
     "Config.Loans.credit.missedPayment": {
       "label": "Points for a missed payment",
       "tooltip": "A negative number: taken off when a payment cannot be taken on its day.",
-      "min": -500, "max": 0, "step": 1
+      "min": -500,
+      "max": 0,
+      "step": 1
     },
     "Config.Loans.credit.loanDefaulted": {
       "label": "Points for a default",
       "tooltip": "A negative number: taken off when a loan defaults.",
-      "min": -1000, "max": 0, "step": 1
+      "min": -1000,
+      "max": 0,
+      "step": 1
     },
     "Config.Loans.credit.minLoanAmount": {
       "label": "Smallest loan that counts",
       "tooltip": "A loan smaller than this never changes a score, so a score cannot be built with token loans.",
-      "min": 0, "max": 1000000, "step": 10, "unit": "$"
+      "min": 0,
+      "max": 1000000,
+      "step": 10,
+      "unit": "$"
     },
     "Config.Loans.credit.minLoanDays": {
       "label": "A pay-off counts after",
       "tooltip": "A loan paid off sooner than this many real days after it was taken earns no points, so a score cannot be built by borrowing and repaying the same day. The player is told when this happens. Set 0 to make every pay-off count.",
-      "min": 0, "max": 365, "step": 1, "unit": "days"
+      "min": 0,
+      "max": 365,
+      "step": 1,
+      "unit": "days"
     },
     "Config.Loans.credit.bestRatePct": {
       "label": "Rate at the best score",
       "tooltip": "The rate a borrower with the highest score gets at the counter. Scores in between get a rate in between.",
-      "min": 0, "max": 100, "step": 0.5, "unit": "%"
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "unit": "%"
     },
     "Config.Loans.credit.worstRatePct": {
       "label": "Rate at the worst score",
       "tooltip": "The rate a borrower with the lowest score gets at the counter.",
-      "min": 0, "max": 100, "step": 0.5, "unit": "%"
+      "min": 0,
+      "max": 100,
+      "step": 0.5,
+      "unit": "%"
     },
     "Config.Loans.selfService": {
       "label": "Players apply at the counter"
@@ -676,6 +706,175 @@
     "Config.Collateral.lien.holderCanPay": {
       "label": "The new holder may pay the lien off",
       "tooltip": "On: whoever now holds the thing can pay at any bank (the smaller of what is owed and what was lent against it) and keep it, free of the loan."
+    },
+    "Config.ShopBuyback": {
+      "label": "Buying shops back",
+      "tab": "loans",
+      "tooltip": "The bank buys a Poggy Markets shop back from its owner. Off until you switch it on. Needs Poggy Markets 1.9.0 or newer."
+    },
+    "Config.ShopBuyback.enabled": {
+      "label": "The bank buys shops",
+      "tooltip": "On: a shop owner can ask at any counter for an offer, wait for it, and sell. The money goes into their account; a storefront goes back on sale and a shop founded with a deed is closed. With the ledger on, the money comes out of it. A shop put up against a loan, or repossessed, cannot be sold.",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.waitHours": {
+      "label": "Time to make an offer",
+      "tooltip": "How long the bank takes to answer after the owner asks. 0 answers at once.",
+      "min": 0,
+      "max": 720,
+      "step": 1,
+      "unit": "h",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.offerDays": {
+      "label": "Offer stays open",
+      "tooltip": "Days the owner has to accept before the offer lapses and they must ask again.",
+      "min": 1,
+      "max": 30,
+      "step": 1,
+      "unit": "days",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.earlyCutPercent": {
+      "label": "Taken off the price paid",
+      "tooltip": "The offer starts from what the owner paid for the shop, less this share. When nothing was recorded, the shop's price in Poggy Markets is used; a shop founded with a deed starts from nothing.",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.minDays": {
+      "label": "Owned this long before sales count",
+      "tooltip": "A shop owned for fewer days is worth only the price paid less the cut, plus its stock and ledger.",
+      "min": 0,
+      "max": 365,
+      "step": 1,
+      "unit": "days",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.windowDays": {
+      "label": "Sales read this far back",
+      "tooltip": "The days of sales the bank looks at. Sales from before the present owner never count.",
+      "min": 7,
+      "max": 365,
+      "step": 1,
+      "unit": "days",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.minSaleDays": {
+      "label": "Days with sales needed",
+      "tooltip": "The shop must have sold on at least this many separate days in that time, or its sales add nothing.",
+      "min": 1,
+      "max": 365,
+      "step": 1,
+      "unit": "days",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.weeksOfSales": {
+      "label": "Weeks of sales added",
+      "tooltip": "The bank adds this many weeks of the shop's average weekly sales to its offer.",
+      "min": 0,
+      "max": 104,
+      "step": 1,
+      "unit": "weeks",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.capPercent": {
+      "label": "Most the sales can add",
+      "tooltip": "The sales part is never more than this share of what was paid for the shop. Does not apply to a shop with no price.",
+      "min": 0,
+      "max": 1000,
+      "step": 10,
+      "unit": "%",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.customerSharePercent": {
+      "label": "Most one customer counts",
+      "tooltip": "No one customer counts for more than this share of the shop's sales to players, so two friends trading back and forth do not make a business. What the owner and staff buy never counts.",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.countGhostSales": {
+      "label": "Ghost buyers count",
+      "tooltip": "On: sales to Poggy Markets' ghost buyers count as sales. Off: only what players bought.",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.stockPercent": {
+      "label": "Paid for stock left in the shop",
+      "tooltip": "The bank pays this share of what Poggy Markets' stores pay for each item left on the shelves and in sold items (half a store's selling price when no store buys it). Items no store trades are worth nothing. Counted when the owner accepts, not when they ask.",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.maxOffer": {
+      "label": "Largest offer",
+      "tooltip": "The most the bank offers for a shop before its stock and ledger are added. 0 = no limit.",
+      "min": 0,
+      "max": 10000000,
+      "step": 100,
+      "unit": "$",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.setResalePrice": {
+      "label": "Set a new sale price",
+      "tooltip": "On: a storefront the bank bought goes back on sale for what the bank gave for the shop and the stock left on its shelves, plus the markup below. That stock stays in the shop for the buyer. Off: it goes back on sale at its usual price in Poggy Markets.",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.resaleMarkupPercent": {
+      "label": "Markup on resale",
+      "tooltip": "Added to what the bank gave when it sets the new sale price. 25 with a 20% cut puts an unchanged shop back at the price its owner paid.",
+      "min": 0,
+      "max": 500,
+      "step": 5,
+      "unit": "%",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.deedPrice": {
+      "label": "What a shop deed costs",
+      "tooltip": "A shop founded with a deed has no purchase price. The bank treats this as the price paid for such a shop. 0 = it cost nothing, so the offer is only its sales, stock and ledger.",
+      "min": 0,
+      "max": 10000000,
+      "step": 50,
+      "unit": "$",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.countSlotUpgrades": {
+      "label": "Storage upgrades count as paid",
+      "tooltip": "On: what the owner spent on extra storage slots is added to the price paid.",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.minShopValue": {
+      "label": "Least a shop is worth",
+      "tooltip": "The least the bank offers for the shop itself, whatever was paid for it. Sales, stock and the ledger are added on top.",
+      "min": 0,
+      "max": 10000000,
+      "step": 50,
+      "unit": "$",
+      "tab": "loans",
+      "group": "Buying shops back"
     },
     "Config.Collateral.connectMarkets": {
       "label": "Connect Poggy Markets shops",
@@ -929,7 +1128,37 @@
     "PB.Locale.collateral_taken": {},
     "PB.Locale.collateral_seized_staff": {},
     "PB.Locale.collateral_type_in_use": {},
-    "PB.Locale.reason_needed": {}
+    "PB.Locale.reason_needed": {},
+    "Config.JobAccounts": {
+      "label": "Job accounts",
+      "tab": "accounts",
+      "tooltip": "Accounts that belong to a job. Its members open them at any counter, on the Job Accounts tab."
+    },
+    "Config.Jobs.treasurer": {
+      "label": "Treasurer",
+      "tooltip": "Jobs that may open the Treasury tab at the bank: see what the treasury and every job account holds, move money between them, open job accounts and set their ranks and daily limit. Not for a job they hold themselves. Empty means admins only."
+    },
+    "Config.Jobs.treasurer.jobs": {
+      "label": "Jobs",
+      "tooltip": "Job names that run the treasury. Empty means admins only.",
+      "picker": "job"
+    },
+    "Config.Jobs.treasurer.minGrade": {
+      "label": "Lowest grade",
+      "tooltip": "The lowest job grade that may open the Treasury tab.",
+      "min": 0,
+      "max": 20,
+      "step": 1
+    },
+    "Config.JobAccounts.treasurerDailyLimit": {
+      "label": "Treasurer's daily limit",
+      "tab": "accounts",
+      "tooltip": "The most one treasurer (not an admin) may move out of the treasury into job accounts in 24 hours. 0 means no limit.",
+      "min": 0,
+      "max": 10000000,
+      "step": 1,
+      "unit": "$"
+    }
   },
   "lists": {
     "Config.Branches": {
@@ -1117,6 +1346,85 @@
         "key": "daily",
         "label": "Daily",
         "days": 1
+      }
+    },
+    "Config.JobAccounts.accounts": {
+      "label": "Job accounts",
+      "itemLabel": "job account",
+      "tab": "accounts",
+      "kind": "list",
+      "tooltip": "One account for a job, such as a newspaper or a saloon. Members use it at any counter. Set who may take money out and how much one member may take out a day. Admins and the treasurer job can also open accounts in game, on the bank's Treasury tab; for the same job, that one is used. Removing a row here closes the account; its money is kept and shows on the Treasury tab.",
+      "titleField": "label",
+      "subtitleField": "job",
+      "columns": [
+        {
+          "field": "label",
+          "label": "Name"
+        },
+        {
+          "field": "job",
+          "label": "Job"
+        },
+        {
+          "field": "withdraw",
+          "label": "Withdraws from rank"
+        },
+        {
+          "field": "dailyLimit",
+          "label": "Daily limit"
+        }
+      ],
+      "search": [
+        "label",
+        "job"
+      ],
+      "fields": {
+        "job": {
+          "label": "Job",
+          "tooltip": "The job's name, exactly as your framework has it. Do not change it once the account holds money: the balance is kept under this name.",
+          "picker": "job"
+        },
+        "label": {
+          "label": "Account name",
+          "tooltip": "Shown on the bank screen."
+        },
+        "view": {
+          "label": "Sees it from rank",
+          "tooltip": "The lowest rank that sees the account and may deposit. 0 means every rank.",
+          "min": 0,
+          "max": 99,
+          "step": 1
+        },
+        "withdraw": {
+          "label": "Withdraws from rank",
+          "tooltip": "The lowest rank that may take money out.",
+          "min": 0,
+          "max": 99,
+          "step": 1
+        },
+        "dailyLimit": {
+          "label": "Daily withdrawal limit",
+          "tooltip": "The most one member may take out in 24 hours. 0 means no limit.",
+          "min": 0,
+          "max": 1000000,
+          "step": 1,
+          "unit": "$"
+        },
+        "noLimit": {
+          "label": "No limit from rank",
+          "tooltip": "The lowest rank the daily limit does not apply to, such as the owner. 99 means the limit applies to everyone.",
+          "min": 0,
+          "max": 99,
+          "step": 1
+        }
+      },
+      "template": {
+        "job": "newspaper",
+        "label": "The Tribune",
+        "view": 0,
+        "withdraw": 2,
+        "dailyLimit": 100,
+        "noLimit": 3
       }
     }
   }

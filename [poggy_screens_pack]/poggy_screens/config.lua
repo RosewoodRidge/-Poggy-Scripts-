@@ -58,10 +58,17 @@ Config.Shows = {
 Config.Packs = {
     -- false = nobody can use the pack maker
     Enabled = true,
+    -- true = every player sees "Upload a picture" on the /screen panel and may make pictures.
+    -- false = only admins and the jobs and characters below (they are the pack maker's own people:
+    -- they may remove anyone's picture and are not held to the limit per character).
+    Everyone = false,
     -- Jobs that may use the pack maker. Admins always may. Example: { job = "newspaper", rank = 2 },
     Jobs = {},
     -- Character ids that may use the pack maker, whatever their job.
     Characters = {},
+    -- Most pictures one character may have made (0 = no limit). It matters when Everyone is true:
+    -- a player can remove only pictures they made, and makes room that way.
+    MaxPerCharacter = 5,
     -- The largest picture file the server will fetch from a link, in megabytes.
     MaxDownloadMB = 8,
     -- Most pictures that can be made this way. Every player downloads them when they join.
@@ -73,6 +80,53 @@ Config.Packs = {
     -- line in server.cfg (with your folder name if you renamed poggy_screens):
     --   add_ace resource.poggy_screens command.refresh allow
     UseRefresh = false,
+}
+
+-- ── Rent ──────────────────────────────────────────────────────────────────
+-- Two kinds, each with its own switch. Both are off until you switch them on.
+Config.Rent = {
+    -- true = a screen a player places anywhere costs rent for each day it is up, by its size
+    -- (Prices). They pay for the first days when placing it and add days from the /screen panel.
+    -- When the time is up the screen goes blank until they pay again. Screens that were already
+    -- up when you switch this on stay free.
+    Anywhere = false,
+    -- true = spaces. Staff put a screen up and mark it "A space players rent" in the editor.
+    -- A player standing beside it is offered it, pays by the day, and chooses what it shows;
+    -- they cannot move it or change its look. When the time is up it is empty for the next player.
+    Spaces = false,
+    -- What a day costs for each size of screen: small, medium, large. A space can have its own price.
+    Prices = { s = 5, m = 10, l = 25 },
+    -- The money rent is paid in: "money" (cash) or another currency your framework has, such as "gold".
+    Currency = "money",
+    -- The fewest and most days that can be paid for. Nobody can be paid up further ahead than MaxDays.
+    MinDays = 1,
+    MaxDays = 30,
+    -- How long one rented day lasts, in real hours. 24 = a real day.
+    DayHours = 24,
+    -- Take a blank screen down for good this many days after its rent ran out. 0 = never: it
+    -- stays up, blank, until its owner pays or removes it. (Spaces are never taken down.)
+    RemoveAfterDays = 0,
+    -- true = a space nobody rents shows "Space to rent" and its price. false = it is blank.
+    ShowToRentCard = true,
+    -- Most spaces one character may rent at once. 0 = no limit.
+    MaxSpacesPerCharacter = 1,
+    -- Jobs that pay no rent on screens they place anywhere. Admins never pay. Example: { job = "sheriff", rank = 0 },
+    FreeJobs = {},
+    -- Character ids that pay no rent on screens they place anywhere.
+    FreeCharacters = {},
+    -- Jobs that run spaces of their own, such as a newspaper selling advertising. A member of
+    -- rank or above may put up spaces for the job, set their price, move and remove them, and
+    -- change what a renter put on one. The rent players pay for the job's spaces is kept as the
+    -- job's takings; a member of rank collect or above collects it from the /screen panel.
+    -- Example: { job = "newspaper", rank = 0, collect = 2 },
+    SpaceJobs = {},
+    -- With Poggy Banking 3.1.0 or newer: when the job has a job account at the bank, the rent
+    -- goes straight into it, and its members take it out at any bank counter. A job with no
+    -- job account keeps its takings here. false: never use the bank.
+    PayToBank = true,
+    -- Character ids that may put up spaces and set their price, whatever their job. Like admins,
+    -- they also need to be able to change any screen (Config.Manage) to change spaces later.
+    SpaceCharacters = {},
 }
 
 -- ── Screens ───────────────────────────────────────────────────────────────
@@ -95,6 +149,9 @@ Config.Screens = {
     MaxPlaceDistance = 15.0,
     -- How near (metres) a player must stand to a screen to be offered "Edit screen".
     EditDistance = 3.5,
+    -- true = a player standing beside a screen they may change is offered "Edit screen" (the Edit key).
+    -- false = no prompt and no key; screens are changed from the /screen panel or with /screen edit.
+    EditPrompt = true,
     -- How far (metres) the /screen panel looks for other players' screens you may change.
     -- Your own screens are always listed, wherever they are.
     HomeNearby = 60.0,
@@ -136,6 +193,10 @@ Config.Draw = {
     -- so names and statuses other scripts draw over players do not land on a screen. 0 is the
     -- player's own screen in RedM. false = not pointed back (only to rule this out when testing).
     ResetTarget = 0,
+    -- The gallery's thumbnails are drawn straight onto the player's display, where a picture
+    -- looks stronger (more contrast, deeper colour) than on a screen in the world. They are
+    -- softened by this much, in percent, to match. 0 = not softened; 60 is the most.
+    GallerySoften = 10,
 }
 
 -- ── Glowing screens after dark ────────────────────────────────────────────

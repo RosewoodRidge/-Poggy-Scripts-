@@ -23,6 +23,21 @@ PB.Locale = {
     no_account_here      = "You have no account at this branch.",
     transaction_failed   = "The clerk could not complete that.",
 
+    -- Job accounts
+    job_deposited        = "Deposited %s into %s.",
+    job_withdrew         = "Withdrew %s from %s.",
+    job_not_allowed      = "Your rank may not do that with this account.",
+    job_not_enough       = "There is not that much in the account.",
+    treasury_moved_in    = "Moved %s from the treasury to %s.",
+    treasury_moved_out   = "Moved %s from %s to the treasury.",
+    treasury_own_job     = "You hold that job yourself, so an admin has to do this.",
+    treasury_limit       = "You may move %s more out of the treasury today.",
+    treasury_off         = "The treasury is switched off on this server.",
+    job_saved            = "The account %s is set up.",
+    job_removed          = "The account is closed. Its money is still there: send it back to the treasury, or open the account again.",
+    job_bad_name         = "Give the job's name as your server has it: letters, numbers, _ and - only.",
+    job_limit            = "You may take out %s more today. Your limit is %s a day.",
+
     -- Transfers and wires
     transferred          = "Transferred %s to %s. Fee: %s.",
     received_transfer    = "%s transferred %s to your account at %s.",
@@ -81,6 +96,19 @@ PB.Locale = {
     lien_taken           = "The bank has taken %s. It was put up against a loan by %s, and the loan was not paid.",
     lien_cleared         = "The lien on %s is paid off (%s). It is yours, free of the loan.",
     lien_cleared_borrower = "%s paid %s off your loan to keep %s.",
+    buyback_off          = "The bank is not buying shops.",
+    buyback_not_yours    = "That shop is not yours to sell.",
+    buyback_repo         = "That shop has been repossessed. It cannot be sold.",
+    buyback_pledged      = "That shop is put up against a loan. Pay the loan off before selling it.",
+    buyback_already      = "The bank is already looking at that shop.",
+    buyback_asked        = "The bank will look %s over. Come back in about %s for its offer.",
+    buyback_ready        = "The bank has an offer for %s. See it at any counter.",
+    buyback_no_offer     = "There is no offer to take. Ask the bank again.",
+    buyback_no_funds     = "The bank cannot pay that much just now.",
+    buyback_in_use       = "Someone is in the shop's back office. Try again when it is empty.",
+    buyback_failed       = "The shop could not be handed over. Nothing was paid.",
+    buyback_sold         = "%s is the bank's now. %s is in your account.",
+    buyback_declined     = "The bank has put its offer away.",
     accounts_frozen      = "The bank has called in one of your loans. Until it is settled you can pay in, but not take out.",
 
     -- Admin

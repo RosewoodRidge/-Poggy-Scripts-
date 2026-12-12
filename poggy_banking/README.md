@@ -64,6 +64,25 @@ the items inside are where players left them.
 - **Opening hours.** A branch can close at night. The clerk goes home and the
   prompt says closed.
 
+## The treasury and job accounts
+
+A job account is one account for a job, such as a newspaper or a saloon. Its members use it on the **Job Accounts** tab at any counter: rank `view` or above sees it and may deposit cash; rank `withdraw` or above may take cash out, up to `dailyLimit` for each member in 24 hours (0 = no limit); rank `noLimit` or above has no limit. Every entry shows who moved the money.
+
+Admins, and the jobs in `Config.Jobs.treasurer` (empty by default), run them from the **Treasury** tab:
+
+- The top shows what the treasury holds, what the job accounts hold, and the two together. The list below has the treasury and every job account with its balance and share.
+- **Move money** between the treasury and a job account, with a reason. It comes out of the treasury, never out of the treasurer's pocket, and both balances change in one step.
+- **Open a job account** and set its rules, change them, or close it. A closed account keeps its money and stays listed until the money is sent back to the treasury.
+- A treasurer who is not an admin cannot correct the treasury's balance, cannot act on a job they hold themselves, and can move at most `Config.JobAccounts.treasurerDailyLimit` out of the treasury in 24 hours (0 = no limit).
+
+Accounts can also be listed in `Config.JobAccounts.accounts`; one opened in the bank is kept in the database and is used over a config row for the same job:
+
+```lua
+{ job = "newspaper", label = "The Tribune", view = 0, withdraw = 2, dailyLimit = 100, noLimit = 3 },
+```
+
+With the ledger off (`Config.Modules.treasury = false`) there is no treasury to move money from; job accounts still work.
+
 ## Banks pay into the home branch
 
 Other scripts pay wages and prices into "the bank" without naming a branch.
@@ -195,6 +214,37 @@ lien off to keep the thing. If nobody settles, the loan defaults and the
 bank takes it from whoever holds it (`takeFromHolder`). A Poggy Markets shop
 cannot be handed over at all while it is put up.
 
+### Selling a shop to the bank
+
+Off by default (`Config.ShopBuyback.enabled`), and needs Poggy Markets 1.9.0.
+On, a character who owns a Poggy Markets shop gets a **Sell a Shop** tab at
+every counter. They ask; the bank takes `waitHours` to answer; its offer stays
+open for `offerDays`. The offer is made of:
+
+- what they paid for the shop, less `earlyCutPercent` (the shop's price in
+  Poggy Markets when nothing was recorded; `deedPrice` for a shop founded with
+  a deed), plus what they spent on extra storage slots, and never less than
+  `minShopValue`;
+- `weeksOfSales` weeks of its average sales, once it has been owned for
+  `minDays` and sold on at least `minSaleDays` separate days of the last
+  `windowDays`. What the owner and staff buy never counts, no one customer
+  counts for more than `customerSharePercent` of the trade, and this part is
+  never more than `capPercent` of the price paid;
+- `stockPercent` of what Poggy Markets' stores pay for the stock left in the
+  shop (items no store trades are worth nothing);
+- the cash in the shop's ledger.
+
+The first two are fixed when the offer is made. Stock and ledger are counted
+when the owner accepts, as they stand then. The money goes into the owner's
+account at that branch, out of the ledger when the ledger is on.
+
+A storefront then goes back on sale with the stock on its shelves still in
+it; the sold items in its back room, its staff and its ledger are cleared.
+With `setResalePrice` on its new price is what the bank gave for the shop and
+that shelf stock, plus `resaleMarkupPercent`. A shop founded with a deed is
+kept too, and is for sale where it stands at that price. A shop put up
+against a loan, or repossessed, cannot be sold.
+
 ## The ledger
 
 `Config.Modules.treasury` (on by default). Every fee and levy the bank takes,
@@ -202,7 +252,7 @@ all loan interest, and every tax and fee Poggy Markets and the Auction House
 collect, lands in one account instead of leaving the game. Each is a line with
 its kind, amount and who paid.
 
-- Read it in the bank menu, **Treasury** tab (admins), or in `/poggy`.
+- Read it in the bank menu, **Treasury** tab (admins and the treasurer job), or in `/poggy`.
 - Add to it or take from it with a reason: the same tab, or `/bankledger`.
 - `Config.Treasury.lendFromLedger = true` pays loans out of the ledger and
   back into it, so the bank can only lend what it holds.
@@ -241,9 +291,10 @@ The bank has no ACEs of its own. Access comes from poggy_core and your jobs:
 | Who | Can |
 |---|---|
 | **Admins** (poggy_core's admin groups) | Everything, including the Treasury and Collateral tabs and the commands above. |
+| **Treasurer** (`Config.Jobs.treasurer`, empty by default) | The Treasury tab: balances, moving money between the treasury and job accounts, opening job accounts and setting their rules. Not for a job they hold; no correcting the treasury's balance. |
 | **Banker** (`Config.Jobs.banker`) | The Loans Desk: issue loans by hand, look up borrowers, cancel a loan with no payments yet. |
 | Banker at `Config.Collateral.minGrade` | Seize and return collateral, write a loan off. |
-| **Manager** (`Config.Jobs.manager`) | The Accounts tab: every account, adjustments with a reason. |
+| **Manager** (`Config.Jobs.manager`) | The Customer Accounts tab: every holder on one row with their total; open a row for their account at each branch and adjust one with a reason. |
 | **Records** (`Config.Jobs.records`, meant for the law) | The Records tab: look a person up and read their loans, what they put up and who holds it now. Read only; every look-up goes to the loans webhook. Bankers and admins see it too. |
 | Staff who can edit in `/poggy` (admins, or poggy_core's `poggy.settings` ACE) | The `/poggy` panels above. |
 
@@ -300,6 +351,13 @@ Other scripts use poggy_core for money. One export is the bank's own:
 -- Is this thing put up against a loan right now? `table` is the database
 -- table its collateral type reads. Ask before letting a player trade it.
 local pledged, loanId = exports.poggy_banking:IsPledged("horses", horseId)
+```
+
+```lua
+-- Job accounts: pay in, take out, or ask whether a job has one.
+local ok, why = exports.poggy_banking:JobCredit("newspaper", 25, "Advertising rent")
+local ok, why = exports.poggy_banking:JobDebit("newspaper", 25, "Paper bought")   -- why = 'no_funds' when short
+local has     = exports.poggy_banking:JobAccount("newspaper")
 ```
 
 - `money.get` / `add` / `remove` / `set` with `currency = 'bank'` reach the

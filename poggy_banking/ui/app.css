@@ -235,3 +235,27 @@
 .bk-pledge > :first-child { min-width: 0; }
 .bk-toolbar > .bk-chips { flex: none; flex-wrap: nowrap; }
 .bk-toolbar > .bk-chips + .bk-search { flex: 1 1 0; min-width: 0; }
+
+/* Sell a shop: the offer, line by line. */
+.bk-sum { display: flex; flex-direction: column; margin: .3rem 0; font-size: .9rem; }
+.bk-sum > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .3rem 0; border-top: 1px dashed var(--pg-border-soft); }
+.bk-sum > div > span > .pg-muted { margin-left: .4rem; font-size: .8rem; }
+.bk-sum > div > b { flex: none; }
+.bk-sum > .is-total { border-top: 1px solid var(--pg-border); font-size: 1.05rem; }
+
+/* job accounts: the set-up form */
+.bk-jobhead { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.bk-jobform { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem 1rem; }
+
+/* the treasury desk: figures across the top, each row's share of the money */
+.bk-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .8rem; }
+.bk-figure { display: flex; flex-direction: column; gap: .2rem; padding: .55rem .8rem; border: 1px solid var(--pg-border-soft); background: var(--pg-deep); }
+.bk-share { height: 3px; margin-top: .35rem; background: var(--pg-border-soft); }
+.bk-share > i { display: block; height: 100%; background: var(--pg-accent); }
+.bk-fold-body.bk-col { max-height: none; }
+
+/* customer accounts: a holder's row opens to their accounts */
+.bk-holders { overflow-y: auto; min-height: 0; }
+.bk-holder-box.is-open { border: 1px solid var(--pg-border-soft); background: var(--pg-deep); }
+.bk-holder-accounts { margin: 0; }
+.bk-holder-accounts td:first-child, .bk-holder-accounts th:first-child { padding-left: 1.4rem; }

@@ -100,6 +100,30 @@ holds it now. It changes nothing.
 **Loans Desk → Held by the bank → Return to owner**, or in `/poggy`: open
 the loan's row and use **Return to owner** on the item.
 
+## 7. Buying shops back
+
+Off until you switch on **Wires & loans → Buying shops back**. It needs Poggy
+Markets 1.9.0 or newer. Then a shop owner sees **Sell a Shop** at every
+counter:
+
+1. They ask for an offer. The bank takes a day to answer (**Time to make an
+   offer**).
+2. The offer shows each part: the price paid less the cut, the shop's sales,
+   the stock left in it, and the cash in its ledger. It stays open three
+   days.
+3. They accept, and the money is in their account at that branch.
+
+Sales only count once the shop has been owned 30 days and has sold on enough
+separate days. What the owner and their staff buy never counts, and no one
+customer counts for more than a quarter of the trade.
+
+Stock and ledger are counted when the owner accepts, not when they ask.
+
+A storefront goes back on sale with its shelves still stocked, at what the
+bank gave plus the **Markup on resale**. A shop founded with a deed is for
+sale the same way, where it stands. A shop put up against a loan, or
+repossessed, cannot be sold.
+
 ## Limits worth knowing
 
 - An encrypted config cannot be read for prices.

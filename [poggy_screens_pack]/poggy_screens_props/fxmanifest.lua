@@ -6,16 +6,20 @@ lua54 'yes'
 poggy_id 'poggy_screens_props'
 author 'Poggy'
 description 'Poggy Screens props - the screens Poggy Screens draws on, with their boards, frames, posts and lamps.'
-version '0.4.0'
+version '0.6.0'
 -- Portrait, square and banner faces show a piece of their render target cut to their own shape,
 -- so words keep their shape. Poggy Screens 0.5.0+ draws into that piece when it sees this line.
 poggy_screens_windows 'yes'
 
+-- The models are in family folders under stream/, each with its own list of them (.ytyp):
+-- faces_<shape>_<size>, style_<name> and lamps. Every list found is loaded, so a family this
+-- server does not use can be taken out by deleting its folder (then restart the server, not
+-- only this resource). Poggy Screens 0.6.0+ offers only the families that are here.
 files {
-    'stream/poggy_screens_props.ytyp',
+    'stream/**/*.ytyp',
 }
 
-data_file 'DLC_ITYP_REQUEST' 'stream/poggy_screens_props.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/**/*.ytyp'
 
 dependency '/assetpacks'
 dependency '/assetpacks-redm'

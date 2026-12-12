@@ -17,6 +17,10 @@
 --   view_range  how near (metres) a player must be to see and hear it
 --   slides      the playlist, as JSON
 --   anchor      when the playlist began (milliseconds), so every player sees the same slide
+--   space       1 = a space staff put up for players to rent (owner is its renter, '' = nobody)
+--   price       a space's own price a day (0 = the price of its size)
+--   paid_until  when the rent runs out (milliseconds; 0 = no rent on this screen)
+--   job         the job a space belongs to: it runs the space and its rent is the job's takings ('' = none)
 CREATE TABLE IF NOT EXISTS `poggy_screens` (
     `id`         INT(11)      NOT NULL AUTO_INCREMENT,
     `owner`      VARCHAR(64)  NOT NULL DEFAULT '',
@@ -25,6 +29,7 @@ CREATE TABLE IF NOT EXISTS `poggy_screens` (
     `y`          DOUBLE       NOT NULL DEFAULT 0,
     `z`          DOUBLE       NOT NULL DEFAULT 0,
     `heading`    FLOAT        NOT NULL DEFAULT 0,
+    `tilt`       FLOAT        NOT NULL DEFAULT 0,
     `size`       VARCHAR(1)   NOT NULL DEFAULT 'm',
     `kind`       VARCHAR(1)   NOT NULL DEFAULT 'l',
     `lamp`       TINYINT(1)   NOT NULL DEFAULT 0,
@@ -34,6 +39,10 @@ CREATE TABLE IF NOT EXISTS `poggy_screens` (
     `view_range` FLOAT        NOT NULL DEFAULT 25,
     `slides`     LONGTEXT     NULL DEFAULT NULL,
     `anchor`     BIGINT       NOT NULL DEFAULT 0,
+    `space`      TINYINT(1)   NOT NULL DEFAULT 0,
+    `price`      INT(11)      NOT NULL DEFAULT 0,
+    `paid_until` BIGINT       NOT NULL DEFAULT 0,
+    `job`        VARCHAR(64)  NOT NULL DEFAULT '',
     `created_at` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
@@ -43,6 +52,22 @@ CREATE TABLE IF NOT EXISTS `poggy_screens` (
 ALTER TABLE `poggy_screens` ADD COLUMN `shape` VARCHAR(2) NOT NULL DEFAULT '';
 ALTER TABLE `poggy_screens` ADD COLUMN `style` VARCHAR(16) NOT NULL DEFAULT 'plain';
 ALTER TABLE `poggy_screens` ADD COLUMN `fit` VARCHAR(16) NOT NULL DEFAULT '';
+-- Added in 0.7.0 (rent: a screen placed before then has no rent on it).
+ALTER TABLE `poggy_screens` ADD COLUMN `space` TINYINT(1) NOT NULL DEFAULT 0;
+ALTER TABLE `poggy_screens` ADD COLUMN `price` INT(11) NOT NULL DEFAULT 0;
+ALTER TABLE `poggy_screens` ADD COLUMN `paid_until` BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE `poggy_screens` ADD COLUMN `job` VARCHAR(64) NOT NULL DEFAULT '';
+ALTER TABLE `poggy_screens` ADD COLUMN `tilt` FLOAT NOT NULL DEFAULT 0;
+
+-- Rent paid for a job's spaces, waiting to be collected by the job.
+--   amount     what is waiting now        collected  everything collected so far
+CREATE TABLE IF NOT EXISTS `poggy_screen_takings` (
+    `job`        VARCHAR(64) NOT NULL,
+    `amount`     BIGINT      NOT NULL DEFAULT 0,
+    `collected`  BIGINT      NOT NULL DEFAULT 0,
+    `updated_at` TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`job`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
 -- Shows: something that starts on a screen at set times of the real day.
