@@ -894,7 +894,7 @@ an event handler, or a callback), the same rule as `callback.await`.
 
 | Verb | Side | Payload | Value |
 |---|---|---|---|
-| `menu.open` | both, thread | `title`, `items`; `src?` (server), `subtitle?`, `cursor?`, `closeText?` | `{ value, index, item }` — or `false, 'closed'` when the player backs out |
+| `menu.open` | both, thread | `title`, `items`; `src?` (server), `subtitle?`, `cursor?`, `closeText?`, `search?`, `searchText?`, `imageBase?`, `limit?` (0.29.0) | `{ value, index, item, search }` — or `false, 'closed'` when the player backs out |
 | `menu.close` | both | `src?` (server) | `true` (also when nothing was open) |
 | `input.text` | both, thread | `title`; `src?` (server), `placeholder?`, `default?`, `maxLength?`, `numeric?`, `submitText?` | the text, or a number when `numeric = true` — or `false, 'closed'` |
 
@@ -904,6 +904,20 @@ position and `value` its `value` (the index when it has none). One menu or
 input at a time: opening another replaces it, and the earlier caller gets
 `false, 'closed'`. `cursor` shows the mouse (default `PoggyCoreConfig.Ui.Cursor`,
 `true`); keyboard navigation works either way. Escape always closes.
+
+**Search box and pictures (0.29.0).** `search = true` (or a string, the box's
+placeholder) puts a search box over the rows. The list narrows as the player
+types, ignoring case: every word typed must appear in the row's `label` or its
+`keywords` (extra words that are searched but not shown, such as an item's
+name). Labels that start with the text come first. Rows with `pinned = true`
+always show (a Close row, a switch). Only `limit` matching rows are drawn at
+once (100 by default) with a line saying how many more there are, so a menu
+can be handed thousands of rows and still open at once. `searchText` fills the
+box on open; the answer's `search` is what was in it, so a menu opened again
+after a pick can keep it. An item's `image` is a picture shown at the left of
+its row: a full URL, or a path added to `imageBase` (`.png` is added when it
+has no extension), e.g. `imageBase = Poggy('inv.imageBase', {})` and
+`image = item.name`. A missing picture leaves the space blank.
 
 **Where it sits.** `PoggyCoreConfig.Ui.Position` places the menu and the text
 box for every Poggy script at once: `'center'` (default), `'left'`, `'right'`
@@ -1183,7 +1197,7 @@ event handler.
 
 | Verb | Side | Payload | Value | Notes |
 |---|---|---|---|---|
-| `menu.open` | both, thread | `title`, `items`; `src?` on the server, `subtitle?`, `cursor?`, `closeText?` | `{ value, index, item }` | `false, 'closed'` when the player backs out; on the server also `timeout` (after `Ui.Timeout`) and `not_found` (no such player) |
+| `menu.open` | both, thread | `title`, `items`; `src?` on the server, `subtitle?`, `cursor?`, `closeText?`, `search?`, `searchText?`, `imageBase?`, `limit?` | `{ value, index, item, search }` | `false, 'closed'` when the player backs out; on the server also `timeout` (after `Ui.Timeout`) and `not_found` (no such player) |
 | `menu.close` | both | `src?` on the server | `true` | the waiting caller gets `false, 'closed'` |
 | `input.text` | both, thread | `title`; `src?` on the server, `placeholder?`, `default?`, `maxLength?`, `numeric?`, `submitText?` | string, or number when `numeric` | `false, 'closed'` when cancelled |
 

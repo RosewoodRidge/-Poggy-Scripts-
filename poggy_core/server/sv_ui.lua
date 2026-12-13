@@ -74,9 +74,9 @@ end
 
 --- Open a list menu on a player's screen and wait for the answer.
 ---@param src any
----@param opts table { title, items = { { label, value?, desc?, right?, disabled? } }, subtitle?, cursor?, closeText? }
+---@param opts table { title, items = { { label, value?, desc?, right?, disabled?, image?, keywords?, pinned? } }, subtitle?, cursor?, closeText?, search?, searchText?, imageBase?, limit? }
 ---@return boolean ok
----@return table|nil value { value, index, item } when ok
+---@return table|nil value { value, index, item, search } when ok
 ---@return string|nil err 'closed' | 'timeout' | 'bad_argument' | 'not_found' | 'needs_thread'
 function Ui.Menu(src, opts)
     if type(opts) ~= "table" or type(opts.title) ~= "string" then return false, nil, Err.BAD_ARG end
@@ -87,6 +87,10 @@ function Ui.Menu(src, opts)
         subtitle  = opts.subtitle,
         cursor    = opts.cursor,
         closeText = opts.closeText,
+        search     = opts.search,
+        searchText = opts.searchText,
+        imageBase  = opts.imageBase,
+        limit      = opts.limit,
     })
 end
 

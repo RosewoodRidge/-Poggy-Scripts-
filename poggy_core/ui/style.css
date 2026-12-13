@@ -223,6 +223,41 @@ html, body {
 }
 .pg-right:empty { display: none; }
 
+/* ── search box and pictures (0.29.0) ───────────────────────────── */
+.pg-search { padding: 10px 12px 0; }
+#pg-menu-search {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-input);
+    font-family: var(--font-body);
+    font-size: 15px;
+    outline: none;
+    user-select: text;
+    transition: border-color 0.15s ease;
+}
+#pg-menu-search:focus        { border-color: var(--border-strong); }
+#pg-menu-search::placeholder { color: var(--text-dim); font-style: italic; }
+
+/* With a search box the list keeps one height while the matches change,
+   so the panel does not jump under the cursor as the player types. */
+.pg-menu.has-search .pg-items { flex: 0 0 auto; height: min(420px, 48vh); }
+.pg-menu.has-images { --panel-w: 440px; }
+
+.pg-thumb {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    margin: -4px 0 -4px -4px;
+}
+.pg-thumb-missing { visibility: hidden; }
+.pg-item.disabled.pg-note { cursor: default; }
+.pg-note .pg-label { font-style: italic; font-size: 13px; text-align: center; }
+
 /* description of the selected item, under the list.
    A reserved area: never shorter than 3 lines, never taller than 5, the
    overflow cut with an ellipsis on the last line. Between 3 and 5 lines

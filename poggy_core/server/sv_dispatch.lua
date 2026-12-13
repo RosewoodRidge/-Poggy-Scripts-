@@ -270,6 +270,7 @@ H["menu.open"] = function(_, p)
     return PoggyCore.Ui.Menu(p.src, {
         title = p.title, items = p.items, subtitle = p.subtitle,
         cursor = p.cursor, closeText = p.closeText,
+        search = p.search, searchText = p.searchText, imageBase = p.imageBase, limit = p.limit,
     })
 end
 

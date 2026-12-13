@@ -133,16 +133,21 @@ local function prepareItems(items)
             right    = it.right ~= nil and tostring(it.right) or nil,
             desc     = it.desc ~= nil and tostring(it.desc) or nil,
             disabled = it.disabled and true or false,
+            -- 0.29.0: a picture on the row, extra words the search box finds
+            -- it by, and rows that stay whatever is typed
+            image    = it.image ~= nil and tostring(it.image):sub(1, 512) or nil,
+            keywords = it.keywords ~= nil and tostring(it.keywords):sub(1, 256) or nil,
+            pinned   = it.pinned and true or nil,
         }
     end
     return out
 end
 
 --- Open a list menu and wait for the answer.
----@param opts table { title, items = { { label, value?, desc?, right?, disabled? }, ... }, subtitle?, cursor?, closeText? }
+---@param opts table { title, items = { { label, value?, desc?, right?, disabled?, image?, keywords?, pinned? }, ... }, subtitle?, cursor?, closeText?, search?, searchText?, imageBase?, limit? }
 ---@param owner string|nil the resource that asked, for cleanup when it stops
 ---@return boolean ok
----@return table|nil value { value, index, item } when ok
+---@return table|nil value { value, index, item, search } when ok (search: what was in the search box)
 ---@return string|nil err 'closed' | 'bad_argument' | 'needs_thread'
 function Ui.Menu(opts, owner)
     if type(opts) ~= "table" or type(opts.title) ~= "string" then return false, nil, Err.BAD_ARG end
@@ -174,6 +179,11 @@ function Ui.Menu(opts, owner)
         subtitle  = opts.subtitle ~= nil and tostring(opts.subtitle) or nil,
         items     = pageItems,
         closeText = opts.closeText ~= nil and tostring(opts.closeText) or nil,
+        -- 0.29.0: true, or the search box's placeholder text
+        search     = (opts.search == true or type(opts.search) == "string") and opts.search or nil,
+        searchText = opts.searchText ~= nil and tostring(opts.searchText):sub(1, 64) or nil,
+        imageBase  = opts.imageBase ~= nil and tostring(opts.imageBase):sub(1, 256) or nil,
+        limit      = tonumber(opts.limit),
     }), cursor)
 end
 
@@ -249,7 +259,8 @@ RegisterNUICallback("ui:select", function(data, cb)
         if item and type(item) == "table" and not item.disabled then
             local value = item.value
             if value == nil then value = index end
-            settle(entry, true, { value = value, index = index, item = item }, nil)
+            local search = type(data.search) == "string" and data.search:sub(1, 64) or nil
+            settle(entry, true, { value = value, index = index, item = item, search = search }, nil)
         end
         -- An index the page should not have sent: leave the menu up.
     end

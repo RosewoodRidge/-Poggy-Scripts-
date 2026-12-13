@@ -2,8 +2,14 @@
     poggy_core — menu and text input, page side. The Lua side is client/cl_menu.lua.
 
     Messages from Lua (SendNUIMessage):
-        { action: 'menu.open',  id, title, subtitle?, items: [{ label, right?, desc?, disabled? }], closeText?,
-                                position?, margin? }
+        { action: 'menu.open',  id, title, subtitle?, items: [{ label, right?, desc?, disabled?,
+                                image?, keywords?, pinned? }], closeText?, position?, margin?,
+                                search?, searchText?, imageBase?, limit? }
+            search (0.29.0): true or a placeholder: a box over the rows that
+            filters them as the player types, ignoring case, on the label and
+            keywords (every word typed must appear). Pinned rows always show.
+            Only `limit` matching rows are drawn at once (100 by default).
+            image: a picture URL, or a path added to imageBase.
         { action: 'input.open', id, title, placeholder?, default?, maxLength?, numeric?, submitText?, closeText?,
                                 position?, margin? }
         { action: 'close' }                      hide everything, answer nothing
@@ -18,7 +24,7 @@
 
     Callbacks to Lua (POST https://<resource>/<name>), each carrying the id it
     answers, so a reply to a menu that was replaced can be told apart and dropped:
-        ui:select  { id, index }                 1-based index of the chosen item
+        ui:select  { id, index, search? }        1-based index of the chosen item, and what was in the search box
         ui:submit  { id, value }                 the text typed (a number when numeric)
         ui:close   { id }                        Escape, Backspace, right-click or the close button
         ui:sound   { kind }                      'move' | 'select' | 'close' — played by Lua
@@ -57,6 +63,9 @@
     var menuDescBox = menuDesc.parentNode;       // the reserved area around it
     var menuCount  = $('pg-menu-count');
     var menuClose  = $('pg-menu-close');
+    var menuSearchBox = $('pg-menu-searchbox');
+    var menuSearch    = $('pg-menu-search');
+    var DEFAULT_LIMIT = 100;
 
     var inputEl     = $('pg-input');
     var inputTitle  = $('pg-input-title');
@@ -171,56 +180,140 @@
         return -1;
     }
 
+    // Which items show for what is in the search box. Returns the indexes into
+    // state.items in the order they are drawn, and how many matches were left
+    // out by the limit. With no search box, every item, in order.
+    function computeView(state) {
+        var all = state.items;
+        if (!state.search) {
+            return { rows: all.map(function (_, i) { return i; }), hidden: 0, matches: all.length };
+        }
+        var q = state.query.toLowerCase().trim();
+        var words = q === '' ? [] : q.split(/\s+/);
+        var head = [], tail = [], starts = [], others = [];
+        var seenMatch = false;
+        all.forEach(function (it, i) {
+            if (it.pinned) { (seenMatch ? tail : head).push(i); return; }
+            seenMatch = true;
+            for (var w = 0; w < words.length; w++) {
+                if (it.haystack.indexOf(words[w]) === -1) return;
+            }
+            // Labels that begin with what was typed come first.
+            if (q !== '' && it.labelLower.indexOf(q) === 0) starts.push(i); else others.push(i);
+        });
+        var found = starts.concat(others);
+        var shown = found.slice(0, state.limit);
+        return { rows: head.concat(shown, tail), hidden: found.length - shown.length,
+                 matches: found.length, noteAt: head.length + shown.length };
+    }
+
+    function makeRow(state, item, pos) {
+        var row = document.createElement('div');
+        row.className = 'pg-item' + (item.disabled ? ' disabled' : '');
+        row.dataset.pos = String(pos);
+
+        if (item.image) {
+            var img = document.createElement('img');
+            img.className = 'pg-thumb';
+            img.loading = 'lazy';
+            img.alt = '';
+            img.onerror = function () { img.classList.add('pg-thumb-missing'); };
+            img.src = item.image;
+            row.appendChild(img);
+        } else if (state.hasImages) {
+            // keep the labels in one column when some rows have a picture
+            var gap = document.createElement('div');
+            gap.className = 'pg-thumb pg-thumb-missing';
+            row.appendChild(gap);
+        }
+
+        var label = document.createElement('div');
+        label.className = 'pg-label';
+        label.textContent = item.label;
+        row.appendChild(label);
+
+        var right = document.createElement('div');
+        right.className = 'pg-right';
+        right.textContent = item.right || '';
+        row.appendChild(right);
+
+        row.addEventListener('mouseenter', function () {
+            if (item.disabled || state.selected === pos) return;
+            select(state, pos, false);
+        });
+        row.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (item.disabled) return;
+            select(state, pos, false);
+            choose(state);
+        });
+        row.addEventListener('contextmenu', function (e) {
+            e.preventDefault();
+            closeCurrent();
+        });
+        return row;
+    }
+
+    // The rows on screen right now, in view order (an array of items).
+    function viewItems(state) {
+        return state.view.map(function (i) { return state.items[i]; });
+    }
+
     function renderMenu(state) {
         menuTitle.textContent = state.title;
         menuSub.textContent   = state.subtitle || '';
         menuClose.textContent = state.closeText || 'Close';
-        menuItems.innerHTML   = '';
+        renderRows(state, true);
+    }
 
-        state.items.forEach(function (item, i) {
-            var row = document.createElement('div');
-            row.className = 'pg-item' + (item.disabled ? ' disabled' : '');
-            row.dataset.index = String(i);
+    function renderRows(state, instant) {
+        menuItems.innerHTML = '';
+        var v = computeView(state);
+        state.view = v.rows;
+        state.matches = v.matches;
+        state.rowEls = [];
 
-            var label = document.createElement('div');
-            label.className = 'pg-label';
-            label.textContent = item.label;
-            row.appendChild(label);
-
-            var right = document.createElement('div');
-            right.className = 'pg-right';
-            right.textContent = item.right || '';
-            row.appendChild(right);
-
-            row.addEventListener('mouseenter', function () {
-                if (item.disabled || state.selected === i) return;
-                select(state, i, false);
-            });
-            row.addEventListener('click', function (e) {
-                e.preventDefault();
-                if (item.disabled) return;
-                select(state, i, false);
-                choose(state);
-            });
-            row.addEventListener('contextmenu', function (e) {
-                e.preventDefault();
-                closeCurrent();
-            });
-
-            menuItems.appendChild(row);
+        var frag = document.createDocumentFragment();
+        state.view.forEach(function (idx, pos) {
+            if (state.search && pos === v.noteAt) appendNote(frag, state, v);
+            var row = makeRow(state, state.items[idx], pos);
+            state.rowEls.push(row);
+            frag.appendChild(row);
         });
+        if (state.search && v.noteAt === state.view.length) appendNote(frag, state, v);
+        menuItems.appendChild(frag);
+        menuItems.scrollTop = 0;
 
-        // Start on the first enabled row.
-        var first = state.items.findIndex(function (it) { return !it.disabled; });
+        // Start on the first enabled row that is not pinned (with a search box,
+        // the first match), else the first enabled row.
+        var items = viewItems(state);
+        var first = -1;
+        if (state.search) first = items.findIndex(function (it) { return !it.disabled && !it.pinned; });
+        if (first < 0) first = items.findIndex(function (it) { return !it.disabled; });
         state.selected = -1;
         select(state, first, true, true);
     }
 
-    function select(state, i, _unused, instant) {
-        var rows = menuItems.children;
+    // The line under the matches: nothing found, or how many more there are.
+    function appendNote(frag, state, v) {
+        var text = '';
+        if (v.matches === 0 && state.query.trim() !== '') text = 'Nothing matches "' + state.query.trim() + '"';
+        else if (v.hidden > 0) text = v.hidden + ' more: type more of the name to narrow it down';
+        if (!text) return;
+        var note = document.createElement('div');
+        note.className = 'pg-item disabled pg-note';
+        var label = document.createElement('div');
+        label.className = 'pg-label';
+        label.textContent = text;
+        note.appendChild(label);
+        frag.appendChild(note);
+    }
+
+    function select(state, pos, _unused, instant) {
+        var rows = state.rowEls || [];
         if (state.selected >= 0 && rows[state.selected]) rows[state.selected].classList.remove('selected');
-        state.selected = clampIndex(i, state.items.length);
-        var item = state.selected >= 0 ? state.items[state.selected] : null;
+        state.selected = clampIndex(pos, state.view.length);
+        var item = state.selected >= 0 ? state.items[state.view[state.selected]] : null;
         if (state.selected >= 0 && rows[state.selected]) {
             rows[state.selected].classList.add('selected');
             if (instant) {
@@ -230,59 +323,103 @@
             }
         }
         menuDesc.textContent  = item && item.desc ? item.desc : '';
-        menuCount.textContent = state.items.length
-            ? ((state.selected + 1) + ' / ' + state.items.length) : '';
+        if (state.search) {
+            menuCount.textContent = state.matches + ' found';
+        } else {
+            menuCount.textContent = state.view.length
+                ? ((state.selected + 1) + ' / ' + state.view.length) : '';
+        }
         // Keyboard and hover both tick; the first highlight when a menu opens does not.
         if (!instant) sound('move');
     }
 
     function move(state, dir) {
-        var next = nextEnabled(state.items, state.selected, dir);
+        var next = nextEnabled(viewItems(state), state.selected, dir);
         if (next < 0 || next === state.selected) return;
         select(state, next, false);
     }
 
     function choose(state) {
         if (state.selected < 0) return;
-        var item = state.items[state.selected];
+        var index = state.view[state.selected];
+        var item = state.items[index];
         if (!item || item.disabled) return;
+        var search = state.search ? state.query : undefined;
         sound('select');
         hideAll();
-        post('ui:select', { id: state.id, index: state.selected + 1 });
+        post('ui:select', { id: state.id, index: index + 1, search: search });
+    }
+
+    function resolveImage(image, base) {
+        if (image == null || image === '') return '';
+        image = String(image);
+        if (/^(https?:|nui:|data:)/i.test(image) || !base) return image;
+        if (!/\.(png|jpe?g|webp|gif|svg)$/i.test(image)) image += '.png';
+        return String(base) + image;
     }
 
     function openMenu(msg) {
         var items = Array.isArray(msg.items) ? msg.items : [];
+        var limit = Number(msg.limit);
         current = {
             kind: 'menu',
             id: msg.id,
             title: msg.title || '',
             subtitle: msg.subtitle || '',
             closeText: msg.closeText || 'Close',
+            search: !!msg.search,
+            query: msg.searchText == null ? '' : String(msg.searchText),
+            limit: isFinite(limit) && limit >= 1 ? Math.floor(limit) : DEFAULT_LIMIT,
             items: items.map(function (it) {
                 it = it || {};
+                var label = it.label == null ? '' : String(it.label);
+                var keywords = it.keywords == null ? '' : String(it.keywords);
                 return {
-                    label: it.label == null ? '' : String(it.label),
+                    label: label,
                     right: it.right == null ? '' : String(it.right),
                     desc:  it.desc  == null ? '' : String(it.desc),
                     disabled: !!it.disabled,
+                    pinned: !!it.pinned,
+                    image: resolveImage(it.image, msg.imageBase),
+                    labelLower: label.toLowerCase(),
+                    haystack: (label + ' ' + keywords).toLowerCase(),
                 };
             }),
+            view: [],
             selected: -1,
             placement: readPlacement(msg),
             steadyHeight: 0,
         };
+        current.hasImages = current.items.some(function (it) { return it.image !== ''; });
         // The description area is reserved (3–5 lines, see style.css) only
         // when some row has one; a menu with none stays compact.
         menuEl.classList.toggle('has-desc', current.items.some(function (it) { return it.desc !== ''; }));
+        menuEl.classList.toggle('has-search', current.search);
+        menuEl.classList.toggle('has-images', current.hasImages);
+        menuSearchBox.classList.toggle('hidden', !current.search);
+        menuSearch.value = current.query;
+        menuSearch.placeholder = typeof msg.search === 'string' ? msg.search : 'Search';
         inputEl.classList.add('hidden');
         menuEl.classList.remove('hidden');
         renderMenu(current);
         // Pin the panel once per open, from its steady height. Moving the
         // highlight afterwards changes only the description, which grows away
-        // from the rows.
+        // from the rows; with a search box the list keeps one height (style.css).
         placeCurrent();
+        if (current.search) {
+            setTimeout(function () {
+                menuSearch.focus();
+                var n = menuSearch.value.length;
+                menuSearch.setSelectionRange(n, n);
+            }, 30);
+        }
     }
+
+    menuSearch.addEventListener('input', function () {
+        if (!current || current.kind !== 'menu' || !current.search) return;
+        current.query = menuSearch.value;
+        renderRows(current, true);
+    });
 
     // --------------------------------------------------------------- input --
 
@@ -354,6 +491,7 @@
         menuEl.classList.add('hidden');
         inputEl.classList.add('hidden');
         menuItems.innerHTML = '';
+        menuSearch.blur();
         current = null;
     }
 
@@ -375,10 +513,19 @@
         var key = e.key;
 
         if (current.kind === 'menu') {
+            // Typing in the search box: letters, space and Backspace edit it;
+            // the arrows, Enter and Escape still work the menu.
+            if (e.target === menuSearch) {
+                if (key === 'ArrowDown') { e.preventDefault(); move(current, +1); }
+                else if (key === 'ArrowUp') { e.preventDefault(); move(current, -1); }
+                else if (key === 'Enter') { e.preventDefault(); choose(current); }
+                else if (key === 'Escape') { e.preventDefault(); closeCurrent(); }
+                return;
+            }
             if (key === 'ArrowDown' || key === 's' || key === 'S') { e.preventDefault(); move(current, +1); }
             else if (key === 'ArrowUp' || key === 'w' || key === 'W') { e.preventDefault(); move(current, -1); }
-            else if (key === 'Home') { e.preventDefault(); var f = nextEnabled(current.items, -1, +1); if (f >= 0) select(current, f, false); }
-            else if (key === 'End')  { e.preventDefault(); var l = nextEnabled(current.items, 0, -1); if (l >= 0) select(current, l, false); }
+            else if (key === 'Home') { e.preventDefault(); var f = nextEnabled(viewItems(current), -1, +1); if (f >= 0) select(current, f, false); }
+            else if (key === 'End')  { e.preventDefault(); var l = nextEnabled(viewItems(current), 0, -1); if (l >= 0) select(current, l, false); }
             else if (key === 'Enter' || key === ' ') { e.preventDefault(); choose(current); }
             else if (key === 'Escape' || key === 'Backspace') { e.preventDefault(); closeCurrent(); }
             return;

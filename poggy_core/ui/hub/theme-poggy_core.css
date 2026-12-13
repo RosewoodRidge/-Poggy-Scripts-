@@ -174,6 +174,15 @@ html.pg-themed #pg-input-field {
 html.pg-themed #pg-input-field:focus { border-color: var(--pg-accent); box-shadow: var(--pg-focus-ring); }
 html.pg-themed #pg-input-field::placeholder { color: var(--pg-text-dim); }
 html.pg-themed #pg-input-field.invalid { border-color: var(--pg-danger); box-shadow: 0 0 0 1px rgba(var(--pg-danger-rgb), 0.35); }
+html.pg-themed #pg-menu-search {
+    background: var(--pg-input-bg);
+    border: 1px solid var(--pg-input-border);
+    border-radius: var(--pg-radius-sm);
+    color: var(--pg-text);
+    font-family: var(--pg-font-body);
+}
+html.pg-themed #pg-menu-search:focus { border-color: var(--pg-accent); box-shadow: var(--pg-focus-ring); }
+html.pg-themed #pg-menu-search::placeholder { color: var(--pg-text-dim); }
 html.pg-themed .pg-input-note { font-family: var(--pg-font-body); color: var(--pg-text-dim); }
 html.pg-themed .pg-input-note.error { color: var(--pg-danger); }
 

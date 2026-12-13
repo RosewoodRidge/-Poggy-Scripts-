@@ -234,12 +234,17 @@ PoggyCore.Verbs = {
     -- vorp_menu or vorp_inputs and every framework gets the same screens.
     --
     -- menu.open: a list menu. items = array of { label, value, desc?, right?,
-    -- disabled? }. Yields until the player picks an item (value = { value,
-    -- index, item }) or closes it (false, 'closed'). Opening a menu while one
+    -- disabled?, image?, keywords?, pinned? }. Yields until the player picks an
+    -- item (value = { value, index, item, search }) or closes it (false, 'closed').
+    -- 0.29.0: search = true (or the box's placeholder text) adds a search box
+    -- that filters the rows as the player types, ignoring case, on the label
+    -- and keywords; pinned rows always show; searchText fills it on open;
+    -- limit caps the rows drawn at once (default 100 with search). image is a
+    -- picture URL, or a path added to imageBase. Opening a menu while one
     -- is open replaces it. On the server, src names the player and the verb
     -- round-trips through poggy_core's callbacks.
     ["menu.open"]       = { side = "both", yields = true, args = {"title", "items"},
-                            optional = {"src", "subtitle", "cursor", "closeText"},
+                            optional = {"src", "subtitle", "cursor", "closeText", "search", "searchText", "imageBase", "limit"},
                             returns = "{ value, index, item }" },
     ["menu.close"]      = { side = "both", args = {}, optional = {"src"},                              returns = "true" },
     -- input.text: one text (or number) box. Yields until submitted (the string,
