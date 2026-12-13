@@ -65,6 +65,8 @@ PM.Locale = {
     staff_fired      = "%s has been let go.",
     staff_not_found  = "No such character is nearby.",
     staff_already    = "That person already works here.",
+    item_job_given   = "You are now a licensed %s.",
+    item_job_taken   = "Licence surrendered. You are no longer a %s.",
 
     -- ── Shop wages (Config.Wages) ──────────────────────────────────────────
     wage_paid         = "You were paid %s in wages.",
@@ -146,6 +148,8 @@ PM.Locale = {
     transfer_off           = "Shops can only be given to a new owner by staff.",
     transfer_not_owner     = "Only the shop's owner can hand it over.",
     transfer_repo          = "A repossessed shop cannot be handed over.",
+    -- (the inspection itself needs no lines of its own: its text is in the page)
+    transfer_pledged       = "This shop is put up against a bank loan. Pay the loan off before handing it over.",
     transfer_no_player     = "That player is not here any more.",
     transfer_self          = "You already own this shop.",
     transfer_too_far       = "They need to be standing near you.",

@@ -70,6 +70,7 @@ Config.AdminGroups = { 'admin', 'superadmin', 'god' }
 
 Config.adminStorageCommand = 'storageadmin' -- Command for admins to show/hide all storage blips
 Config.adminShopCommand = 'adminshop'       -- Command for admins to open the all-items shop
+Config.AdminShopPicturesOnly = true         -- /adminshop starts by listing only items that have a picture (switch it in the shop)
 
 -- Language system
 Config.DefaultLanguage = "english" -- Default language: "english" or "spanish"
@@ -468,12 +469,10 @@ Config.Translations = {
 
         -- Admin Shop
         ["adminshop_not_admin"] = "You must be an admin to use this command",
-        ["adminshop_search"] = "Find an item",
-        ["adminshop_search_hint"] = "Part of its name, e.g. honey",
-        ["adminshop_search_again"] = "Search again",
-        ["adminshop_results"] = "%d found for \"%s\"",
-        ["adminshop_no_match"] = "Nothing matches \"%s\"",
-        ["adminshop_more"] = "%d more: type more of the name to narrow it down",
+        ["adminshop_search_hint"] = "Type part of its name, e.g. honey",
+        ["adminshop_pictures_on"] = "Only items with pictures: On",
+        ["adminshop_pictures_off"] = "Only items with pictures: Off",
+        ["adminshop_pictures_tip"] = "Hides items that have no picture in the inventory. Pick this to switch it.",
         ["adminshop_name"] = "Admin Item Shop",
         ["adminshop_desc"] = "Search every item on the server and take it free (admin only)",
         
@@ -647,12 +646,10 @@ Config.Translations = {
 
         -- Admin Shop
         ["adminshop_not_admin"] = "Debes ser administrador para usar este comando",
-        ["adminshop_search"] = "Buscar un artículo",
-        ["adminshop_search_hint"] = "Parte del nombre, p. ej. miel",
-        ["adminshop_search_again"] = "Buscar de nuevo",
-        ["adminshop_results"] = "%d encontrados para \"%s\"",
-        ["adminshop_no_match"] = "Nada coincide con \"%s\"",
-        ["adminshop_more"] = "%d más: escribe más del nombre para acotar",
+        ["adminshop_search_hint"] = "Escribe parte del nombre, p. ej. miel",
+        ["adminshop_pictures_on"] = "Solo artículos con imagen: Sí",
+        ["adminshop_pictures_off"] = "Solo artículos con imagen: No",
+        ["adminshop_pictures_tip"] = "Oculta los artículos que no tienen imagen en el inventario. Elígelo para cambiarlo.",
         ["adminshop_name"] = "Tienda de Admin",
         ["adminshop_desc"] = "Busca cualquier artículo del servidor y tómalo gratis (solo admin)",
         
@@ -826,12 +823,10 @@ Config.Translations = {
 
         -- Admin Shop
         ["adminshop_not_admin"] = "Du musst Admin sein, um diesen Befehl zu verwenden",
-        ["adminshop_search"] = "Gegenstand suchen",
-        ["adminshop_search_hint"] = "Teil des Namens, z. B. Honig",
-        ["adminshop_search_again"] = "Neu suchen",
-        ["adminshop_results"] = "%d gefunden für \"%s\"",
-        ["adminshop_no_match"] = "Nichts passt zu \"%s\"",
-        ["adminshop_more"] = "%d weitere: mehr vom Namen eingeben, um einzugrenzen",
+        ["adminshop_search_hint"] = "Teil des Namens eingeben, z. B. Honig",
+        ["adminshop_pictures_on"] = "Nur Gegenstände mit Bild: An",
+        ["adminshop_pictures_off"] = "Nur Gegenstände mit Bild: Aus",
+        ["adminshop_pictures_tip"] = "Blendet Gegenstände ohne Bild im Inventar aus. Auswählen zum Umschalten.",
         ["adminshop_name"] = "Admin-Shop",
         ["adminshop_desc"] = "Jeden Gegenstand des Servers suchen und kostenlos nehmen (nur Admin)",
         

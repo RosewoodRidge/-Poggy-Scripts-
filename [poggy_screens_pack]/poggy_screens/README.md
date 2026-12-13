@@ -50,7 +50,7 @@ A player puts up a screen, gives it slides (words, pictures, video with sound) a
 |---|---|
 | `poggy_core` 0.28.0 or newer | The framework layer, the settings hub and the editor's look. Start it first. |
 | `oxmysql` | Saves the screens. |
-| `poggy_screens_props` 0.4.0 or newer (0.5.0 for a smaller props pack, 0.6.0 for nameplates, 0.7.0 for the rough and grand billboards) | The screen models. Without it nothing is shown; with an older one, words on portrait, square and banner screens are stretched to the screen's shape. |
+| `poggy_screens_props` 0.4.0 or newer (0.5.0 for a smaller props pack, 0.6.0 for nameplates, 0.7.0 for the rough and grand billboards, 0.7.1 with Poggy Screens 0.7.2 for the rough billboard's lantern) | The screen models. Without it nothing is shown; with an older one, words on portrait, square and banner screens are stretched to the screen's shape. |
 | A media pack, for example `poggy_screens_pack_basics` | Pictures and videos. Words work without one. |
 | `poggy_screens_pack_live` | Only for the pack maker (`/screen pack`): it holds the pictures made in game. |
 

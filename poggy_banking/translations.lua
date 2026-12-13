@@ -35,7 +35,9 @@ PB.Locale = {
     treasury_off         = "The treasury is switched off on this server.",
     job_saved            = "The account %s is set up.",
     job_removed          = "The account is closed. Its money is still there: send it back to the treasury, or open the account again.",
-    job_bad_name         = "Give the job's name as your server has it: letters, numbers, _ and - only.",
+    job_moved            = "The account %s now belongs to the job %s. Its money and entries went with it.",
+    job_taken            = "The job %s already has an account, or money in the bank. Pick another job, or send that money back to the treasury first.",
+    job_bad_name         ="Give the job's name as your server has it: letters, numbers, _ and - only.",
     job_limit            = "You may take out %s more today. Your limit is %s a day.",
 
     -- Transfers and wires

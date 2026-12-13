@@ -428,6 +428,44 @@
       "step": 5,
       "unit": "s"
     },
+    "Config.Inspection": {
+      "label": "Inspections by the law",
+      "tooltip": "Lets the law look into a player shop's books from its storefront: stock, sold items, the ledger and every transaction. Looking only, apart from taking stock away. Off by default.",
+      "tab": "shops"
+    },
+    "Config.Inspection.enabled": {
+      "label": "The law can inspect shops",
+      "tooltip": "On = a character with one of the jobs below sees an Inspect the books button on a player shop's storefront. It opens the back office to look at; nothing can be added, priced, paid in or out, hired or changed. Admins see the button too. Every inspection goes to the admin webhook.",
+      "tab": "shops",
+      "group": "Inspections by the law"
+    },
+    "Config.Inspection.jobs": {
+      "label": "Jobs that may inspect",
+      "tooltip": "Job names, such as your law jobs.",
+      "tab": "shops",
+      "group": "Inspections by the law",
+      "picker": "job"
+    },
+    "Config.Inspection.minGrade": {
+      "label": "Lowest grade",
+      "tooltip": "The lowest grade of those jobs that may inspect.",
+      "tab": "shops",
+      "group": "Inspections by the law",
+      "min": 0,
+      "max": 20,
+      "step": 1
+    },
+    "Config.Inspection.removeStock": {
+      "label": "Inspectors can take stock",
+      "tooltip": "On = an inspector can take stock and sold items away; they go into the inspector's own inventory, and the shop's transactions record it as seized with their name. Off = they can only look. They can never add stock either way.",
+      "tab": "shops",
+      "group": "Inspections by the law"
+    },
+    "Config.ItemJobs": {
+      "label": "Items that give a job",
+      "tooltip": "Items whose purchase from a store sets a job, such as a licence. Edit these in config/config.lua.",
+      "tab": "shops"
+    },
     "Config.Wages": {
       "label": "Shop wages",
       "tooltip": "Hired staff clock in at the shop and are paid from that shop's ledger. Each shop owner sets the wage and any daily limit in the manager's Employees tab.",
@@ -1769,7 +1807,12 @@
         },
         "coords": {
           "label": "Position",
-          "tooltip": "Where the clerk stands and the prompt appears.",
+          "tooltip": "Where the clerk stands. The prompt appears here too, unless the desk has a prompt position.",
+          "picker": "coords"
+        },
+        "prompt": {
+          "label": "Prompt position",
+          "tooltip": "Where players stand to open the exchange, when they cannot reach the clerk (behind a counter, say). Not set: the prompt appears at the clerk.",
           "picker": "coords"
         },
         "heading": {

@@ -71,7 +71,7 @@
       "command": "/adminshop",
       "configPath": "Config.adminShopCommand",
       "who": "Admins",
-      "description": "A free shop for every item in the server's item list. It asks what you are looking for and shows only the items whose name matches (up to 50). Put the search after the command to skip the question. Add \"cache\" to rebuild the item list after adding items. Cannot be run from the server console.",
+      "description": "A free shop for every item in the server's item list, each with its picture. Type in the search box at the top and the list narrows as you type, whatever the case. Put a search after the command to open with it already typed. The switch at the top hides items that have no picture. Add \"cache\" to rebuild the item list after adding items. Cannot be run from the server console.",
       "usage": "/adminshop [search | cache]",
       "examples": [
         "/adminshop",
@@ -374,6 +374,12 @@
     "Config.adminShopCommand": {
       "label": "Admin shop command",
       "tooltip": "Admin chat command that opens the free all-items shop, without the slash.",
+      "tab": "access",
+      "group": "Command names"
+    },
+    "Config.AdminShopPicturesOnly": {
+      "label": "Admin shop: only items with pictures",
+      "tooltip": "On: /adminshop opens listing only items that have a picture in the inventory. Admins can switch it in the shop either way.",
       "tab": "access",
       "group": "Command names"
     },

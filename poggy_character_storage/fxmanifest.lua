@@ -6,8 +6,8 @@ lua54 'yes'
 poggy_id 'poggy_character_storage'
 author 'Poggy'
 description 'Poggy Storage - Player-owned storage for RedM.'
-version '1.5.6'
-poggy_core_min '0.14.0'
+version '1.6.0'
+poggy_core_min '0.29.0'
 
 -- poggy_core provides character data, money, containers, notifications, the
 -- menus and the text prompts. Nothing here talks to a framework directly.

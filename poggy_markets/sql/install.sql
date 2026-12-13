@@ -68,6 +68,15 @@ ALTER TABLE `playershops` ADD COLUMN `repo`       TINYINT(1)  NOT NULL DEFAULT 0
 -- removed the job) or '' (use the store's `job` from config/stores.lua).
 ALTER TABLE `playershops` ADD COLUMN `job`        VARCHAR(64) NOT NULL DEFAULT '';
 ALTER TABLE `playershops` ADD COLUMN `jobsource`  VARCHAR(16) NOT NULL DEFAULT '';
+-- When the present owner got the shop, and what they paid for it (0 = nothing
+-- recorded: a shop founded with a deed, or one owned before 1.9.0).  A bank
+-- that buys shops back reads both.
+ALTER TABLE `playershops` ADD COLUMN `owned_since` TIMESTAMP   NULL DEFAULT NULL;
+ALTER TABLE `playershops` ADD COLUMN `paid`        DOUBLE      NOT NULL DEFAULT 0;
+-- The price a storefront is on sale for when it is not the one in
+-- config/stores.lua (0 = the config price).  Set when a bank buys the shop
+-- back; cleared when someone buys it.
+ALTER TABLE `playershops` ADD COLUMN `resale`      DOUBLE      NOT NULL DEFAULT 0;
 
 -- Empty JSON columns break decoding, so give any NULL or blank ones a value.
 UPDATE `playershops` SET `items`     = '[]' WHERE `items`     IS NULL OR `items`     = '';
@@ -77,6 +86,9 @@ UPDATE `playershops` SET `solditems` = '[]' WHERE `solditems` IS NULL OR `soldit
 UPDATE `playershops` SET `employees` = '[]' WHERE `employees` IS NULL OR `employees` = '';
 UPDATE `playershops` SET `coords`    = '{}' WHERE `coords`    IS NULL OR `coords`    = '';
 UPDATE `playershops` SET `webhook`   = ''   WHERE `webhook`   IS NULL;
+-- A shop owned before the date was kept starts counting from now (further
+-- down, the sales log may know better).
+UPDATE `playershops` SET `owned_since` = NOW() WHERE `owned_since` IS NULL AND `charidentifier` <> '0';
 
 -- ----------------------------------------------------------------------------
 --  3. Sales log
@@ -95,7 +107,7 @@ CREATE TABLE IF NOT EXISTS `shop_sales_log` (
     `quantity`         INT(11)      NOT NULL DEFAULT 1,
     `unit_price`       DOUBLE       NOT NULL DEFAULT 0,
     `total_price`      DOUBLE       NOT NULL DEFAULT 0,
-    `transaction_type` ENUM('sale','purchase','withdraw','deposit','tax','ghost','wage')
+    `transaction_type` ENUM('sale','purchase','withdraw','deposit','tax','ghost','wage','seized')
                                     NOT NULL DEFAULT 'sale',
     `created_at`       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
@@ -105,12 +117,26 @@ CREATE TABLE IF NOT EXISTS `shop_sales_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- poggy_markets logs transaction kinds syn_stores did not have.  Without this,
--- tax collection, ghost sales and wages fail to write a log row.  It only runs
+-- tax collection, ghost sales, wages and stock seized in an inspection fail
+-- to write a log row.  It only runs
 -- when the column's type is not already this enum.
 ALTER TABLE `shop_sales_log`
     MODIFY COLUMN `transaction_type`
-    ENUM('sale','purchase','withdraw','deposit','tax','ghost','wage')
+    ENUM('sale','purchase','withdraw','deposit','tax','ghost','wage','seized')
     NOT NULL DEFAULT 'sale';
+
+-- When the present owner got a shop, for shops owned before that was kept:
+-- the first time the present owner paid
+-- into or took from its ledger.  Only for shops with no purchase on record
+-- (paid = 0), and only ever backwards, so it is safe to run every start.
+UPDATE `playershops` p
+  JOIN (SELECT `shop_id`, `char_id`, MIN(`created_at`) AS `first_at`
+          FROM `shop_sales_log`
+         WHERE `transaction_type` IN ('deposit', 'withdraw')
+         GROUP BY `shop_id`, `char_id`) l
+    ON l.`shop_id` = p.`id` AND CONVERT(l.`char_id` USING utf8mb4) = CONVERT(p.`charidentifier` USING utf8mb4)
+   SET p.`owned_since` = l.`first_at`
+ WHERE p.`charidentifier` <> '0' AND p.`paid` = 0 AND l.`first_at` < p.`owned_since`;
 
 ALTER TABLE `shop_sales_log` ADD COLUMN `shop_type` TINYINT NOT NULL DEFAULT 1;
 

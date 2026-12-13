@@ -17,6 +17,7 @@
             <div class="header-left">
                 <h1 id="shop-title">STORE MANAGER</h1>
                 <span id="shop-id-badge" class="shop-id-badge">ID: —</span>
+                <span id="inspect-badge" class="shop-id-badge inspect-badge hidden">Inspection</span>
                 <!-- Shop wages: filled in by js/wages.js for hired staff only. -->
                 <div id="wage-strip" class="wage-strip hidden">
                     <span id="wage-strip-text" class="shop-id-badge"></span>
@@ -251,6 +252,7 @@
                                 <option value="withdraw">Withdrawals</option>
                                 <option value="wage">Wages</option>
                                 <option value="tax">Tax</option>
+                                <option value="seized">Seized by the law</option>
                             </select>
                             <select id="ledger-filter-range" class="input-field">
                                 <option value="today">Today</option>
@@ -539,6 +541,8 @@
         <div class="customer-header">
             <div class="header-left">
                 <h1 id="cust-shop-title">SHOP</h1>
+                <!-- The law only (Config.Inspection): into the shop's books. -->
+                <button id="cust-btn-inspect" class="btn-action hidden">Inspect the books</button>
             </div>
             <button id="cust-btn-close" class="btn-close">
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M11 3L3 11M3 3l8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>

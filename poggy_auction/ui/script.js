@@ -858,16 +858,18 @@
         var totalStartPrice = pricePerPiece * quantity;
         var totalBuyoutPrice = buyoutPerPiece * quantity;
 
-        // Get deposit percent from durations config
-        var depositPercent = 5; // default
+        // Get deposit percent from durations config (10 when missing, as CalcDeposit on the server)
+        var depositPercent = 10;
         if (State.durations && State.durations[durationIdx - 1]) {
-            depositPercent = State.durations[durationIdx - 1].depositPercent || 5;
+            depositPercent = State.durations[durationIdx - 1].depositPercent || 10;
         }
 
         var baseTotal = totalBuyoutPrice > 0 ? totalBuyoutPrice : totalStartPrice;
 
-        // depositPercent is already a percentage (e.g., 15 means 15%)
-        var deposit = Math.max(baseTotal * (depositPercent / 100), 0);
+        // The deposit is a percentage of the starting total, never the buyout, exactly
+        // as server/auction.lua CalcDeposit charges it; none when deposits are off.
+        var depositOn = !(State.config && State.config.depositEnabled === false);
+        var deposit = depositOn ? Math.max(totalStartPrice * (depositPercent / 100), 0) : 0;
 
         // salesTaxPercent from config is a percentage (e.g., 5 means 5%)
         var salesTaxPercent = 5; // default

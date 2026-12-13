@@ -16,7 +16,7 @@ On the left, **Where the money is**: the treasury, then every job account, each 
 **A job account picked:**
 
 - **Move money**: choose the direction (treasury → account, or account → treasury), an amount and a reason, then **Move**. The money comes out of the treasury, never out of your pocket. The line under the button shows what each will hold afterwards.
-- **Rules**: the account's name, the lowest rank that sees it and pays in, the lowest rank that takes money out, and the daily limit for each member (0 means none). With a limit, you choose whether everyone has it or senior ranks have none.
+- **Rules**: the job code, the account's name, the lowest rank that sees it and pays in, the lowest rank that takes money out, and the daily limit for each member (0 means none). With a limit, you choose whether everyone has it or senior ranks have none.
 - **Latest entries**, with who moved the money.
 
 **The treasury picked:** what came in and went out over the last 7 days, by kind, and the latest entries. Admins also have **Correct the balance**, which adds or removes money with a reason.
@@ -28,6 +28,10 @@ On the left, **Where the money is**: the treasury, then every job account, each 
 - Correct the treasury's balance. That makes money from nothing, so it is for admins.
 - Move money for, or change the rules of, a job they hold themselves. An admin has to.
 - Move more out of the treasury in 24 hours than **Treasurer's daily limit** (`/poggy` → Banking → Accounts & boxes; 0 means no limit).
+
+## Giving an account to another job
+
+Change the **Job code** under **Rules** and save. The balance and every entry move to the new job in one step, and members of the old job no longer see it. A job that already has an account, or still has money in the bank, cannot take another: close that one and send its money back to the treasury first. A treasurer cannot give an account to, or take one from, a job they hold.
 
 ## Closing an account
 

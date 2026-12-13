@@ -72,7 +72,7 @@ Admins, and the jobs in `Config.Jobs.treasurer` (empty by default), run them fro
 
 - The top shows what the treasury holds, what the job accounts hold, and the two together. The list below has the treasury and every job account with its balance and share.
 - **Move money** between the treasury and a job account, with a reason. It comes out of the treasury, never out of the treasurer's pocket, and both balances change in one step.
-- **Open a job account** and set its rules, change them, or close it. A closed account keeps its money and stays listed until the money is sent back to the treasury.
+- **Open a job account** and set its rules, change them (its name, its job, its ranks and limit), or close it. Changing the job code gives the account, its money and its entries to the new job; a job that already has an account or money in the bank cannot take another. A closed account keeps its money and stays listed until the money is sent back to the treasury.
 - A treasurer who is not an admin cannot correct the treasury's balance, cannot act on a job they hold themselves, and can move at most `Config.JobAccounts.treasurerDailyLimit` out of the treasury in 24 hours (0 = no limit).
 
 Accounts can also be listed in `Config.JobAccounts.accounts`; one opened in the bank is kept in the database and is used over a config row for the same job:

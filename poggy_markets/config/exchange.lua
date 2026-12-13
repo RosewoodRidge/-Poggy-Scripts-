@@ -27,6 +27,9 @@ Config.Exchange = {
     -- ── WHERE ──────────────────────────────────────────────────────────────
     -- Each desk is a clerk you can walk up to.  Stand where you want one and
     -- run /pmhere to get the coordinates, then paste them here.
+    -- coords is where the clerk stands.  Add prompt = vector3(...) to a desk
+    -- when players cannot reach the clerk (behind a counter, say): the
+    -- "Open Exchange" prompt then appears there instead.
     desks = {
         { name   = "Blackwater Exchange",
           coords = vector3(-852.84, -1233.46, 43.46), heading = 357.0,

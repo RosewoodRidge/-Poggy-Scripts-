@@ -42,7 +42,10 @@ It needs dynamic pricing on.
 - **Largest position** and **Exchange fee** are the brakes. Raise them carefully.
 - **Allow short selling** is off at first, because a short can lose more than it staked.
 
-Add or move the desks in **Locations** → **Exchange desks**.
+Add or move the desks in **Locations** → **Exchange desks**. **Position** is where
+the clerk stands. If players cannot reach the clerk (behind a counter, say), set
+**Prompt position** to where they should stand: the Open Exchange prompt appears
+there instead, and the clerk stays put.
 
 **Accounts.** **Economy & prices** → **Exchange accounts** lists every
 account with its balance and open positions. **Correct balance** adds or

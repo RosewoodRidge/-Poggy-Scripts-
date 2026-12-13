@@ -75,6 +75,14 @@ Config.blacklistedItems = {
     -- "some_quest_item",
 }
 
+-- Items that give a job.  Buying one from a store sets that job; selling it
+-- back to that store sets `jobAfter` (default "unemployed") if the character
+-- is still doing that job.  `store` limits it to one store by name, and
+-- `grade` is the job grade given (default 0).  Player shops never do this.
+--     ["miners_license"] = { job = "miner", label = "Miner", store = "Licensing" },
+Config.ItemJobs = {
+}
+
 -- ===========================================================================
 --  3.  PLAYER-OWNED SHOPS
 -- ===========================================================================
@@ -284,6 +292,29 @@ Config.Admin = {
 --  go to someone holding that job, and nobody can end up with more than
 --  Config.PlayerShops.maxPerPlayer shops.  Admins can transfer any shop to
 --  anyone with /pmadmin.
+-- ---------------------------------------------------------------------------
+Config.Inspection = {
+    -- OFF by default.  On, the law can look into any player shop's books: a
+    -- character with one of these jobs sees an "Inspect the books" button on
+    -- the shop's storefront.  It opens the shop's back office to look at, not
+    -- to run: the stock, the sold items, the ledger balance and every
+    -- transaction.  Nothing can be added, priced, paid in or out, hired or
+    -- changed.  Admins see the button too.
+    enabled = false,
+
+    -- The jobs that may inspect, and the lowest grade.
+    jobs     = { "sheriff", "marshal", "police" },
+    minGrade = 0,
+
+    -- true = an inspector can also take stock off the shelves (it goes into
+    -- their own inventory, as evidence).  They can never add any.  Each
+    -- removal is written to the shop's transactions as "seized", with the
+    -- inspector's name, so the owner can see what was taken and by whom.
+    removeStock = true,
+}
+
+-- ---------------------------------------------------------------------------
+--  Inspection: see Config.Inspection above.
 -- ---------------------------------------------------------------------------
 Config.Transfers = {
     -- false = only admins can move a shop to a new owner.

@@ -593,6 +593,7 @@ select.input-field option {
 .txn-wage     { background: var(--orange-bg); color: var(--orange); border: 1px solid var(--orange-border); }
 .txn-deposit  { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
 .txn-ghost    { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+.txn-seized   { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
 .txn-tax      { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
 
 .txn-item-name { flex: 1; color: var(--text-secondary); }
@@ -1910,3 +1911,22 @@ select.input-field option {
 .emp-pay-note { margin-top: 4px; font-size: 11px; color: var(--text-secondary); }
 
 .pm-prompt-box.wage-card { width: min(480px, 90vw); }
+
+/* ============================================================================
+   INSPECTION (Config.Inspection)
+   The law looking into a shop's books: everything that adds or changes
+   something is taken off the page. The server refuses it as well.
+   ============================================================================ */
+
+.inspect-badge { border-color: currentColor; }
+
+#cust-btn-inspect { margin-left: 14px; white-space: nowrap; }
+
+#manager-container.is-inspecting #tab-inventory .inventory-layout > .inv-panel + .inv-panel,
+#manager-container.is-inspecting .storage-add-panel,
+#manager-container.is-inspecting .ledger-actions,
+#manager-container.is-inspecting #storage-upgrade-amount,
+#manager-container.is-inspecting #btn-storage-upgrade,
+#manager-container.is-inspecting #wage-strip { display: none !important; }
+
+#manager-container.is-inspecting .storage-current { border-right: 0; }

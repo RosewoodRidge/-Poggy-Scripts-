@@ -78,3 +78,16 @@ below one tax payment.
 
 Logging out or a server restart ends the shift. Only the unpaid part of the
 current pay period is lost.
+
+## Inspections by the law
+
+Off until you switch on **Shops → Inspections by the law**. Then the jobs you
+name there, and admins, see **Inspect the books** on a player shop's
+storefront. It opens the back office to look at: stock, sold items, the
+ledger balance and every transaction. An inspector cannot add stock, set a
+price, move money, hire or change anything.
+
+With **Inspectors can take stock** on, they can take stock and sold items
+away as evidence. It goes into their own inventory, and the shop's
+transactions show it as **seized** with their name. Every inspection is sent
+to the admin webhook.

@@ -257,6 +257,10 @@ Trading desks where players speculate on those same markets. They hold
 positions, not goods: long if they think pelts are cheap, short if they expect
 a crash. Positions settle in cash against the live price.
 
+Each desk in `Config.Exchange.desks` has a `coords` for the clerk. Add
+`prompt = vector3(...)` when players cannot reach the clerk: the Open Exchange
+prompt then appears there instead.
+
 It needs dynamic pricing. Short selling ships **off**, because a short can lose
 more than it staked.
 
@@ -279,6 +283,10 @@ Settings: `config/ghostbuyer.lua`.
 **Staff roles.** `Config.Roles` sets what an owner, a manager and an employee
 can do in the manager. Admins can do everything in every shop.
 
+**Items that give a job.** `Config.ItemJobs` lists items whose purchase from a
+store sets a job, such as a licence. Selling the item back to that store ends
+the job if the character is still doing it. Player shops never do this.
+
 **Shop wages.** Set `Config.Wages.enabled = true`. Hired staff clock in at the
 shop and are paid from its ledger every `payEveryMinutes` and at clock-out; no
 money is created. Each owner sets a person's hourly wage and optional daily
@@ -288,6 +296,21 @@ limit in the Employees tab. The daily total is read from the wage rows in
 or stand idle, and `keepTaxInLedger` stops wages before the ledger falls below
 one tax payment. It also adds the Clerk role (`Config.Roles.clerk`): every
 permission off, so a clerk gets a clock card instead of the manager.
+
+### Inspections by the law
+
+Off by default (`Config.Inspection.enabled`). On, a character holding one of
+`Config.Inspection.jobs` at `minGrade`, or an admin, sees **Inspect the
+books** on a player shop's storefront. It opens that shop's back office to
+look at: the stock, the sold items, the ledger balance, every transaction and
+the figures. Nothing can be added, priced, paid in or out, hired or changed.
+
+With `removeStock = true` an inspector can take stock and sold items away;
+they land in the inspector's own inventory. Each removal is written to the
+shop's transactions as **seized**, with the inspector's name, so the owner
+can see what was taken and by whom. Every inspection goes to the admin
+webhook. Only one person can be in a shop's back office at a time, so an
+inspector waits if the owner is in there.
 
 **poggy_markets does not touch anyone's job unless you tell it to.** With
 `Config.ShopJobs.enabled = false` (the default), shop access comes only from
@@ -442,7 +465,29 @@ Available while dynamic pricing is on.
 exports.poggy_markets:GetPrice(itemName, basePrice, "sell")  -- live price, or nil
 exports.poggy_markets:GetMarket("pelts")                     -- every item in a market
 exports.poggy_markets:IsTracked(itemName)                    -- boolean
+
+-- Always available: repossess a player shop (true) or give it back (false)
+exports.poggy_markets:SetShopRepossessed(shopId, true)       -- true, or false and why
+
+-- For a bank that buys shops back (Poggy Banking does)
+exports.poggy_markets:OwnedShops(charId)                     -- { { id, name, repo } }
+exports.poggy_markets:ShopFacts(shopId, { windowDays = 30 }) -- price paid, days owned, sales, stock, ledger
+exports.poggy_markets:SellShopToBank(shopId, charId, price)  -- true, or false and why
+
+-- After another script changed a shop's row in the database itself
+exports.poggy_markets:ReloadShop(shopId)                     -- reads the row again, tells every player
 ```
+
+`ShopFacts` reads sales only from the day the present owner got the shop and
+leaves out what the owner and staff bought. Stock is valued at the best price
+a store in your catalog buys the item for, or half the lowest price one sells
+it for; an item no store trades is worth nothing.
+
+`SellShopToBank` pays nobody: the caller does. A storefront from
+`config/stores.lua` goes back on sale at `price` (its config price when 0)
+with its shelf stock kept; sold items, staff and ledger are cleared. A shop
+founded with a deed is kept the same way and is for sale where it stands, so
+it must be given a `price`.
 
 ---
 

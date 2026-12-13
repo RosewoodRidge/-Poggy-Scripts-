@@ -137,7 +137,9 @@
     };
 
     function hasPermission(perm) {
-        var rp = ROLE_PERMISSIONS[State.role];
+        // What the server said this role may do, when it said; the table
+        // above only covers a message without it.
+        var rp = State.permissions || ROLE_PERMISSIONS[State.role];
         return rp ? (rp[perm] === true) : false;
     }
 
@@ -319,6 +321,8 @@
         State.isSociety     = data.isSociety || false;
         State.isAdmin       = data.isAdmin || false;
         State.role          = data.role || 'owner';
+        State.permissions   = (data.permissions && typeof data.permissions === 'object' && !Array.isArray(data.permissions)) ? data.permissions : null;
+        State.inspecting    = data.inspecting === true;
         State.isDbOwner     = data.isDbOwner || false;
         State.upgradeCost   = data.upgradeCost || 0.75;
         State.moveCost      = data.moveCost || 750;
@@ -361,6 +365,16 @@
 
         // Hide society-only features for non-society shops
         // (currently no society-specific tabs)
+
+        // An inspection (the law looking in): the parts that add or change
+        // anything are hidden by the stylesheet under this class.
+        var mc = $('#manager-container');
+        if (mc) mc.classList.toggle('is-inspecting', State.inspecting);
+        var ib = $('#inspect-badge');
+        if (ib) {
+            ib.classList.toggle('hidden', !State.inspecting);
+            ib.textContent = hasPermission('removeStock') ? 'Inspection: look, and take stock away' : 'Inspection: look only';
+        }
 
         // Role-based tab visibility
         $$('.tab-btn').forEach(function (btn) {
@@ -545,7 +559,7 @@
 
                 var actionCell = '';
                 var _savePart = hasPermission('setPrices') ? '<button class="btn-inline-save" data-item="' + escapeHtml(it.itemname) + '">Save</button>' : '';
-                var _delPart  = hasPermission('removeStock') ? '<button class="btn-danger inv-remove-btn" data-item="' + escapeHtml(it.itemname) + '" style="padding:5px 8px">Del</button>' : '';
+                var _delPart  = hasPermission('removeStock') ? '<button class="btn-danger inv-remove-btn" data-item="' + escapeHtml(it.itemname) + '" style="padding:5px 8px">' + (State.inspecting ? 'Seize' : 'Del') + '</button>' : '';
                 if (_savePart || _delPart) {
                     actionCell = '<div style="display:flex;gap:6px;justify-content:center;align-items:center">' + _savePart + _delPart + '</div>';
                 }
@@ -875,7 +889,7 @@
             var html = '';
             State.soldItems.forEach(function (it) {
                 var actions = '';
-                if (hasPermission('depositItems')) {
+                if (hasPermission('depositItems') || (State.inspecting && hasPermission('removeStock'))) {
                     actions = '<div style="display:flex;gap:4px;justify-content:center;align-items:center">' +
                         '<input type="number" class="input-field storage-take-qty-input" data-item="' + escapeHtml(it.itemname) + '" value="1" min="1" max="' + (it.itemcount || 1) + '" style="width:50px;text-align:center;padding:5px 4px;font-size:12px">' +
                         '<button class="btn-submit storage-take-btn" data-item="' + escapeHtml(it.itemname) + '" data-label="' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '" style="padding:5px 10px;font-size:11px">Take</button>' +
@@ -1544,6 +1558,8 @@
 
         // Capitals come from the stylesheet, so a skin can show the name as typed.
         $('#cust-shop-title').textContent = CustState.shopName;
+        var inspectBtn = $('#cust-btn-inspect');
+        if (inspectBtn) inspectBtn.classList.toggle('hidden', data.canInspect !== true);
         $('#cust-buy-search').value = '';
         $('#cust-sell-search').value = '';
         $('#cust-sell-owned-toggle').checked = true;
@@ -2098,6 +2114,12 @@
     document.addEventListener('DOMContentLoaded', function () {
 
         // ── Close button ──
+        var custInspect = $('#cust-btn-inspect');
+        if (custInspect) {
+            custInspect.addEventListener('click', function () {
+                sendNUI('custInspect', {});
+            });
+        }
         var custClose = $('#cust-btn-close');
         if (custClose) {
             custClose.addEventListener('click', function () {
