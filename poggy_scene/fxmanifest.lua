@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_scene'
 author 'Poggy'
 description 'Poggy Scene - A collection of scene-related utilities and features for RedM.'
-version '1.4.0'
+version '1.4.1'
 poggy_core_min '0.27.0'
 
 dependencies {

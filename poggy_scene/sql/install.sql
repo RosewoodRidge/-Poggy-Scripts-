@@ -11,7 +11,7 @@
 -- Scene text placed in the world. Loaded into memory when the script starts.
 CREATE TABLE IF NOT EXISTS `playerscenes` (
     `id`     INT(11)  NOT NULL AUTO_INCREMENT,
-    `charid` INT(11)  DEFAULT NULL,
+    `charid` VARCHAR(64) DEFAULT NULL,
     `coords` LONGTEXT DEFAULT ('{}'),
     `text`   LONGTEXT DEFAULT (''),
     `placed_at` TIMESTAMP NULL DEFAULT NULL,
@@ -21,11 +21,18 @@ CREATE TABLE IF NOT EXISTS `playerscenes` (
 -- When each scene was placed (1.3.2+). Scenes placed before have none (NULL).
 ALTER TABLE `playerscenes` ADD COLUMN `placed_at` TIMESTAMP NULL DEFAULT NULL;
 
+-- The character who placed it, as text (1.4.1+). RSG's character ids are text (ABC12345); as a
+-- number every RSG character was saved as 0 and shared one owner. VORP's numbers carry over as they are.
+ALTER TABLE `playerscenes` MODIFY COLUMN `charid` VARCHAR(64) DEFAULT NULL;
+
 -- Saved status presets, per character.
 CREATE TABLE IF NOT EXISTS `playerstatuses` (
     `id`     INT(11)     NOT NULL AUTO_INCREMENT,
-    `charid` INT(11)     DEFAULT NULL,
+    `charid` VARCHAR(64) DEFAULT NULL,
     `name`   VARCHAR(64) DEFAULT '',
     `text`   LONGTEXT    DEFAULT (''),
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- The character, as text (1.4.1+), as for playerscenes above.
+ALTER TABLE `playerstatuses` MODIFY COLUMN `charid` VARCHAR(64) DEFAULT NULL;

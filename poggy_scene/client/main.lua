@@ -11,7 +11,7 @@ local allowscene = true
 local allowscene2 = true 
 
 -- NUI / placement state
-local myCharId   = -1       -- set from poggy_core:charLoadedLocal
+local myCharId   = ""        -- set from poggy_core:charLoadedLocal
 
 -- Framework calls go through Poggy(verb, payload) from poggy_core.
 
@@ -215,7 +215,7 @@ end)
 
 -- Character selected: poggy_core carries the character id on its own load event.
 AddEventHandler("poggy_core:charLoadedLocal", function(charid)
-    if charid then myCharId = tonumber(charid) or myCharId end
+    if charid ~= nil and tostring(charid) ~= "" and tostring(charid) ~= "0" then myCharId = tostring(charid) end
     -- Own thread: this handler runs inside poggy_core's net handler, so no Wait here.
     CreateThread(function()
         Wait(1000)
@@ -283,7 +283,7 @@ Citizen.CreateThread(function()
         if nearestScene then
             -- Own scenes are always removable.
             -- Non-owned scenes require job permission (allowscene2 set by getstatus).
-            local isOwn      = tonumber(nearestScene.charid) == tonumber(myCharId)
+            local isOwn      = myCharId ~= "" and tostring(nearestScene.charid or "") == myCharId
             local hasJobPerm = allowscene2
             local canRemove  = isOwn or hasJobPerm
 
