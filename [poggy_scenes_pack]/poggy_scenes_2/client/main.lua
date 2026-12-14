@@ -11,7 +11,7 @@ local allowscene = true
 local allowscene2 = true 
 
 -- NUI / placement state
-local myCharId   = -1       -- this player's character: from poggy_core:charLoadedLocal, and from the server (below)
+local myCharId   = ""        -- this player's character: from poggy_core:charLoadedLocal, and from the server (below)
 local editAny    = false    -- the admin group may change anyone's scene
 local removeAny  = false    -- the admin group and Config.removejobs may remove anyone's scene (the server decides)
 
@@ -48,7 +48,7 @@ end
 -- when the script is restarted with the player already in, and then no scene looked like their own.
 RegisterNetEvent('poggy_scene:whoami')
 AddEventHandler('poggy_scene:whoami', function(charid, admin, removeAll)
-    if tonumber(charid) and tonumber(charid) > 0 then myCharId = tonumber(charid) end
+    if charid ~= nil and tostring(charid) ~= "" and tostring(charid) ~= "0" then myCharId = tostring(charid) end
     editAny = admin == true
     removeAny = removeAll == true or editAny
 end)
@@ -482,7 +482,7 @@ local function nearestSceneFor(wantEdit)
     for _, v in pairs(scenes) do
         local d = GetDistanceBetweenCoords(playerCoords, v.coords.x, v.coords.y, v.coords.z, true)
         if d < (v.sign and 2.0 or 1.5) and d < foundDist then
-            local isOwn = tonumber(v.charid) == tonumber(myCharId)
+            local isOwn = myCharId ~= "" and tostring(v.charid or "") == myCharId
             if isOwn or (wantEdit and editAny) or (not wantEdit and removeAny) then
                 found, foundDist = v, d
             end
@@ -528,7 +528,7 @@ end)
 
 -- Character selected: poggy_core carries the character id on its own load event.
 AddEventHandler("poggy_core:charLoadedLocal", function(charid)
-    if charid then myCharId = tonumber(charid) or myCharId end
+    if charid ~= nil and tostring(charid) ~= "" and tostring(charid) ~= "0" then myCharId = tostring(charid) end
     -- Own thread: this handler runs inside poggy_core's net handler, so no Wait here.
     CreateThread(function()
         Wait(1000)
@@ -596,7 +596,7 @@ Citizen.CreateThread(function()
         -- Permission check FIRST, then only fire the remove event for the nearest scene.
         -- A player who may neither change nor remove the scene sees no prompt at all, and 4 stays
         -- the game's own key. (The server checks every removal again.)
-        local isOwn     = nearestScene and tonumber(nearestScene.charid) == tonumber(myCharId)
+        local isOwn     = nearestScene and myCharId ~= "" and tostring(nearestScene.charid or "") == myCharId
         local canEdit   = nearestScene and (isOwn or editAny)
         local canRemove = nearestScene and (isOwn or removeAny)
         -- Config.sceneprompt = false: no hint and no key; /scene edit and /scene remove do the same.
