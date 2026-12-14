@@ -471,6 +471,7 @@
             if (!noScroll) { var el = list.querySelector('.ph-hit.is-sel'); if (el) el.scrollIntoView({ block: 'nearest' }); }
         }
         input.addEventListener('input', function () { sel = 0; draw(); });
+        PH.needIndex(function () { if (P.el === scrim && input.value) { sel = 0; draw(); } });
         input.addEventListener('keydown', function (e) {
             if (e.key === 'ArrowDown') { e.preventDefault(); select(sel + 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); select(sel - 1); }

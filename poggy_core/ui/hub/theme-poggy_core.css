@@ -386,12 +386,9 @@ html.pg-themed .ph .ph-status {
     border-radius: var(--pg-radius-sm);
 }
 html.pg-themed .ph .ph-status.is-on { color: var(--pg-success); border-color: rgba(var(--pg-success-rgb), 0.55); }
-html.pg-themed .ph .ph-status.is-on .ph-status__dot { background: var(--pg-success); animation-name: pg-core-pulse-ok; }
-@keyframes pg-core-pulse-ok {
-    0%   { box-shadow: 0 0 0 0 rgba(var(--pg-success-rgb), 0.55); }
-    70%  { box-shadow: 0 0 0 .45rem rgba(var(--pg-success-rgb), 0); }
-    100% { box-shadow: 0 0 0 0 rgba(var(--pg-success-rgb), 0); }
-}
+html.pg-themed .ph .ph-status.is-on .ph-status__dot { background: var(--pg-success); }
+/* The ring pulses by scale and opacity (hub.css ph-pulse); only its colour is themed. */
+html.pg-themed .ph .ph-status.is-on .ph-status__dot::after { background: rgba(var(--pg-success-rgb), 0.55); }
 
 html.pg-themed .ph .ph-lockpill {
     color: var(--pg-accent-hi);

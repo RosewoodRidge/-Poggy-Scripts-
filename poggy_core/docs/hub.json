@@ -391,6 +391,16 @@
       "step": 1,
       "unit": "days"
     },
+    "PoggyCoreConfig.Hub.Icons": {
+      "label": "Script pictures",
+      "tooltip": "Small pictures load and draw faster, so the hub opens sooner. Full size uses each script's own large picture. Restart poggy_core to apply.",
+      "tab": "hub",
+      "group": "Look",
+      "options": [
+        {"value": "small", "label": "Small (faster)"},
+        {"value": "full", "label": "Full size"}
+      ]
+    },
     "PoggyCoreConfig.StoragePrefix": {
       "label": "Container id prefix",
       "tooltip": "Put in front of every storage container id Poggy scripts create. Do not change it on a server with stored items: every existing stash would look empty (the items stay under the old ids).",

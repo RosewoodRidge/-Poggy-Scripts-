@@ -95,7 +95,7 @@ end
 ---@return table answer { ok, value?, err?, ... }
 --- Calls that can restart scripts get longer than RpcTimeout: the server waits
 --- up to ten seconds for each restart before it answers.
-local SLOW_CALLS = { restart = true, start = true, save = true, undo = true, saveRoles = true, itemList = true }
+local SLOW_CALLS = { restart = true, start = true, save = true, undo = true, saveRoles = true, itemList = true, searchIndex = true }
 local SLOW_TIMEOUT = 30000
 
 local function callServer(call, args)
@@ -135,11 +135,15 @@ local function openHub()
     end
 
     opening = true
+    -- The page shows its frame at once, so the command is seen to have worked
+    -- while the server answers. No focus yet: the player keeps their controls.
+    SendNUIMessage({ action = "hub:opening" })
     CreateThread(function()
         local answer = callServer("open", {})
         opening = false
 
         if not answer.ok then
+            SendNUIMessage({ action = "hub:openFailed" })
             print(("[poggy_core] /%s could not open the hub: err=%s message=%s")
                 :format(commandName, tostring(answer.err), tostring(answer.message)))
             -- F8 is not always readable; put the details in the server console too.

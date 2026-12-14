@@ -3,6 +3,8 @@
 
     Messages from Lua (client/cl_hub.lua), all others are ignored here and
     ui/script.js ignores these:
+        { action: 'hub:opening' }                          /poggy typed: show the frame while the server answers
+        { action: 'hub:openFailed' }                       the server refused or did not answer: hide it again
         { action: 'hub:open', data: <open value> }        show the hub
         { action: 'hub:event', type, data }                a server push (§6.3)
         { action: 'hub:requestClose' }                     /poggy typed again: close, asking first if unsaved
@@ -53,6 +55,49 @@
     };
 
     // -------------------------------------------------------- open / close --
+
+    /** /poggy was typed: show the frame and a placeholder until the cards arrive. */
+    PH.opening = function () {
+        if (PH.isOpen) return;
+        PH.els.root.dataset.view = 'home';
+        PH.clear(PH.els.top);
+        PH.clear(PH.els.main);
+        PH.els.main.appendChild(h('div.ph-home.ph-page', PH.skeleton('rows')));
+        PH.els.root.removeAttribute('hidden');
+        PH.els.root.classList.remove('is-closing');
+        requestAnimationFrame(function () { PH.els.root.classList.add('is-open'); });
+    };
+
+    /** The server refused or did not answer: take the placeholder away again. */
+    PH.openFailed = function () {
+        if (PH.isOpen) return;
+        PH.els.root.classList.remove('is-open');
+        PH.els.root.setAttribute('hidden', '');
+        PH.clear(PH.els.main);
+    };
+
+    /**
+     * The search index (every setting, list and command of every script) is
+     * large, so it is fetched the first time the owner searches, not on open.
+     * `then` runs once it is here (at once when it already is).
+     */
+    PH.needIndex = function (then) {
+        var boot = PH.boot;
+        if (!boot) return;
+        if (boot.index) { if (then) then(); return; }
+        boot.indexWaiters = boot.indexWaiters || [];
+        if (then) boot.indexWaiters.push(then);
+        if (boot.indexLoading) return;
+        boot.indexLoading = true;
+        PH.api('searchIndex').then(function (r) {
+            boot.indexLoading = false;
+            if (!r.ok) return;                       // the next search asks again
+            boot.index = (r.value && r.value.index) || [];
+            var waiters = boot.indexWaiters; boot.indexWaiters = [];
+            if (PH.boot !== boot || !PH.isOpen) return;
+            waiters.forEach(function (fn) { try { fn(); } catch (e) { /* a view that has gone */ } });
+        });
+    };
 
     PH.open = function (data) {
         PH.boot = data || {};
@@ -882,6 +927,8 @@
         var msg = event.data;
         if (!msg || typeof msg.action !== 'string' || msg.action.indexOf('hub:') !== 0) return;
         switch (msg.action) {
+        case 'hub:opening': PH.opening(); break;
+        case 'hub:openFailed': PH.openFailed(); break;
         case 'hub:open': PH.open(msg.data); break;
         case 'hub:event': if (PH.isOpen) PH.onEvent(msg.type, msg.data); break;
         case 'hub:requestClose': PH.requestClose(); break;

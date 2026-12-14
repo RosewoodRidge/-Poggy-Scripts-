@@ -537,6 +537,15 @@ end
 
 local iconCache = {}   -- folder -> { at, value }
 
+-- A companion pack (props, content) has no picture of its own: it shows the
+-- picture of the script it belongs to.
+local ICON_OF = {
+    poggy_scene_props         = "poggy_scenes_2",
+    poggy_screens_props       = "poggy_screens",
+    poggy_screens_pack_basics = "poggy_screens",
+    poggy_screens_pack_live   = "poggy_screens",
+}
+
 --- card.icon (§8.8), in order:
 ---   1. the script's own docs/icon.png, when its manifest lists it in files
 ---      (else nui:// cannot serve it) and it is there
@@ -547,13 +556,18 @@ local iconCache = {}   -- folder -> { at, value }
 function I.icon(script)
     local c = iconCache[script.folder]
     if c then return c.value end
-    local value = nil
+    local own, small = nil, nil
     if I.manifestListsFile(script.folder, "docs/icon.png") and LoadResourceFile(script.folder, "docs/icon.png") then
-        value = ("nui://%s/docs/icon.png"):format(script.folder)
-    elseif type(script.id) == "string" and script.id:find("^[A-Za-z0-9_%-]+$") then
-        local rel = ("ui/hub/img/icons/%s.png"):format(script.id)
-        if LoadResourceFile(SELF, rel) then value = ("nui://%s/%s"):format(SELF, rel) end
+        own = ("nui://%s/docs/icon.png"):format(script.folder)
     end
+    if type(script.id) == "string" and script.id:find("^[A-Za-z0-9_%-]+$") then
+        local rel = ("ui/hub/img/icons/%s.png"):format(ICON_OF[script.id] or script.id)
+        if LoadResourceFile(SELF, rel) then small = ("nui://%s/%s"):format(SELF, rel) end
+    end
+    -- Hub.Icons: "small" (default) prefers poggy_core's own 256 px set, a
+    -- quarter of the size to load and to draw; "full" each script's 512 px icon.
+    local value
+    if tostring(cfg().Icons or "small"):lower() == "full" then value = own or small else value = small or own end
     iconCache[script.folder] = { value = value }
     return value
 end
@@ -3686,7 +3700,7 @@ end
 
 function Hub.Open(src)
     if tonumber(src) and tonumber(src) > 0 then viewers[tonumber(src)] = true end
-    local scripts, index, used = {}, {}, {}
+    local scripts, used = {}, {}
     for _, s in ipairs(Hub.Scripts()) do
         -- The last build when there is one (no files read); else built now.
         local okBuild, b = true, I.lastBuilt(s)
@@ -3695,7 +3709,6 @@ function Hub.Open(src)
             local card = Hub.Card(b, s)
             scripts[#scripts + 1] = card
             used[card.category] = true
-            I.searchEntries(b, index)
             if not b.defaultsKnown and Hub.WarmDefaults then Hub.WarmDefaults(s) end
         else
             Util.Error("hub: %s could not be read: %s", s.id, tostring(b))
@@ -3718,8 +3731,20 @@ function Hub.Open(src)
         coreVersion = PoggyCore.VERSION,
         categories = categories,
         scripts = scripts,
-        index = index,
     }
+end
+
+--- searchIndex (§6.2): every setting, list and command of every script. It is
+--- by far the largest thing the hub sends (well over a megabyte on a full
+--- server), so it is not part of `open`: the page asks for it the first time
+--- the owner searches. Only scripts already built are in it; `open` built them.
+function Hub.SearchIndex(src)
+    local index = {}
+    for _, s in ipairs(Hub.Scripts()) do
+        local b = I.lastBuilt(s)
+        if b then I.searchEntries(b, index) end
+    end
+    return { index = index }
 end
 
 -- ---------------------------------------------------------------------------
@@ -3730,7 +3755,7 @@ function Hub.Script(src, id)
     local s, failure = I.script(id)
     if not s then return failure end
     -- The shipped config, when it can be had quickly; otherwise the next open has it.
-    if Hub.DefaultsFor and not Hub.DefaultsFor(s) and Hub.WarmDefaults then Hub.WarmDefaults(s, 2500) end
+    if Hub.DefaultsFor and not Hub.DefaultsFor(s) and Hub.WarmDefaults then Hub.WarmDefaults(s, 300) end
     local b = Hub.Build(s)
     local mine, holder = I.acquire(src, s.id)
     local l = locks[s.id]
@@ -3894,6 +3919,10 @@ register("open", function(src)
     -- Diagnostics only: never let the trace stop the hub opening.
     pcall(I.traceOpen, src, answer)
     return answer
+end)
+
+register("searchIndex", function(src)
+    return I.ok(Hub.SearchIndex(src))
 end)
 
 --- A client that could not open the hub says why (see client/cl_hub.lua).

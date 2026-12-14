@@ -68,7 +68,8 @@ end
 -- ---------------------------------------------------------------------------
 
 local CHUNK_BYTES  = 16 * 1024
-local CHUNK_PAUSE  = 25                  -- ms between pieces, about 640 KB/s
+local CHUNK_PAUSE  = 25                  -- ms between pieces, see CHUNK_BURST
+local CHUNK_BURST  = 3                   -- pieces sent together before each pause: 48 KB a step
 local MAX_INCOMING = 8 * 1024 * 1024     -- the most one client request may carry
 local INCOMING_TTL = 60000               -- a request whose pieces stop arriving is dropped after this
 
@@ -99,7 +100,7 @@ local function respond(src, requestId, results, name)
         if not GetPlayerName(src) then return end   -- they left mid-answer
         TriggerClientEvent("poggy_core:cb:chunk", src, requestId, i, total,
             packed:sub((i - 1) * CHUNK_BYTES + 1, i * CHUNK_BYTES))
-        if i < total then Wait(CHUNK_PAUSE) end
+        if i < total and i % CHUNK_BURST == 0 then Wait(CHUNK_PAUSE) end
     end
 end
 

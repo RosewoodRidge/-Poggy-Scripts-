@@ -309,6 +309,7 @@ PoggyCoreConfig.Hub = {
     IdleMinutes     = 10,       -- a script's lock is released after this long with no activity
     IdleWarnMinutes = 8,        -- the editor is warned at this point
     HistoryDays     = 90,       -- change history older than this is deleted when poggy_core starts
+    Icons           = "small",  -- script pictures in the hub: "small" (loads and draws faster) or "full" (each script's own large picture)
 }
 
 --- Master job and group lists, edited from the hub's Roles page. A job or

@@ -34,7 +34,7 @@
             h('span.ph-mono__letters', monogram(card.label || card.id)),
         ]);
         if (!card.icon) return mono;
-        var img = h('img.ph-art__img', { src: card.icon, alt: '', draggable: 'false' });
+        var img = h('img.ph-art__img', { src: card.icon, alt: '', draggable: 'false', decoding: 'async' });
         var wrap = h('div.ph-art' + (size ? '.ph-art--' + size : ''), [img]);
         img.addEventListener('error', function () {
             if (wrap.parentNode) wrap.parentNode.replaceChild(mono, wrap);
@@ -117,12 +117,20 @@
         });
     };
 
+    var homeDrawnAt = 0;
+
     function renderHome() {
+        homeDrawnAt = Date.now();
         var st = PH.home;
         var boot = PH.boot || {};
         topbar({
             searchPlaceholder: 'Search scripts, settings and commands…', searchValue: st.q,
-            onSearch: function (q) { st.q = q.trim(); drawGrid(); },
+            onSearch: function (q) {
+                st.q = q.trim();
+                drawGrid();
+                // Settings and commands are searched once the index is here.
+                if (st.q && !boot.index) PH.needIndex(function () { if (PH.view === 'home' && PH.home.q && grid.isConnected) drawGrid(); });
+            },
             onEnter: function () { var first = PH.$('.ph-card', PH.els.main); if (first) first.click(); },
         });
 
@@ -232,6 +240,8 @@
 
     function card(c, i) {
         var el = h('article.ph-card', { tabindex: '0', role: 'button', 'aria-label': 'Open ' + c.label, style: { animationDelay: Math.min(i, 16) * 25 + 'ms' } });
+        // The entrance plays when the page is drawn, not on every filter or keystroke.
+        if (Date.now() - homeDrawnAt > 700) el.classList.add('is-still');
         var media = h('div.ph-card__media', { style: { '--cat': PH.categoryColor(c.category) } });
         if (c.icon) media.appendChild(h('div.ph-card__blur', { style: { backgroundImage: 'url("' + c.icon + '")' } }));
         media.appendChild(PH.art(c));
@@ -328,8 +338,16 @@
             computeTabs();
             var card0 = PH.cardById(id);
             if (card0 && r.value.card) Object.assign(card0, r.value.card);
+            // Draw at once with the lock the answer came with; draw again only
+            // when asking for the lock changed who holds it.
+            var lockWas = JSON.stringify(S.cur.lock || null);
+            PH.render();
             return PH.lock.acquire(id).then(function () {
-                PH.render();
+                if (S.cur && S.cur.id === id && PH.view === 'script' && JSON.stringify(S.cur.lock || null) !== lockWas) {
+                    var scroll = PH.els.main.scrollTop;
+                    PH.render();
+                    PH.els.main.scrollTop = scroll;
+                }
                 return true;
             });
         });
