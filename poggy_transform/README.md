@@ -4,7 +4,7 @@ Become any animal, any ped in the game, or any character on your server:
 their face, their body, their clothes and their colours.
 
 Ninety transformations ship in the box. The animals have their own attack
-moves, and wolves and dogs have emotes too. Everything is unlocked by default.
+moves, and most animals have emotes too. Everything is unlocked by default.
 Lock whatever you want behind a job whenever you are ready.
 
 ---
@@ -13,7 +13,9 @@ Lock whatever you want behind a job whenever you are ready.
 
 - A card menu with ninety animals and characters, sorted into tabs.
 - Animals that can attack, pounce, jump and taunt.
-- Emotes for wolves and dogs: howl, sit, sleep, roll and more.
+- Emotes for 45 animals: wolves and coyotes howl, dogs beg and bark up trees, bears roar and
+  rear up, deer graze, pigs roll in mud, vultures sun their wings, and more. Each plays the
+  game's own animal behaviour, sound included.
 - Legendary animals at up to one and a half times normal size.
 - Job locks per transformation.
 - For admins: any ped model by name, and a browser to wear any character's

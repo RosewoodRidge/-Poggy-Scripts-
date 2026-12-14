@@ -31,7 +31,7 @@
     {
       "command": "/ae",
       "who": "Everyone",
-      "description": "Animal emotes, while transformed into an animal that has emotes. With no word it opens the emote picker; with an emote name it plays it; stop ends a looping emote (Backspace does too).",
+      "description": "Animal emotes, while transformed into an animal that has emotes (wolves, dogs, coyotes, bears, big cats, deer, farm animals, birds and more). With no word it opens the emote picker; with an emote name it plays it; stop ends a looping emote (Backspace does too).",
       "usage": "/ae [emote | stop]",
       "examples": [
         "/ae",
@@ -370,7 +370,7 @@
         "emotes": {
           "label": "Emotes",
           "itemLabel": "emote",
-          "tooltip": "Optional. Played with /ae <command> or picked from the /ae menu.",
+          "tooltip": "Optional. Played with /ae <command> or picked from the /ae menu. An emote can use a game animal scenario (the full action with its sound), an animation, or both: the animation plays if the scenario does not start on this model.",
           "columns": [
             {
               "field": "cmd",
@@ -398,16 +398,22 @@
               "tooltip": "On: plays until /ae stop or Backspace. Off: plays once."
             },
             "anim.dict": {
-              "label": "Animation dictionary"
+              "label": "Animation dictionary",
+              "tooltip": "Optional when a scenario is set: then it is played only if the scenario does not start."
             },
             "anim.name": {
               "label": "Animation name"
+            },
+            "scenario": {
+              "label": "Game scenario",
+              "tooltip": "Optional. A game animal scenario for this species, e.g. WORLD_ANIMAL_WOLF_HOWLING. It brings the sound (a howl, a bark) and getting into place and back up. Leave empty to play only the animation."
             }
           },
           "template": {
             "cmd": "newemote",
             "label": "New Emote",
             "loop": false,
+            "scenario": "",
             "anim": {
               "dict": "",
               "name": ""

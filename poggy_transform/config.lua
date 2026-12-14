@@ -101,6 +101,17 @@ Config.Categories = {
 --       cooldown : override cooldown ms (nil = use Config.AttackCooldown)
 --       input    : input hash name — which button triggers it
 --                  Mapped in client: see Config.AttackInputs below
+--
+-- EMOTES (/ae, or the picker that /ae opens with no word):
+--   emotes : (optional) list of emotes, each with:
+--       cmd      : the word after /ae (never "stop")
+--       label    : name shown in the picker
+--       loop     : true = keeps going until /ae stop or Backspace; false = plays once
+--       scenario : (optional) a game animal scenario, e.g. "WORLD_ANIMAL_WOLF_HOWLING".
+--                  Plays the whole thing with its sound: getting into place, the loop, getting up.
+--                  Only the species' own scenarios work (WOLF_ on a wolf, DOG_ on a dog).
+--       anim     : (optional) { dict, name } — played when there is no scenario, or when the
+--                  scenario does not start on this model
 -- ============================================================================
 Config.Animals = {
 
@@ -127,12 +138,16 @@ Config.Animals = {
         },
         jumpAnim = { dict = "creatures_mammal@wolf@melee@attacks@streamed_core", name = "jump_attack_0" },
         emotes = {
-            { cmd = "howl",  label = "Howl",  loop = false, anim = { dict = "amb_creature_mammal@world_wolf_howling@wolf_medium@base",          name = "base"    } },
-            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@wolf@melee@taunts",                              name = "taunt_b" } },
-            { cmd = "sniff", label = "Sniff", loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sniffing_ground@wolf_medium@base",  name = "base"   } },
-            { cmd = "sit",   label = "Sit",   loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sitting@wolf_medium@base",          name = "base"   } },
-            { cmd = "rest",  label = "Rest",  loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_resting@wolf_medium@idle",          name = "idle_a" } },
-            { cmd = "sleep", label = "Sleep", loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sleeping@idle",                    name = "idle_a" } },
+            { cmd = "howl", label = "Howl", loop = true, scenario = "WORLD_ANIMAL_WOLF_HOWLING", anim = { dict = "amb_creature_mammal@world_wolf_howling@wolf_medium@idle", name = "idle_a" } },
+            { cmd = "howlsit", label = "Howl Sitting", loop = true, scenario = "WORLD_ANIMAL_WOLF_HOWLING_SITTING", anim = { dict = "amb_creature_mammal@world_wolf_howling_sitting@wolf_medium@idle", name = "idle_a" } },
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@wolf@melee@taunts", name = "taunt_b" } },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_WOLF_SNIFFING_GROUND", anim = { dict = "amb_creature_mammal@world_wolf_sniffing_ground@wolf_medium@base", name = "base" } },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_WOLF_SITTING", anim = { dict = "amb_creature_mammal@world_wolf_sitting@wolf_medium@base", name = "base" } },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_WOLF_RESTING", anim = { dict = "amb_creature_mammal@world_wolf_resting@wolf_medium@idle", name = "idle_a" } },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_WOLF_SLEEPING", anim = { dict = "amb_creature_mammal@world_wolf_sleeping@idle", name = "idle_a" } },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_WOLF_DRINKING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_WOLF_EATING" },
+            { cmd = "mark", label = "Mark Territory", loop = true, scenario = "WORLD_ANIMAL_WOLF_MARK_TERRITORY" },
         },
     },
     {
@@ -155,12 +170,16 @@ Config.Animals = {
         },
         jumpAnim = { dict = "creatures_mammal@wolf_small@melee@attacks@streamed_core", name = "jump_attack_0" },
         emotes = {
-            { cmd = "howl",  label = "Howl",  loop = false, anim = { dict = "amb_creature_mammal@world_wolf_howling@wolf_small@base",           name = "base"    } },
-            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@wolf_small@melee@taunts",                        name = "taunt_b" } },
-            { cmd = "sniff", label = "Sniff", loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sniffing_ground@wolf_medium@base",  name = "base"   } },
-            { cmd = "sit",   label = "Sit",   loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sitting@wolf_medium@base",          name = "base"   } },
-            { cmd = "rest",  label = "Rest",  loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_resting@wolf_small@idle",           name = "idle_a" } },
-            { cmd = "sleep", label = "Sleep", loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sleeping@idle",                    name = "idle_a" } },
+            { cmd = "howl", label = "Howl", loop = true, scenario = "WORLD_ANIMAL_WOLF_HOWLING", anim = { dict = "amb_creature_mammal@world_wolf_howling@wolf_small@idle", name = "idle_a" } },
+            { cmd = "howlsit", label = "Howl Sitting", loop = true, scenario = "WORLD_ANIMAL_WOLF_HOWLING_SITTING", anim = { dict = "amb_creature_mammal@world_wolf_howling_sitting@wolf_small@idle", name = "idle_a" } },
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@wolf_small@melee@taunts", name = "taunt_b" } },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_WOLF_SNIFFING_GROUND", anim = { dict = "amb_creature_mammal@world_wolf_sniffing_ground@wolf_medium@base", name = "base" } },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_WOLF_SITTING", anim = { dict = "amb_creature_mammal@world_wolf_sitting@wolf_medium@base", name = "base" } },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_WOLF_RESTING", anim = { dict = "amb_creature_mammal@world_wolf_resting@wolf_small@idle", name = "idle_a" } },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_WOLF_SLEEPING", anim = { dict = "amb_creature_mammal@world_wolf_sleeping@idle", name = "idle_a" } },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_WOLF_DRINKING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_WOLF_EATING" },
+            { cmd = "mark", label = "Mark Territory", loop = true, scenario = "WORLD_ANIMAL_WOLF_MARK_TERRITORY" },
         },
     },
     {
@@ -179,7 +198,18 @@ Config.Animals = {
         attacks = {
             { key = "pounce",  label = "Running Swipe",  anim = { dict = "creatures_mammal@bear@melee@streamed_core", name = "att_run_swipe_v01" },       damage = 45, force = 6.0, radius = 4.0, cooldown = 3500 },
             { key = "ground",  label = "Double Swipe",   anim = { dict = "creatures_mammal@bear@melee@streamed_core", name = "att_swipe_both_v01" },      damage = 40, force = 4.0 },
-            { key = "taunt",   label = "Stand & Roar",   anim = { dict = "creatures_mammal@bear@melee@fightidle", name = "idle" }, damage = 0, force = 0, radius = 0 },
+            { key = "taunt",   label = "Stand & Roar",   anim = { dict = "creatures_mammal@bear@action_standing@idle@idle_variation@roar", name = "idle" }, damage = 0, force = 0, radius = 0 },
+        },
+        emotes = {
+            { cmd = "roar", label = "Roar", loop = false, anim = { dict = "creatures_mammal@bear@action_standing@idle@idle_variation@roar", name = "idle" } },
+            { cmd = "rearup", label = "Rear Up", loop = false, anim = { dict = "creatures_mammal@bear@melee@defend", name = "rear_up" } },
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@bear@melee@fightidle", name = "bear_growling_idle_bear_a" } },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_BEAR_SNIFFING_GROUND" },
+            { cmd = "forage", label = "Forage", loop = true, scenario = "WORLD_ANIMAL_BEAR_FORAGING_GROUND" },
+            { cmd = "berries", label = "Eat Berries", loop = true, scenario = "WORLD_ANIMAL_BEAR_EATING_BERRIES" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_BEAR_SITTING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BEAR_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BEAR_SLEEPING" },
         },
     },
     {
@@ -198,7 +228,15 @@ Config.Animals = {
         attacks = {
             { key = "pounce",  label = "Running Swipe",  anim = { dict = "creatures_mammal@bearblack@melee@streamed_core", name = "att_run_swipe_v01" },   damage = 40, force = 5.0, radius = 4.0, cooldown = 3500 },
             { key = "ground",  label = "Left Swipe",     anim = { dict = "creatures_mammal@bearblack@melee@streamed_core", name = "att_swipe_left_v01" },  damage = 35, force = 3.0 },
-            { key = "taunt",   label = "Stand & Roar",   anim = { dict = "creatures_mammal@bear@melee@fightidle", name = "idle" }, damage = 0, force = 0, radius = 0 },
+            { key = "taunt",   label = "Stand & Roar",   anim = { dict = "creatures_mammal@bear@action_standing@idle@idle_variation@roar", name = "idle" }, damage = 0, force = 0, radius = 0 },
+        },
+        emotes = {
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_BEARBLACK_SNIFFING_GROUND" },
+            { cmd = "forage", label = "Forage", loop = true, scenario = "WORLD_ANIMAL_BEARBLACK_FORAGING_GROUND" },
+            { cmd = "berries", label = "Eat Berries", loop = true, scenario = "WORLD_ANIMAL_BEARBLACK_EATING_BERRIES" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_BEARBLACK_SITTING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BEARBLACK_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BEARBLACK_SLEEPING" },
         },
     },
     {
@@ -219,6 +257,13 @@ Config.Animals = {
             { key = "ground",  label = "Ground Maul",     anim = { dict = "creatures_mammal@cougar@melee@streamed_core", name = "ground_attack_0" },      damage = 35, force = 2.0 },
             { key = "taunt",   label = "Growl",           anim = { dict = "creatures_mammal@cougar@melee@streamed_taunts", name = "growling" }, damage = 0, force = 0, radius = 0 },
         },
+        emotes = {
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@cougar@melee@streamed_taunts", name = "growling" } },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_DRINKING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_EATING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_SLEEPING" },
+        },
     },
     {
         id         = "panther",
@@ -238,6 +283,13 @@ Config.Animals = {
             { key = "ground",  label = "Ground Maul",     anim = { dict = "creatures_mammal@cougar@melee@streamed_core", name = "ground_attack_0" },     damage = 35, force = 2.0 },
             { key = "taunt",   label = "Growl",           anim = { dict = "creatures_mammal@cougar@melee@streamed_taunts", name = "growling" }, damage = 0, force = 0, radius = 0 },
         },
+        emotes = {
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@cougar@melee@streamed_taunts", name = "growling" } },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_DRINKING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_EATING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_SLEEPING" },
+        },
     },
     {
         id         = "coyote",
@@ -256,6 +308,16 @@ Config.Animals = {
             { key = "pounce",  label = "Leap Attack",   anim = { dict = "creatures_mammal@coyote@melee@streamed_core", name = "jump_attack_0" },   damage = 35, force = 3.0, radius = 4.5, cooldown = 4000 },
             { key = "ground",  label = "Ground Attack", anim = { dict = "creatures_mammal@coyote@melee@streamed_core", name = "ground_attack_0" }, damage = 30, force = 2.0 },
         },
+        emotes = {
+            { cmd = "howl", label = "Howl", loop = true, scenario = "WORLD_ANIMAL_COYOTE_HOWLING", anim = { dict = "amb_creature_mammal@world_coyote_howling@idle", name = "idle_a" } },
+            { cmd = "howlsit", label = "Howl Sitting", loop = true, scenario = "WORLD_ANIMAL_COYOTE_HOWLING_SITTING", anim = { dict = "amb_creature_mammal@world_coyote_howling_sitting@idle", name = "idle_a" } },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_COYOTE_SNIFFING_GROUND" },
+            { cmd = "dig", label = "Dig", loop = true, scenario = "WORLD_ANIMAL_COYOTE_DIGGING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_COYOTE_DRINK_GROUND" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_COYOTE_EATING_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_COYOTE_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_COYOTE_SLEEPING" },
+        },
     },
     {
         id         = "boar",
@@ -270,6 +332,13 @@ Config.Animals = {
         attackRadius = 2.5,
         attackForce  = 3.0,
         attackDamage = 25,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_BOAR_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BOAR_DRINK_GROUND" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_BOAR_SITTING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BOAR_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BOAR_SLEEPING" },
+        },
     },
     {
         id         = "alligator",
@@ -338,6 +407,9 @@ Config.Animals = {
         attackRadius = 2.0,
         attackForce  = 1.0,
         attackDamage = 15,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_BADGER_EAT_GROUND" },
+        },
     },
 
     -- =====================================================================
@@ -351,6 +423,13 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_DEER_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_DEER_DRINKING" },
+            { cmd = "rub", label = "Tree Rub", loop = true, scenario = "WORLD_ANIMAL_DEER_TREE_RUB" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_DEER_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_DEER_SLEEPING" },
+        },
     },
     {
         id         = "deer",
@@ -360,6 +439,13 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_DEER_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_DEER_DRINKING" },
+            { cmd = "rub", label = "Tree Rub", loop = true, scenario = "WORLD_ANIMAL_DEER_TREE_RUB" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_DEER_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_DEER_SLEEPING" },
+        },
     },
     {
         id         = "elk",
@@ -369,6 +455,13 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_ELK_GRAZING" },
+            { cmd = "leaves", label = "Eat Leaves", loop = true, scenario = "WORLD_ANIMAL_ELK_EATING_LEAVES" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_ELK_DRINKING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_ELK_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_ELK_SLEEPING" },
+        },
     },
     {
         id         = "moose",
@@ -378,7 +471,13 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
-        brawlStyle = 0x968917AB, -- BS_MOOSE
+        brawlStyle = 0x968917AB, -- BS_MOOSE,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_MOOSE_GRAZING" },
+            { cmd = "leaves", label = "Eat Leaves", loop = true, scenario = "WORLD_ANIMAL_MOOSE_EAT_LEAVES" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_MOOSE_DRINK_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_MOOSE_RESTING" },
+        },
     },
     {
         id         = "bison",
@@ -388,6 +487,12 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_BUFFALO_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BUFFALO_DRINKING" },
+            { cmd = "wallow", label = "Wallow", loop = true, scenario = "WORLD_ANIMAL_BUFFALO_WALLOW" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BUFFALO_RESTING" },
+        },
     },
     {
         id         = "bull",
@@ -402,6 +507,12 @@ Config.Animals = {
         attackRadius = 3.0,
         attackForce  = 4.0,
         attackDamage = 25,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_BULL_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BULL_DRINK_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BULL_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BULL_SLEEPING" },
+        },
     },
     {
         id         = "bighorn_ram",
@@ -411,6 +522,12 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_RAM_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_RAM_DRINKING" },
+            { cmd = "rub", label = "Tree Rub", loop = true, scenario = "WORLD_ANIMAL_RAM_TREE_RUB" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_RAM_RESTING" },
+        },
     },
     {
         id         = "pronghorn",
@@ -429,7 +546,13 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
-        brawlStyle = 0x078E649F, -- BS_GOAT
+        brawlStyle = 0x078E649F, -- BS_GOAT,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_GOAT_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_GOAT_DRINK_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_GOAT_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_GOAT_SLEEPING" },
+        },
     },
     {
         id         = "sheep",
@@ -439,7 +562,14 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
-        brawlStyle = 0x6827CCCF, -- BS_SHEEP
+        brawlStyle = 0x6827CCCF, -- BS_SHEEP,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_SHEEP_GRAZING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_SHEEP_EATING_GROUND" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_SHEEP_DRINKING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_SHEEP_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_SHEEP_SLEEPING" },
+        },
     },
     {
         id         = "pig",
@@ -449,7 +579,15 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
-        brawlStyle = 0x22EAD110, -- BS_PIG
+        brawlStyle = 0x22EAD110, -- BS_PIG,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_PIG_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_PIG_DRINK_GROUND" },
+            { cmd = "mud", label = "Roll in Mud", loop = true, scenario = "WORLD_ANIMAL_PIG_ROLL_MUD" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_PIG_SITTING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_PIG_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_PIG_SLEEPING" },
+        },
     },
     {
         id         = "beaver",
@@ -464,6 +602,10 @@ Config.Animals = {
         attackRadius = 2.0,
         attackForce  = 1.0,
         attackDamage = 15,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_BEAVER_EATING" },
+            { cmd = "gnaw", label = "Gnaw Tree", loop = true, scenario = "WORLD_ANIMAL_BEAVER_EAT_TREE" },
+        },
     },
     {
         id         = "fox",
@@ -473,6 +615,14 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "dig", label = "Dig", loop = true, scenario = "WORLD_ANIMAL_FOX_DIGGING" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_FOX_SITTING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_FOX_DRINK_GROUND" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_FOX_EATING_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_FOX_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_FOX_SLEEPING" },
+        },
     },
     {
         id         = "rabbit",
@@ -482,6 +632,9 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_RABBIT_GRAZING" },
+        },
     },
     {
         id         = "raccoon",
@@ -496,6 +649,9 @@ Config.Animals = {
         attackRadius = 2.0,
         attackForce  = 1.0,
         attackDamage = 15,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_RACCOON_EATING_GROUND" },
+        },
     },
     {
         id         = "muskrat",
@@ -510,6 +666,9 @@ Config.Animals = {
         attackRadius = 2.0,
         attackForce  = 1.0,
         attackDamage = 15,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_MUSKRAT_EATING" },
+        },
     },
     {
         id         = "cat",
@@ -519,6 +678,14 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "claws", label = "Sharpen Claws", loop = true, scenario = "WORLD_ANIMAL_CAT_CLAW_SHARPEN" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_CAT_SITTING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_CAT_DRINKING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_CAT_EATING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_CAT_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_CAT_SLEEPING" },
+        },
     },
     {
         id         = "dog_husky",
@@ -535,15 +702,27 @@ Config.Animals = {
         attackDamage = 20,
         jumpAnim = { dict = "creatures_mammal@dog_pers@melee@attacks@basic", name = "jump_attack_0" },
         emotes = {
-            { cmd = "bark",    label = "Bark",    loop = false, anim = { dict = "creatures_mammal@dog_pers@melee@streamed_taunts",              name = "taunt_01"  } },
-            { cmd = "growl",   label = "Growl",   loop = false, anim = { dict = "creatures_mammal@dog_pers@melee@streamed_taunts",              name = "taunt_02"  } },
-            { cmd = "happy",   label = "Happy",   loop = true,  anim = { dict = "creatures_mammal@dog_pers@happy@idle@idle_variation@var_a",   name = "idle"      } },
-            { cmd = "sniff",   label = "Sniff",   loop = true,  anim = { dict = "creatures_mammal@dog_pers@searching@idle@idle_variation@var_a", name = "idle"    } },
-            { cmd = "scratch", label = "Scratch", loop = false, anim = { dict = "creatures_mammal@dog_pers@agitated@idle@variation@fidget_02", name = "idle"      } },
-            { cmd = "shake",   label = "Shake",   loop = false, anim = { dict = "creatures_mammal@dog_pers@wet@idle@variations@drying_off_a",  name = "idle"      } },
-            { cmd = "sad",     label = "Sad",     loop = true,  anim = { dict = "creatures_mammal@dog_pers@sad@idle@idle_variation@var_a",     name = "idle"      } },
-            { cmd = "roll",    label = "Roll",    loop = true,  anim = { dict = "amb_creature_mammal@world_dog_roll_ground@idle",              name = "idle_a"    } },
-            { cmd = "sleep",   label = "Sleep",   loop = true,  anim = { dict = "amb_creature_mammal@world_dog_sleeping@idle",                name = "idle_a"    } },
+            { cmd = "bark", label = "Bark", loop = false, anim = { dict = "creatures_mammal@dog_pers@melee@streamed_taunts", name = "taunt_01" } },
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@dog_pers@melee@streamed_taunts", name = "taunt_02" } },
+            { cmd = "howl", label = "Howl", loop = true, scenario = "WORLD_ANIMAL_DOG_HOWLING", anim = { dict = "amb_creature_mammal@world_dog_howling@idle", name = "idle_a" } },
+            { cmd = "howlsit", label = "Howl Sitting", loop = true, scenario = "WORLD_ANIMAL_DOG_HOWLING_SITTING", anim = { dict = "amb_creature_mammal@world_dog_howling_sitting@idle", name = "idle_a" } },
+            { cmd = "vicious", label = "Vicious Bark", loop = true, scenario = "WORLD_ANIMAL_DOG_BARKING_VICIOUS" },
+            { cmd = "barkup", label = "Bark Up a Tree", loop = true, scenario = "WORLD_ANIMAL_DOG_BARKING_UP" },
+            { cmd = "guard", label = "Guard Growl", loop = true, scenario = "WORLD_ANIMAL_DOG_GUARD_GROWL" },
+            { cmd = "happy", label = "Happy", loop = true, anim = { dict = "creatures_mammal@dog_pers@happy@idle@idle_variation@var_a", name = "idle" } },
+            { cmd = "sad", label = "Sad", loop = true, anim = { dict = "creatures_mammal@dog_pers@sad@idle@idle_variation@var_a", name = "idle" } },
+            { cmd = "beg", label = "Beg", loop = true, scenario = "WORLD_ANIMAL_DOG_BEGGING" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_DOG_SITTING" },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_DOG_SNIFFING_GROUND", anim = { dict = "creatures_mammal@dog_pers@searching@idle@idle_variation@var_a", name = "idle" } },
+            { cmd = "dig", label = "Dig", loop = true, scenario = "WORLD_ANIMAL_DOG_DIGGING" },
+            { cmd = "scratch", label = "Scratch", loop = false, anim = { dict = "creatures_mammal@dog_pers@agitated@idle@variation@fidget_02", name = "idle" } },
+            { cmd = "shake", label = "Shake", loop = false, anim = { dict = "creatures_mammal@dog_pers@wet@idle@variations@drying_off_a", name = "idle" } },
+            { cmd = "roll", label = "Roll", loop = true, scenario = "WORLD_ANIMAL_DOG_ROLL_GROUND", anim = { dict = "amb_creature_mammal@world_dog_roll_ground@idle", name = "idle_a" } },
+            { cmd = "mark", label = "Mark Territory", loop = true, scenario = "WORLD_ANIMAL_DOG_MARK_TERRITORY_A" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_DOG_DRINK_GROUND" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_DOG_EATING_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_DOG_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_DOG_SLEEPING", anim = { dict = "amb_creature_mammal@world_dog_sleeping@idle", name = "idle_a" } },
         },
     },
     {
@@ -560,20 +739,29 @@ Config.Animals = {
         attackForce  = 2.0,
         attackDamage = 20,
 
-        -- ---- Emotes: /ae <cmd>  (foxhound only) ----
-        --   loop = true  → animation loops until /ae stop
-        --   loop = false → plays once and returns to idle
         jumpAnim = { dict = "creatures_mammal@dog_pers@melee@attacks@basic", name = "jump_attack_0" },
         emotes = {
-            { cmd = "bark",    label = "Bark",    loop = false, anim = { dict = "creatures_mammal@dog_pers@melee@streamed_taunts",              name = "taunt_01"  } },
-            { cmd = "growl",   label = "Growl",   loop = false, anim = { dict = "creatures_mammal@dog_pers@melee@streamed_taunts",              name = "taunt_02"  } },
-            { cmd = "happy",   label = "Happy",   loop = true,  anim = { dict = "creatures_mammal@dog_pers@happy@idle@idle_variation@var_a",   name = "idle"      } },
-            { cmd = "sniff",   label = "Sniff",   loop = true,  anim = { dict = "creatures_mammal@dog_pers@searching@idle@idle_variation@var_a", name = "idle"    } },
-            { cmd = "scratch", label = "Scratch", loop = false, anim = { dict = "creatures_mammal@dog_pers@agitated@idle@variation@fidget_02", name = "idle"      } },  -- fidget_01 was bark; try fidget_03 if this still barks
-            { cmd = "shake",   label = "Shake",   loop = false, anim = { dict = "creatures_mammal@dog_pers@wet@idle@variations@drying_off_a",  name = "idle"      } },
-            { cmd = "sad",     label = "Sad",     loop = true,  anim = { dict = "creatures_mammal@dog_pers@sad@idle@idle_variation@var_a",     name = "idle"      } },
-            { cmd = "roll",    label = "Roll",    loop = true,  anim = { dict = "amb_creature_mammal@world_dog_roll_ground@idle",              name = "idle_a"    } },
-            { cmd = "sleep",   label = "Sleep",   loop = true,  anim = { dict = "amb_creature_mammal@world_dog_sleeping@idle",                name = "idle_a"    } },
+            { cmd = "bark", label = "Bark", loop = false, anim = { dict = "creatures_mammal@dog_pers@melee@streamed_taunts", name = "taunt_01" } },
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@dog_pers@melee@streamed_taunts", name = "taunt_02" } },
+            { cmd = "howl", label = "Howl", loop = true, scenario = "WORLD_ANIMAL_DOG_HOWLING", anim = { dict = "amb_creature_mammal@world_dog_howling@idle", name = "idle_a" } },
+            { cmd = "howlsit", label = "Howl Sitting", loop = true, scenario = "WORLD_ANIMAL_DOG_HOWLING_SITTING", anim = { dict = "amb_creature_mammal@world_dog_howling_sitting@idle", name = "idle_a" } },
+            { cmd = "vicious", label = "Vicious Bark", loop = true, scenario = "WORLD_ANIMAL_DOG_BARKING_VICIOUS" },
+            { cmd = "barkup", label = "Bark Up a Tree", loop = true, scenario = "WORLD_ANIMAL_DOG_BARKING_UP" },
+            { cmd = "guard", label = "Guard Growl", loop = true, scenario = "WORLD_ANIMAL_DOG_GUARD_GROWL" },
+            { cmd = "happy", label = "Happy", loop = true, anim = { dict = "creatures_mammal@dog_pers@happy@idle@idle_variation@var_a", name = "idle" } },
+            { cmd = "sad", label = "Sad", loop = true, anim = { dict = "creatures_mammal@dog_pers@sad@idle@idle_variation@var_a", name = "idle" } },
+            { cmd = "beg", label = "Beg", loop = true, scenario = "WORLD_ANIMAL_DOG_BEGGING" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_DOG_SITTING" },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_DOG_SNIFFING_GROUND", anim = { dict = "creatures_mammal@dog_pers@searching@idle@idle_variation@var_a", name = "idle" } },
+            { cmd = "dig", label = "Dig", loop = true, scenario = "WORLD_ANIMAL_DOG_DIGGING" },
+            { cmd = "scratch", label = "Scratch", loop = false, anim = { dict = "creatures_mammal@dog_pers@agitated@idle@variation@fidget_02", name = "idle" } },
+            { cmd = "shake", label = "Shake", loop = false, anim = { dict = "creatures_mammal@dog_pers@wet@idle@variations@drying_off_a", name = "idle" } },
+            { cmd = "roll", label = "Roll", loop = true, scenario = "WORLD_ANIMAL_DOG_ROLL_GROUND", anim = { dict = "amb_creature_mammal@world_dog_roll_ground@idle", name = "idle_a" } },
+            { cmd = "mark", label = "Mark Territory", loop = true, scenario = "WORLD_ANIMAL_DOG_MARK_TERRITORY_A" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_DOG_DRINK_GROUND" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_DOG_EATING_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_DOG_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_DOG_SLEEPING", anim = { dict = "amb_creature_mammal@world_dog_sleeping@idle", name = "idle_a" } },
         },
     },
     {
@@ -602,6 +790,11 @@ Config.Animals = {
         category   = "prey",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "peck", label = "Peck", loop = true, scenario = "WORLD_ANIMAL_CHICKEN_EATING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_CHICKEN_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_CHICKEN_SLEEPING" },
+        },
     },
 
     -- =====================================================================
@@ -615,6 +808,10 @@ Config.Animals = {
         category   = "bird",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_EAGLE_EATING_GROUND" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_EAGLE_DRINK_GROUND" },
+        },
     },
     {
         id         = "hawk",
@@ -633,6 +830,10 @@ Config.Animals = {
         category   = "bird",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_OWL_EATING_GROUND" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_OWL_DRINK_GROUND" },
+        },
     },
     {
         id         = "crow",
@@ -642,6 +843,10 @@ Config.Animals = {
         category   = "bird",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_CROW_EATING_GROUND" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_CROW_DRINK_GROUND" },
+        },
     },
     {
         id         = "vulture",
@@ -651,6 +856,11 @@ Config.Animals = {
         category   = "bird",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_VULTURE_EATING" },
+            { cmd = "preen", label = "Preen", loop = true, scenario = "WORLD_ANIMAL_VULTURE_PREENING" },
+            { cmd = "sun", label = "Sun Wings", loop = true, scenario = "WORLD_ANIMAL_VULTURE_SUNNING" },
+        },
     },
     {
         id         = "pelican",
@@ -669,6 +879,10 @@ Config.Animals = {
         category   = "bird",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "fish", label = "Catch Fish", loop = true, scenario = "WORLD_ANIMAL_HERON_CATCH_FISH" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_HERON_RESTING" },
+        },
     },
     {
         id         = "parrot",
@@ -678,6 +892,9 @@ Config.Animals = {
         category   = "bird",
         job        = "",
         aggressive = false,
+        emotes = {
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_PARROT_ON_GROUND" },
+        },
     },
     {
         id         = "bat",
@@ -744,12 +961,16 @@ Config.Animals = {
         },
         jumpAnim = { dict = "creatures_mammal@wolf@melee@attacks@streamed_core", name = "jump_attack_0" },
         emotes = {
-            { cmd = "howl",  label = "Howl",  loop = false, anim = { dict = "amb_creature_mammal@world_wolf_howling@wolf_medium@base",          name = "base"    } },
-            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@wolf@melee@taunts",                              name = "taunt_b" } },
-            { cmd = "sniff", label = "Sniff", loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sniffing_ground@wolf_medium@base",  name = "base"   } },
-            { cmd = "sit",   label = "Sit",   loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sitting@wolf_medium@base",          name = "base"   } },
-            { cmd = "rest",  label = "Rest",  loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_resting@wolf_medium@idle",          name = "idle_a" } },
-            { cmd = "sleep", label = "Sleep", loop = true,  anim = { dict = "amb_creature_mammal@world_wolf_sleeping@idle",                    name = "idle_a" } },
+            { cmd = "howl", label = "Howl", loop = true, scenario = "WORLD_ANIMAL_WOLF_HOWLING", anim = { dict = "amb_creature_mammal@world_wolf_howling@wolf_medium@idle", name = "idle_a" } },
+            { cmd = "howlsit", label = "Howl Sitting", loop = true, scenario = "WORLD_ANIMAL_WOLF_HOWLING_SITTING", anim = { dict = "amb_creature_mammal@world_wolf_howling_sitting@wolf_medium@idle", name = "idle_a" } },
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@wolf@melee@taunts", name = "taunt_b" } },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_WOLF_SNIFFING_GROUND", anim = { dict = "amb_creature_mammal@world_wolf_sniffing_ground@wolf_medium@base", name = "base" } },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_WOLF_SITTING", anim = { dict = "amb_creature_mammal@world_wolf_sitting@wolf_medium@base", name = "base" } },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_WOLF_RESTING", anim = { dict = "amb_creature_mammal@world_wolf_resting@wolf_medium@idle", name = "idle_a" } },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_WOLF_SLEEPING", anim = { dict = "amb_creature_mammal@world_wolf_sleeping@idle", name = "idle_a" } },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_WOLF_DRINKING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_WOLF_EATING" },
+            { cmd = "mark", label = "Mark Territory", loop = true, scenario = "WORLD_ANIMAL_WOLF_MARK_TERRITORY" },
         },
     },
     {
@@ -769,7 +990,18 @@ Config.Animals = {
         attacks = {
             { key = "pounce",  label = "Charging Swipe", anim = { dict = "creatures_mammal@bear@melee@streamed_core", name = "att_run_swipe_v01" },  damage = 75, force = 8.0, radius = 5.0, cooldown = 3500 },
             { key = "ground",  label = "Double Swipe",   anim = { dict = "creatures_mammal@bear@melee@streamed_core", name = "att_swipe_both_v01" }, damage = 60, force = 5.0 },
-            { key = "taunt",   label = "Stand & Roar",   anim = { dict = "creatures_mammal@bear@melee@fightidle", name = "idle" }, damage = 0, force = 0, radius = 0 },
+            { key = "taunt",   label = "Stand & Roar",   anim = { dict = "creatures_mammal@bear@action_standing@idle@idle_variation@roar", name = "idle" }, damage = 0, force = 0, radius = 0 },
+        },
+        emotes = {
+            { cmd = "roar", label = "Roar", loop = false, anim = { dict = "creatures_mammal@bear@action_standing@idle@idle_variation@roar", name = "idle" } },
+            { cmd = "rearup", label = "Rear Up", loop = false, anim = { dict = "creatures_mammal@bear@melee@defend", name = "rear_up" } },
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@bear@melee@fightidle", name = "bear_growling_idle_bear_a" } },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_BEAR_SNIFFING_GROUND" },
+            { cmd = "forage", label = "Forage", loop = true, scenario = "WORLD_ANIMAL_BEAR_FORAGING_GROUND" },
+            { cmd = "berries", label = "Eat Berries", loop = true, scenario = "WORLD_ANIMAL_BEAR_EATING_BERRIES" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_BEAR_SITTING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BEAR_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BEAR_SLEEPING" },
         },
     },
     {
@@ -790,6 +1022,13 @@ Config.Animals = {
             { key = "pounce",  label = "Pounce Takedown", anim = { dict = "creatures_mammal@cougar@melee@streamed_core", name = "takedown_from_back" },  damage = 70, force = 6.0, radius = 6.0, cooldown = 5000 },
             { key = "ground",  label = "Ground Maul",     anim = { dict = "creatures_mammal@cougar@melee@streamed_core", name = "ground_attack_0" },     damage = 50, force = 3.0 },
             { key = "taunt",   label = "Growl",           anim = { dict = "creatures_mammal@cougar@melee@streamed_taunts", name = "growling" }, damage = 0, force = 0, radius = 0 },
+        },
+        emotes = {
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@cougar@melee@streamed_taunts", name = "growling" } },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_DRINKING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_EATING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_SLEEPING" },
         },
     },
     {
@@ -830,6 +1069,13 @@ Config.Animals = {
             { key = "ground",  label = "Ground Maul",     anim = { dict = "creatures_mammal@cougar@melee@streamed_core", name = "ground_attack_0" },      damage = 50, force = 3.0 },
             { key = "taunt",   label = "Growl",           anim = { dict = "creatures_mammal@cougar@melee@streamed_taunts", name = "growling" }, damage = 0, force = 0, radius = 0 },
         },
+        emotes = {
+            { cmd = "growl", label = "Growl", loop = false, anim = { dict = "creatures_mammal@cougar@melee@streamed_taunts", name = "growling" } },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_DRINKING" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_EATING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BIG_CAT_SLEEPING" },
+        },
     },
     {
         id         = "legendary_buck",
@@ -840,6 +1086,13 @@ Config.Animals = {
         job        = "",
         aggressive = false,
         scale      = 1.4,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_DEER_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_DEER_DRINKING" },
+            { cmd = "rub", label = "Tree Rub", loop = true, scenario = "WORLD_ANIMAL_DEER_TREE_RUB" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_DEER_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_DEER_SLEEPING" },
+        },
     },
     {
         id         = "legendary_moose",
@@ -851,6 +1104,12 @@ Config.Animals = {
         aggressive = false,
         brawlStyle = 0x968917AB, -- BS_MOOSE
         scale      = 1.5,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_MOOSE_GRAZING" },
+            { cmd = "leaves", label = "Eat Leaves", loop = true, scenario = "WORLD_ANIMAL_MOOSE_EAT_LEAVES" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_MOOSE_DRINK_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_MOOSE_RESTING" },
+        },
     },
     {
         id         = "legendary_boar",
@@ -866,6 +1125,13 @@ Config.Animals = {
         attackRadius = 3.0,
         attackForce  = 4.0,
         attackDamage = 40,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_BOAR_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BOAR_DRINK_GROUND" },
+            { cmd = "sit", label = "Sit", loop = true, scenario = "WORLD_ANIMAL_BOAR_SITTING" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BOAR_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_BOAR_SLEEPING" },
+        },
     },
     {
         id         = "legendary_bison",
@@ -881,6 +1147,12 @@ Config.Animals = {
         attackRadius = 3.5,
         attackForce  = 5.0,
         attackDamage = 45,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_BUFFALO_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_BUFFALO_DRINKING" },
+            { cmd = "wallow", label = "Wallow", loop = true, scenario = "WORLD_ANIMAL_BUFFALO_WALLOW" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_BUFFALO_RESTING" },
+        },
     },
     {
         id         = "legendary_ram",
@@ -895,6 +1167,12 @@ Config.Animals = {
         attackRadius = 3.0,
         attackForce  = 3.0,
         attackDamage = 35,
+        emotes = {
+            { cmd = "graze", label = "Graze", loop = true, scenario = "WORLD_ANIMAL_RAM_GRAZING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_RAM_DRINKING" },
+            { cmd = "rub", label = "Tree Rub", loop = true, scenario = "WORLD_ANIMAL_RAM_TREE_RUB" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_RAM_RESTING" },
+        },
     },
     {
         id         = "legendary_beaver",
@@ -910,6 +1188,10 @@ Config.Animals = {
         attackRadius = 2.5,
         attackForce  = 2.0,
         attackDamage = 25,
+        emotes = {
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_BEAVER_EATING" },
+            { cmd = "gnaw", label = "Gnaw Tree", loop = true, scenario = "WORLD_ANIMAL_BEAVER_EAT_TREE" },
+        },
     },
     {
         id         = "legendary_coyote",
@@ -928,6 +1210,16 @@ Config.Animals = {
         attacks = {
             { key = "pounce",  label = "Leap Attack",   anim = { dict = "creatures_mammal@coyote@melee@streamed_core", name = "jump_attack_0" },   damage = 55, force = 4.0, radius = 5.0, cooldown = 4000 },
             { key = "ground",  label = "Ground Attack", anim = { dict = "creatures_mammal@coyote@melee@streamed_core", name = "ground_attack_0" }, damage = 50, force = 3.0 },
+        },
+        emotes = {
+            { cmd = "howl", label = "Howl", loop = true, scenario = "WORLD_ANIMAL_COYOTE_HOWLING", anim = { dict = "amb_creature_mammal@world_coyote_howling@idle", name = "idle_a" } },
+            { cmd = "howlsit", label = "Howl Sitting", loop = true, scenario = "WORLD_ANIMAL_COYOTE_HOWLING_SITTING", anim = { dict = "amb_creature_mammal@world_coyote_howling_sitting@idle", name = "idle_a" } },
+            { cmd = "sniff", label = "Sniff", loop = true, scenario = "WORLD_ANIMAL_COYOTE_SNIFFING_GROUND" },
+            { cmd = "dig", label = "Dig", loop = true, scenario = "WORLD_ANIMAL_COYOTE_DIGGING" },
+            { cmd = "drink", label = "Drink", loop = true, scenario = "WORLD_ANIMAL_COYOTE_DRINK_GROUND" },
+            { cmd = "eat", label = "Eat", loop = true, scenario = "WORLD_ANIMAL_COYOTE_EATING_GROUND" },
+            { cmd = "rest", label = "Rest", loop = true, scenario = "WORLD_ANIMAL_COYOTE_RESTING" },
+            { cmd = "sleep", label = "Sleep", loop = true, scenario = "WORLD_ANIMAL_COYOTE_SLEEPING" },
         },
     },
 

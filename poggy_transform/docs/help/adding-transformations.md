@@ -40,4 +40,12 @@ get working animation names. See **Tuning animal attacks** for the rest.
 ## Emotes
 
 Add rows to **Emotes**. Each has a **Command** (the word after `/ae`), a name,
-an animation, and **Loops** (plays until `/ae stop`) or not (plays once).
+**Loops** (plays until `/ae stop`) or not (plays once), and what to play:
+
+- **Game scenario**: one of the game's animal behaviours for that species, such as
+  `WORLD_ANIMAL_WOLF_HOWLING` or `WORLD_ANIMAL_DOG_BEGGING`. It plays the whole
+  thing with its sound, so a howl is heard. Only the species' own scenarios work.
+- **Animation**: a dictionary and a name. Used when there is no scenario, or when
+  the scenario does not start on that model.
+
+Copying the emotes of a similar animal is the quickest way to get working names.
