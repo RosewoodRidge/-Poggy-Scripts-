@@ -55,8 +55,8 @@ To let a group use it: `add_ace group.admin command.rerollseasons allow`
 
 | Key | Action |
 |---|---|
-| Use the rod item | Equip the rod |
-| **Left mouse** | Cast |
+| Use the rod item | Equip the rod, anywhere. Casting needs water in reach |
+| **Right mouse**, then **Left mouse** | Aim, then throw the line |
 | **E** | Tug the line (normal rod) |
 | **G** | Bait menu |
 | **D** | Next music track |
@@ -67,7 +67,7 @@ To let a group use it: `add_ace group.admin command.rerollseasons allow`
 ## How a catch works
 
 1. **Equip.** Use `fishingrod` or `fishingrod_pro`. The HUD shows the water and its fish.
-2. **Cast.** Left mouse. The splash is seen by nearby players.
+2. **Cast.** Hold right mouse to aim, then left mouse to throw. Needs water in reach.
 3. **Bite.**
    - Normal rod: after 3 to 20 seconds the tug game starts. Tap **E** to raise interest (blue bar).
      Each tap adds tension (red bar). Interest 100 hooks the fish. Tension 100 snaps the line.
@@ -79,6 +79,21 @@ To let a group use it: `add_ace group.admin command.rerollseasons allow`
    - Pro Rod: the fish also pulls left, right or forward. Move the mouse to counter it.
      Countering well slows the drain and eases tension. Tension 100 snaps the line.
 5. **Keep or throw back.** A kept fish goes to the inventory with a random weight, plus a loot roll.
+
+### The rod, line and hook
+
+The player fishes with the game's own fishing rod, which has a real line, hook and bobber:
+
+- **Hold right mouse** to aim, **hold and let go of left mouse** to throw. Away from water the throw is refused.
+- The equipped bait hangs on the hook. The fish is on the line during the fight and the rod bends.
+- The tug game, the skill checks, the Pro Rod, baits, loot and the keep or throw back choice are the same.
+  The catch itself is shown with the script's own rod, then the game's rod comes back.
+- The weapon wheel is blocked while the rod is out. If the rod leaves the hands anyway (a horse, a swim), it is stowed.
+- A character who already carries the game's fishing rod as a weapon fishes the plain way.
+
+It is new. Try it on your server before leaving it on. The other settings in the group are for tuning it:
+what hangs on a hook with no bait, whether the hook must land in water, how tight the line is held in the
+fight, and how long the game gets to bring the fish in.
 
 ### Normal rod and Pro Rod
 
@@ -178,7 +193,7 @@ You can also edit `config.lua` by hand.
 
 | Section | What it controls |
 |---|---|
-| General | Rod items, bite wait, seasons, interface skin, hide fish not yet caught |
+| General | Rod items, bite wait, seasons, interface skin, hide fish not yet caught, putting the rod together, real rod |
 | `Config.SkillCheck` | Fight difficulty per tier |
 | `Config.Interest` | The normal rod's tug game |
 | `Config.ProRod` | The Pro Rod: drain, tension, mouse feel, loot and bait changes |

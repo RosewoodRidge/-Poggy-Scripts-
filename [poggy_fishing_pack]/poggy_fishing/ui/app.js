@@ -811,6 +811,15 @@
         approachLbl.textContent = "Watching the water...";
     }
 
+    // Real rod mode: the line is thrown with the game's own aim and throw,
+    // so the key hint says that.
+    function setCastHint(real, aiming) {
+        if (!ctrlCast) return;
+        // One key at a time: aim first, and while aiming it turns into the throw.
+        ctrlCast.innerHTML = !real ? "<kbd>LMB</kbd> Cast"
+            : (aiming ? "<kbd>LMB</kbd> Throw" : "<kbd>RMB</kbd> Aim");
+    }
+
     function resetAll() {
         hide(approachView);
         hide(fishInfo);
@@ -859,11 +868,22 @@
                 document.documentElement.dataset.state = "idle";
                 zoneLabel.textContent = d.zone || "";
                 buildZoneFish(d.fish || []);
+                setCastHint(d.realRod === true);
                 resetAll();
                 setStatus("🎣", "Ready to fish", "");
                 show(nowPlaying);
                 showReel(true);
                 if (d.hour != null) updateFooterTime(d.hour, d.minute || 0);
+                break;
+
+            case "castHint":
+                setCastHint(d.realRod === true, d.aiming === true);
+                break;
+
+            case "zone":
+                // The player walked to other water, or away from it.
+                zoneLabel.textContent = d.zone || "";
+                buildZoneFish(d.fish || []);
                 break;
 
             case "close":
