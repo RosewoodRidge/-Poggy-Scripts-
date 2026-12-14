@@ -23,8 +23,25 @@ To have **only** sign boards on the server, switch **Floating text scenes** off 
 5. Type the words in the box. **Enter** starts a new line (a new column when the words run down).
 6. To change part of the words, **select it**, then pick a size (Large, Medium, Small) or click a paint.
    Pick a size or paint with nothing selected and what you type next uses it.
-7. Move and turn it with the sliders, at any time.
+7. Click **Move with mouse** and look where it should go: flat on a wall, or standing on the ground or a table. Left click sets it, right click puts it back. Fine-tune with the sliders, at any time.
 8. Click **✓ Place**.
+
+## With the Sign Pack
+
+The **Poggy Scenes Sign Pack** is an expansion. When the server has it, the editor offers more:
+
+- **Ten more boards**, each medium, big and extra large: shop shingle, painted plaque, plain panel, blade sign,
+  sandwich board, shop fascia, theatre ribbon, ticket cartouche, inn board, arched tablet. They
+  come in **Oak** or **Walnut**.
+- **Painted face:** a pack board can have its inside painted in one of ten colours, or **None** to
+  leave the wood showing. Plain typing takes dark paint on a light face, light on a dark one.
+- **Three letterings**, Tuscan, Slab and Roman, each with four sizes (Extra large, Large, Medium,
+  Small). Changing lettering keeps every letter the size it was.
+- **Gilt:** gold-leaf paint for letters, symbols and the border.
+
+Only what fits a board is offered: a shop fascia, inn board or arched tablet hangs on a wall (a
+light, no mount), and a sandwich board stands on the ground by itself, leaning back. A server
+may leave parts of the pack out; the editor shows only what is there.
 
 ## Optional extras
 

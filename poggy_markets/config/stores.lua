@@ -157,13 +157,15 @@ Config.StoreTypes = {
 --                          usually not standing where the customer is -- see
 --                          the note below.
 --             jobLock      { "sheriff" } -- only these jobs may enter
---             purchasable  offer this storefront for sale.  On its own this
---                          does nothing: the store must ALSO have a shopId
---                          pointing at a row in `playershops`, and that row
---                          must be unowned or repossessed.  A shop someone
---                          already owns never shows a FOR SALE prompt.
+--             purchasable  offer this storefront for sale.  With a shopId,
+--                          that row in `playershops` must be unowned or
+--                          repossessed: a shop someone already owns never
+--                          shows a FOR SALE prompt.  Without a shopId (or
+--                          with one that has no row yet) it needs a price,
+--                          and its row is made when somebody buys it.
 --             price        cost to buy it.  Falls back to the `price` column
---                          on the playershops row when left out.
+--                          on the playershops row when left out, and is never
+--                          less than Config.PlayerShops.basePrice.
 --             purchaseJobs { "valstables" } -- only characters holding one
 --                          of these jobs may buy it (the job they wear, or
 --                          any job on their poggy_multijob list).  Left out,
@@ -219,7 +221,8 @@ Config.StoreTypes = {
 --        shopId = 16, purchasable = true, price = 3000 },
 --
 --  The FOR SALE prompt then appears at that row's coordinates, and disappears
---  the moment somebody buys it.
+--  the moment somebody buys it.  A store you have no row for can be sold too:
+--  leave shopId out, and its row is made when somebody buys it.
 
 Config.Stores = {
 

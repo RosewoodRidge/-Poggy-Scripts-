@@ -418,10 +418,12 @@
        ======================================================================== */
 
     function switchTab(tabName) {
-        $$('.tab-btn').forEach(function (btn) {
+        // The manager's own tabs only: the /pmadmin panel reuses .tab-content
+        // for its body, and switching tabs here once hid it until a relog.
+        $$('#manager-container .tab-btn').forEach(function (btn) {
             btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
         });
-        $$('.tab-content').forEach(function (tc) {
+        $$('#manager-container .tab-content').forEach(function (tc) {
             tc.classList.toggle('active', tc.id === 'tab-' + tabName);
         });
 
@@ -1637,14 +1639,14 @@
             html += '<tr>' +
                 '<td><div class="item-cell">' + itemImgTag(it.itemname) + '<span>' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '</span></div></td>' +
                 '<td style="text-align:center"' + stockClass + '>' + stock + '</td>' +
-                '<td style="text-align:right">' + fmt(unitPrice) + '</td>' +
+                '<td style="text-align:right">' + custPriceHtml(it) + '</td>' +
                 '<td style="text-align:center">' +
                     '<div class="cust-qty-group">' +
                         '<input type="number" class="input-field cust-buy-qty" data-item="' + escapeHtml(it.itemname) + '" data-price="' + unitPrice + '" value="1" min="1" max="' + maxQty + '">' +
                         '<button class="btn-max cust-buy-max-btn" data-item="' + escapeHtml(it.itemname) + '" data-max="' + maxQty + '">Max</button>' +
                     '</div>' +
                 '</td>' +
-                '<td style="text-align:right" class="cust-buy-total-cell" data-item="' + escapeHtml(it.itemname) + '">' + fmt(unitPrice) + '</td>' +
+                '<td style="text-align:right" class="cust-buy-total-cell" data-item="' + escapeHtml(it.itemname) + '">' + fmt(custTotal(it, 1)) + '</td>' +
                 '<td style="text-align:center">' +
                     '<button class="cust-btn-buy" data-item="' + escapeHtml(it.itemname) + '" data-label="' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '" data-price="' + unitPrice + '">Buy</button>' +
                 '</td>' +
@@ -1656,10 +1658,10 @@
         $$('.cust-buy-qty').forEach(function (inp) {
             function updateTotal() {
                 var itemName = inp.getAttribute('data-item');
-                var price = parseFloat(inp.getAttribute('data-price')) || 0;
                 var qty = parseInt(inp.value) || 1;
+                var item = custFindBuyItem(itemName);
                 var cell = $('td.cust-buy-total-cell[data-item="' + itemName + '"]');
-                if (cell) cell.textContent = fmt(price * qty);
+                if (cell && item) cell.textContent = fmt(custTotal(item, qty));
             }
             inp.addEventListener('input', updateTotal);
             inp.addEventListener('change', updateTotal);
@@ -1743,6 +1745,24 @@
             if (CustState.buyItems[i].itemname === name) return CustState.buyItems[i];
         }
         return null;
+    }
+
+    /* A discount another script gives this player (1.10.0): percent off the
+       first discountUnits units.  The server works the real charge out itself. */
+    function custTotal(it, qty) {
+        var unit = it.itemprice || 0;
+        var pct = Math.min(100, it.discount || 0);
+        if (!pct) return unit * qty;
+        var n = Math.min(qty, Math.max(1, it.discountUnits || 1));
+        return Math.round((unit * (100 - pct) / 100 * n + unit * (qty - n)) * 100) / 100;
+    }
+    function custPriceHtml(it) {
+        var unit = it.itemprice || 0;
+        if (!(it.discount > 0)) return fmt(unit);
+        var now = custTotal(it, 1);
+        return '<s class="cust-price-was">' + fmt(unit) + '</s> <span class="cust-price-now">' +
+            (now > 0 ? fmt(now) : 'Free') + '</span>' +
+            (it.discountLabel ? '<span class="cust-price-why">' + escapeHtml(it.discountLabel) + '</span>' : '');
     }
 
     function setBuyView(view) {
@@ -1837,14 +1857,14 @@
             '<div class="cust-sel-stat"><span class="cust-sel-key">Stock</span>' +
                 '<span class="cust-sel-val' + stockClass + '">' + (unlimited ? '∞' : count) + '</span></div>' +
             '<div class="cust-sel-stat"><span class="cust-sel-key">Price</span>' +
-                '<span class="cust-sel-val">' + fmt(price) + '</span></div>' +
+                '<span class="cust-sel-val">' + custPriceHtml(it) + '</span></div>' +
             '<div class="cust-sel-stat"><span class="cust-sel-key">Qty</span>' +
                 '<div class="cust-qty-group">' +
                     '<input type="number" class="input-field" id="cust-sel-qty" value="' + qty + '" min="1" max="' + max + '">' +
                     '<button type="button" class="btn-max" id="cust-sel-max">Max</button>' +
                 '</div></div>' +
             '<div class="cust-sel-stat"><span class="cust-sel-key">Total</span>' +
-                '<span class="cust-sel-val cust-sel-total" id="cust-sel-total">' + fmt(price * qty) + '</span></div>' +
+                '<span class="cust-sel-val cust-sel-total" id="cust-sel-total">' + fmt(custTotal(it, qty)) + '</span></div>' +
             '<button type="button" class="cust-btn-buy cust-sel-buy" id="cust-sel-buy">Buy</button>';
 
         var qtyInput = $('#cust-sel-qty');
@@ -1855,7 +1875,7 @@
         }
         function updateTotal() {
             CustState.gridQty = readQty();
-            totalEl.textContent = fmt(price * Math.max(1, CustState.gridQty));
+            totalEl.textContent = fmt(custTotal(it, Math.max(1, CustState.gridQty)));
         }
         qtyInput.addEventListener('input', updateTotal);
         qtyInput.addEventListener('change', function () {
@@ -1898,7 +1918,7 @@
 
         tip.innerHTML =
             '<span class="cust-grid-tip-name">' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '</span>' +
-            '<span class="cust-grid-tip-price">' + fmt(it.itemprice || 0) + '</span>';
+            '<span class="cust-grid-tip-price">' + custPriceHtml(it) + '</span>';
 
         // Centre it on the tile's top edge; the CSS lifts it clear of the tile.
         // Rects are in screen pixels and left/top in the panel's own pixels,

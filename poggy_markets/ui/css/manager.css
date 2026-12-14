@@ -1930,3 +1930,9 @@ select.input-field option {
 #manager-container.is-inspecting #wage-strip { display: none !important; }
 
 #manager-container.is-inspecting .storage-current { border-right: 0; }
+
+/* A discount from another script (1.10.0): the old price struck, the new one, and why. */
+.cust-price-was { opacity: .55; margin-right: .25em; }
+.cust-price-now { color: var(--pg-success, #8fbf7f); font-weight: 600; }
+.cust-price-why { display: block; font-size: .72em; letter-spacing: .03em; opacity: .8; color: var(--pg-success, #8fbf7f); }
+.cust-grid-tip-price .cust-price-why { margin-top: .1em; }

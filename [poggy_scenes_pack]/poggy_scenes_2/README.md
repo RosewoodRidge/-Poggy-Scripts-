@@ -111,6 +111,7 @@ Text placed in the world is shown in **capitals**. That is how the game draws it
 
 The text now floats in the world so you can see it.
 
+- Click **✥ Move with mouse** and look where the text should go: it sits just off a wall, or a little above the ground or a table. **Left click** sets it there, **right click** puts it back.
 - Click the **◄ ►** arrows on X (left/right), Y (forward/back) and Z (up/down).
 - Scroll the mouse wheel over a value to fine-tune.
 - Type a number and press **Enter**.
@@ -131,11 +132,22 @@ Type `/scene` and click **Sign board** at the top of the editor. The sign stands
 2. Choose the **lettering** (Rocks or Serif) and whether the words run **Across** or **Down**.
 3. Type the words. **Enter** starts a new line. Select part of the words and pick a size (Large, Medium, Small) or click one of the eight paints to change just that part.
 4. Optional: click a **symbol** to write it in like a letter (thirty-five emblems and three flourishes), add a **painted border**, a **mount** (hanging bracket, a post, two posts) and a **light** (a lamp, or bulbs round the frame).
-5. Move and turn it with the sliders (left / right, near / far, down / up, turn, tilt, lean) at any time.
+5. Click **✥ Move with mouse** (under **Position and rotation**) and look where the sign should go: on a wall it hangs flat against it, on the ground or a table it stands on its posts or feet, facing you. **Left click** sets it there, **right click** puts it back. Then move and turn it with the sliders (left / right, near / far, down / up, turn, tilt, lean) at any time; they start again from where the mouse set it.
 6. Set the **line spacing** and move the **words up or down** on the board with the two sliders under the box. Nothing you type is refused for its size: words that are too long run past the frame, and the line under the box says so.
 7. Click **✓ Place**.
 
 Set **Sides** to **Both** for a sign read from either side: the back says the same as the front.
+
+#### The Sign Pack (an expansion)
+
+With the **Poggy Scenes Sign Pack** (`poggy_scenes_sign_pack`, sold separately) started before
+Poggy Scenes, the editor also offers its ten boards in a medium and a big size (shop shingle,
+painted plaque, plain panel, blade sign, sandwich board, shop fascia, theatre ribbon, ticket
+cartouche, inn board, arched tablet) in **Oak** or **Walnut** with a **Painted face** in ten
+colours, the **Tuscan**, **Slab** and **Roman** letterings in four sizes (Extra large to Small),
+and **Gilt** paint. The pack is split into folders and a server may leave any of them out:
+the editor offers only what the server has. Mounts and lights are offered only where they fit
+the board (a fascia goes on a wall; a sandwich board stands on the ground).
 
 Signs are capitals, numbers and `& . , ' ! ? - $ : / #`. A placed sign and its posts are solid (an owner setting). To change or remove one you put up, stand close and press **4**.
 

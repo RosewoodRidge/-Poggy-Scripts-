@@ -16,6 +16,8 @@ PM.Locale = {
     open_store       = "Open Store",
     open_manager     = "Manage Store",
     buy_store        = "Purchase Storefront",
+    sale_prompt      = "%s - For Sale, %s%s",
+    sale_blip        = "For Sale: %s (%s%s)",
 
     -- ── Trading ────────────────────────────────────────────────────────────
     bought           = "Bought %sx %s for %s",

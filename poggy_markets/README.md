@@ -164,6 +164,9 @@ Remove button, a closed position settles as the player's own close would.
 | `Config.blacklistedItems` | empty | Items no shop may ever trade. |
 | `Config.PlayerShops.creationItem` | `"shoptoken"` | Deed item that founds a shop. `false` stops player-founded shops. |
 | `Config.PlayerShops.maxPerPlayer` | `2` | Shops one character may own. |
+| `Config.PlayerShops.basePrice` | `0` | The least any storefront sells for. 0 = no floor. |
+| `Config.PlayerShops.saleBlips` | `true` | Mark shops that are for sale on the map. |
+| `Config.PlayerShops.saleBlipSprite` | `false` | Icon of those markers. `false` = the shop's own icon. |
 | `Config.Tax.amount` | `75` | Tax taken from each shop's ledger on collection day. |
 | `Config.UI.skin` | `"leather"` | `"default"` dark theme, or `"leather"`. |
 
@@ -208,10 +211,20 @@ out and take its position from that row.
 
 ### Selling a storefront
 
-A storefront is for sale only when it has `purchasable = true`, a `shopId`
-pointing at a `playershops` row, and that row is unowned or repossessed. None
-of the shipped stores are for sale: which ones to sell, and for how much,
-depends on your own rows.
+A storefront is for sale when it has `purchasable = true` and either a
+`shopId` pointing at a `playershops` row that is unowned or repossessed, or no
+row yet and a price. A store with no row has it made when somebody buys it,
+and the two stay joined after a restart (renaming the store later breaks that:
+give it `key = "<old key>"`, which the server console names). None of the
+shipped stores are for sale: which ones to sell, and for how much, is yours to
+decide.
+
+`Config.PlayerShops.basePrice` is the least any storefront sells for: one
+priced lower, or with no price, sells for the base price (0 = no floor; a shop
+a bank bought back keeps the bank's price). Every shop for sale is marked on
+the map as `For Sale: <shop> (<price>)` where its prompt is;
+`Config.PlayerShops.saleBlips = false` switches the markers off and
+`saleBlipSprite` picks their icon.
 
 `purchaseJobs = { "valstables" }` sells it only to characters holding one of
 those jobs: the job they wear, or any job on their poggy_multijob list. Anyone
@@ -476,7 +489,17 @@ exports.poggy_markets:SellShopToBank(shopId, charId, price)  -- true, or false a
 
 -- After another script changed a shop's row in the database itself
 exports.poggy_markets:ReloadShop(shopId)                     -- reads the row again, tells every player
+
+-- A discount from another script at the NPC stores (a coupon, a perk)
+exports.poggy_markets:RegisterDiscount(id, quote, redeem)
+--   quote(src, item)  -> nil, or { percent = 50, label = "Coupon", units = 1, token = anything }
+--   redeem(src, item, token, saved)  -- once, after a purchase that used it
 ```
+
+A discount shows on the storefront as the old price struck through, the new
+price and its label, and the counter charges it on the first `units` units.
+The best one wins when several scripts offer one. Player shops never take
+discounts: their prices are their owners' money.
 
 `ShopFacts` reads sales only from the day the present owner got the shop and
 leaves out what the owner and staff bought. Stock is valued at the best price
@@ -498,7 +521,7 @@ it must be given a `price`.
 | A store shows no items | Run `/pmdiag`. The store type's list name must match a catalog list, and the item names must exist on your server. |
 | "Item not available on this server" | The item name is not in your framework's item list. Fix it in the catalog. |
 | Nobody can found a shop | The deed item is missing from your item list (the console says so), or `Config.PlayerShops.enabled` is off. |
-| The FOR SALE prompt never appears | The store needs `purchasable = true`, a `shopId`, and an unowned or repossessed `playershops` row. |
+| The FOR SALE prompt never appears | The store needs `purchasable = true`. With a `shopId`, its `playershops` row must be unowned or repossessed (`/pmadmin` shows the owner). Without a row it needs a `price` or a base price. The prompt is at `purchaseCoords`, then the row's coordinates, then the counter: the For Sale marker on the map shows where. |
 | The clerk stands on the prompt | Give the store an `npc.coords` behind the counter. |
 | A clerk model is wrong | A missing model is replaced by `Config.fallbackClerkModel` and reported once in the client console. |
 | The exchange is empty | `Config.Exchange.tradableMarkets` must name markets in `Config.Pricing.markets`, and those markets must match catalog items. `/pmdiag` shows both. |

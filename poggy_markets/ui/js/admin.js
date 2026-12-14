@@ -238,6 +238,9 @@
         $('#admin-search').value = '';
         $('#admin-filter').value = 'all';
         $('#admin-container').classList.remove('hidden');
+        // The body must show whatever another panel did to shared classes.
+        var body = $('#admin-container .tab-content');
+        if (body) body.classList.add('active');
         renderTable();
         renderDetail();
         setTimeout(function () { $('#admin-search').focus(); }, 30);

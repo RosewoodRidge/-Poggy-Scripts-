@@ -38,13 +38,18 @@ Switch **Clerk** off for those.
 
 ## Selling a storefront to players
 
-A storefront can only be bought when **both** are true:
+Set **For sale** on, and a **Sale price**. What else it needs depends on
+whether the storefront already has a shop:
 
-- it has a **Shop ID** that points at a row in the `playershops` table;
-- that row is unowned or repossessed.
+- with a **Shop ID**, that shop must be unowned or repossessed. A shop
+  someone owns is never offered; **Player shops** shows who owns it.
+- without one, nothing else. Its shop is made when someone buys it.
 
-Then set **For sale** on, and a **Sale price**. The FOR SALE prompt
-disappears as soon as someone buys it.
+The FOR SALE prompt disappears as soon as someone buys it, and so does the
+**For Sale** marker on the map that shows players where to stand.
+
+**Base price** (Player shops tab) is the least any storefront sells for. A
+storefront priced lower, or with no price, sells for the base price.
 
 To sell it only to the holders of a job (a stable to the stable's job), fill
 **Buyers' jobs**. The job they are wearing counts, and with poggy_multijob so

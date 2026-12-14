@@ -52,6 +52,13 @@ html, body { background: transparent; overflow: hidden;
 .sc-actions > .pg-btn { min-width: 0; flex: 1;
 }
 
+/* ── moving it with the mouse ── */
+.sc-aimbar { position: fixed; left: 50%; bottom: 8vh; transform: translateX(-50%); padding: .7rem 1.2rem;
+    font-family: var(--pg-font-body); font-size: .95rem; color: var(--pg-text); text-align: center; pointer-events: none;
+}
+.sc-aim { width: 100%;
+}
+
 /* ── colour swatches ── */
 .sc-swatches { display: flex; flex-wrap: wrap; gap: 3px;
 }
@@ -106,6 +113,12 @@ html, body { background: transparent; overflow: hidden;
 .sc-sign-words.sign-font-r { font-family: 'Bebas Neue', sans-serif;
 }
 .sc-sign-words.sign-font-s { font-family: 'Cinzel', serif; font-weight: 600; letter-spacing: .02em;
+}
+.sc-sign-words.sign-font-t { font-family: 'Rye', serif; letter-spacing: .01em;
+}
+.sc-sign-words.sign-font-b { font-family: 'Alfa Slab One', serif; letter-spacing: .01em;
+}
+.sc-sign-words.sign-font-c { font-family: 'Cinzel', serif; font-weight: 900; letter-spacing: .02em;
 }
 .sc-sign-words.sign-down {
     writing-mode: vertical-lr; text-orientation: upright; letter-spacing: 0;

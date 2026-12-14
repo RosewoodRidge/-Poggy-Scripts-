@@ -117,6 +117,21 @@ Config.PlayerShops = {
     -- Blip shown for player-owned shops.
     blipSprite = -242384756,
 
+    -- The least any storefront sells for.  A storefront priced below this
+    -- (its `price` in config/stores.lua, or its shop row's own price) sells
+    -- for this instead, and one with no price at all sells for this.  0 = no
+    -- floor.  A shop a bank bought back keeps the bank's price.
+    basePrice = 0,
+
+    -- Mark every shop that is for sale on the map, named "For Sale: <shop>
+    -- (<price>)".  The marker stands where the purchase prompt is and goes
+    -- the moment somebody buys the shop.
+    saleBlips = true,
+
+    -- Icon of those markers: a blip sprite hash, or a name from
+    -- Config.BlipSprites.  false = the shop's own icon.
+    saleBlipSprite = false,
+
     -- Let owners set their own Discord webhook for shop logs.
     allowOwnerWebhooks = true,
 }

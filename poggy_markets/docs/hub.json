@@ -526,6 +526,29 @@
       "group": "Player-owned shops",
       "advanced": true
     },
+    "Config.PlayerShops.basePrice": {
+      "label": "Base price",
+      "tooltip": "The least any storefront sells for. One priced lower, or with no price at all, sells for this. 0 = no floor. A shop a bank bought back keeps the bank's price.",
+      "tab": "shops",
+      "group": "Player-owned shops",
+      "min": 0,
+      "max": 10000000,
+      "step": 50,
+      "unit": "$"
+    },
+    "Config.PlayerShops.saleBlips": {
+      "label": "For-sale markers",
+      "tooltip": "On = every shop that is for sale is marked on the map as For Sale with its price, where its purchase prompt is. The marker goes when someone buys it.",
+      "tab": "shops",
+      "group": "Player-owned shops"
+    },
+    "Config.PlayerShops.saleBlipSprite": {
+      "label": "For-sale marker icon",
+      "tooltip": "Map blip sprite hash for the for-sale markers, or a name from the blip sprites list. false = each shop's own icon.",
+      "tab": "shops",
+      "group": "Player-owned shops",
+      "advanced": true
+    },
     "Config.PlayerShops.allowOwnerWebhooks": {
       "label": "Owner webhooks",
       "tooltip": "On = owners may set their own Discord webhook for their shop's logs. Only discord.com webhook URLs are accepted.",
@@ -1673,7 +1696,7 @@
         },
         "purchasable": {
           "label": "For sale",
-          "tooltip": "Offer this storefront for sale. Only works with a Shop ID whose playershops row is unowned or repossessed."
+          "tooltip": "Offer this storefront for sale. With a Shop ID, that shop must be unowned or repossessed. Without one it needs a Sale price (or a Base price under Player shops), and its shop is made when someone buys it."
         },
         "purchaseJobs": {
           "label": "Buyers' jobs",
@@ -1684,7 +1707,7 @@
         },
         "price": {
           "label": "Sale price",
-          "tooltip": "What the storefront costs. Left out, the price column of its playershops row is used.",
+          "tooltip": "What the storefront costs. Left out, the price column of its playershops row is used. Never less than the Base price under Player shops.",
           "min": 0,
           "step": 50,
           "unit": "$"

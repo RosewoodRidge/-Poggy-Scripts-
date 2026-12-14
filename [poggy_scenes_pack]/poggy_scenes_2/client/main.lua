@@ -108,6 +108,119 @@ local function closeSceneNUI()
     SendNUIMessage({ type = 'close_scene_ui' })
 end
 
+-- ── MOVING IT WITH THE MOUSE ─────────────────────────────────────────────────
+-- "Move with mouse" in the editor: the panel steps aside and the scene follows where the player
+-- looks. A sign on a wall lies flat against it, facing out; on the ground or a table it stands
+-- there (posts or feet on the surface) facing the player. Floating text sits just off a wall, or
+-- a little above the ground. Left click sets it, right click puts it back where it was.
+
+local aiming = false
+local INPUT_ATTACK, INPUT_AIM = 0x07CE1E61, 0xF84FA74F
+local AIM_REACH = 10.0
+
+--- What the player is looking at: the point, and the direction the surface faces. The sign being
+--- placed is looked through, or it would climb toward the camera on itself.
+local function lookedAt(reach)
+    local cam, rot = GetGameplayCamCoord(), GetGameplayCamRot(2)
+    local rx, rz = math.rad(rot.x), math.rad(rot.z)
+    local dir = vector3(-math.sin(rz) * math.cos(rx), math.cos(rz) * math.cos(rx), math.sin(rx))
+    local from, left = cam, reach
+    for _ = 1, 12 do
+        local to = from + dir * left
+        local ray = StartShapeTestRay(from.x, from.y, from.z, to.x, to.y, to.z, -1, PlayerPedId(), 7)
+        local _, hit, pos, normal, entity = GetShapeTestResult(ray)
+        if not (hit == 1 or hit == true) then break end
+        if entity and entity ~= 0 and PoggySigns.PreviewOwns(entity) then
+            -- step past it by a hair only, or the next ray starts inside the wall behind it
+            left = left - #(pos - from) - 0.004
+            from = pos + dir * 0.004
+            if left <= 0.1 then break end
+        else
+            if normal.x * dir.x + normal.y * dir.y + normal.z * dir.z > 0 then normal = -normal end
+            return pos, normal, cam, dir
+        end
+    end
+    return nil, nil, cam, dir
+end
+
+--- Where the scene goes for what is being looked at. Returns x, y, z, heading, found.
+--- A heading h faces (sin h, -cos h): toward someone looking along (-sin h, cos h).
+local function aimedPlace(shape)
+    local pos, n, cam, dir = lookedAt(AIM_REACH)
+    local facing = math.deg(math.atan(-dir.x, dir.y)) % 360.0              -- turned to face the player
+    facing = math.floor(facing * 2 + 0.5) / 2 % 360.0
+    if not pos then
+        local at = cam + dir * 3.0
+        return at.x, at.y, at.z, facing, false
+    end
+    if n.z > 0.6 then
+        -- the ground, a floor, a table top
+        local lift = shape and (shape.drop + 0.01) or 0.75
+        return pos.x, pos.y, pos.z + lift, facing, true
+    end
+    -- a wall: a sign lies flat against it facing out; text stands just off it
+    local h = math.deg(math.atan(n.x, -n.y)) % 360.0
+    h = math.floor(h * 2 + 0.5) / 2 % 360.0
+    local out = shape and (shape.back + 0.01) or 0.1
+    return pos.x + n.x * out, pos.y + n.y * out, pos.z + n.z * out, h, true
+end
+
+local function stopAiming(keep, was)
+    aiming = false
+    if not keep and was then
+        x, y, z = was.x, was.y, was.z
+        signRot.z = was.h
+        if was.sign then PoggySigns.MovePreview({ x = x, y = y, z = z }, signRot) end
+    elseif keep and was and was.sign then
+        -- the sliders start again from here: Left / right, Near / far, Up and Turn go back to 0
+        signBase = { x = x, y = y, z = z, h = signRot.z }
+    end
+    if nuiPhase then
+        SetNuiFocus(true, true)
+        SetNuiFocusKeepInput(false)
+        SendNUIMessage({ type = 'scene_aimed', kept = keep == true, x = x, y = y, z = z })
+    end
+end
+
+-- NUI: "Move with mouse", on floating text (Adjust Position) or on a sign being written.
+RegisterNUICallback('scene_aim', function(_, cb)
+    cb('ok')
+    local sign = nuiPhase == 'text' and signLive
+    if aiming or not (nuiPhase == 'position' or sign) then
+        -- nothing to move yet (the sign has not stood up): the panel comes back as it was
+        if not aiming then SendNUIMessage({ type = 'scene_aimed', kept = false }) end
+        return
+    end
+    aiming = true
+    local phase = nuiPhase
+    local was = { x = x, y = y, z = z, h = signRot.z, sign = sign }
+    local shape = sign and PoggySigns.PreviewShape() or nil
+    SetNuiFocus(false, false)
+    SetNuiFocusKeepInput(false)
+    CreateThread(function()
+        Wait(150)                                   -- the click that pressed the button is not the click that sets it
+        local found = false
+        while aiming and nuiPhase == phase do
+            DisableControlAction(0, INPUT_ATTACK, true)
+            DisableControlAction(0, INPUT_AIM, true)
+            DisablePlayerFiring(PlayerId(), true)
+            local ax, ay, az, ah, hit = aimedPlace(shape)
+            -- nothing found this frame (a gap, the sky): it stays where it last was, so a click
+            -- always sets it where it is seen
+            if hit or not found then
+                x, y, z = ax, ay, az
+                if sign then signRot.z = ah end
+                found = found or hit
+            end
+            if sign then PoggySigns.MovePreview({ x = x, y = y, z = z }, signRot) end
+            if IsDisabledControlJustPressed(0, INPUT_ATTACK) then return stopAiming(true, was) end
+            if IsDisabledControlJustPressed(0, INPUT_AIM) then return stopAiming(false, was) end
+            Wait(0)
+        end
+        if aiming then stopAiming(false, was) end
+    end)
+end)
+
 -- Status NUI helpers
 local function openStatusNUI()
     SetNuiFocus(true, true)

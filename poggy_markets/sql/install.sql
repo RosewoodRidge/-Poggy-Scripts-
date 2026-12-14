@@ -78,6 +78,10 @@ ALTER TABLE `playershops` ADD COLUMN `paid`        DOUBLE      NOT NULL DEFAULT 
 -- back; cleared when someone buys it.
 ALTER TABLE `playershops` ADD COLUMN `resale`      DOUBLE      NOT NULL DEFAULT 0;
 
+-- 1.11.0: the storefront in config/stores.lua this row was made for, when a
+-- store with no shopId was bought ('' for every other shop).
+ALTER TABLE `playershops` ADD COLUMN `storekey`    VARCHAR(100) NOT NULL DEFAULT '';
+
 -- Empty JSON columns break decoding, so give any NULL or blank ones a value.
 UPDATE `playershops` SET `items`     = '[]' WHERE `items`     IS NULL OR `items`     = '';
 UPDATE `playershops` SET `weapons`   = '[]' WHERE `weapons`   IS NULL OR `weapons`   = '';
