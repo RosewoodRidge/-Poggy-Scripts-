@@ -373,7 +373,7 @@
       const signFontOf = (key) => signData.value.fonts.find((f) => f.key === key);
       const signBoardOf = (id) => signData.value.boards.find((b) => b.id === id) || signData.value.boards[0];
       const isLight = (hex) => {
-        const n = parseInt(String(hex).slice(1), 16);
+        const n = parseInt(String(hex || "#000000").slice(1), 16);
         return 0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 140;
       };
       const signPaintHex = (key) => (signData.value.paints.find((p) => p.key === key) || signData.value.paints[0]).hex;
@@ -385,8 +385,10 @@
       const toneItems = vue.computed(() => signData.value ? signData.value.tones.filter((t) => (signBoardOf(sign.board).tones || ["l", "d"]).includes(t.key)) : []);
       const boardTakesFace = vue.computed(() => !!(signData.value && signBoardOf(sign.board).faces));
       const faceItems = vue.computed(() => [{ key: null, hex: "", title: "None: the wood shows" }].concat(signData.value && signData.value.faces ? signData.value.faces.map((f) => ({ key: f.key, hex: f.hex, title: f.label })) : []));
-      const paintItems = vue.computed(() => signData.value ? signData.value.paints.map((p) => ({ key: p.key, hex: p.hex, title: p.label })) : []);
-      const borderItems = vue.computed(() => [{ key: null, hex: "", title: "None" }].concat(paintItems.value));
+      const paintsIn = (keys) => signData.value.paints.filter((p) => keys.includes(p.key)).map((p) => ({ key: p.key, hex: p.hex, title: p.label }));
+      const paintItems = vue.computed(() => signData.value ? paintsIn(signFontOf(sign.font).paints) : []);
+      const borderItems = vue.computed(() => [{ key: null, hex: "", title: "None" }].concat(signData.value ? paintsIn(signBoardOf(sign.board).borders) : []));
+      const hasSymbols = vue.computed(() => !!(signData.value && signData.value.symbolPaints.length));
       const boardFace = vue.computed(() => {
         if (!signData.value) return null;
         const f = sign.face && signData.value.faces && signData.value.faces.find((x) => x.key === sign.face);
@@ -394,13 +396,19 @@
         const t = signData.value.tones.find((x) => x.key === sign.tone);
         return t && t.hex ? t.hex : null;
       });
-      const signDefaultPaint = () => isLight(boardFace.value || "#d9cdb0") ? "d" : "l";
-      const activePaint = vue.computed(() => signPaint.value || signDefaultPaint());
+      function paintFrom(keys, want) {
+        const light = isLight(boardFace.value || "#d9cdb0"), usual = light ? "d" : "l";
+        if (want && keys.includes(want)) return want;
+        if (keys.includes(usual)) return usual;
+        return keys.find((k) => isLight(signPaintHex(k)) !== light) || keys[0];
+      }
+      const signDefaultPaint = () => paintFrom(signFontOf(sign.font).paints, null);
+      const activePaint = vue.computed(() => signData.value ? paintFrom(signFontOf(sign.font).paints, signPaint.value) : null);
       let signDoc = [[]];
       const signEmpty = vue.ref(true);
       let signUndo = [];
       let signLast = { from: { l: 0, i: 0 }, to: { l: 0, i: 0 } };
-      const signItemPaint = (it) => it.p || signDefaultPaint();
+      const signItemPaint = (it) => paintFrom(it.y ? signData.value.symbolPaints : signFontOf(sign.font).paints, it.p);
       const signSame = (a, b) => a.l === b.l && a.i === b.i;
       function signSymbolEl(y) {
         const el = document.createElement("span");
@@ -815,6 +823,7 @@
           if (!b.faces) sign.face = null;
           if (sign.mount && !allowed(b.mounts, sign.mount)) sign.mount = null;
           if (sign.light && !allowed(b.lights, sign.light)) sign.light = null;
+          if (sign.border && !b.borders.includes(sign.border)) sign.border = null;
         }
         if (key === "font" && signSizeCount() !== sizesBefore) {
           const shift = signSizeCount() - sizesBefore;
@@ -872,6 +881,21 @@
         }
         setSceneMode("text");
       }
+      function signKeepWhatIsHere() {
+        const data = signData.value;
+        if (!data.boards.some((b2) => b2.id === sign.board)) sign.board = data.boards[0].id;
+        const b = signBoardOf(sign.board), tones = b.tones || ["l", "d"];
+        if (!tones.includes(sign.tone)) sign.tone = tones[0];
+        if (!b.faces) sign.face = null;
+        if (sign.mount && !allowed(b.mounts, sign.mount)) sign.mount = null;
+        if (sign.light && !allowed(b.lights, sign.light)) sign.light = null;
+        if (sign.border && !b.borders.includes(sign.border)) sign.border = null;
+        if (!signFontOf(sign.font)) sign.font = data.fonts[0].key;
+        if (!hasSymbols.value) signDoc = signDoc.map((line) => line.filter((it) => !it.y));
+        signDoc.forEach((line) => line.forEach((it) => {
+          it.s = Math.min(it.s, signSizeCount());
+        }));
+      }
       function signLoad(edit) {
         const s = edit.sign;
         Object.assign(sign, {
@@ -896,6 +920,7 @@
           return line;
         });
         if (!signDoc.length) signDoc = [[]];
+        signKeepWhatIsHere();
         slideReset();
         slide.rx = Math.round((edit.rx || 0) * 2) / 2;
         slide.ry = Math.round((edit.ry || 0) * 2) / 2;
@@ -1335,7 +1360,8 @@
                         vue.Fragment,
                         { key: 1 },
                         [
-                          vue.createVNode(_component_PgGroup, {
+                          hasSymbols.value ? (vue.openBlock(), vue.createBlock(_component_PgGroup, {
+                            key: 0,
                             open: open.symbols,
                             "onUpdate:open": _cache[11] || (_cache[11] = ($event) => open.symbols = $event),
                             class: "sc-sec",
@@ -1380,7 +1406,7 @@
                             ]),
                             _: 1
                             /* STABLE */
-                          }, 8, ["open"]),
+                          }, 8, ["open"])) : vue.createCommentVNode("v-if", true),
                           vue.createVNode(_component_PgGroup, {
                             open: open.spacing,
                             "onUpdate:open": _cache[14] || (_cache[14] = ($event) => open.spacing = $event),

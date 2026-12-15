@@ -8,11 +8,11 @@ Players place coloured floating text in the world, wear a status tag above their
 
 > **Poggy Scenes 2.0 replaces Poggy Scenes 1.x** (`poggy_scene`). Stop and remove `poggy_scene`, then
 > put the `[poggy_scenes_pack]` folder in your resources and `ensure [poggy_scenes_pack]` (or `ensure
-> poggy_scene_props` then `ensure poggy_scenes_2`). It uses the same database tables, so every scene
+> poggy_scene_props`, `ensure poggy_scenes_sign_pack`, then `ensure poggy_scenes_2`). It uses the same database tables, so every scene
 > placed with 1.x is still there. Never run the two at once.
 >
-> The pack holds two resources: `poggy_scenes_2` (the script) and `poggy_scene_props` (the sign props).
-> The props must start first. Restart the script whenever you like; the props never need restarting.
+> The pack holds three resources: `poggy_scenes_2` (the script), `poggy_scene_props` (the sign props) and
+> `poggy_scenes_sign_pack` (more boards, letterings and gilt). The two prop packs must start first. Restart the script whenever you like; the props never need restarting.
 
 ## Contents
 
@@ -57,11 +57,13 @@ Players place coloured floating text in the world, wear a status tag above their
 
 ## Installation
 
-1. Put the `poggy_scene` folder in your `resources` folder.
+1. Put the `[poggy_scenes_pack]` folder in your `resources` folder.
 2. Add it to `server.cfg`, after poggy_core and oxmysql:
    ```
    ensure poggy_core
-   ensure poggy_scene
+   ensure poggy_scene_props
+   ensure poggy_scenes_sign_pack
+   ensure poggy_scenes_2
    ```
 3. Restart the server.
 
@@ -138,10 +140,33 @@ Type `/scene` and click **Sign board** at the top of the editor. The sign stands
 
 Set **Sides** to **Both** for a sign read from either side: the back says the same as the front.
 
-#### The Sign Pack (an expansion)
+#### A smaller props pack
 
-With the **Poggy Scenes Sign Pack** (`poggy_scenes_sign_pack`, sold separately) started before
-Poggy Scenes, the editor also offers its ten boards in a medium and a big size (shop shingle,
+`poggy_scene_props` declares 3,258 models to the game, and every one counts toward the game's limit
+whether a sign uses it or not. From props 1.1.0 (with Poggy Scenes 2.6.0) they are in folders inside
+`poggy_scene_props/stream`, and you can delete the ones your server does not use:
+
+| Folder | What is in it |
+|---|---|
+| `board_plank`, `board_crowned`, `board_oval`, `board_tall`, `board_arrow` | One board each, light and dark (`board_arrow` holds both directions). |
+| `font_rocks_<colour>`, `font_serif_<colour>` | One lettering in one colour, all three sizes. |
+| `symbols_<colour>` | The symbols, the flourishes and the painted borders in one colour. |
+| `mounts` | Brackets and posts. |
+| `lights` | Lamps and bulbs. |
+
+The colours are `dark`, `light`, `red`, `green`, `blue`, `cyan`, `magenta` and `yellow`.
+
+- To drop a colour, delete its three folders: `font_rocks_magenta`, `font_serif_magenta` and `symbols_magenta`.
+- To drop a lettering, delete its eight folders (everything that starts `font_serif_`).
+- Keep at least one board and one lettering, or the editor offers no sign. Keep `dark` and `light`: plain typing uses them.
+- Restart the whole server afterwards, not only the resource.
+- A placed sign that uses a part you removed stays saved but is not shown. It comes back when the folder does, or when someone opens it and saves it with what is there.
+- When you install a newer props pack, delete the same folders again.
+
+#### The Sign Pack
+
+The **Sign Pack** (`poggy_scenes_sign_pack`) comes with Poggy Scenes 2.0. With it started before
+Poggy Scenes, the editor also offers its ten boards in three sizes, up to extra large (shop shingle,
 painted plaque, plain panel, blade sign, sandwich board, shop fascia, theatre ribbon, ticket
 cartouche, inn board, arched tablet) in **Oak** or **Walnut** with a **Painted face** in ten
 colours, the **Tuscan**, **Slab** and **Roman** letterings in four sizes (Extra large to Small),

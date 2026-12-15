@@ -28,7 +28,7 @@ To have **only** sign boards on the server, switch **Floating text scenes** off 
 
 ## With the Sign Pack
 
-The **Poggy Scenes Sign Pack** is an expansion. When the server has it, the editor offers more:
+The **Sign Pack** (`poggy_scenes_sign_pack`) comes with Poggy Scenes 2.0. With it started, the editor offers more:
 
 - **Ten more boards**, each medium, big and extra large: shop shingle, painted plaque, plain panel, blade sign,
   sandwich board, shop fascia, theatre ribbon, ticket cartouche, inn board, arched tablet. They
@@ -42,6 +42,28 @@ The **Poggy Scenes Sign Pack** is an expansion. When the server has it, the edit
 Only what fits a board is offered: a shop fascia, inn board or arched tablet hangs on a wall (a
 light, no mount), and a sandwich board stands on the ground by itself, leaning back. A server
 may leave parts of the pack out; the editor shows only what is there.
+
+## Leaving parts out
+
+The owner may delete parts of `poggy_scene_props` to keep the model count down. They are folders inside
+its `stream` folder, and the editor offers only what is there:
+
+| Folder | What is in it |
+|---|---|
+| `board_plank`, `board_crowned`, `board_oval`, `board_tall`, `board_arrow` | One board each, light and dark (`board_arrow` holds both directions). |
+| `font_rocks_<colour>`, `font_serif_<colour>` | One lettering in one colour, all three sizes. |
+| `symbols_<colour>` | The symbols, the flourishes and the painted borders in one colour. |
+| `mounts` | Brackets and posts. |
+| `lights` | Lamps and bulbs. |
+
+The colours are `dark`, `light`, `red`, `green`, `blue`, `cyan`, `magenta` and `yellow`.
+
+- To drop a colour, delete its three folders: `font_rocks_magenta`, `font_serif_magenta` and `symbols_magenta`.
+- To drop a lettering, delete its eight folders (everything that starts `font_serif_`).
+- Keep at least one board and one lettering, or the editor offers no sign. Keep `dark` and `light`: plain typing uses them.
+- Restart the whole server afterwards, not only the resource.
+- A placed sign that uses a part you removed stays saved but is not shown. It comes back when the folder does, or when someone opens it and saves it with what is there.
+- When you install a newer props pack, delete the same folders again.
 
 ## Optional extras
 
