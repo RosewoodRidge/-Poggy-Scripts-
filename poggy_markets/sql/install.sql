@@ -172,8 +172,12 @@ CREATE TABLE IF NOT EXISTS `poggy_markets_price_history` (
     `multiplier`  DECIMAL(6,4)    NOT NULL DEFAULT 1.0000,
     `recorded_at` TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
-    KEY `idx_item_time` (`item_name`, `recorded_at`)
+    KEY `idx_item_time` (`item_name`, `recorded_at`),
+    KEY `idx_recorded_at` (`recorded_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Added in 1.11.1: the hourly clean-up deletes by date alone.
+ALTER TABLE `poggy_markets_price_history` ADD INDEX `idx_recorded_at` (`recorded_at`);
 
 -- ----------------------------------------------------------------------------
 --  5. Commodities exchange
