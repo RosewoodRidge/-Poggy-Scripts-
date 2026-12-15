@@ -10,6 +10,11 @@ PoggyCore.Util = {}
 
 local Util = PoggyCore.Util
 
+-- Clear memory away in many small steps. The other way Lua can work saves it up
+-- and does it all at once, and the whole server waits while it does: up to
+-- 150 ms on a busy VORP server.
+if collectgarbage then pcall(collectgarbage, "incremental") end
+
 -- ---------------------------------------------------------------------------
 -- Logging
 -- ---------------------------------------------------------------------------

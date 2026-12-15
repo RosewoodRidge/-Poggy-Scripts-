@@ -148,8 +148,58 @@ function VORP:raw(src)
     return user, char
 end
 
-function VORP:getChar(src)
+--- The same answer, kept until the end of this server tick. For READING who a
+--- player is, never for money or anything that changes the character.
+---
+--- vorp_core builds its answer from scratch on every getUser: every character
+--- the player owns, each with its clothing and some thirty functions. One duty
+--- count or roster sync asks about the same player many times in one tick, and
+--- clearing all of that away stopped the whole server for 150 ms at a time.
+---
+--- A player whose character was just changed is not kept again this tick (see
+--- forget), so a change is always seen at once.
+local held, changed, clearing = {}, {}, false
+
+local function clearAtTickEnd()
+    if clearing then return end
+    clearing = true
+    CreateThread(function()
+        Wait(0)
+        held, changed, clearing = {}, {}, false
+    end)
+end
+
+function VORP:look(src)
+    local key = tonumber(src)
+    if not key or changed[key] then return self:raw(src) end
+    local h = held[key]
+    if h then return h.user, h.char end
     local user, char = self:raw(src)
+    if char then
+        held[key] = { user = user, char = char }
+        clearAtTickEnd()
+    end
+    return user, char
+end
+
+--- This player's character is changing: read it live for the rest of the tick.
+function VORP:forget(src)
+    local key = tonumber(src)
+    if not key then return end
+    held[key], changed[key] = nil, true
+    clearAtTickEnd()
+end
+
+-- Changes made by vorp_core itself or by another script. These run before
+-- sv_core.lua's handlers for the same events, which read the character back.
+for _, name in ipairs({ "vorp:playerJobChange", "vorp:playerJobGradeChange", "vorp:playerGroupChange",
+                        "vorp:SelectedCharacter", "vorp:playerCharacterSwitch" }) do
+    AddEventHandler(name, function(src) VORP:forget(src) end)
+end
+AddEventHandler("playerDropped", function() VORP:forget(source) end)
+
+function VORP:getChar(src)
+    local user, char = self:look(src)
     if not char then return nil end
 
     local onDuty = self:dutyOf(src)
@@ -466,6 +516,7 @@ function VORP:moneyGet(src, currency)
 end
 
 function VORP:moneyAdd(src, currency, amount)
+    self:forget(src)
     local idx = CURRENCY_INDEX[currency]
     if not idx then return false, Err.UNSUPPORTED end
     local _, char = self:raw(src)
@@ -475,6 +526,7 @@ function VORP:moneyAdd(src, currency, amount)
 end
 
 function VORP:moneyRemove(src, currency, amount)
+    self:forget(src)
     local idx   = CURRENCY_INDEX[currency]
     local field = CURRENCY_FIELD[currency]
     if not idx then return false, Err.UNSUPPORTED end
@@ -491,6 +543,7 @@ function VORP:moneyRemove(src, currency, amount)
 end
 
 function VORP:moneySet(src, currency, amount)
+    self:forget(src)
     local _, char = self:raw(src)
     if not char then return false, Err.NO_CHAR end
     if currency == "cash" then
@@ -510,6 +563,7 @@ end
 -- ---------------------------------------------------------------------------
 
 function VORP:jobSet(src, name, grade, label)
+    self:forget(src)
     local _, char = self:raw(src)
     if not char then return false, Err.NO_CHAR end
 
@@ -990,7 +1044,7 @@ end
 -- ---------------------------------------------------------------------------
 
 function VORP:permGroup(src)
-    local _, char = self:raw(src)
+    local _, char = self:look(src)
     if not char then return "user" end
     return char.group or "user"
 end

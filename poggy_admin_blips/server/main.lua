@@ -51,7 +51,6 @@ local State = {
 
 local admins = {}            -- [src] = true
 local adminBlipsHidden = {}  -- [src] = true when that admin switched their blips off
-local pendingPlayers = {}    -- [src] = true while a character is still loading
 
 local sentTimes = {}         -- GetGameTimer() of each update sent, for the per-minute figure
 
@@ -119,7 +118,7 @@ end)
 
 AddEventHandler('playerDropped', function()
     local src = source
-    admins[src], adminBlipsHidden[src], pendingPlayers[src] = nil, nil, nil
+    admins[src], adminBlipsHidden[src] = nil, nil
 end)
 
 -- /ahb: an admin hides or shows the blips on their own map.
@@ -154,52 +153,70 @@ end
 --  The update loop
 -- ===========================================================================
 
-local function isPlayerReady(playerId)
+-- Character names are remembered. Asking for one makes the framework build the
+-- whole character, and doing that for every player on every update could hold
+-- the server up for over 100 ms.
+local NAME_REFRESH = 60000   -- a known name is looked up again this often (ms)
+local names   = {}           -- [src] = { name = string|nil, next = game time of the next look }
+
+-- A character was chosen or changed: look its name up again on the next update.
+AddEventHandler('poggy_core:charLoaded', function(src)
+    src = tonumber(src)
+    if src then names[src] = nil end
+end)
+
+AddEventHandler('playerDropped', function()
+    names[source] = nil
+end)
+
+--- The player's character name, or nil while no character has loaded.
+local function knownName(playerId, now)
+    local known = names[playerId]
+    if known and now < known.next then return known.name end
+    local name = charName(playerId)
+    names[playerId] = { name = name, next = now + (name and NAME_REFRESH or PENDING_RETRY_INTERVAL) }
+    return name
+end
+
+--- Where a player is, or nil when they are not in the world yet.
+local function positionOf(playerId)
     local ped = GetPlayerPed(playerId)
-    if not ped or ped == 0 then return false end
+    if not ped or ped == 0 then return nil end
     local coords = GetEntityCoords(ped)
-    if coords.x == 0.0 and coords.y == 0.0 and coords.z == 0.0 then return false end
-    return charName(playerId) ~= nil
+    if coords.x == 0.0 and coords.y == 0.0 and coords.z == 0.0 then return nil end
+    return coords
 end
 
 CreateThread(function()
     while true do
         Wait(State.interval)
 
-        local playerData = {}
-        for _, playerId in ipairs(GetPlayers()) do
-            playerId = tonumber(playerId)
-            if isPlayerReady(playerId) then
-                pendingPlayers[playerId] = nil
-                playerData[#playerData + 1] = {
-                    id     = playerId,
-                    name   = charName(playerId) or GetPlayerName(playerId),
-                    coords = GetEntityCoords(GetPlayerPed(playerId)),
-                }
-            else
-                pendingPlayers[playerId] = true
-            end
+        local now = GetGameTimer()
+        local watching = {}
+        for adminId in pairs(admins) do
+            if not adminBlipsHidden[adminId] then watching[#watching + 1] = adminId end
         end
 
-        local now = GetGameTimer()
-        for adminId in pairs(admins) do
-            if not adminBlipsHidden[adminId] then
+        -- Nobody is looking at the blips: nothing to work out.
+        if #watching > 0 then
+            local playerData = {}
+            for _, playerId in ipairs(GetPlayers()) do
+                playerId = tonumber(playerId)
+                local coords = positionOf(playerId)
+                local name = coords and knownName(playerId, now)
+                if name then
+                    playerData[#playerData + 1] = { id = playerId, name = name, coords = coords }
+                end
+            end
+
+            for _, adminId in ipairs(watching) do
                 TriggerClientEvent('poggy_admin_blips:updateBlips', adminId, playerData)
                 sentTimes[#sentTimes + 1] = now
             end
+
+            debugLog(("cycle: %d players, method %s"):format(#playerData, State.method))
         end
         while sentTimes[1] and now - sentTimes[1] > 60000 do table.remove(sentTimes, 1) end
-
-        debugLog(("cycle: %d players, method %s"):format(#playerData, State.method))
-    end
-end)
-
-CreateThread(function()
-    while true do
-        Wait(PENDING_RETRY_INTERVAL)
-        for playerId in pairs(pendingPlayers) do
-            if isPlayerReady(playerId) then pendingPlayers[playerId] = nil end
-        end
     end
 end)
 
