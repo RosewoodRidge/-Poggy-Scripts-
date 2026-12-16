@@ -1242,6 +1242,15 @@ and `poggy_ban_hashes` are created on start. Config: `PoggyCoreConfig.Bans`.
 | `ban.list` | server, thread | optional `search`, `active`, `limit`, `offset` | array of bans, newest first | No raw identifiers, only hashes. |
 | `player.kick` | server | `src`; optional `reason` | `true` | |
 | `player.identifiers` | server | `src` | `{ name, identifiers, hashes }` | What a report stores so a player can be banned after they leave. |
+| `player.known` | server, thread | `identifier` | `{ identifiers, name, seenAt }` | 0.31.0. Every account identifier this one was last seen with when its player joined (itself first), online or not. `NOT_FOUND` when nobody joined with it. |
+
+**Known identifiers (0.31.0).** When a player joins, their account identifiers
+(never `ip`) are written to `poggy_known_ids`, one row each, holding the whole
+set. `ban.add` with `identifiers` (a player who has left) is widened to that
+set, so it is as strong as a ban on a connected player; the console command and
+the hub panel get the same. Rows nobody joined with for a year are dropped.
+`PoggyCoreConfig.Bans.RememberIdentifiers = false` turns it off. A fault in it
+never stops a join or a ban.
 
 **These verbs do not check who is asking.** The script that calls them decides
 who may ban. The console command and the hub panel check it themselves.

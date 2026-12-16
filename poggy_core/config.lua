@@ -338,6 +338,12 @@ PoggyCoreConfig.Bans = {
     Enabled    = true,                        -- false: nobody is refused, and nothing can be banned
     AppealText = "You can appeal on our Discord.",   -- the last line a banned player reads
 
+    -- Remember every player's account identifiers (Steam, Rockstar, Cfx.re, Discord;
+    -- never an address) when they join, in your own database. A ban on someone who
+    -- has already left then covers all of them, the same as a ban on someone online.
+    -- false: such a ban covers only the one identifier you give.
+    RememberIdentifiers = true,
+
     --- THE POGGY BAN NETWORK (0.20.0). ON BY DEFAULT: read this.
     ---
     --- A ban you mark as CHEATING is shared, as a vote, with every server

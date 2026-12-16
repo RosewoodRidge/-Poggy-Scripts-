@@ -79,6 +79,11 @@ H["player.identifiers"] = function(_, p)
     local ids, hashes = PoggyCore.Bans.IdentifiersOf(src)
     return true, { name = GetPlayerName(src), identifiers = ids, hashes = hashes }, nil
 end
+H["player.known"] = function(_, p)
+    local known = PoggyCore.Bans.Known(p.identifier)
+    if not known then return false, nil, Err.NOT_FOUND end
+    return true, known, nil
+end
 
 -- character ------------------------------------------------------------------
 

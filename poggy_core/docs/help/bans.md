@@ -26,6 +26,8 @@ The player is removed at once and reads your reason.
 
 Ban their identifier: `poggycore ban license:1a2b3c perm cheat left before the ban`
 
+One identifier is enough. poggy_core remembers the others each player joined with (Steam, Rockstar, Cfx.re, Discord; never an address), so the ban covers all of them, the same as a ban on someone online. They are kept in your own database only. To stop keeping them: `/poggy` → poggy_core → **Bans** → *Remember players' identifiers*.
+
 ## Lift a ban
 
 - In `/poggy`: **Lift ban** on that row. You must say why.

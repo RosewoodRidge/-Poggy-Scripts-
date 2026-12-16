@@ -25,8 +25,17 @@
     version). Raw identifiers stay in this server's own table.
 
     Verbs (sv_dispatch.lua): ban.add, ban.remove, ban.check, ban.list,
-    player.kick, player.identifiers. The CALLING SCRIPT checks who asked; the
-    console command and the hub panel check it themselves.
+    player.kick, player.identifiers, player.known. The CALLING SCRIPT checks
+    who asked; the console command and the hub panel check it themselves.
+
+    0.31.0: KNOWN IDENTIFIERS. Banning someone who has left used to cover only
+    the one identifier the caller still held (on VORP the Steam id), while a
+    ban on a connected player covers all of them. Now every player's account
+    identifiers are written to poggy_known_ids when they join, and a ban by
+    identifier is widened to everything that identifier was last seen with.
+    It stays in this server's database, never an address, and it is off with
+    Bans.RememberIdentifiers = false. A fault in it never stops a ban or a
+    join: the ban simply covers what the caller gave.
 ]]
 
 PoggyCore = PoggyCore or {}
@@ -193,6 +202,21 @@ CREATE TABLE IF NOT EXISTS `poggy_ban_hashes` (
 }
 local TABLE_ORDER = { "poggy_bans", "poggy_ban_hashes" }
 
+-- 0.31.0. One row per identifier: every account identifier it was last seen
+-- with (itself included), as JSON. Made apart from the two above, so a fault
+-- here can never turn bans off.
+local KNOWN_TABLE = [[
+CREATE TABLE IF NOT EXISTS `poggy_known_ids` (
+  `identifier` VARCHAR(128) NOT NULL,
+  `linked`     TEXT         NOT NULL,
+  `name`       VARCHAR(128) NOT NULL DEFAULT '',
+  `seen_at`    BIGINT       NOT NULL,
+  PRIMARY KEY (`identifier`),
+  INDEX `idx_seen` (`seen_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4]]
+local KNOWN_MAX       = 16                  -- identifiers kept for one player
+local KNOWN_KEEP_DAYS = 365                 -- a row nobody joined with for this long is dropped
+
 local DB = { ready = false }
 Bans.DB = DB
 
@@ -312,8 +336,117 @@ function Bans.Init()
         return false
     end
     DB.ready = true
+    pcall(Bans.InitKnown)
     return true
 end
+
+-- ---------------------------------------------------------------------------
+-- Known identifiers (0.31.0). See the header.
+-- ---------------------------------------------------------------------------
+
+local knownReady = false
+local knownWritten = {}     -- src -> the set last written for them, as one string
+
+local function remembering() return cfg().RememberIdentifiers ~= false end
+
+--- The rows for these identifiers: identifier -> { linked = {...}, name, seen_at }.
+local function knownRows(ids)
+    local out = {}
+    if #ids == 0 then return out end
+    local rows = DB.query(
+        "SELECT `identifier`, `linked`, `name`, `seen_at` FROM `poggy_known_ids` WHERE `identifier` IN ("
+            .. ("?, "):rep(#ids):sub(1, -3) .. ")", ids)
+    for _, r in ipairs(rows or {}) do
+        out[r.identifier] = { linked = decode(r.linked), name = r.name, seen_at = tonumber(r.seen_at) or 0 }
+    end
+    return out
+end
+
+--- Make the table when missing and write down whoever is already connected
+--- (poggy_core restarted on a full server).
+function Bans.InitKnown()
+    if not remembering() then return false end
+    local rows = DB.query(
+        "SELECT 1 AS found FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1",
+        { "poggy_known_ids" })
+    if not rows then return false end
+    if #rows == 0 then
+        local ok, e = DB.exec(KNOWN_TABLE)
+        if not ok then
+            Util.Warn("bans: could not create poggy_known_ids (%s). A ban on a player who has left covers only the identifier given.", tostring(e))
+            return false
+        end
+        Util.Log("^2✅ bans: created table poggy_known_ids^7")
+    end
+    knownReady = true
+    DB.exec("DELETE FROM `poggy_known_ids` WHERE `seen_at` < ?", { now() - KNOWN_KEEP_DAYS * 86400 })
+    for _, player in ipairs(GetPlayers()) do pcall(Bans.Remember, player) end
+    return true
+end
+
+--- Write down a connected player's account identifiers. Each of their rows
+--- gets the whole set, joined with what those rows already held, so a player
+--- who once joined with Discord linked is still known by it.
+function Bans.Remember(src)
+    if not knownReady or not remembering() then return false end
+    src = tonumber(src)
+    local ids = Bans.IdentifiersOf(src)
+    if #ids == 0 then return false end
+    local key = table.concat(ids, "|")
+    if knownWritten[src] == key then return true end
+
+    local set, seen = {}, {}
+    local function add(id)
+        if type(id) == "string" and not seen[id] and #set < KNOWN_MAX then seen[id] = true set[#set + 1] = id end
+    end
+    for _, id in ipairs(ids) do add(id) end
+    for _, row in pairs(knownRows(ids)) do
+        for _, id in ipairs(Bans.Clean(row.linked)) do add(id) end
+    end
+
+    local linked, name, at = json.encode(set), cut(GetPlayerName(src) or "", 128), now()
+    local marks, params = {}, {}
+    for _, id in ipairs(ids) do
+        marks[#marks + 1] = "(?, ?, ?, ?)"
+        params[#params + 1] = id
+        params[#params + 1] = linked
+        params[#params + 1] = name
+        params[#params + 1] = at
+    end
+    local ok = DB.exec("INSERT INTO `poggy_known_ids` (`identifier`, `linked`, `name`, `seen_at`) VALUES "
+        .. table.concat(marks, ", ")
+        .. " ON DUPLICATE KEY UPDATE `linked` = VALUES(`linked`), `name` = VALUES(`name`), `seen_at` = VALUES(`seen_at`)", params)
+    if not ok then return false end
+    knownWritten[src] = key
+    return true
+end
+
+--- player.known: everything these identifiers were last seen with.
+--- Returns { identifiers = {...}, name, seenAt }, or nil when none is on record.
+--- `identifiers` always starts with the ones asked about.
+function Bans.Known(list)
+    local ids = Bans.Clean(list)
+    if #ids == 0 or not knownReady or not remembering() then return nil end
+    local rows = knownRows(ids)
+    if not next(rows) then return nil end
+    local out, seen, name, at = {}, {}, nil, 0
+    local function add(id)
+        if type(id) == "string" and not seen[id] and #out < KNOWN_MAX * 2 then seen[id] = true out[#out + 1] = id end
+    end
+    for _, id in ipairs(ids) do add(id) end
+    for _, row in pairs(rows) do
+        for _, id in ipairs(Bans.Clean(row.linked)) do add(id) end
+        if row.seen_at >= at then at = row.seen_at name = (row.name ~= "" and row.name) or name end
+    end
+    return { identifiers = out, name = name, seenAt = at }
+end
+
+AddEventHandler("playerJoining", function()
+    local src = source
+    pcall(Bans.Remember, src)
+end)
+
+AddEventHandler("playerDropped", function() knownWritten[source] = nil end)
 
 -- ---------------------------------------------------------------------------
 -- Reading
@@ -474,6 +607,13 @@ function Bans.Add(p)
         src = nil
         ids, hashes = Bans.Clean(p.identifiers)
         name = p.name
+        -- Gone: widen it to every identifier these were last seen with, so the
+        -- ban is as strong as one on a connected player. A fault leaves it as given.
+        local ok, known = pcall(Bans.Known, ids)
+        if ok and known then
+            ids, hashes = Bans.Clean(known.identifiers)
+            name = name or known.name
+        end
     end
     if #ids == 0 then return nil, "no account identifier to ban (is that player online?)" end
 

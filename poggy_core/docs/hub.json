@@ -238,6 +238,12 @@
       "tab": "bans",
       "group": "Bans"
     },
+    "PoggyCoreConfig.Bans.RememberIdentifiers": {
+      "label": "Remember players' identifiers",
+      "tooltip": "On: when a player joins, their account identifiers (Steam, Rockstar, Cfx.re, Discord; never an address) are kept in your own database. A ban on someone who has already left then covers all of them, the same as a ban on someone online. Off: such a ban covers only the one identifier you give.",
+      "tab": "bans",
+      "group": "Bans"
+    },
     "PoggyCoreConfig.Bans.Network.Enforce": {
       "label": "Refuse network-banned players",
       "tooltip": "On: a player banned for CHEATING on 3 or more servers running poggy_core is refused here too. Off: nobody is refused because of the network. Your own bans always work. If the network cannot be reached, nobody is refused by it.",

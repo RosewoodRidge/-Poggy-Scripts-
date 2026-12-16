@@ -283,6 +283,11 @@ PoggyCore.Verbs = {
     -- Every account identifier of an online player and the hash of each: what a
     -- report stores so the player can still be banned after they leave.
     ["player.identifiers"] = { side = "server", args = {"src"},                                                               returns = "{ name, identifiers, hashes }" },
+    -- 0.31.0. Every account identifier this one was last seen with when its
+    -- player joined (itself first), online or not. NOT_FOUND when nobody has
+    -- joined with it, or Bans.RememberIdentifiers is off. ban.add already
+    -- widens a ban by identifier this way; this is for finding the player.
+    ["player.known"]       = { side = "server", yields = true, args = {"identifier"},                                         returns = "{ identifiers, name, seenAt }" },
 
     -- --------------------------------------------------------------- core --
     ["core.ready"]      = { side = "both", args = {},                                                       returns = "boolean" },
