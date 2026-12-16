@@ -33,6 +33,19 @@ Presets let staff hand out a job in one click.
 2. Pick the player in **Edit Job** first.
 3. Click a preset, then **Apply Selected Preset**.
 
+## Giving an offline character a job
+
+The list on the left of `/mjadmin` is every character on the server. They do not
+need to be online, or to have had a job before.
+
+1. Find them by name or character ID and click them.
+2. Type the job name, label and grade.
+3. **Save Job** makes it their active job at once. **Add as New Job** only puts it on
+   their list, so they can switch to it themselves.
+
+The **All Players** tab shows characters with no saved job too, with a **Give a job**
+button.
+
 ## Good to know
 
 - The shipped **shop owner** presets are examples. Rename or delete them to match your jobs.

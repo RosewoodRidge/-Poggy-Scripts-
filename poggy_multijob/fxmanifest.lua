@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_multijob'
 author 'Poggy'
 description 'Multijob System'
-version '1.9.0'
+version '1.10.0'
 poggy_core_min '0.28.0'
 
 dependencies {

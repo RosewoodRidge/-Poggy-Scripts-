@@ -401,6 +401,7 @@ body { font-family: var(--serif); font-size: 1rem; line-height: 1.45; color: var
 /* Ready-made replies, offered above the reply box. */
 .pt-canned { flex: none; margin-top: 0.5rem; white-space: nowrap; overflow: hidden; }
 .pt-canned .pt-chip { margin-bottom: 0; }
+.pt-quick { margin-bottom: 0.1rem; }
 .pt-chip--more { border-style: dashed; }
 
 /* The player's form: the usual wait, and answers that look like their problem. */

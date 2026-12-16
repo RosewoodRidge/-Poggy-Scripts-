@@ -241,7 +241,8 @@ Config.DutyCount = {
     UpdateInterval = 10,  -- Seconds between server-side count refreshes
 
     -- Jobs that count as active law enforcement in the HUD display.
-    -- Must match the job strings stored in character data (case-sensitive).
+    -- The job names stored in character data; capitals do not matter. With
+    -- Poggy Police, its lawmen on duty count without being listed here.
     LawJobs = {
         police = true,
         sheriff = true,

@@ -283,6 +283,7 @@ window.addEventListener('message', function(event) {
             const aopText = document.getElementById('aop-text');
             const aopPlayers = document.getElementById('aop-players');
             
+            if (data.away !== undefined) aopDisplay.classList.toggle('aop-away', data.away === true);
             if (data.visible && data.zoneName) {
                 aopText.textContent = '[AREA OF PLAY]: ' + data.zoneName;
                 
@@ -298,6 +299,13 @@ window.addEventListener('message', function(event) {
                 console.log("[Poggy AOP] Hiding AOP display");
             }
             break;
+
+        case 'aopAway': {
+            // The map, the pause menu or a black screen is up: step aside.
+            var awayEl = document.getElementById('aop-display');
+            if (awayEl) awayEl.classList.toggle('aop-away', data.away === true);
+            break;
+        }
 
         case 'aopSetSide': {
             // /aop l|r — flip the wrapper to the left or right edge.

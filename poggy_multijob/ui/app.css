@@ -14,6 +14,8 @@
 }
 .mj-foot { justify-content: space-between; align-items: center;
 }
+.mj-entry-remove { margin-left: .4rem;
+}
 .mj-name { color: var(--pg-text);
 }
 .mj-code { font-family: var(--pg-font-mono); font-size: .8rem; padding: .05rem .35rem; background: var(--pg-surface); border: 1px solid var(--pg-border-soft);

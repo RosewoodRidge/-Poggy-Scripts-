@@ -39,7 +39,7 @@
     {
       "command": "/mjadmin",
       "who": "Admins",
-      "description": "Opens the admin panel: see every character's jobs, set the active job, add, edit or remove jobs, and apply presets. Allowed for the groups in Admin groups. The name is fixed.",
+      "description": "Opens the admin panel: see every character on the server (offline, new and jobless ones too), set the active job, add, edit or remove jobs, and apply presets. Allowed for the groups in Admin groups. The name is fixed.",
       "usage": "/mjadmin",
       "examples": [
         "/mjadmin"

@@ -58,6 +58,22 @@ Config.AttackInputs = {
 }
 
 -- ============================================================================
+-- Emote sounds for other players — how far away (in metres) other players hear
+-- an animal's emotes (/ae): howls, barks, growls, roars. 0 = only the player
+-- doing the emote hears it.
+-- ============================================================================
+Config.EmoteSoundRange = 150.0
+
+-- ============================================================================
+-- Birds — the game lets a bird die just from landing hard or clipping a wall.
+--   "landing" : no harm in the air and for 4 seconds after touching down
+--   "always"  : a player who is a bird cannot be hurt at all
+--   "off"     : the game's own behaviour
+-- Covers every card in the "bird" category.
+-- ============================================================================
+Config.BirdSafety = "landing"
+
+-- ============================================================================
 -- Categories — define the tab/section order and appearance in the UI
 --
 --   id    : matches the 'category' field on each entry
@@ -85,6 +101,9 @@ Config.Categories = {
 --   aggressive : if true, the ped can attack other peds/players
 --   brawlStyle : (optional) hash for _SET_PED_BRAWLING_STYLE
 --   scale      : (optional) ped scale override, defaults to 1.0
+--   outfit     : (optional) which of the model's looks to use: coat, feathers, markings.
+--                The game numbers them from 0 (A_C_Parrot_01 has 0 to 2). Leave it out for
+--                a random one each time.
 --
 -- ATTACK SYSTEM:
 --   attackAnim   : primary attack { dict, name } — triggered by INPUT_ATTACK (LMB / RT)

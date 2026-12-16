@@ -38,6 +38,7 @@ PM.Locale = {
     -- ── Shop ownership ─────────────────────────────────────────────────────
     shop_created     = "Your shop has been opened.",
     shop_purchased   = "You are now the owner of %s.",
+    shop_discount_used = "%s used: you paid %s instead of %s.",
     shop_sold        = "You have sold %s.",
     shop_deleted     = "That shop has been deleted.",
     shop_renamed     = "Shop renamed to %s.",

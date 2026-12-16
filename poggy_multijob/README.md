@@ -14,7 +14,7 @@ Every job a character is given is remembered. Players switch from a menu or with
 - **Menu.** `/multijob` lists every job held, marks the active one, and offers Unemployed, Quit Job and Quit All Jobs.
 - **Quick switch.** `/mj 1` jumps straight to another job.
 - **Admin panel** (`/mjadmin`):
-  - **Edit Job** — every character with saved jobs, online and offline. Set the active job, add, edit or remove jobs.
+  - **Edit Job** — every character on the server, online or offline, new ones and ones with no job included. Search by name or character ID. Set the active job, add, edit or remove jobs.
   - **All Jobs** — every saved job in one table. Search, filter by job, sort, see last login, remove.
   - **Job Presets** — ready-made jobs grouped by department. Pick one and apply it to a player.
 - **Offline changes.** The admin panel can change the active job of an offline character on VORP, RSG and QBR.

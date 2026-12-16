@@ -491,15 +491,22 @@ exports.poggy_markets:SellShopToBank(shopId, charId, price)  -- true, or false a
 exports.poggy_markets:ReloadShop(shopId)                     -- reads the row again, tells every player
 
 -- A discount from another script at the NPC stores (a coupon, a perk)
-exports.poggy_markets:RegisterDiscount(id, quote, redeem)
+exports.poggy_markets:RegisterDiscount(id, quote, redeem, opts)
 --   quote(src, item)  -> nil, or { percent = 50, label = "Coupon", units = 1, token = anything }
 --   redeem(src, item, token, saved)  -- once, after a purchase that used it
+--   opts = { shops = true }  -- also ask when a player buys a shop that is for sale; item.type is "shop" (1.12.0)
 ```
 
 A discount shows on the storefront as the old price struck through, the new
 price and its label, and the counter charges it on the first `units` units.
 The best one wins when several scripts offer one. Player shops never take
 discounts: their prices are their owners' money.
+
+With `{ shops = true }` the same discount can come off the price of a shop that
+is for sale. `quote` then also gets `item.type == "shop"`, with the shop's name
+and full price. The buyer pays the lower price and is told what they saved; the
+prompt and the map marker keep showing the full price, because everyone sees
+those. Scripts that do not ask for shops are never asked about them.
 
 `ShopFacts` reads sales only from the day the present owner got the shop and
 leaves out what the owner and staff bought. Stock is valued at the best price

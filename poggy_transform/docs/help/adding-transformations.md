@@ -31,6 +31,13 @@ with different ids.
 **Size** scales the ped: `1.0` is normal, `1.5` is half as big again. The
 legendary animals use `1.3` to `1.5`.
 
+## Pick its color
+
+Many animals come in several colors. **Color** picks one by number, counted
+from `0`; the parrot has `0` to `2`. Leave it empty for a random one each time.
+To let players choose, duplicate the card, and give each copy its own id, name
+and color.
+
 ## Let it attack
 
 Turn on **Can attack** and fill in the **Basic attack animation**, **Reach**,

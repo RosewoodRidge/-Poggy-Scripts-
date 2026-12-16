@@ -51,6 +51,7 @@
     id: "alljobs-count",
     class: "pg-muted pg-num"
   };
+  const MAX_SHOWN = 150;
   const _sfc_main = {
     __name: "App",
     setup(__props) {
@@ -66,9 +67,10 @@
       const playerJobs = vue.ref([]);
       const search = vue.ref("");
       const byName = (a, b) => a.charName.localeCompare(b.charName);
-      const shown = (p) => !search.value || p.charName.toLowerCase().includes(search.value.toLowerCase());
+      const shown = (p) => !search.value || p.charName.toLowerCase().includes(search.value.toLowerCase()) || p.cid === search.value.trim();
       const online = vue.computed(() => players.value.filter((p) => p.isOnline && shown(p)).sort(byName));
       const offline = vue.computed(() => players.value.filter((p) => !p.isOnline && shown(p)).sort(byName));
+      const offlineShown = vue.computed(() => offline.value.slice(0, MAX_SHOWN));
       const isSelected = (p) => !!selected.value && selected.value.cid === p.cid;
       const playerName = vue.computed(() => selected.value ? selected.value.charName + (selected.value.isOnline ? " (Online)" : " (Offline)") : "");
       const form = vue.reactive({ job: "", label: "", grade: 0 });
@@ -79,11 +81,32 @@
         form.label = label;
         form.grade = grade;
       }
+      const NO_JOB = ["", "unemployed", "unknown", "none"];
+      const hasJob = (job) => !NO_JOB.includes(String(job || "").toLowerCase());
+      const wornLine = (p) => (hasJob(p.job) ? p.jobLabel || p.job : "No job") + "  ·  ID " + p.cid;
+      const jobsShown = vue.computed(() => {
+        const p = selected.value;
+        if (!p || !hasJob(p.job) || playerJobs.value.some((j) => j.job === p.job)) return playerJobs.value;
+        return [{ job: p.job, joblabel: p.jobLabel, jobgrade: p.grade }].concat(playerJobs.value);
+      });
+      const editing = vue.ref(null);
       function selectPlayer(p) {
         selected.value = p;
-        fill(p.job, p.jobLabel, p.grade);
+        editing.value = null;
+        if (hasJob(p.job)) fill(p.job, p.jobLabel, p.grade);
+        else fill("", "", 0);
+        playerJobs.value = [];
         ui.post("getPlayerJobs", { cid: p.cid });
-        playerJobs.value = [{ job: p.job, joblabel: p.jobLabel, jobgrade: p.grade }];
+      }
+      function editJob(j) {
+        editing.value = j.job;
+        fill(j.job, j.joblabel, j.jobgrade);
+      }
+      function editRow(r) {
+        const p = players.value.find((x) => x.cid === String(r.cid));
+        if (!p) return;
+        selectPlayer(p);
+        tab.value = "edit";
       }
       function switchJob(job) {
         const p = selected.value;
@@ -99,17 +122,28 @@
         const p = selected.value;
         if (!p) return;
         busy["remove:" + job] = true;
+        if (p.job === job) {
+          p.job = "unemployed";
+          p.jobLabel = "Unemployed";
+          p.grade = 0;
+        }
+        if (editing.value === job) editing.value = null;
         ui.post("removePlayerJob", { cid: p.cid, job }).then(() => later(() => ui.post("getPlayerJobs", { cid: p.cid })));
       }
       function saveJob() {
         const p = selected.value;
-        if (!p) return;
-        const data = { cid: p.cid, job: form.job, jobLabel: form.label, grade: form.grade, oldJob: p.job };
+        const job = String(form.job || "").trim();
+        if (!p || !job) return;
+        const oldJob = editing.value || p.job;
+        const data = { cid: p.cid, job, jobLabel: String(form.label || "").trim() || job, grade: form.grade || 0, oldJob };
         busy.save = true;
         ui.post("updateJob", data).then(() => {
-          p.job = data.job;
-          p.jobLabel = data.jobLabel;
-          p.grade = data.grade;
+          if (oldJob === p.job) {
+            p.job = data.job;
+            p.jobLabel = data.jobLabel;
+            p.grade = data.grade;
+          }
+          editing.value = null;
           ui.post("getPlayerJobs", { cid: p.cid });
           ui.post("refreshPlayers");
         }).finally(() => {
@@ -174,7 +208,7 @@
       const allSearch = vue.ref("");
       const jobFilter = vue.ref("all");
       const sort = vue.ref({ key: "name", dir: "asc" });
-      const fullName = (r) => (r.firstname || "Unknown") + " " + (r.lastname || "Unknown");
+      const fullName = (r) => ((r.firstname || "") + " " + (r.lastname || "")).trim() || "Unnamed";
       function daysSince(v) {
         if (!v || v === "Unknown") return null;
         const d = new Date(v);
@@ -197,7 +231,7 @@
       const COLUMNS = [
         { key: "name", label: "Character", sortable: true, value: fullName, sortValue: (r) => fullName(r).toLowerCase() },
         { key: "job", label: "Job", sortable: true, sortValue: (r) => String(r.job).toLowerCase() },
-        { key: "label", label: "Label", sortable: true, value: (r) => r.joblabel || r.job, sortValue: (r) => String(r.joblabel || r.job).toLowerCase() },
+        { key: "label", label: "Label", sortable: true, value: (r) => hasJob(r.job) ? r.joblabel || r.job : "No job", sortValue: (r) => String(r.joblabel || r.job).toLowerCase() },
         { key: "grade", label: "Grade", sortable: true, num: true, value: (r) => r.jobgrade, sortValue: (r) => Number(r.jobgrade) || 0 },
         { key: "lastlogin", label: "Last Login", sortable: true, value: (r) => r.lastonline, sortValue: (r) => new Date(r.lastonline || 0).getTime() },
         { key: "actions", label: "Actions", num: true }
@@ -206,7 +240,7 @@
       const jobOptions = vue.computed(() => [{ value: "all", label: "All Jobs" }].concat(jobNames.value));
       const rows = vue.computed(() => {
         const q = allSearch.value.toLowerCase();
-        return allJobs.value.filter((r) => (!q || fullName(r).toLowerCase().includes(q) || String(r.job).toLowerCase().includes(q) || r.joblabel && String(r.joblabel).toLowerCase().includes(q)) && (jobFilter.value === "all" || r.job === jobFilter.value));
+        return allJobs.value.filter((r) => (!q || String(r.cid).toLowerCase() === q || fullName(r).toLowerCase().includes(q) || String(r.job).toLowerCase().includes(q) || r.joblabel && String(r.joblabel).toLowerCase().includes(q)) && (jobFilter.value === "all" || r.job === jobFilter.value));
       });
       function loadAllJobs() {
         ui.post("getAllJobs");
@@ -317,10 +351,11 @@
                             return vue.openBlock(), vue.createBlock(_component_PgRow, {
                               key: p.cid,
                               title: p.charName,
+                              sub: wornLine(p),
                               clickable: "",
                               selected: isSelected(p),
                               onClick: ($event) => selectPlayer(p)
-                            }, null, 8, ["title", "selected", "onClick"]);
+                            }, null, 8, ["title", "sub", "selected", "onClick"]);
                           }),
                           128
                           /* KEYED_FRAGMENT */
@@ -357,15 +392,16 @@
                         (vue.openBlock(true), vue.createElementBlock(
                           vue.Fragment,
                           null,
-                          vue.renderList(offline.value, (p) => {
+                          vue.renderList(offlineShown.value, (p) => {
                             return vue.openBlock(), vue.createBlock(_component_PgRow, {
                               key: p.cid,
                               title: p.charName,
+                              sub: wornLine(p),
                               clickable: "",
                               dim: "",
                               selected: isSelected(p),
                               onClick: ($event) => selectPlayer(p)
-                            }, null, 8, ["title", "selected", "onClick"]);
+                            }, null, 8, ["title", "sub", "selected", "onClick"]);
                           }),
                           128
                           /* KEYED_FRAGMENT */
@@ -374,6 +410,20 @@
                           default: vue.withCtx(() => _cache[12] || (_cache[12] = [
                             vue.createTextVNode("No offline players")
                           ])),
+                          _: 1
+                          /* STABLE */
+                        })) : vue.createCommentVNode("v-if", true),
+                        offline.value.length > MAX_SHOWN ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, {
+                          key: 1,
+                          id: "offline-more"
+                        }, {
+                          default: vue.withCtx(() => [
+                            vue.createTextVNode(
+                              vue.toDisplayString(offline.value.length - MAX_SHOWN) + " more. Search by name or character ID.",
+                              1
+                              /* TEXT */
+                            )
+                          ]),
                           _: 1
                           /* STABLE */
                         })) : vue.createCommentVNode("v-if", true)
@@ -409,16 +459,16 @@
                           ])),
                           _: 1
                           /* STABLE */
-                        })) : !playerJobs.value.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 1 }, {
+                        })) : !jobsShown.value.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 1 }, {
                           default: vue.withCtx(() => _cache[14] || (_cache[14] = [
-                            vue.createTextVNode("No jobs found for this player")
+                            vue.createTextVNode("No jobs yet. Fill in a job below, or pick a preset.")
                           ])),
                           _: 1
                           /* STABLE */
                         })) : (vue.openBlock(true), vue.createElementBlock(
                           vue.Fragment,
                           { key: 2 },
-                          vue.renderList(playerJobs.value, (j, i) => {
+                          vue.renderList(jobsShown.value, (j, i) => {
                             return vue.openBlock(), vue.createBlock(_component_PgRow, {
                               key: j.job + ":" + i,
                               current: j.job === selected.value.job,
@@ -442,7 +492,7 @@
                                 }, 1032, ["busy", "onClick"])) : vue.createCommentVNode("v-if", true),
                                 vue.createVNode(_component_PgButton, {
                                   class: "mj-edit",
-                                  onClick: ($event) => fill(j.job, j.joblabel, j.jobgrade)
+                                  onClick: ($event) => editJob(j)
                                 }, {
                                   default: vue.withCtx(() => _cache[16] || (_cache[16] = [
                                     vue.createTextVNode("Edit")
@@ -515,7 +565,7 @@
                         vue.createVNode(_component_PgButton, {
                           id: "save-btn",
                           variant: "primary",
-                          disabled: !selected.value,
+                          disabled: !selected.value || !form.job,
                           busy: !!busy.save,
                           "busy-text": "Saving...",
                           onClick: saveJob
@@ -529,7 +579,7 @@
                         vue.createVNode(_component_PgButton, {
                           id: "add-job-btn",
                           variant: "success-fill",
-                          disabled: !selected.value,
+                          disabled: !selected.value || !form.job,
                           busy: !!busy.add,
                           "busy-text": "Adding...",
                           onClick: addJob
@@ -663,7 +713,7 @@
                           modelValue: allSearch.value,
                           "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => allSearch.value = $event),
                           class: "pg-grow",
-                          placeholder: "Search by name or job..."
+                          placeholder: "Search by name, job or character ID..."
                         }, null, 8, ["modelValue"]),
                         vue.createVNode(_component_PgSwitcher, {
                           id: "job-filter",
@@ -732,6 +782,21 @@
                         ]),
                         "cell-actions": vue.withCtx(({ row }) => [
                           vue.createVNode(_component_PgButton, {
+                            class: "mj-entry-edit",
+                            onClick: vue.withModifiers(($event) => editRow(row), ["stop"])
+                          }, {
+                            default: vue.withCtx(() => [
+                              vue.createTextVNode(
+                                vue.toDisplayString(row.noJobs ? "Give a job" : "Edit"),
+                                1
+                                /* TEXT */
+                              )
+                            ]),
+                            _: 2
+                            /* DYNAMIC */
+                          }, 1032, ["onClick"]),
+                          !row.noJobs ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                            key: 0,
                             class: "mj-entry-remove",
                             variant: "danger-fill",
                             busy: !!busy["entry:" + row.cid + ":" + row.job],
@@ -743,7 +808,7 @@
                             ])),
                             _: 2
                             /* DYNAMIC */
-                          }, 1032, ["busy", "onClick"])
+                          }, 1032, ["busy", "onClick"])) : vue.createCommentVNode("v-if", true)
                         ]),
                         _: 1
                         /* STABLE */
@@ -752,7 +817,7 @@
                         vue.createElementVNode(
                           "span",
                           _hoisted_23,
-                          vue.toDisplayString(rows.value.length) + " " + vue.toDisplayString(rows.value.length === 1 ? "job" : "jobs") + " found",
+                          vue.toDisplayString(rows.value.length) + " " + vue.toDisplayString(rows.value.length === 1 ? "entry" : "entries") + " found",
                           1
                           /* TEXT */
                         ),

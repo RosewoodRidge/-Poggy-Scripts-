@@ -49,7 +49,17 @@ You do not need a ticket.
 
 The menu shows everyone online. Pick one to see their record: warnings, bans, and tickets. Then **Go to**, **Warn**, **Kick** or **Ban**.
 
-Someone already left? Type their name in the search box and press **Enter**. Admins can still ban them; anyone with Warn can leave a warning they will see when they log in.
+**Someone already left?** Look under **Left recently**, below the online list: everyone who left in the last 24 hours, newest first, with how long ago and the server id they had. Click them. Admins can still ban them; anyone with Warn can leave a warning they will see when they log in.
+
+**Not there either?** Type in the search box and press **Enter**. It takes:
+
+- a character name, or their Steam or Cfx.re name
+- a server id: who has it now, and who had it last
+- an identifier: `steam:...`, `discord:...`, `license:...`, or just the Discord or Steam number
+
+**Quick reasons.** Warn, Kick and Ban show a row of ready reasons above the reason box. Press one to fill it. You can still change the text or write your own. Your server owner sets the list.
+
+A ban on someone who has left covers every identifier they joined with, the same as a ban on someone online.
 
 ## Reported players
 

@@ -110,7 +110,9 @@ Everything is in `config.lua`, and **every setting can be changed in game with
 | `Config.AttackInputs` | Which keys trigger the extra attack moves. |
 | `Config.AttackMinInterval` | Anti-abuse: fastest the server passes on attacks, in ms. |
 | `Config.AttackRangeTolerance` | Anti-abuse: extra metres a target accepts on top of the animal's reach. |
-| `Config.Animals` | Every transformation: model, card, category, job lock, attacks, emotes. |
+| `Config.EmoteSoundRange` | How far away other players hear an animal's emotes, in metres. 0 = nobody else hears them. |
+| `Config.BirdSafety` | `"landing"`: birds take no harm in the air and for 4 seconds after touching down. `"always"`: they cannot be hurt. `"off"`: the game's own behaviour. |
+| `Config.Animals` | Every transformation: model, color (`outfit`), card, category, job lock, attacks, emotes. |
 | `Config.AdminAce`, `Config.AdminGroups` | Who counts as an admin. |
 
 The in-game **Help** tab has guides for adding transformations and tuning

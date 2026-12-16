@@ -5,14 +5,14 @@ Players ask for help. Staff claim it. Works on VORP, RSG Core and QBCore RedM th
 - A **ticket window** for players: a key (Page Up) or `/ticket`. It opens on two big buttons, **I need help right now** and **Send a ticket**, so the choice is obvious.
 - A **staff panel**, a large window and not full screen: live ticket ages, green for online players and grey for offline, colour for every kind and priority, filters, claim, assign, a chat with the player, one-press teleports.
 - An **audit timeline** for admins: grouped by day, filtered by area, person or ticket.
-- **Warn, kick and ban**, from a ticket or with no ticket at all: the **Players menu** (`/mod`, the Players tab, or the button in `/poggy`). Bans are poggy_core's account bans.
+- **Warn, kick and ban**, from a ticket or with no ticket at all: the **Players menu** (`/mod`, the Players tab, or the button in `/poggy`). It lists everyone online and everyone who **left recently**, finds anyone else by name, server id or identifier, and offers your own **quick reasons** in one press. Bans are poggy_core's account bans, and one on a player who has left covers every identifier they joined with.
 - **Help requests**: one button, no form, calls staff to the player.
 - **Discord**: one post per ticket, edited as the ticket moves, never deleted.
 - **Roles**: admin, mod, helper, developer. Staff are added in the panel.
 
 ## Requirements
 
-- **poggy_core 0.19.0 or newer**
+- **poggy_core 0.31.0 or newer**
 - oxmysql
 - OneSync (for "Go to player")
 
@@ -29,7 +29,7 @@ Players ask for help. Staff claim it. Works on VORP, RSG Core and QBCore RedM th
 |---|---|---|
 | `/ticket` | Everyone | Opens the ticket form: send a ticket, call for help, read and answer your tickets. Page Up does the same. |
 | `/tickets` | Staff | Opens the staff panel. Home does the same. |
-| `/mod [id]` | Staff whose role may warn, kick or ban | Opens the **Players menu**: everyone online with their record, and Warn, Kick, Ban. No ticket needed. |
+| `/mod [id]` | Staff whose role may warn, kick or ban | Opens the **Players menu**: everyone online and everyone who left recently, with their record, and Warn, Kick, Ban. No ticket needed. |
 | `/invis` | Staff | Turns your invisibility on or off. You cannot be hurt while invisible. Logged. |
 | `/staffduty` | Staff | Off duty, or back on. Always on again after a relog. |
 
@@ -126,6 +126,8 @@ Everything is in `config.lua`, with a comment on every setting, and in `/poggy`.
 | `Config.ChatPopups` | `true` | A pop-up for a new staff chat message. |
 | `Config.WarningDecayDays` | `90` | When a warning stops counting toward the ladder. `0` is never. |
 | `Config.Ladder` | warn, warn, kick, ban 1d, 7d, perm | What to *suggest* for a player's next offence. |
+| `Config.QuickReasons` | seven reasons | One-press reasons for Warn, Kick and Ban. The player reads them. Up to 12; empty shows none. |
+| `Config.RecentHours` | `24` | How long a player who left stays under **Left recently** in the Players menu. `0` hides the list. |
 | `Config.StaleClaimMinutes` | `15` | |
 | `Config.SoundVolume` | `0.4` | |
 | `Config.PurgeClosedAfterDays` | `0` | `0` keeps closed tickets forever. |

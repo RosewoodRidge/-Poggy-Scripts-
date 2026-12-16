@@ -38,6 +38,11 @@ body {
     gap: 5px;
 }
 
+/* Out of the way of the map, the pause menu and black screens (aop.lua). */
+#aop-display.visible.aop-away {
+    display: none;
+}
+
 /* /aop r mirrors the wrapper to the right edge. Set via the `aopSetSide`
    NUI message from cl_aop.lua. */
 #aop-display.aop-right {

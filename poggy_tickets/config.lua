@@ -168,6 +168,25 @@ Config.WarningDecayDays = 90
 -- An empty list turns the suggestion off.
 Config.Ladder = { "warn", "warn", "kick", "ban:1d", "ban:7d", "ban:perm" }
 
+-- One-press reasons for Warn, Kick and Ban. Staff press one and it fills the
+-- reason box; they can still change it or type their own. The player reads
+-- this text, so write each one as you want them to read it. Up to 12. An empty
+-- list shows none.
+Config.QuickReasons = {
+    "Killing without a roleplay reason",
+    "Breaking character",
+    "Combat logging",
+    "Abusing a bug",
+    "Cheating",
+    "Harassing another player",
+    "Ignoring staff instructions",
+}
+
+-- Hours a player who has left stays in the Players menu under "Left recently",
+-- so staff can still warn or ban someone who logged off before they got there.
+-- 0 hides that list. Searching by name or id finds them either way.
+Config.RecentHours = 24
+
 -- Teleporting to a player or a ticket.
 Config.Teleport = {
     Invisible = true,   -- arrive invisible and unable to be hurt

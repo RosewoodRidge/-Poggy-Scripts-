@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_fishing'
 author 'Poggy'
 description 'Skillcheck-based rod fishing with zone-specific fish.'
-version '2.0.1'
+version '2.0.2'
 poggy_core_min '0.27.0'
 
 dependencies {

@@ -175,7 +175,7 @@
     "Config.DutyCount.LawJobs": {
       "label": "Law jobs in the duty count",
       "tab": "access",
-      "tooltip": "Jobs counted as law when on duty. Job names are case-sensitive. To add a job, add a line in config.lua (name = true)."
+      "tooltip": "Jobs counted as law when on duty. Capitals do not matter. Lawmen on duty in Poggy Police count without being listed. To add a job, add a line in config.lua (name = true)."
     },
     "Config.DutyCount.LawJobs.*": {
       "tab": "access",
@@ -301,7 +301,7 @@
     "Config.AOP": {
       "label": "Area of play",
       "tab": "world",
-      "tooltip": "A box on screen showing the zone where most players are and the player count. The clock and duty count sit inside it. Players hide it with /aop."
+      "tooltip": "A box on screen showing the zone where most players are and the player count. The clock and duty count sit inside it. Players hide it with /aop. It goes away by itself while the map or the pause menu is open and in the cinematic camera."
     },
     "Config.AOP.UpdateInterval": {
       "label": "Client refresh",

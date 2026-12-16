@@ -267,6 +267,7 @@ Everything is in `config.lua` and in `/poggy`. The main groups:
 - `Config.Slides`: how many slides, how long they may stay.
 - `Config.Draw`, `Config.Night`, `Config.Lamp`: drawing distance, dimming glowing screens after dark, the lamp.
 - `Config.Sound`: sound on or off, volume, how many screens are heard at once.
+- `Config.Screens.PromptDistance`: how near a player must stand for the *Edit screen* and rent prompts (1.5 m, to the nearest edge of the screen). `Config.Screens.EditDistance` is the same for the `/screen` commands and *Edit the screen beside me* (3.5 m).
 - `Config.Screens.EditPrompt`: whether the *Edit screen* prompt is shown beside a screen you may change. Off: no prompt; use the `/screen` panel or `/screen edit`.
 - `Config.Screens.Collision`: whether frames, billboards, easels and the like are solid.
 - `Config.Colours`: the colours offered in the editor.

@@ -22,7 +22,7 @@
     var S = {
         strings: {}, categories: [], priorities: [], closeReasons: [], allRoles: [], limits: {}, volume: 0.4, command: 'ticket',
         me: { staff: false, roles: [], powers: {}, duty: true, mayHelp: false, canDelete: false },
-        roleDefs: [], powerList: [], answers: true, full: false, canned: [], web: null,
+        roleDefs: [], powerList: [], answers: true, full: false, canned: [], quick: [], web: null,
         view: null,
         player: { tab: 'new', step: 'choose', players: [], cooldown: 0, tickets: [], cur: null, form: null, msg: null,
                   waits: {}, similar: [], answers: [], answersQ: '', answer: null },
@@ -512,6 +512,7 @@
     function loadTickets() {
         return ask('staff', 'list', { closed: false }).then(function (r) {
             S.staff.tickets = (r.tickets || []).map(markMine); S.staff.helps = r.helps || [];
+            if (r.reasons) S.quick = r.reasons;
             if (S.view === 'staff' && S.staff.tab === 'tickets') renderStaff();
         });
     }
@@ -646,6 +647,7 @@
             if (more) more(body, extra);
             body.appendChild(h('div.pt-label', { text: label }));
             ta = h('textarea.pt-text.pt-text--short', { maxlength: S.limits.reason || 300 });
+            if (action === 'warn' || action === 'kick' || action === 'ban') quickReasons(body, ta);
             body.appendChild(ta);
             setTimeout(function () { ta.focus(); }, 30);
         }, title, function () {
@@ -654,6 +656,20 @@
             Object.keys(extra).forEach(function (k) { p[k] = extra[k]; });
             return act(action, p).then(function (r) { if (r.ok && r.message) toast(r.message); return r; });
         }, danger);
+    }
+
+    /** Config.QuickReasons as one-press chips above a reason box. They fill it; staff can still edit. */
+    function quickReasons(body, ta) {
+        if (!S.quick || !S.quick.length) return;
+        var row = h('div.pt-chips.pt-quick');
+        S.quick.forEach(function (text) {
+            row.appendChild(h('button.pt-chip.pt-chip--small', { type: 'button', text: text, onclick: function () {
+                ta.value = text; ta.focus();
+                Array.prototype.forEach.call(row.childNodes, function (c) { c.classList.toggle('is-on', c.textContent === text); });
+            } }));
+        });
+        ta.addEventListener('input', function () { Array.prototype.forEach.call(row.childNodes, function (c) { c.classList.toggle('is-on', c.textContent === ta.value); }); });
+        body.appendChild(row);
     }
 
     function renderDetail(right) {
@@ -837,11 +853,12 @@
     // ---------------------------------------------------------------- players
     // Warn, kick and ban with no ticket: /mod, this tab, or the button in /poggy.
 
-    var people = { online: [], found: [], q: '', cur: null, card: null };
+    var people = { online: [], recent: [], found: [], searched: false, q: '', cur: null, card: null };
 
     function loadPlayers() {
         return ask('staff', 'players').then(function (r) {
-            people.online = r.players || [];
+            people.online = r.players || []; people.recent = r.recent || [];
+            if (r.reasons) S.quick = r.reasons;
             if (S.view === 'staff' && S.staff.tab === 'players') renderStaff();
         });
     }
@@ -877,6 +894,7 @@
             }
             body.appendChild(h('div.pt-label', { text: t('sp_reason') }));
             ta = h('textarea.pt-text.pt-text--short', { maxlength: S.limits.reason || 300 });
+            quickReasons(body, ta);
             body.appendChild(ta);
             setTimeout(function () { ta.focus(); }, 30);
         }, title, function () {
@@ -893,10 +911,14 @@
         win.appendChild(h('div.pt-staff', null, [left, right]));
 
         var filters = h('div.pt-filters');
-        var search = h('input.pt-input', { type: 'text', placeholder: t('pl_search'), value: people.q, oninput: function () { people.q = search.value; drawList(); } });
+        var search = h('input.pt-input', { type: 'text', placeholder: t('pl_search'), value: people.q, oninput: function () {
+            people.q = search.value;
+            if (!search.value.trim()) { people.found = []; people.searched = false; }
+            drawList();
+        } });
         search.addEventListener('keydown', function (e) {
             if (e.key !== 'Enter' || !search.value.trim()) return;
-            ask('staff', 'findPlayers', { text: search.value }).then(function (r) { people.found = r.rows || []; drawList(); });
+            ask('staff', 'findPlayers', { text: search.value }).then(function (r) { people.found = r.rows || []; people.searched = true; drawList(); });
         });
         search.style.marginBottom = '0';
         filters.appendChild(search);
@@ -910,21 +932,42 @@
                 h('div.pt-row__main', null, [
                     h('div.pt-row__top', null, [p.src ? h('span.pt-row__id', { text: String(p.src) }) : null, h('span.pt-name' + (p.online === false ? '.is-off' : ''), { text: p.name }), p.staff ? pill(t('pl_staff'), '#b9a8f0') : null,
                         p.watched ? pill(t('pl_watching'), '#e6a8d7') : null]),
-                    (p.warnings || p.reports) ? h('div.pt-row__who', null, [h('small', { text: t('pl_counts', p.warnings || 0, p.reports || 0) })]) : null
+                    (p.warnings || p.reports) ? h('div.pt-row__who', null, [h('small', { text: t('pl_counts', p.warnings || 0, p.reports || 0) })]) : null,
+                    whenLine(p) ? h('div.pt-row__who', null, [h('small', { text: whenLine(p) })]) : null
                 ])
             ]);
             var heat = (p.warnings || 0) + (p.reports || 0);
             row.style.borderLeftColor = heat >= 3 ? '#f08a8a' : (heat > 0 ? '#f2b880' : '');
             return row;
         }
+        /** For someone who is not on: "left 12m 4s ago · was id 14 · SteamName". */
+        function whenLine(p) {
+            if (p.online !== false || !p.seenAt) return '';
+            var bits = [t('pl_left_ago', age(p.seenAt))];
+            if (p.lastSrc) bits.push(t('pl_was_id', p.lastSrc));
+            if (p.playerName && p.playerName !== p.name) bits.push(p.playerName);
+            return bits.join(' · ');
+        }
         function drawList() {
             clear(listEl);
             var q = people.q.trim().toLowerCase();
-            var online = people.online.filter(function (p) { return !q || (p.name + ' ' + p.src).toLowerCase().indexOf(q) !== -1; });
-            var found = people.found.filter(function (p) { return !p.online; });
-            if (found.length) { listEl.appendChild(h('div.pt-filters__label', { text: t('pl_found') })); found.forEach(function (p) { listEl.appendChild(rowOf(p)); }); }
+            var hit = function (p) { return !q || (p.name + ' ' + (p.src || p.lastSrc || '') + ' ' + (p.playerName || '')).toLowerCase().indexOf(q) !== -1; };
+            var online = people.online.filter(hit);
+            var recent = people.recent.filter(hit);
+            var shown = {};
+            online.concat(recent).forEach(function (p) { shown[p.account] = true; });
+            var found = people.found.filter(function (p) { return !shown[p.account]; });
+            if (people.searched) {
+                listEl.appendChild(h('div.pt-filters__label', { text: t('pl_found') + ' · ' + found.length }));
+                if (!found.length && !online.length && !recent.length) listEl.appendChild(h('div.pt-hint', { text: t('pl_none_found') }));
+                found.forEach(function (p) { listEl.appendChild(rowOf(p)); });
+            }
             listEl.appendChild(h('div.pt-filters__label', { text: t('pl_online') + ' · ' + online.length }));
             online.forEach(function (p) { listEl.appendChild(rowOf(p)); });
+            if (recent.length) {
+                listEl.appendChild(h('div.pt-filters__label', { text: t('pl_recent') + ' · ' + recent.length }));
+                recent.forEach(function (p) { listEl.appendChild(rowOf(p)); });
+            }
         }
         drawList();
 
@@ -1591,7 +1634,7 @@
                 renderStaff(); loadTickets();
                 // Know the rooms from the start, so the Staff chat tab can show its bubble.
                 loadChat().then(function () { if (S.staff.tab === 'staff') loadStaffTab(); });
-                if (m.tab === 'players') { people.cur = null; people.card = null; people.found = []; people.q = ''; loadPlayers().then(function () { if (m.focus) openPlayer({ src: m.focus }); }); }
+                if (m.tab === 'players') { people.cur = null; people.card = null; people.found = []; people.searched = false; people.q = ''; loadPlayers().then(function () { if (m.focus) openPlayer({ src: m.focus }); }); }
             }
         } else if (m.type === 'close') {
             hideWindow();

@@ -353,9 +353,19 @@
       "step": 1,
       "unit": "metres"
     },
+    "Config.Screens.PromptDistance": {
+      "label": "Prompt distance",
+      "tooltip": "How near, in metres, a player must stand to a screen for the Edit screen prompt to show, and the rent prompt on an empty space. Measured to the nearest edge of the screen.",
+      "tab": "general",
+      "group": "Placing",
+      "min": 0.5,
+      "max": 15,
+      "step": 0.25,
+      "unit": "metres"
+    },
     "Config.Screens.EditDistance": {
-      "label": "Edit distance",
-      "tooltip": "How near, in metres, a player must stand to a screen to be offered Edit screen.",
+      "label": "Command distance",
+      "tooltip": "How near, in metres, a screen must be for /screen edit and the other /screen commands, and for Edit the screen beside me in the /screen panel. The prompt has its own setting, Prompt distance.",
       "tab": "general",
       "group": "Placing",
       "min": 1,

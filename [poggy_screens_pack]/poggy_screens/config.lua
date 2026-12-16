@@ -155,7 +155,11 @@ Config.Screens = {
     PlaceDistance = 3.0,
     -- How far from themselves (metres) a player may put or move a screen.
     MaxPlaceDistance = 15.0,
-    -- How near (metres) a player must stand to a screen to be offered "Edit screen".
+    -- How near (metres) a player must stand to a screen for the "Edit screen" prompt to show, and
+    -- the "Rent this space" prompt on an empty space. Measured to the nearest edge of the screen.
+    PromptDistance = 1.5,
+    -- How near (metres) a screen must be for /screen edit and the other /screen commands, and for
+    -- "Edit the screen beside me" in the /screen panel.
     EditDistance = 3.5,
     -- true = a player standing beside a screen they may change is offered "Edit screen" (the Edit key).
     -- false = no prompt and no key; screens are changed from the /screen panel or with /screen edit.

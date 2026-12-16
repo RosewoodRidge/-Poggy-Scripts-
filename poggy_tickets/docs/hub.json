@@ -51,7 +51,7 @@
       "command": "/mod",
       "configPath": "Config.ModCommand",
       "who": "Staff whose role may warn, kick or ban",
-      "description": "Opens the Players menu: everyone online, each with their record (warnings, bans, tickets) and Warn, Kick and Ban. No ticket needed. Add a server id to open it on that player. Search a name and press Enter to act on someone who has left. Which of the three you get is up to your role. Every action needs a reason and is in the audit trail.",
+      "description": "Opens the Players menu: everyone online and everyone who left recently, each with their record (warnings, bans, tickets) and Warn, Kick and Ban. No ticket needed. Add a server id to open it on that player. To find anyone else, type a name, a server id or an identifier and press Enter. Which of the three actions you get is up to your role. Every action needs a reason and is in the audit trail.",
       "usage": "/mod [server id]",
       "examples": [
         "/mod",
@@ -421,6 +421,21 @@
       "tooltip": "What to suggest for a player's 1st, 2nd, 3rd... offence: warn, kick, or ban: and a length (ban:1d, ban:3d, ban:7d, ban:30d, ban:perm). It counts warnings that still count and every ban. It is only a suggestion on the player's record: staff always decide. The last row is used for anything beyond it; an empty list turns it off.",
       "tab": "staff",
       "group": "Moderation"
+    },
+    "Config.QuickReasons": {
+      "label": "Quick reasons",
+      "tooltip": "One-press reasons shown above the reason box when staff warn, kick or ban. Pressing one fills the box; staff can still change it or type their own. The player reads this text, so write each one as you want them to read it. Up to 12. An empty list shows none.",
+      "tab": "staff",
+      "group": "Moderation"
+    },
+    "Config.RecentHours": {
+      "label": "Keep players who left listed for",
+      "tooltip": "Hours a player who has left stays in the Players menu under 'Left recently', so staff can still warn or ban someone who logged off before they got there. 0 hides that list. Searching by name or id finds them either way.",
+      "tab": "staff",
+      "group": "Moderation",
+      "min": 0,
+      "max": 720,
+      "unit": "hours"
     },
     "Config.StaleClaimMinutes": {
       "label": "Free a claimed ticket after",

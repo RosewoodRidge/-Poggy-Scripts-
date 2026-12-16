@@ -284,6 +284,20 @@ CREATE TABLE IF NOT EXISTS `poggy_ticket_watch` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ----------------------------------------------------------------------------
+--  poggy_ticket_seen (1.3.0): who has been on, one row per account. The Players
+--  menu's "Left recently" list and its search by server id or player name.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `poggy_ticket_seen` (
+  `account`     VARCHAR(128) NOT NULL,
+  `name`        VARCHAR(128) NULL,
+  `player_name` VARCHAR(128) NULL,
+  `src`         INT          NULL,
+  `seen_at`     BIGINT       NOT NULL,
+  PRIMARY KEY (`account`),
+  INDEX `idx_seen` (`seen_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------------------------------------------------------
 --  The web panel (1.1.0, off unless Config.Web.Enabled). Two small tables.
 --  poggy_ticket_web: this server's community ID and its key for the relay.
 --  poggy_ticket_weblinks: which Cfx.re account ("fivem:<id>") belongs to which
