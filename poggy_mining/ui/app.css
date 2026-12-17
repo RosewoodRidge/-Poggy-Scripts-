@@ -1276,31 +1276,42 @@ to { opacity: 1;
 }
 .c-rack::-webkit-scrollbar-thumb, .fg-list::-webkit-scrollbar-thumb { background: var(--pg-accent-soft);
 }
-.fg-rack { display: flex; flex-direction: column; gap: 0;
+.c-rack.fg-rack, .fg-bags.c-bags { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 124px; gap: 8px; align-content: start;
 }
-.fg-rack > * { flex: none;
+/* a slot, as in the inventory: the picture, how many, the name */
+.it { position: relative; display: block; min-width: 0; cursor: pointer; text-align: center; background: var(--pg-deep); border: 1px solid var(--pg-border); transition: border-color 120ms, background-color 120ms, opacity 120ms;
 }
-.c-row-bins { display: flex; flex-wrap: nowrap; gap: 18px; padding: 0 2px; min-height: 96px;
+.it:hover { border-color: var(--pg-accent-soft); background: var(--pg-surface-hover);
 }
-.fg-rack .c-shelf { margin: 0 -6px 16px;
+.it.is-needed, .it.is-selected { border-color: var(--pg-accent); box-shadow: inset 0 0 0 1px var(--pg-accent);
 }
-.bn { position: relative; display: block; flex: none; width: 84px; height: 96px; cursor: pointer; transition: transform 120ms ease-out, filter 120ms;
+.it.is-short { border-color: var(--pg-danger); box-shadow: inset 0 0 0 1px var(--pg-danger);
 }
-.bn > svg { width: 84px; height: 96px; display: block; overflow: visible;
+.it.is-dragging { opacity: .5;
 }
-.bn:hover { transform: translateY(-3px); filter: brightness(1.08);
+.it-g.ic { position: absolute; left: 8px; right: 8px; top: 6px; height: 70px;
 }
-.bn:active { transform: translateY(0) scale(.97);
+.it.is-receiving .it-g { animation: it-in 460ms cubic-bezier(.2, 1.4, .4, 1);
 }
-.pk { position: relative; display: block; flex: none; width: 64px; height: 72px; cursor: pointer; transition: transform 120ms ease-out, filter 120ms;
+@keyframes it-in {
+0% { transform: translateY(-10px) scale(1.12);
 }
-.pk > svg { width: 64px; height: 72px; display: block; overflow: visible;
+100% { transform: none;
 }
-.pk:hover { transform: translateY(-3px); filter: brightness(1.08);
 }
-.pk:active { transform: translateY(0) scale(.97);
+.it-n { position: absolute; right: 3px; top: 3px; min-width: 26px; padding: 0 5px; font: 700 18px/23px var(--pg-font-body); color: var(--pg-text); background: rgba(var(--pg-bg-rgb), .86); border: 1px solid var(--pg-border-soft);
 }
-.bn:hover > svg .lift, .pk:hover > svg .lift { transform: translateY(-2px);
+.it-w { position: absolute; left: 10px; right: 10px; top: 78px; height: 4px; background: rgba(var(--pg-shade-rgb), .5);
+}
+.it-w::after { content: ""; position: absolute; inset: 0; background: var(--pg-success); transform: scaleX(var(--w)); transform-origin: 0 50%;
+}
+.it-t { position: absolute; left: 3px; right: 3px; bottom: 0; height: 43px; display: flex; align-items: center; justify-content: center; overflow: hidden; overflow-wrap: anywhere; font: 400 18px/19px var(--pg-font-body); letter-spacing: -.02em; color: var(--pg-text);
+}
+.it-t span { padding-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+img.itempic { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none;
+}
+.rack-empty, .bags-empty { grid-column: 1 / -1;
 }
 .rack-empty { display: flex; justify-content: center; padding-top: 70px;
 }
@@ -1323,8 +1334,7 @@ to { opacity: 1;
 }
 .fg-putall:active { transform: translateY(2px); box-shadow: none;
 }
-.fg-bags.c-bags { flex: none; height: 196px; display: flex; flex-wrap: wrap; align-content: flex-start; align-items: flex-end;
-    column-gap: 14px; row-gap: 22px; padding: 22px 2px 4px; overflow: hidden;
+.fg-bags.c-bags { flex: none; height: 262px; padding: 2px 4px 4px 0; overflow-y: auto; overflow-x: hidden;
 }
 .bags-empty { display: flex; align-items: center; gap: 16px; height: 90px;
 }
@@ -1883,7 +1893,9 @@ to { background-position: 70px 0;
 }
 .c-mould.is-drop .ic, .c-slot, .c-slot.is-running, .fg-tip-in { animation: none;
 }
-.bn, .pk, .mk-card { transition: none;
+.it, .mk-card { transition: none;
+}
+.it.is-receiving .it-g { animation: none;
 }
 .hg-tip > i, .hg.is-hot .hg-tube::after, .hg.is-hot::before, .stage.is-hot .hf-heat, .c-slot.is-fast .c-slot-rail::before { animation: none;
 }

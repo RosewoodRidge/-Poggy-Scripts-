@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_banking'
 author 'Poggy'
 description 'Banks with accounts at every branch, wires, safe deposit boxes, and loans against collateral with automatic payments, for RedM.'
-version '3.2.1'
+version '3.2.2'
 poggy_core_min '0.28.0'
 
 dependencies {

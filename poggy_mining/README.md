@@ -13,8 +13,11 @@ stronger pickaxes.
 - **Skill checks.** Now and then while working, a ring comes up: hit it for more ore from
   the next strike. Better pickaxes have easier checks and get more out of veins. Uses Poggy
   Skillcheck when it is on the server.
-- **Rocks in the mines.** 52 rocks in 10 mines across the map, placed by the script itself.
+- **Rocks in the mines.** 62 rocks in 14 mines across the map, placed by the script itself.
   A rock gives so much, then rests, so players move around.
+- **Sulfur and nitrite.** Sites of their own, for gunpowder, medicine and whatever else your
+  recipes need: sulfur at Annesburg and Gaptooth, nitrite at Annesburg and Tumbleweed. Any
+  pickaxe digs them.
 - **Forges.** Each player has their own store at each forge, which nobody else can open.
   The forge opens a full screen of its own: the store, your bags, what the forge makes and
   your fire. Move ore, coal and wood in, pick a recipe and seal the order; the bars or
@@ -84,7 +87,8 @@ to your items file.
 | `pickaxe`, `pickaxe_iron`, `pickaxe_copper`, `pickaxe_steel`, `pickaxe_blacksteel` | The five pickaxes (usable) |
 | `coal`, `ironore`, `zincore`, `nickelore`, `copperore` | Common ore |
 | `silverore`, `goldnugget`, `platinumore` | Precious ore |
-| `rock`, `salt`, `sulfur`, `leadore`, `nitrite` | Finds: turn up now and then beside the ore |
+| `sulfur`, `nitrite` | Minerals: dug at their own sites with any pickaxe, and now and then a find elsewhere |
+| `rock`, `salt`, `leadore` | Finds: turn up now and then beside the ore |
 | `ruby_uncut`, `sapphire_uncut`, `emerald_uncut`, `diamond_uncut` | Gems: rare finds |
 | `ironbar`, `copperbar`, `steelbar`, `blacksteelbar` | Bars |
 | `wood` | Pickaxe handles |
@@ -100,7 +104,7 @@ Everything can be changed in **`/poggy` → Mining**, or in the files:
 | File | What |
 |---|---|
 | `config/config.lua` | Pickaxe tiers and what each digs, mining speed and rules, forges, the supply counter |
-| `config/mines.lua` | The mines, their ores and their rocks |
+| `config/mines.lua` | The mines, their ores and their rocks. `Config.MineralMines` holds the sulfur and nitrite sites |
 | `config/recipes.lua` | What the forge makes, and what a repair costs |
 | `translations.lua` | Every message players see |
 

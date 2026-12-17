@@ -29,6 +29,8 @@ Config.Debug = false
 --   yield       what this pickaxe can dig, and how much of it per swing.
 --               1.5 means one every swing and a second one half the time.
 --               An ore that is not listed cannot be dug with this pickaxe.
+--               (Except one with a minTier that no pickaxe lists: see
+--               Config.MineralMines in mines.lua.)
 --   prop        the pickaxe model held in the hand while it is out
 --   vein        extra ore from veins: 1.5 pulls half as much again out of a
 --               vein. Better pickaxes get more out of every vein.
@@ -39,27 +41,27 @@ Config.Pickaxes = {
     {
         item = "pickaxe", tier = 1, durability = { 20, 25 }, prop = "p_pickaxe01x",
         vein = 1.0, check = { speed = 4, difficulty = 4, great = 20 },
-        yield = { coal = 1.0, ironore = 1.0, zincore = 1.0, nickelore = 1.0 },
+        yield = { coal = 1.0, ironore = 1.0, zincore = 1.0, nickelore = 1.0, sulfur = 1.0, nitrite = 1.0 },
     },
     {
         item = "pickaxe_iron", tier = 2, durability = { 40, 60 }, prop = "p_pickaxe01x",
         vein = 1.1, check = { speed = 3, difficulty = 4, great = 25 },
-        yield = { coal = 1.5, ironore = 1.5, zincore = 1.5, nickelore = 1.5, copperore = 1.0 },
+        yield = { coal = 1.5, ironore = 1.5, zincore = 1.5, nickelore = 1.5, sulfur = 1.5, nitrite = 1.5, copperore = 1.0 },
     },
     {
         item = "pickaxe_copper", tier = 3, durability = { 60, 80 }, prop = "p_pickaxe01x",
         vein = 1.2, check = { speed = 3, difficulty = 3, great = 30 },
-        yield = { coal = 1.75, ironore = 1.75, zincore = 1.75, nickelore = 1.75, copperore = 1.75 },
+        yield = { coal = 1.75, ironore = 1.75, zincore = 1.75, nickelore = 1.75, sulfur = 1.75, nitrite = 1.75, copperore = 1.75 },
     },
     {
         item = "pickaxe_steel", tier = 4, durability = { 90, 120 }, prop = "p_pickaxe01x",
         vein = 1.35, check = { speed = 3, difficulty = 2, great = 35 },
-        yield = { coal = 2.0, ironore = 2.0, zincore = 2.0, nickelore = 2.0, copperore = 2.0, silverore = 1.0, goldnugget = 1.0 },
+        yield = { coal = 2.0, ironore = 2.0, zincore = 2.0, nickelore = 2.0, sulfur = 2.0, nitrite = 2.0, copperore = 2.0, silverore = 1.0, goldnugget = 1.0 },
     },
     {
         item = "pickaxe_blacksteel", tier = 5, durability = { 150, 200 }, prop = "p_pickaxe01x",
         vein = 1.5, check = { speed = 2, difficulty = 2, great = 40 },
-        yield = { coal = 2.5, ironore = 2.5, zincore = 2.5, nickelore = 2.5, copperore = 2.5, silverore = 1.5, goldnugget = 1.5, platinumore = 1.0 },
+        yield = { coal = 2.5, ironore = 2.5, zincore = 2.5, nickelore = 2.5, sulfur = 2.5, nitrite = 2.5, copperore = 2.5, silverore = 1.5, goldnugget = 1.5, platinumore = 1.0 },
     },
 }
 

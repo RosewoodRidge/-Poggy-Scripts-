@@ -39,7 +39,8 @@ nitrite, and now and then an uncut gem (ruby, sapphire, emerald, diamond). A gem
 the rock and plays a chime. Each find has its own chance per strike and the weakest pickaxe
 that can find it; a strike never gives more than one find, and a find that does not fit in
 the bags is left in the rock. Change the list, or turn finds off, under **General → Finds**.
-Every item in the list must exist in your inventory's items.
+Every item in the list must exist in your inventory's items. Sulfur and nitrite also have
+sites of their own, where they are the main thing a rock gives: see **Adding mines and rocks**.
 
 ## The marks
 
@@ -65,7 +66,7 @@ that drains, with a percentage. At zero it breaks and is gone; repair it at a fo
 
 | Tier | Item | Lasts | Digs | From veins | Skill checks |
 |---|---|---|---|---|---|
-| 1 | Pickaxe (bought) | 20–25 strikes | coal, iron, zinc, nickel | normal | hardest |
+| 1 | Pickaxe (bought) | 20–25 strikes | coal, iron, zinc, nickel, sulfur, nitrite | normal | hardest |
 | 2 | Iron | 40–60 | the above x1.5, copper | +10% | hard |
 | 3 | Copper | 60–80 | all common ore x1.75 | +20% | medium |
 | 4 | Steel | 90–120 | common ore x2, silver and gold | +35% | easier |

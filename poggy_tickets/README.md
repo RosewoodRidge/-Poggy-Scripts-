@@ -137,6 +137,30 @@ Everything is in `config.lua`, with a comment on every setting, and in `/poggy`.
 
 Paste a channel webhook into `Config.Discord.Webhook`. Each ticket is one post: red when open, amber when claimed, green when closed, with who closed it and how long it took. Player text can never ping anyone. `Config.Discord.CategoryWebhooks` sends one kind of ticket to its own channel.
 
+## For other scripts
+
+Four server exports let another script open a ticket for a player and talk in it. Nothing changes until a script uses them.
+
+```lua
+-- At start, and again whenever poggy_tickets starts. Memory only.
+-- seenWith: every role that sees that kind sees this one too. Without it, tick the new kind on a role.
+exports.poggy_tickets:RegisterKind('application', 'Application', { priority = 'medium', seenWith = 'help' })
+
+-- The player must be in game. Returns the ticket number, or nil and why.
+local id, err = exports.poggy_tickets:OpenTicket({
+    src = src, kind = 'application', description = 'The one line the lists show',
+    messages = {
+        { from = 'player', text = 'Reads as the player wrote it.' },
+        { internal = true, name = 'My script', text = 'Only staff ever see this.' },
+    },
+})
+
+exports.poggy_tickets:AddMessage(id, { name = 'My script', text = 'Both sides see this.' })   -- false once it is closed
+exports.poggy_tickets:CloseTicket(id, 'resolved', 'Closed by')                                  -- resolved, noaction, duplicate, invalid
+```
+
+Players cannot pick such a kind on the form, and these tickets do not count toward `Config.MaxOpenTickets` or the wait between tickets. A message may be up to 4000 characters.
+
 ## Bans
 
 Bans are poggy_core's: on the account, reversible, and enforced even when this script is stopped. Admins lift them on the panel's **Bans** tab or with `poggycore unban`. See the **Bans** help page in poggy_core.

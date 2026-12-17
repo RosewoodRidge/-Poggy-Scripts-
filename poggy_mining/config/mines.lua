@@ -25,6 +25,9 @@
 
     Rocks are numbered by their place in their mine's list. Moving a rock is
     fine; adding new rocks at the end of a list is best.
+
+    Two lists: Config.Mines, and Config.MineralMines at the bottom for the
+    sulfur and nitrite sites. They work the same way; a mine can go in either.
 ]]
 
 Config.Mines = {
@@ -188,6 +191,64 @@ Config.Mines = {
             { coords = vector3(366.27, -16.37, 99.06),    rot = vector3(37.191, -11.45, -164.818),   model = 606505868 },
             { coords = vector3(324.21, 1717.24, 165.99),  rot = vector3(-7.448, -126.889, -164.818), model = 606505868 },
             { coords = vector3(836.63, 1929.14, 258.62),  rot = vector3(0.0, 0.0, -5.503),          model = 2053630201 },
+        },
+    },
+}
+
+-- ============================================================================
+--  Sulfur and nitrite
+-- ============================================================================
+--  The same kind of list as Config.Mines, with one more setting on an ore:
+--      minTier  the weakest pickaxe tier that digs this ore. Only used while no
+--               pickaxe lists the ore under its yield (Config.Pickaxes in
+--               config.lua); the pickaxe then digs it as well as its best ore.
+--               Once any pickaxe lists the ore, the yields decide.
+--  To close a site, remove it here.
+Config.MineralMines = {
+    {
+        label = "Annesburg Sulfur Seam", coords = vector3(2739.42, 1348.13, 67.10), blip = true,
+        ores = {
+            { item = "sulfur", weight = 65, minTier = 1 },
+            { item = "coal", weight = 35 },
+        },
+        rocks = {
+            { coords = vector3(2728.18, 1332.55, 69.05), rot = vector3(0.0, 0.0, 0.0), model = 2053630201 },
+            { coords = vector3(2739.42, 1348.13, 67.50), rot = vector3(0.0, 0.0, 0.0), model = 2053630201 },
+            { coords = vector3(2738.44, 1355.15, 67.60), rot = vector3(0.0, 0.0, 0.0), model = 2053630201 },
+        },
+    },
+    {
+        label = "Gaptooth Sulfur Pit", coords = vector3(-5662.59, -3722.07, -15.49), blip = true,
+        ores = {
+            { item = "sulfur", weight = 65, minTier = 1 },
+            { item = "coal", weight = 35 },
+        },
+        rocks = {
+            { coords = vector3(-5662.59, -3722.07, -15.49), rot = vector3(0.0, 0.0, 0.0), model = -2000693440 },
+        },
+    },
+    {
+        label = "Annesburg Nitrite Seam", coords = vector3(2760.92, 1395.10, 67.77), blip = true,
+        ores = {
+            { item = "nitrite", weight = 65, minTier = 1 },
+            { item = "coal", weight = 35 },
+        },
+        rocks = {
+            { coords = vector3(2761.92, 1387.35, 67.80), rot = vector3(0.0, 0.0, 0.0), model = 2053630201 },
+            { coords = vector3(2760.92, 1395.10, 68.20), rot = vector3(0.0, 0.0, 0.0), model = 2053630201 },
+            { coords = vector3(2760.99, 1399.00, 68.10), rot = vector3(0.0, 0.0, 0.0), model = 2053630201 },
+        },
+    },
+    {
+        label = "Tumbleweed Nitrite Cave", coords = vector3(-5957.49, -3178.13, -23.32), blip = true,
+        ores = {
+            { item = "nitrite", weight = 65, minTier = 1 },
+            { item = "coal", weight = 35 },
+        },
+        rocks = {
+            { coords = vector3(-5957.49, -3178.13, -23.32), rot = vector3(-6.85, -60.304, 87.107), model = -1870963401 },
+            { coords = vector3(-5960.26, -3191.11, -22.30), rot = vector3(0.0, 0.0, 0.0), model = -1870963401 },
+            { coords = vector3(-5968.80, -3171.35, -25.15), rot = vector3(0.0, 0.0, 0.0), model = -1870963401 },
         },
     },
 }

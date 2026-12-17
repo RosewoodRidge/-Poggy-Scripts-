@@ -6,10 +6,10 @@ At a forge, the prompt opens the forge screen. It is the player's own bench: the
 on it, and with **Private forge storage** on nobody else can see or take what is in their
 store at that forge.
 
-- **Your store** (left): what is kept at this forge, on shelves for ore, fuel, bars and
-  tools. Click a bin to take some into your bags.
+- **Your store** (left): what is kept at this forge, ore first, then fuel, bars and
+  tools. Click an item to take some into your bags.
 - **Your bags** (below it): what the player carries that the forge can use. Click to put
-  it in the store. Only items a recipe or a repair uses can go in.
+  it in the store. Only ore from the mines and items a recipe or a repair uses can go in.
 - **Make** (right): **Bars**, **Tools** and **Repair**. A recipe shows what it takes
   against what is in the store. Choose how many with the arrows, the slider or **Most**,
   then press **Into the fire**: the ingredients leave the store at once.

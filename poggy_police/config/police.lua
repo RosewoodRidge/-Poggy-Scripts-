@@ -279,11 +279,12 @@ Config.Police.Belt = {
 }
 
 -- ----------------------------------------------------------------------------
---  Beside a person: the prompt (a lawman gets the Belt; a civilian holding
---  cuffs gets a small menu) and the old one-per-action commands.
+--  Beside a person: the prompt while you focus on them with the right mouse
+--  button (a lawman gets the Belt; a civilian holding cuffs gets a small
+--  menu) and the old one-per-action commands.
 -- ----------------------------------------------------------------------------
 Config.Police.Interact = {
-    Prompt = true,                       -- a prompt when someone who may cuff stands by someone
+    Prompt = true,                       -- a prompt when someone who may cuff focuses (right mouse button) on the person beside them
     PromptKey = "INPUT_INTERACT_OPTION1",
     Distance = 2.5,
     Radial = true,                       -- civilians: Poggy Menu's wheel when it runs, else a list
@@ -307,6 +308,11 @@ Config.Police.Interact = {
 Config.Police.Admin = {
     Ace = "poggy_police.admin",   -- add_ace group.admin poggy_police.admin allow
     FrameworkAdmins = true,       -- a framework admin (poggy_core perms.isAdmin) counts too
+    -- Admins may open the MDT on the website and read the Medical Register with
+    -- no badge. They are not listed as police or shown on duty unless they also
+    -- hold the job. Off: the website and the Medical Register need a post; the
+    -- Ledger in game still opens for admins, because that is where departments are set up.
+    OpenMdt = true,
 }
 
 -- ----------------------------------------------------------------------------

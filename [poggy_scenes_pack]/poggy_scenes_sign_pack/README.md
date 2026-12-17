@@ -1,7 +1,7 @@
 # Poggy Scenes Sign Pack
 
-An expansion for **Poggy Scenes 2.0**: ten more sign boards in two sizes each, painted faces
-in ten colours, three more letterings and gold leaf. It is a pack of 3D prop models with no
+An expansion for **Poggy Scenes 2.0**: ten more sign boards in three sizes each, painted faces
+in ten colours, gold leaf and three optional letterings. It is a pack of 3D prop models with no
 settings of its own. Poggy Scenes offers everything in it in the Scene Editor's **Sign board**
 mode as soon as it is on the server.
 
@@ -25,21 +25,36 @@ come as a new download from your Cfx portal, not through Poggy Core's updater.
 ## Choosing what to include
 
 The pack is split into seven folders under `stream\`. Each folder is one sub-pack, and each
-has a labelled picture of what it holds in `examples\`, under the same name. To leave a
-sub-pack out, delete its folder and restart the server. Poggy Scenes then stops offering
-what was in it. Nothing else needs changing.
+has a labelled picture of what it holds in `examples\`, under the same name.
 
-| Folder | What it holds | Picture |
-|---|---|---|
-| `stream\signs_shopfront\` | Shop shingle, painted plaque, plain panel | `examples\signs_shopfront.png` |
-| `stream\signs_street\` | Blade sign, sandwich board | `examples\signs_street.png` |
-| `stream\signs_grand\` | Shop fascia, theatre ribbon, ticket cartouche, inn board, arched tablet | `examples\signs_grand.png` |
-| `stream\font_tuscan\` | Tuscan lettering: circus and saloon capitals with split serifs | `examples\font_tuscan.png` |
-| `stream\font_slab\` | Slab lettering: heavy square-serif capitals for shop fronts | `examples\font_slab.png` |
-| `stream\font_roman\` | Roman lettering: carved inscription capitals for banks and hotels | `examples\font_roman.png` |
-| `stream\paint_gilt\` | Gilt: gold-leaf letters, symbols and borders in every lettering | `examples\paint_gilt.png` |
+Every model that is loaded counts against a limit in the game, shared by all your maps and prop
+packs, whether a sign uses it or not. Past it, textures go missing or low-detail all over the map.
+So the three letterings, by far the largest part, are **off by default**.
 
-A sign already placed with something you later remove does not come back up until that
+**To switch a lettering on:** open the pack's `fxmanifest.lua` and remove the `--` in front of its
+line, then restart the whole server:
+
+```lua
+data_file 'DLC_ITYP_REQUEST' 'stream/font_tuscan/*.ytyp'
+```
+
+**To leave another part out:** put `--` in front of its line, or delete its folder, and restart
+the whole server. Poggy Scenes offers only what is loaded. A new version of the pack brings its own
+`fxmanifest.lua`, so make your changes again after installing one.
+
+| Folder | Models | Loaded | What it holds | Picture |
+|---|---|---|---|---|
+| `stream\signs_shopfront\` | 225 | Yes | Shop shingle, painted plaque, plain panel | `examples\signs_shopfront.png` |
+| `stream\signs_street\` | 135 | Yes | Blade sign, sandwich board | `examples\signs_street.png` |
+| `stream\signs_grand\` | 348 | Yes | Shop fascia, theatre ribbon, ticket cartouche, inn board, arched tablet | `examples\signs_grand.png` |
+| `stream\font_tuscan\` | 1,504 | Optional | Tuscan lettering: circus and saloon capitals with split serifs | `examples\font_tuscan.png` |
+| `stream\font_slab\` | 1,504 | Optional | Slab lettering: heavy square-serif capitals for shop fronts | `examples\font_slab.png` |
+| `stream\font_roman\` | 1,504 | Optional | Roman lettering: carved inscription capitals for banks and hotels | `examples\font_roman.png` |
+| `stream\paint_gilt\` | 996 | Yes | Gilt: gold-leaf letters, symbols and borders in every lettering | `examples\paint_gilt.png` |
+
+With gilt loaded and a lettering off, the editor still offers that lettering, in gold only.
+
+A sign already placed with something that is no longer loaded does not come back up until that
 sub-pack is back. It is kept in the database, not deleted.
 
 ## The boards
@@ -68,7 +83,7 @@ board set to **Both** sides says the same on its back leaf.
 
 ## The letterings
 
-Tuscan, Slab and Roman each come in four sizes: Extra large, Large, Medium and Small, in all
+Optional: see *Choosing what to include*. Tuscan, Slab and Roman each come in four sizes: Extra large, Large, Medium and Small, in all
 eight of Poggy Scenes' paints, and in Gilt when `paint_gilt` is there. They have the same
 characters as the carved boards' letterings: capitals, numbers and `& . , ' ! ? - $ : / #`.
 
@@ -84,8 +99,8 @@ characters as the carved boards' letterings: capitals, numbers and `& . , ' ! ? 
 | `p_poggy_ltr_<t/b/c><1-4><paint>_<code>` | Letters: `t` Tuscan, `b` Slab, `c` Roman |
 | `p_poggy_ltr_<font><size>a_<code>`, `p_poggy_sym_a_<symbol><size>` | Gilt letters and symbols |
 
-Small props are grouped in drawable dictionaries (`.ydd`) so the pack stays well inside the
-game's model limits.
+Small props are grouped in drawable dictionaries (`.ydd`) to keep the number of
+files down.
 
 ## Fonts
 

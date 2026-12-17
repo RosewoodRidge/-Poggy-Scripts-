@@ -701,7 +701,7 @@
         },
         "yield": {
           "label": "What it digs",
-          "tooltip": "Each ore this pickaxe can dig, and how much per swing. 1.5 is one every swing and a second one half the time. An ore not listed cannot be dug with it."
+          "tooltip": "Each ore this pickaxe can dig, and how much per swing. 1.5 is one every swing and a second one half the time. An ore not listed cannot be dug with it, unless no pickaxe lists it and its mine gives it a weakest pickaxe."
         },
         "vein": {
           "label": "Vein bonus",
@@ -757,6 +757,71 @@
           "tooltip": "How often this ore comes up compared to the others: 30 is three times as often as 10.",
           "min": 1,
           "max": 1000,
+          "step": 1
+        },
+        "rocks[].coords": {
+          "label": "Position",
+          "tooltip": "Where the rock is. Stand at it and use 'my position'.",
+          "picker": "coords"
+        },
+        "rocks[].rot": {
+          "label": "Rotation",
+          "tooltip": "The rock's rotation in degrees."
+        },
+        "rocks[].model": {
+          "label": "Model",
+          "tooltip": "The rock model placed there. 0 places nothing, for a rock already in the world."
+        }
+      }
+    },
+    "Config.MineralMines": {
+      "label": "Sulfur and nitrite sites",
+      "itemLabel": "site",
+      "tab": "mines",
+      "kind": "list",
+      "titleField": "label",
+      "columns": [
+        {
+          "field": "label",
+          "label": "Name"
+        },
+        {
+          "field": "blip",
+          "label": "Blip"
+        }
+      ],
+      "search": [
+        "label"
+      ],
+      "fields": {
+        "label": {
+          "label": "Name",
+          "tooltip": "Shown on the blip."
+        },
+        "coords": {
+          "label": "Blip position",
+          "tooltip": "Where the mine's blip goes.",
+          "picker": "coords"
+        },
+        "blip": {
+          "label": "Show on the map"
+        },
+        "ores[].item": {
+          "label": "Ore",
+          "picker": "item"
+        },
+        "ores[].weight": {
+          "label": "Weight",
+          "tooltip": "How often this ore comes up compared to the others: 30 is three times as often as 10.",
+          "min": 1,
+          "max": 1000,
+          "step": 1
+        },
+        "ores[].minTier": {
+          "label": "Weakest pickaxe",
+          "tooltip": "The weakest pickaxe tier that digs this ore. Only used while no pickaxe lists the ore under What it digs. 1 is any pickaxe.",
+          "min": 1,
+          "max": 10,
           "step": 1
         },
         "rocks[].coords": {

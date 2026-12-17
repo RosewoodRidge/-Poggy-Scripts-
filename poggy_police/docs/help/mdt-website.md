@@ -29,8 +29,9 @@ the new line in server.cfg, restart, and register again with the new setup code.
 
 ## Linking a character (every lawman)
 
-1. In game, as the character you want, type **/mdtlink**. You get a six-letter
-   code, good for ten minutes. Never give it to anyone.
+1. In game, as the character you want, type **/mdtlink**. A card on
+   your screen shows a six-character code, good for ten minutes. Type it again to
+   hide the card. Never give the code to anyone.
 2. At **poggy.app/mdt**, enter your community's code (staff can tell you), sign
    in, and enter the link code.
 
@@ -39,12 +40,19 @@ ends it.
 
 ## Who sees what
 
-- Only a linked character who is an officer in game right now sees the records.
+- Only a linked character who is an officer in game right now (or an admin) sees the records.
   Medical departments see the Medical Register (patients, medical reports,
   procedures, death certificates, medical cases); law departments see law
   records. A lawman sees medical records only if his rank or a grant gives him
   **Read the Medical Register**; a doctor sees police records only with
   **Read police records**.
+- **Admins** may link and read everything, police and medical, with no badge. They
+  are not listed as police and never show on duty unless they also hold the job.
+  Writing still needs a post. Your server can only check an admin who is in the
+  game, so one who loses admin rights while away can read for up to 7 days after
+  they last played; `policeweb unlink <character id>` ends it at once. To switch
+  this off, set `Config.Police.Admin.OpenMdt = false` (in `/poggy`: **Admins open
+  the MDT**).
 - A redacted statement or medical record reaches the website as "[redacted]":
   its words never leave your server. Change a redacted record in game.
   Your server re-checks every linked character every five minutes, online or
@@ -72,3 +80,9 @@ own account, and your server only ever learns a random name for it.
 
 Set **Enabled = false** and restart. Your server tells the website to delete its
 copy. The community stays, so switching on again needs only a new setup code.
+
+## The SOP on the website
+
+The **SOP** tab shows the same Standard Operating Procedures as the Ledger, with
+its own search. It is for reading only: admins change it in game. See the help
+page *The SOP and the police jobs*.

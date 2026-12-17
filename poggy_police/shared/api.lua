@@ -78,6 +78,9 @@
 --  'poggy_police:onPoliceAlert'     (src, command, eventId, info)      info = { sent, lawSent, npcLaw, callId }
 --  'poggy_police:onLawResponseStarted' (src, responseId, eventId, severity, officers)
 --  'poggy_police:onLawResponseEnded'   (src, responseId, reason)
+--  'poggy_police:duty:asked'        (src, wanted)   a player who is not an officer used a duty command:
+--      wanted = true (on), false (off) or nil (switch). If the player is yours, handle it and call
+--      CancelEvent() before any Wait; otherwise they are told they are not an officer.
 --  'poggy_police:onJailed'          (src, charId, minutes, reason)     the built-in jail
 --  'poggy_police:onJailEnded'       (src, charId, why)                 served | staff | escape | quiet
 --  (1.x fired the same arguments as poggy_witnesses:on<Name>.)

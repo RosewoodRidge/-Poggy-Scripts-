@@ -6,8 +6,8 @@ lua54 'yes'
 poggy_id 'poggy_police'
 author 'Poggy'
 description 'Police & Witnesses: NPC witnesses and your own crime events, duty, arrests, jail and the Sheriff\'s Ledger (runs on poggy_core)'
-version '1.0.0'
-poggy_core_min '0.28.0'        -- jobs.of, jobs.holders, char.profile, law.register, duty provider
+version '1.1.0'
+poggy_core_min '0.32.0'        -- law.roles, law.rolesSave (renaming a police job everywhere)
 
 dependencies {
     'poggy_core',
@@ -92,12 +92,15 @@ server_scripts {
     'server/sv_ledger_cases.lua',    -- cases with their timeline, statements
     'server/sv_ledger_medical.lua',  -- the Medical Register: medical reports, procedures, death certificates, medical cases
     'server/sv_ledger_main.lua',     -- opening, the Day Book, the person page, upkeep, exports
+    'server/sv_sop_defaults.lua',    -- the SOP as it ships
+    'server/sv_sop.lua',             -- the SOP: the book, its form and its editor (admins)
     'server/sv_belt.lua',            -- the Lawman's Belt: duty, the person in front, the office, in one screen
     -- ==== /phase3:B ====
     -- ==== phase3:A1 ====
     'server/sv_audit.lua',      -- PP.Audit: who changed what, before and after
     'server/sv_powers.lua',     -- PP.Powers and PP.Can: rank powers, person grants, duty, self, rank order
     'server/sv_departments.lua',-- departments, ranks, grants, officers; hire, fire, rank, call-signs; PP.Officer
+    'server/sv_jobsync.lua',    -- a renamed job or rank: every script's settings, our records, the people who hold it
     'server/sv_dept_import.lua',-- importers: vorp_police's departments, ranks, pay and hiring rules
     'server/sv_roster.lua',     -- our own duty, statuses, the roster, timesheets, duty commands, the duty provider
     'server/sv_dutypay.lua',    -- duty pay (none / poggy / framework) and the AFK pause

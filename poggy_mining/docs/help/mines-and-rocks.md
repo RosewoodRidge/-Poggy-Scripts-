@@ -21,9 +21,32 @@ worked-out each one is follows that number until the next restart.
    dig it (see **Pickaxes**), so a silver mine can still hold common ore for weaker pickaxes.
 4. Add its rocks as above.
 
+## Sulfur and nitrite
+
+These have sites of their own, under **Mines → Sulfur and nitrite sites**. The list works
+like **Mines**.
+
+| Site | Gives | Rocks |
+|---|---|---|
+| Annesburg Sulfur Seam | sulfur, coal | 3 |
+| Gaptooth Sulfur Pit | sulfur, coal | 1 |
+| Annesburg Nitrite Seam | nitrite, coal | 3 |
+| Tumbleweed Nitrite Cave | nitrite, coal | 3 |
+
+With a bought pickaxe, a rock gives about 25 of its mineral before it rests. An iron pickaxe
+digs half as much again per swing.
+
+**Weakest pickaxe** on an ore is for an ore that no pickaxe lists under **What it digs**: every
+pickaxe of that tier or better then digs it as well as its best ore. Once one pickaxe lists the
+ore, only the pickaxes that list it can dig it.
+
+If a rock stands in the way in your map, move it, or set its model to 0 to keep the spot
+without the rock.
+
 ## Ore weights
 
 A strike on a crack or weak point picks one ore by weight from those the pickaxe can dig. In a mine with coal 30,
 iron 30 and silver 15, a steel pickaxe finds silver one strike in five; an iron pickaxe never
 finds silver there, only coal and iron.
+An ore that no pickaxe can dig is named in the server console when the script starts.
 A vein always gives the ore it shows, so a silver vein is worth looking for.

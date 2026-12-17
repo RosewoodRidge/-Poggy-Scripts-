@@ -18,6 +18,10 @@
       "file": "docs/help/ledger.md"
     },
     {
+      "title": "The SOP and the police jobs",
+      "file": "docs/help/sop.md"
+    },
+    {
       "title": "The MDT on poggy.app",
       "file": "docs/help/mdt-website.md"
     },
@@ -588,7 +592,7 @@
     {
       "command": "/mdtlink",
       "configPath": "Config.Web.Commands.Link",
-      "who": "Officers (when the website is on)",
+      "who": "Officers and admins (when the website is on)",
       "description": "Gives a six-letter code to link this character on poggy.app/mdt. Good for ten minutes; never give it to anyone.",
       "usage": "/mdtlink",
       "examples": [
@@ -1946,6 +1950,12 @@
     "Config.Police.Admin.FrameworkAdmins": {
       "label": "Framework admins",
       "tooltip": "On: your framework's admins are police admins too, with no ACE line.",
+      "tab": "police",
+      "group": "Admins"
+    },
+    "Config.Police.Admin.OpenMdt": {
+      "label": "Admins open the MDT",
+      "tooltip": "On: admins may link to the website MDT and read police and medical records with no badge. They are not listed as police or shown on duty unless they also hold the job. Off: the website and the Medical Register need a post.",
       "tab": "police",
       "group": "Admins"
     },
@@ -3331,13 +3341,13 @@
     },
     "Config.Police.Interact": {
       "label": "The lawman's menu",
-      "tooltip": "Beside a person: the prompt (a lawman gets the Belt, a civilian with cuffs a small menu), and the old one-per-action commands.",
+      "tooltip": "Beside a person: the prompt while you focus on them with the right mouse button (a lawman gets the Belt, a civilian with cuffs a small menu), and the old one-per-action commands.",
       "tab": "restraint",
       "group": "Beside a person"
     },
     "Config.Police.Interact.Prompt": {
       "label": "Prompt",
-      "tooltip": "Show a prompt when someone who may cuff stands by someone. For a lawman it opens the Belt.",
+      "tooltip": "Show a prompt when someone who may cuff focuses on the person beside them (holds the right mouse button). It never shows just for standing near. For a lawman it opens the Belt.",
       "tab": "restraint",
       "group": "Beside a person"
     },

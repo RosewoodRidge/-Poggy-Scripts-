@@ -301,7 +301,7 @@
     "Config.AOP": {
       "label": "Area of play",
       "tab": "world",
-      "tooltip": "A box on screen showing the zone where most players are and the player count. The clock and duty count sit inside it. Players hide it with /aop. It goes away by itself while the map or the pause menu is open and in the cinematic camera."
+      "tooltip": "A box on screen showing the zone where most players are and the player count. The clock and duty count sit inside it. Players hide it with /aop. It goes away by itself while the map or the pause menu is open, in the cinematic camera and in a free camera that announces itself."
     },
     "Config.AOP.UpdateInterval": {
       "label": "Client refresh",

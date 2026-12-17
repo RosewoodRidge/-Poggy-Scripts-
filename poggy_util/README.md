@@ -80,7 +80,7 @@ On any other framework it prints one yellow console line at start and stays off.
 
 | Command | Who | What it does |
 |---|---|---|
-| `/aop` | Everyone | Hide or show the area-of-play box (it also goes away by itself while the map or the pause menu is open and in the cinematic camera) |
+| `/aop` | Everyone | Hide or show the area-of-play box (it also goes away by itself while the map or the pause menu is open, in the cinematic camera, and while a camera script has set `LocalPlayer.state.inFreecam`) |
 | `/aop l`, `/aop r` | Everyone | Move the box left or right (remembered) |
 | `/help` | Everyone | Open or close the help menu |
 | `/unstuck` | Everyone | Teleport to the nearest road (name set by `Config.Unstuck.Command`) |

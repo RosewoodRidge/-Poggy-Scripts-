@@ -858,3 +858,43 @@ INSERT IGNORE INTO `poggy_police_departments` (`id`, `label`, `short`, `job`, `k
 INSERT IGNORE INTO `poggy_police_ranks` (`dept_id`, `grade`, `label`, `powers`, `pay`, `max_jail_days`, `max_fine`, `hire_max_grade`) SELECT s.dept_id, s.grade, s.label, s.powers, s.pay, s.max_jail_days, s.max_fine, s.hire_max_grade FROM (SELECT 'sheriff' AS dept_id, 0 AS grade, 'Deputy' AS label, '["cuff","search","jail","fine","warrant_request","records_write","evidence_process","armoury","roster_view"]' AS powers, 2.00 AS pay, 5 AS max_jail_days, 100 AS max_fine, NULL AS hire_max_grade UNION ALL SELECT 'sheriff', 1, 'Undersheriff', '["cuff","search","jail","fine","warrant_request","records_write","records_delete","evidence_process","armoury","roster_view","bounty_post","investigate","deputise","hire","fire","promote","roster_manage"]', 3.00, 15, 300, 0 UNION ALL SELECT 'sheriff', 2, 'Sheriff', '["cuff","search","jail","fine","warrant_request","warrant_sign","records_write","records_delete","evidence_process","armoury","roster_view","roster_view_all","bounty_post","investigate","deputise","hire","fire","promote","roster_manage"]', 4.00, 30, 1000, NULL) AS s WHERE NOT EXISTS (SELECT 1 FROM `poggy_police_ranks` r WHERE r.dept_id = 'sheriff');
 INSERT IGNORE INTO `poggy_police_ranks` (`dept_id`, `grade`, `label`, `powers`, `pay`, `max_jail_days`, `max_fine`, `hire_max_grade`) SELECT s.dept_id, s.grade, s.label, s.powers, s.pay, s.max_jail_days, s.max_fine, s.hire_max_grade FROM (SELECT 'judge' AS dept_id, 0 AS grade, 'Judge' AS label, '["warrant_sign","jail","fine","records_write","investigate","roster_view_all"]' AS powers, 4.00 AS pay, 365 AS max_jail_days, 5000 AS max_fine, NULL AS hire_max_grade) AS s WHERE NOT EXISTS (SELECT 1 FROM `poggy_police_ranks` r WHERE r.dept_id = 'judge');
 -- ==== /phase3:A1 ====
+
+-- ==== 1.1.0: the SOP, and police jobs that were renamed ====
+-- ----------------------------------------------------------------------------
+--  poggy_police_sop_fields: the SOP form (server name, years ...), only what
+--  an admin typed. poggy_police_sop_sections: only the sections an admin
+--  changed, hid, moved or added; an empty title or body means the shipped one,
+--  sort -1 the shipped place.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `poggy_police_sop_fields` (
+  `k`           VARCHAR(32)  NOT NULL,
+  `v`           VARCHAR(255) NOT NULL DEFAULT '',
+  `updated_by`  VARCHAR(128) NULL,
+  `updated_at`  INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`k`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `poggy_police_sop_sections` (
+  `id`          VARCHAR(64)  NOT NULL,
+  `chapter`     VARCHAR(32)  NOT NULL DEFAULT '',
+  `title`       VARCHAR(160) NOT NULL DEFAULT '',
+  `body`        MEDIUMTEXT   NULL,
+  `sort`        INT          NOT NULL DEFAULT -1,
+  `hidden`      TINYINT      NOT NULL DEFAULT 0,
+  `custom`      TINYINT      NOT NULL DEFAULT 0,
+  `updated_by`  VARCHAR(128) NULL,
+  `updated_at`  INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------------------------------------------------------
+--  poggy_police_job_moves: a job name an office had before (lower case), so
+--  people who were away when it was renamed are moved when they log in.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `poggy_police_job_moves` (
+  `old_job`     VARCHAR(64)  NOT NULL,
+  `dept_id`     VARCHAR(32)  NOT NULL,
+  `created_at`  INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`old_job`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- ==== /1.1.0 ====

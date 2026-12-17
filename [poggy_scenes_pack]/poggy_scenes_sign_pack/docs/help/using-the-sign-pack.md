@@ -15,7 +15,8 @@ paint on a light face and light paint on a dark one; pick any paint you like.
 arched tablet goes on a wall (a lamp or bulbs, no mount); a sandwich board stands on the
 ground by itself, leaning back.
 
-**Letterings.** **Tuscan**, **Slab** and **Roman** join the letterings. They have four sizes,
+**Letterings.** **Tuscan**, **Slab** and **Roman** are optional: the server owner switches them on.
+Until then they are offered in gilt only. They have four sizes,
 so the size switcher reads *Extra large, Large, Medium, Small*. Switching between a
 three-size and a four-size lettering keeps every letter the size it was.
 
@@ -23,6 +24,9 @@ three-size and a four-size lettering keeps every letter the size it was.
 
 ## For the server owner
 
-Each part of the pack is a folder under `stream\`, with a picture of it in `examples\`. Delete
-a folder and restart the server to leave that part out; the editor stops offering it. Never
+Each part of the pack is a folder under `stream\`, with a picture of it in `examples\`, and has a
+line in the pack's `fxmanifest.lua`. The three letterings are off by default, because each adds
+1,504 models to a limit shared with all your maps and prop packs. Remove the `--` in front of a
+line to switch that part on, or put `--` there to leave it out, then restart the whole server.
+The editor offers only what is loaded. Never
 start or stop the pack while players are in: restart the server.

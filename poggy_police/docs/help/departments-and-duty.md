@@ -18,6 +18,12 @@ no powers at all. Held jobs on a multi-job server do not count until they are
 worn, but they do count for the personnel list, and someone who already holds
 an office's job cannot be hired into it again (change their rank instead).
 
+## Changing a job name
+
+Only a server admin can. Rename it in the Ledger, under **SOP → Edit the SOP →
+Roles** (or Admin → Departments), and it changes in poggy_core and every Poggy
+script too. See the help page *The SOP and the police jobs*.
+
 ## Powers
 
 Each rank has a set of powers, ticked in the Ledger. A few rules always hold:

@@ -297,14 +297,14 @@
   const _hoisted_17$4 = ["transform"];
   const _hoisted_18$4 = ["width"];
   const _hoisted_19$4 = ["transform"];
-  const _hoisted_20$3 = ["transform"];
-  const _hoisted_21$3 = {
+  const _hoisted_20$4 = ["transform"];
+  const _hoisted_21$4 = {
     key: 1,
     class: "an-say pg-text is-bonus"
   };
-  const _hoisted_22$3 = { class: "mn-row an-dents" };
-  const _hoisted_23$3 = { class: "pg-text mn-dim mn-row-label" };
-  const _hoisted_24$3 = { class: "an-pips" };
+  const _hoisted_22$4 = { class: "mn-row an-dents" };
+  const _hoisted_23$4 = { class: "pg-text mn-dim mn-row-label" };
+  const _hoisted_24$4 = { class: "an-pips" };
   const _hoisted_25$2 = { class: "pg-num an-count" };
   const _hoisted_26$2 = { class: "mn-row" };
   const _hoisted_27$2 = { class: "pg-text mn-dim mn-row-label" };
@@ -1180,7 +1180,7 @@
                           -1
                           /* HOISTED */
                         ))
-                      ], 8, _hoisted_20$3)
+                      ], 8, _hoisted_20$4)
                     ], 10, _hoisted_19$4)
                   ], 8, _hoisted_8$6)),
                   (vue.openBlock(true), vue.createElementBlock(
@@ -1214,7 +1214,7 @@
                     /* TEXT, CLASS */
                   )) : bonus.value && !finished.value ? (vue.openBlock(), vue.createElementBlock(
                     "div",
-                    _hoisted_21$3,
+                    _hoisted_21$4,
                     vue.toDisplayString(strings.value.next),
                     1
                     /* TEXT */
@@ -1223,15 +1223,15 @@
                 2
                 /* CLASS */
               ),
-              vue.createElementVNode("div", _hoisted_22$3, [
+              vue.createElementVNode("div", _hoisted_22$4, [
                 vue.createElementVNode(
                   "span",
-                  _hoisted_23$3,
+                  _hoisted_23$4,
                   vue.toDisplayString(strings.value.dentsLabel),
                   1
                   /* TEXT */
                 ),
-                vue.createElementVNode("span", _hoisted_24$3, [
+                vue.createElementVNode("span", _hoisted_24$4, [
                   (vue.openBlock(true), vue.createElementBlock(
                     vue.Fragment,
                     null,
@@ -6231,102 +6231,6 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
 <g class="tag" transform="rotate(7 60.0 12.0)"><path d="M38,0 h44 v24 h-44 l-5,-12.0 z" class="tag-bg" stroke="rgba(var(--pg-shade-rgb),.6)" stroke-width="1.2"/><circle cx="39.2" cy="12.0" r="1.4" fill="rgba(var(--pg-shade-rgb),0.5)"/><text x="61.5" y="19" text-anchor="middle" font-size="18" class="tag-tx">-20</text></g>
 </svg>
 `;
-  const POCKET = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 64 72" width="64" height="72" class="pgi pgi-bag_pocket">
-
-<style>
-/* Standalone file only (svg is the document root): the Rosewood token block, and Ledger
-   when the root carries data-pg-tone="light". Inlined in a page, these never match and the
-   page's own tokens (the owner's theme) apply. */
-svg:root {
-    --pg-bg-rgb: 20, 20, 20; --pg-deep-rgb: 14, 14, 14; --pg-raise-rgb: 30, 30, 30;
-    --pg-text-rgb: 246, 239, 227; --pg-accent-rgb: 214, 173, 104; --pg-accent-hi-rgb: 232, 200, 142;
-    --pg-on-accent-rgb: 20, 20, 20; --pg-success-rgb: 143, 191, 127; --pg-danger-rgb: 212, 138, 138;
-    --pg-warning-rgb: 224, 179, 90; --pg-info-rgb: 143, 179, 217; --pg-shade-rgb: 0, 0, 0;
-    --pg-font-display: 'IM Fell English', 'Source Serif 4', Georgia, 'Times New Roman', serif;
-    --pg-font-body: 'Segoe UI', Arial, Helvetica, sans-serif;
-}
-svg:root[data-pg-tone="light"] {
-    --pg-bg-rgb: 239, 230, 210; --pg-deep-rgb: 244, 238, 224; --pg-raise-rgb: 231, 222, 203;
-    --pg-text-rgb: 43, 33, 24; --pg-accent-rgb: 138, 90, 34; --pg-accent-hi-rgb: 104, 68, 26;
-    --pg-on-accent-rgb: 255, 255, 255; --pg-success-rgb: 63, 122, 58; --pg-danger-rgb: 168, 66, 58;
-    --pg-warning-rgb: 154, 106, 18; --pg-info-rgb: 47, 95, 138;
-}
-/* the light a metal is made of: cream on Rosewood, paper cream on Ledger (SHARED.md) */
-.pgi { --mt-hi-rgb: var(--pg-text-rgb); overflow: visible; }
-html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] { --mt-hi-rgb: var(--pg-deep-rgb); }
-/* warm metal (SHARED.md "Warm metal and wax"): copper is a multiply of two tokens on Rosewood */
-.pgi { --cu-base: var(--pg-warning-rgb); --cu-glaze: var(--pg-danger-rgb); --cu-glaze-a: 1; --cu-blend: multiply;
-       --wood-a: .56; --au-l: .55; --au-m: .22; --au-g: 0; }
-html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
-       --cu-base: var(--pg-danger-rgb); --cu-glaze: var(--pg-warning-rgb); --cu-glaze-a: .45; --cu-blend: normal;
-       --wood-a: .35; --au-l: .95; --au-m: .55; --au-g: .5; }
-.pgi .iso { isolation: isolate; }
-.pgi .cu-g { opacity: var(--cu-glaze-a); mix-blend-mode: var(--cu-blend); }
-.pgi .lift { transition: transform 150ms ease-out; }
-.pgi.is-hover .lift { transform: translateY(-2px); }
-.pgi .glint { opacity: 0; }
-.pgi.is-glint .glint { animation: pgi-glint 400ms ease-out 1 both; }
-@keyframes pgi-glint { 0% { opacity: 0; transform: translateX(-70px); } 25% { opacity: .85; } 100% { opacity: 0; transform: translateX(70px); } }
-@media (prefers-reduced-motion: reduce) {
-  .pgi .lift { transition: none; }
-  .pgi.is-glint .glint { animation: pgi-fade 200ms ease-out 1; }
-  @keyframes pgi-fade { 0% { opacity: .5; } 100% { opacity: 0; } }
-}
-
-
-.pgi-bag_pocket .frame { fill: none; stroke: transparent; stroke-width: 2; transition: stroke 150ms; }
-.pgi-bag_pocket.is-hover .frame { stroke: rgba(var(--pg-accent-rgb), .35); }
-.pgi-bag_pocket.is-selected .frame { stroke: rgb(var(--pg-accent-rgb)); stroke-width: 2.5; }
-.pgi-bag_pocket.is-needed .frame { stroke: rgb(var(--pg-accent-rgb)); stroke-width: 2.5; }
-.pgi-bag_pocket.is-short .frame { stroke: rgb(var(--pg-danger-rgb)); stroke-width: 2.5; }
-.pgi-bag_pocket .tag { display: none; }
-.pgi-bag_pocket.is-needed .tag, .pgi-bag_pocket.is-short .tag { display: inline; }
-.pgi-bag_pocket .tag-bg { fill: rgb(var(--pg-accent-rgb)); }
-.pgi-bag_pocket .tag-tx { fill: rgb(var(--pg-on-accent-rgb)); font-family: var(--pg-font-body); font-weight: 700; }
-.pgi-bag_pocket.is-short .tag-bg { fill: rgb(var(--pg-danger-rgb)); }
-.pgi-bag_pocket.is-short .shake { animation: pgi-shake 360ms ease-in-out 1; transform-origin: 50% 90%; }
-@keyframes pgi-shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-3px) rotate(-1.5deg); } 45% { transform: translateX(3px) rotate(1.5deg); } 70% { transform: translateX(-2px); } }
-.pgi-bag_pocket .flash { opacity: 0; }
-.pgi-bag_pocket.is-receiving .flash { animation: pgi-flash 700ms ease-out 1 both; }
-.pgi-bag_pocket.rcv-frozen .flash { animation: none; opacity: .55; }
-@keyframes pgi-flash { 0% { opacity: .7; } 100% { opacity: 0; } }
-.pgi-bag_pocket.is-receiving .heap { animation: pgi-grow 300ms ease-out 1; transform-origin: 50% 60%; }
-@keyframes pgi-grow { 0% { transform: scale(1, .8); } 100% { transform: scale(1, 1); } }
-.pgi-bag_pocket.is-dragging { opacity: .6; }
-@media (prefers-reduced-motion: reduce) {
-  .pgi-bag_pocket.is-short .shake, .pgi-bag_pocket.is-receiving .heap { animation: none; }
-  .pgi-bag_pocket.is-receiving .flash { animation: pgi-flash 200ms ease-out 1 both; }
-}
-</style>
-<defs>@@IDEFS@@<symbol id="bag_pocket-item@@U@@" viewBox="0 0 96 96" overflow="visible">@@IBODY@@</symbol><linearGradient id="bag_pocket-brv@@U@@" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0.32"/><stop offset="0.2" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0.06"/><stop offset="0.42" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0"/><stop offset="1" style="stop-color:rgb(var(--pg-shade-rgb));stop-opacity:0.22"/></linearGradient><linearGradient id="bag_pocket-brs@@U@@" x1="0" y1="0" x2="1" y2="0.25" gradientUnits="objectBoundingBox"><stop offset="0.22" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0"/><stop offset="0.34" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0.22"/><stop offset="0.46" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0"/><stop offset="0.62" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0"/><stop offset="0.7" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0.12"/><stop offset="0.78" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0"/></linearGradient><linearGradient id="bag_pocket-lea@@U@@" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop offset="0" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0.1"/><stop offset="0.4" style="stop-color:rgb(var(--mt-hi-rgb));stop-opacity:0"/><stop offset="1" style="stop-color:rgb(var(--pg-shade-rgb));stop-opacity:0.25"/></linearGradient></defs>
-<g class="lift"><g class="shake">
-<path d="M6,12 Q32,6 58,12 L58,48 Q58,69 32,70 Q6,69 6,48 Z" fill="rgb(var(--pg-accent-rgb))"/><path d="M6,12 Q32,6 58,12 L58,48 Q58,69 32,70 Q6,69 6,48 Z" fill="rgba(var(--pg-shade-rgb),0.66)"/>
-<path d="M9,13 Q32,8 55,13 L55,21 Q32,17 9,21 Z" fill="rgba(var(--pg-shade-rgb),0.5)"/>
-<g class="heap"><use href="#bag_pocket-item@@U@@" x="4" y="-6" width="56" height="56"/></g>
-<path d="M5,25 Q32,19 59,25 L59,48 Q59,70 32,71 Q5,70 5,48 Z" fill="rgb(var(--pg-accent-rgb))"/><path d="M5,25 Q32,19 59,25 L59,48 Q59,70 32,71 Q5,70 5,48 Z" fill="rgba(var(--pg-shade-rgb),0.52)"/>
-<path d="M5,25 Q32,19 59,25 L59,48 Q59,70 32,71 Q5,70 5,48 Z" fill="url(#bag_pocket-lea@@U@@)"/>
-<path d="M9,27 L9,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M14,27 L14,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M19,27 L19,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M24,27 L24,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M29,27 L29,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M34,27 L34,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M39,27 L39,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M44,27 L44,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M49,27 L49,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M54,27 L54,66" fill="none" stroke="rgba(var(--pg-shade-rgb),0.1)" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M8.5,28.5 Q32,23 55.5,28.5 L55.5,48 Q55.5,66.5 32,67.5 Q8.5,66.5 8.5,48 Z" fill="none" stroke="rgba(var(--mt-hi-rgb),0.5)" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 1.6"/>
-<path d="M5,25 Q32,19 59,25" fill="none" stroke="rgba(var(--pg-accent-hi-rgb),0.4)" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M10,67 Q32,72 54,67" fill="none" stroke="rgba(var(--pg-warning-rgb),.55)" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M6,12 Q32,6 58,12 L58,48 Q58,69 32,70 Q6,69 6,48 Z" fill="none" stroke="rgba(var(--pg-shade-rgb),.6)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M5,25 Q32,19 59,25 L59,48 Q59,70 32,71 Q5,70 5,48 Z" fill="none" stroke="rgba(var(--pg-shade-rgb),.6)" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
-<g><polygon points="31,50 60,50 60,71 31,71" fill="rgb(var(--pg-accent-rgb))"/><polygon points="31,50 60,50 60,71 31,71" fill="url(#bag_pocket-brv@@U@@)"/><polygon points="31,50 60,50 60,71 31,71" fill="url(#bag_pocket-brs@@U@@)"/><polygon points="31,50 60,50 60,71 31,71" fill="none" stroke="rgba(var(--pg-shade-rgb),.6)" stroke-width="1.2" stroke-linejoin="round"/><polyline points="32,51.2 59,51.2" fill="none" stroke="rgba(var(--pg-accent-hi-rgb),1)" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/><polyline points="32,70 59,70" fill="none" stroke="rgba(var(--pg-shade-rgb),0.35)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33.8" cy="60.5" r="1" fill="rgba(var(--pg-shade-rgb),0.45)"/><circle cx="57.2" cy="60.5" r="1" fill="rgba(var(--pg-shade-rgb),0.45)"/><text x="45.5" y="66.5" text-anchor="middle" font-size="18" font-weight="700" fill="rgb(var(--pg-on-accent-rgb))" style="font-family:var(--pg-font-body)" data-n>@@N@@</text></g>
-<rect class="flash" x="5" y="6" width="54" height="65" fill="rgba(var(--pg-accent-hi-rgb),0.6)"/>
-</g></g>
-<rect class="frame" x="1" y="1" width="62" height="70"/>
-<g class="tag" transform="rotate(7 43.0 11.0)"><path d="M22,0 h42 v22 h-42 l-5,-11.0 z" class="tag-bg" stroke="rgba(var(--pg-shade-rgb),.6)" stroke-width="1.2"/><circle cx="23.2" cy="11.0" r="1.4" fill="rgba(var(--pg-shade-rgb),0.5)"/><text x="44.5" y="17" text-anchor="middle" font-size="18" class="tag-tx">-20</text></g>
-</svg>
-`;
   let n = 0;
   let imageBase = "";
   function setImageBase(base) {
@@ -6354,44 +6258,27 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
   const metalOf = (item) => METAL[item] || "iron";
   const tierOf = (item) => TIERS.includes(item) ? item : "pickaxe_iron";
   const hasDrawing = (item) => !!ICONS[item];
-  function iconTpl(item, family) {
-    if (ICONS[item]) return ICONS[item];
-    if (family === "ore") return FALLBACK.ore;
-    if (family === "bar") return FALLBACK.bar;
-    return FALLBACK.item;
+  const missing = /* @__PURE__ */ new Set();
+  function drawingOf(item, family) {
+    const tpl = ICONS[item] || (family === "ore" ? FALLBACK.ore : family === "bar" ? FALLBACK.bar : FALLBACK.item.replace(/<image[^>]*>(<\/image>)?/g, ""));
+    return finish(tpl, item);
   }
   function iconSvg(item, family) {
-    return finish(iconTpl(item, family), item);
+    if (!imageBase || missing.has(item)) return drawingOf(item, family);
+    return `<img class="itempic" src="${esc(picture(item))}" data-pic="${esc(item)}" data-fam="${esc(family || "")}" alt="" draggable="false">`;
   }
-  function parts(svg) {
-    const d = /<defs>([\s\S]*?)<\/defs>/.exec(svg);
-    let body = svg.split("</defs>").slice(1).join("</defs>");
-    body = body.slice(0, body.lastIndexOf("</svg>"));
-    body = body.split('class="lift"').join("").split('class="glint"').join('class="glint" style="display:none"');
-    return { defs: d ? d[1] : "", body };
+  function watchPictures() {
+    const gone = (e) => {
+      const el = e.target;
+      if (!el || !el.dataset || !el.dataset.pic) return;
+      missing.add(el.dataset.pic);
+      el.outerHTML = drawingOf(el.dataset.pic, el.dataset.fam);
+    };
+    window.addEventListener("error", gone, true);
+    return () => window.removeEventListener("error", gone, true);
   }
-  const isTool = (e) => e && e.family === "tool";
-  function plateWord(label) {
-    return String(label || "").trim().split(/\s+/)[0].toUpperCase();
-  }
-  function binOf(inner, word, count, tool) {
-    let s = BIN.replace("@@IDEFS@@", () => inner.defs).replace("@@IBODY@@", () => inner.body).replace("@@TBODY@@", () => tool ? inner.body : "");
-    if (tool) s = s.replace('x="10" y="-4" width="56" height="56" transform="rotate(10 38 24)"', 'x="14" y="2" width="52" height="52" transform="rotate(4 40 28)"');
-    const fit = String(word).length > 5 ? 'textLength="58" lengthAdjust="spacingAndGlyphs"' : "";
-    return finish(s.replace("@@FIT@@", fit).replace("@@L@@", () => esc(word)).replace("@@N@@", () => esc(count)), "");
-  }
-  function binSvg(e) {
-    const inner = parts(iconTpl(e.item, e.family).split("@@ITEM@@").join(esc(e.item)));
-    return binOf(inner, plateWord(e.label), e.qty, isTool(e));
-  }
-  function emptyBinSvg(word) {
-    return binOf({ defs: "", body: "" }, word, " ", false);
-  }
-  function pocketSvg(e) {
-    const inner = parts(iconTpl(e.item, e.family).split("@@ITEM@@").join(esc(e.item)));
-    let s = POCKET.replace("@@IDEFS@@", () => inner.defs).replace("@@IBODY@@", () => inner.body);
-    if (isTool(e)) s = s.replace('x="4" y="-6" width="56" height="56"/>', 'x="6" y="-20" width="54" height="54"/>');
-    return finish(s.replace("@@N@@", () => esc(e.qty)), "");
+  function emptyBinSvg() {
+    return finish(BIN.replace("@@IDEFS@@", "").replace("@@IBODY@@", "").replace("@@TBODY@@", "").replace("@@FIT@@", "").replace("@@L@@", " ").replace("@@N@@", " "), "");
   }
   function artSvg(slug, cls, style) {
     let s = ART[slug].split("@@P@@").join("fa" + ++n + "_").split("@@IMG@@").join(esc(imageBase));
@@ -6454,16 +6341,27 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
     style: { "left": "28px", "top": "-6px", "width": "105px", "height": "120px" }
   };
   const _hoisted_12$4 = { class: "c-empty-t" };
-  const _hoisted_13$4 = ["data-row"];
-  const _hoisted_14$4 = ["data-key", "data-item", "data-tip", "innerHTML"];
-  const _hoisted_15$4 = { class: "fg-bags-h" };
-  const _hoisted_16$3 = { class: "fg-sub" };
-  const _hoisted_17$3 = {
+  const _hoisted_13$4 = ["data-key", "data-item", "data-tip"];
+  const _hoisted_14$4 = ["innerHTML"];
+  const _hoisted_15$4 = {
+    key: 1,
+    class: "it-n pg-num"
+  };
+  const _hoisted_16$3 = { class: "it-t" };
+  const _hoisted_17$3 = { class: "fg-bags-h" };
+  const _hoisted_18$3 = { class: "fg-sub" };
+  const _hoisted_19$3 = {
     class: "c-bags fg-bags",
     "data-zone": "bags"
   };
-  const _hoisted_18$3 = ["data-key", "data-item", "data-tip", "innerHTML"];
-  const _hoisted_19$3 = {
+  const _hoisted_20$3 = ["data-key", "data-item", "data-tip"];
+  const _hoisted_21$3 = ["innerHTML"];
+  const _hoisted_22$3 = {
+    key: 1,
+    class: "it-n pg-num"
+  };
+  const _hoisted_23$3 = { class: "it-t" };
+  const _hoisted_24$3 = {
     key: 0,
     class: "bags-empty"
   };
@@ -6479,43 +6377,20 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
         const b = F.view.value && F.view.value.bags || [];
         return [...b.filter((e) => e.family !== "tool"), ...b.filter((e) => e.family === "tool")];
       });
-      const shelves = vue.computed(() => {
-        const out = [];
-        for (let i = 0; i < store.value.length; i += 4) out.push(store.value.slice(i, i + 4));
-        return out;
-      });
       const slotsText = vue.computed(() => {
         const s = F.view.value && F.view.value.slots || {};
         return F.t(S.value.slots, s.used || 0, s.max || 0);
       });
-      const cache2 = /* @__PURE__ */ new Map();
-      function svgOf(kind, e) {
-        const k = kind + keyOf(e), sig = e.qty + "|" + e.label + "|" + e.family;
-        const c = cache2.get(k);
-        if (c && c.sig === sig) return c.html;
-        const html = kind === "bin" ? binSvg(e) : pocketSvg(e);
-        cache2.set(k, { sig, html });
-        return html;
-      }
-      const bigBin = emptyBinSvg(" ");
-      const level = (n2) => n2 < 10 ? "lv-low" : n2 < 60 ? "lv-some" : "lv-full";
-      function binClass(e) {
-        const k = keyOf(e), need = F.need.value[e.item];
-        const c = ["pgi", "pgi-store_bin"];
-        c.push(e.family === "tool" ? "is-tool" : level(e.qty));
-        if (need && e.family !== "tool") c.push(F.storeCount(e.item) >= need ? "is-needed" : "is-short");
-        if (F.ui.slip && F.ui.slip.key === k && F.ui.slip.side === "store") c.push("is-selected");
-        if (F.ui.drag === "store" + k) c.push("is-dragging");
-        if (F.receiving[k]) c.push("is-receiving");
-        return { cls: c.join(" "), tag: need ? "-" + need : null, wear: e.family === "tool" ? wearLeft(e) : null };
-      }
-      function pocketClass(e) {
-        const k = keyOf(e);
-        const c = ["pgi", "pgi-bag_pocket"];
-        if (F.ui.slip && F.ui.slip.key === k && F.ui.slip.side === "bags") c.push("is-selected");
-        if (F.ui.drag === "bags" + k) c.push("is-dragging");
-        if (F.receiving[k]) c.push("is-receiving");
-        return { cls: c.join(" ") };
+      const bigBin = emptyBinSvg();
+      function slotClass(side, e) {
+        const k = keyOf(e), need = side === "store" && e.family !== "tool" && F.need.value[e.item];
+        return {
+          "is-needed": need && F.storeCount(e.item) >= need,
+          "is-short": need && F.storeCount(e.item) < need,
+          "is-selected": F.ui.slip && F.ui.slip.key === k && F.ui.slip.side === side,
+          "is-dragging": F.ui.drag === side + k,
+          "is-receiving": F.receiving[k]
+        };
       }
       function wearLeft(e) {
         const max = Number(e.max) || 0;
@@ -6523,7 +6398,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       }
       return (_ctx, _cache) => {
         return vue.openBlock(), vue.createElementBlock("section", _hoisted_1$5, [
-          _cache[7] || (_cache[7] = vue.createStaticVNode('<i class="c-brk tl" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#c-bracket"></use></svg></i><i class="c-brk tr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#c-bracket"></use></svg></i><i class="c-brk bl" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#c-bracket"></use></svg></i><i class="c-brk br" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#c-bracket"></use></svg></i>', 4)),
+          _cache[6] || (_cache[6] = vue.createStaticVNode('<i class="c-brk tl" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#c-bracket"></use></svg></i><i class="c-brk tr" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#c-bracket"></use></svg></i><i class="c-brk bl" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#c-bracket"></use></svg></i><i class="c-brk br" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#c-bracket"></use></svg></i>', 4)),
           vue.createElementVNode("div", _hoisted_2$5, [
             _cache[1] || (_cache[1] = vue.createElementVNode(
               "span",
@@ -6594,52 +6469,52 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
             (vue.openBlock(true), vue.createElementBlock(
               vue.Fragment,
               null,
-              vue.renderList(shelves.value, (row, i) => {
-                return vue.openBlock(), vue.createElementBlock(
-                  vue.Fragment,
-                  { key: i },
-                  [
-                    vue.createElementVNode("div", {
-                      class: "c-row-bins",
-                      "data-row": i
-                    }, [
-                      (vue.openBlock(true), vue.createElementBlock(
-                        vue.Fragment,
-                        null,
-                        vue.renderList(row, (e) => {
-                          return vue.withDirectives((vue.openBlock(), vue.createElementBlock("span", {
-                            key: keyOf(e),
-                            class: "bn",
-                            "data-side": "store",
-                            "data-key": keyOf(e),
-                            "data-item": e.item,
-                            "data-tip": "bin|store|" + keyOf(e),
-                            innerHTML: svgOf("bin", e)
-                          }, null, 8, _hoisted_14$4)), [
-                            [vue.unref(vSvgcls), binClass(e)]
-                          ]);
-                        }),
-                        128
-                        /* KEYED_FRAGMENT */
-                      ))
-                    ], 8, _hoisted_13$4),
-                    _cache[4] || (_cache[4] = vue.createElementVNode(
-                      "div",
-                      { class: "c-shelf" },
+              vue.renderList(store.value, (e) => {
+                return vue.openBlock(), vue.createElementBlock("span", {
+                  key: keyOf(e),
+                  class: vue.normalizeClass(["bn it", slotClass("store", e)]),
+                  "data-side": "store",
+                  "data-key": keyOf(e),
+                  "data-item": e.item,
+                  "data-tip": "bin|store|" + keyOf(e)
+                }, [
+                  vue.createElementVNode("span", {
+                    class: "it-g ic",
+                    innerHTML: vue.unref(F).ico("store:" + keyOf(e), e.item, e.family)
+                  }, null, 8, _hoisted_14$4),
+                  e.family === "tool" ? (vue.openBlock(), vue.createElementBlock(
+                    "i",
+                    {
+                      key: 0,
+                      class: "it-w",
+                      style: vue.normalizeStyle({ "--w": wearLeft(e) })
+                    },
+                    null,
+                    4
+                    /* STYLE */
+                  )) : (vue.openBlock(), vue.createElementBlock(
+                    "b",
+                    _hoisted_15$4,
+                    vue.toDisplayString(e.qty),
+                    1
+                    /* TEXT */
+                  )),
+                  vue.createElementVNode("span", _hoisted_16$3, [
+                    vue.createElementVNode(
+                      "span",
                       null,
-                      -1
-                      /* HOISTED */
-                    ))
-                  ],
-                  64
-                  /* STABLE_FRAGMENT */
-                );
+                      vue.toDisplayString(e.label),
+                      1
+                      /* TEXT */
+                    )
+                  ])
+                ], 10, _hoisted_13$4);
               }),
               128
               /* KEYED_FRAGMENT */
             ))
           ]),
-          _cache[8] || (_cache[8] = vue.createElementVNode(
+          _cache[7] || (_cache[7] = vue.createElementVNode(
             "div",
             { class: "c-strap" },
             [
@@ -6652,10 +6527,10 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
             -1
             /* HOISTED */
           )),
-          vue.createElementVNode("div", _hoisted_15$4, [
+          vue.createElementVNode("div", _hoisted_17$3, [
             vue.createElementVNode(
               "h3",
-              _hoisted_16$3,
+              _hoisted_18$3,
               vue.toDisplayString(vue.unref(S).bags),
               1
               /* TEXT */
@@ -6666,7 +6541,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
               "data-tip": "putall",
               onClick: _cache[0] || (_cache[0] = ($event) => vue.unref(F).putAll())
             }, [
-              _cache[5] || (_cache[5] = vue.createElementVNode(
+              _cache[4] || (_cache[4] = vue.createElementVNode(
                 "svg",
                 {
                   viewBox: "0 0 22 22",
@@ -6685,28 +6560,56 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
               )
             ])) : vue.createCommentVNode("v-if", true)
           ]),
-          vue.createElementVNode("div", _hoisted_17$3, [
+          vue.createElementVNode("div", _hoisted_19$3, [
             (vue.openBlock(true), vue.createElementBlock(
               vue.Fragment,
               null,
               vue.renderList(bags.value, (e) => {
-                return vue.withDirectives((vue.openBlock(), vue.createElementBlock("span", {
+                return vue.openBlock(), vue.createElementBlock("span", {
                   key: keyOf(e),
-                  class: "pk",
+                  class: vue.normalizeClass(["pk it", slotClass("bags", e)]),
                   "data-side": "bags",
                   "data-key": keyOf(e),
                   "data-item": e.item,
-                  "data-tip": "bin|bags|" + keyOf(e),
-                  innerHTML: svgOf("pocket", e)
-                }, null, 8, _hoisted_18$3)), [
-                  [vue.unref(vSvgcls), pocketClass(e)]
-                ]);
+                  "data-tip": "bin|bags|" + keyOf(e)
+                }, [
+                  vue.createElementVNode("span", {
+                    class: "it-g ic",
+                    innerHTML: vue.unref(F).ico("bags:" + keyOf(e), e.item, e.family)
+                  }, null, 8, _hoisted_21$3),
+                  e.family === "tool" ? (vue.openBlock(), vue.createElementBlock(
+                    "i",
+                    {
+                      key: 0,
+                      class: "it-w",
+                      style: vue.normalizeStyle({ "--w": wearLeft(e) })
+                    },
+                    null,
+                    4
+                    /* STYLE */
+                  )) : (vue.openBlock(), vue.createElementBlock(
+                    "b",
+                    _hoisted_22$3,
+                    vue.toDisplayString(e.qty),
+                    1
+                    /* TEXT */
+                  )),
+                  vue.createElementVNode("span", _hoisted_23$3, [
+                    vue.createElementVNode(
+                      "span",
+                      null,
+                      vue.toDisplayString(e.label),
+                      1
+                      /* TEXT */
+                    )
+                  ])
+                ], 10, _hoisted_20$3);
               }),
               128
               /* KEYED_FRAGMENT */
             )),
-            !bags.value.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_19$3, [
-              _cache[6] || (_cache[6] = vue.createElementVNode(
+            !bags.value.length ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_24$3, [
+              _cache[5] || (_cache[5] = vue.createElementVNode(
                 "svg",
                 { viewBox: "0 0 160 140" },
                 [
@@ -8195,6 +8098,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       }
       window.addEventListener("resize", fit);
       vue.onBeforeUnmount(() => window.removeEventListener("resize", fit));
+      vue.onBeforeUnmount(watchPictures());
       function pt(el, fx_ = 0.5, fy = 0.5) {
         if (!el || !screen.value) return { x: 960, y: 540 };
         const r = el.getBoundingClientRect(), b = screen.value.getBoundingClientRect();

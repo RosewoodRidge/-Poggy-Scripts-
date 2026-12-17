@@ -33,3 +33,22 @@
 .pp-dutycard.is-help .pp-dutycard__status { color: var(--pg-danger); }
 .pp-dutycard__afk { margin-top: .35rem; color: var(--pg-warning); font-size: .75rem; }
 .pp-dutycard__afk.hidden { display: none; }
+
+/* The website link card (linkcard.js, /mdtlink): on top of any page, never takes the mouse. */
+.pp-linkcard {
+    position: fixed; left: 50%; top: 12%; transform: translateX(-50%); width: 24rem; max-width: 90vw;
+    padding: 1rem 1.2rem; z-index: 9000; pointer-events: none;
+    background: var(--pg-panel-bg); border: 1px solid var(--pg-border); border-top: 3px solid var(--pg-accent);
+    border-radius: var(--pg-radius); box-shadow: var(--pg-shadow);
+    color: var(--pg-text); font-family: var(--pg-font-body); font-size: .95rem; line-height: 1.45;
+}
+.pp-linkcard.hidden { display: none; }
+.pp-linkcard.is-error { border-top-color: var(--pg-danger); }
+.pp-linkcard.is-success { border-top-color: var(--pg-success); }
+.pp-linkcard__title { font-family: var(--pg-font-display); font-size: 1.15rem; color: var(--pg-accent-hi); margin-bottom: .4rem; }
+.pp-linkcard__steps { margin: 0; padding-left: 1.3rem; }
+.pp-linkcard__code {
+    margin: .7rem 0; padding: .5rem; text-align: center; font-size: 2rem; font-weight: 700; letter-spacing: .3em; text-indent: .3em;
+    background: rgba(var(--pg-deep-rgb), .6); border: 1px solid var(--pg-border); color: var(--pg-text);
+}
+.pp-linkcard__foot { display: flex; justify-content: space-between; gap: 1rem; font-size: .8rem; color: var(--pg-text-muted); }

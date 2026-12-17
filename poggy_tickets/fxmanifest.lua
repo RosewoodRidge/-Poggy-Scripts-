@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_tickets'
 author 'Poggy'
 description 'Player tickets and help requests, with a staff panel: your own staff roles, staff chat, claim, escalate, reply, teleport, warn, kick, ban, Discord.'
-version '1.3.0'
+version '1.4.0'
 poggy_core_min '0.31.0'        -- ban.add, ban.remove, ban.list, player.kick, player.identifiers, player.known
 
 dependencies {

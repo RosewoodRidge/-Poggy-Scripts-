@@ -9,7 +9,9 @@ own switch as well.
 A lawman does everything from one screen, the **Lawman's Belt**. Open it with
 its key (**F10** at first; each player can change it in **Settings → Key
 Bindings**), with `/police`, from Poggy Menu (**Police → The Lawman's Belt**),
-or with the prompt beside someone. It has four parts:
+or with the prompt on a person: stand beside them and hold the **right mouse
+button** to focus on them, then press the key shown. Just standing near someone
+shows nothing. The Belt has four parts:
 
 - **Duty:** on or off duty, your status (◄ ► to change it), your call-sign, and
   your time this shift, pay this shift and hours this week.

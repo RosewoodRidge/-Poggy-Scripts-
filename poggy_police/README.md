@@ -102,7 +102,8 @@ Restart poggy_police after changing one.
   `policeimport vorp_police [dry]` in the console runs it again.
 - **The Lawman's Belt.** One screen for a lawman, opened with its key (F10 at
   first; each player can change it in Settings → Key Bindings), `/police`, Poggy
-  Menu or the prompt beside someone. Duty (on and off, status, call-sign, hours
+  Menu or the prompt you get by focusing (right mouse button) on the person
+  beside you. Duty (on and off, status, call-sign, hours
   and pay), the person in front of you, the office, and the Ledger.
 - **Cuffs, escort, search.** From the Belt: cuff, leg irons, lead them, put them
   in a wagon or on a horse, search their pockets and seize things into the
@@ -125,6 +126,13 @@ Restart poggy_police after changing one.
   with `/mdt`, or in the field as the Case Book. Medical offices get the
   Medical Register. Deleting archives a record; removing one for good is off
   unless you allow it.
+- **The SOP.** Standard Operating Procedures, in the Ledger, the Case Book and the
+  MDT on poggy.app: searchable, already written, with ranks and powers read from
+  your own setup. Admins change it in game: a form (server name, years, who
+  signs), the words of each section, and **Roles**, which is the one place to
+  change your police offices, jobs and ranks. Renaming a job there changes it in
+  poggy_core and every Poggy script that names it. See the help page *The SOP
+  and the police jobs*.
 - **The MDT on poggy.app.** The same records in a browser for your lawmen and
   doctors. Your server stays in charge and checks every action as the
   character, with the same powers as in game. Nothing leaves your server until
@@ -254,7 +262,8 @@ ours (or switch theirs off).
 
 With the Ledger on: `/mdt` (officers) and `/payfine [number]` (anyone, at an
 office desk). With the website
-on: `/mdtlink`, `/mdtunlink` (officers) and `policeweb status | register <code> |
+on: `/mdtlink`, `/mdtunlink` (officers, and admins with
+`Config.Police.Admin.OpenMdt`, on by default) and `policeweb status | register <code> |
 resync | unlink <charId>` (console or admins).
 
 ## Permissions (ACE)

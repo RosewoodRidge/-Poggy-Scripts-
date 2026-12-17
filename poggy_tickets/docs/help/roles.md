@@ -23,6 +23,8 @@ For each role you choose:
 | **Told about "I need help right now"** | Who gets the help strip and its pop-up. |
 | **Discord webhook** | Copies the role's staff chat to a Discord channel. |
 
+Another script on your server may bring a kind of ticket of its own, such as an application. It shows in the same list, and you tick it the same way. The script may also have it follow a kind the role already sees.
+
 One person can hold several roles. They get everything any of their roles allows.
 
 **Admin is locked.** It holds every power, sees every ticket and reads every room, and it cannot be deleted or stripped, so nobody can lock the whole team out. Its name, colour and webhook are still yours. Anyone your framework counts as an admin is an Admin here without being added.
