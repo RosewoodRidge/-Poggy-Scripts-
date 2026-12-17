@@ -2136,9 +2136,10 @@ local function normOpts(opts)
 end
 
 --- The list or map table at a path, for the row operations.
-local function rowTarget(D, keys, wantKinds)
+--- opts.groupRows (0.32.0, server code only): a group counts as a map too.
+local function rowTarget(D, keys, wantKinds, opts)
     local node, deep = target(D, keys)
-    if not deep and not wantKinds[node.kind] then
+    if not deep and not wantKinds[node.kind] and not (opts and opts.groupRows and node.kind == "group") then
         fail(node.path .. " is a " .. node.kind .. ", not a list")
     end
     local slot = resolve(D, keys)
@@ -2496,7 +2497,7 @@ function M.Remove(text, listPath, index, opts)
         local D = parseDoc(text, opts)
         local srows, deeper = statementRows(D, keys, opts)
         if srows then return stmtRemove(D, keys, srows, deeper, index, opts) end
-        local T, cur = rowTarget(D, keys, { list = true, strings = true, map = true })
+        local T, cur = rowTarget(D, keys, { list = true, strings = true, map = true }, opts)
         local expected = deepCopy(cur)
         local edits = {}
         if T.shape == "keyed" then
@@ -2658,7 +2659,7 @@ function M.RenameKey(text, mapPath, oldKey, newKey, opts)
         local D = parseDoc(text, opts)
         local srows, deeper = statementRows(D, keys, opts)
         if srows then return stmtRename(D, keys, srows, deeper, oldKey, newKey, opts) end
-        local T, cur = rowTarget(D, keys, { map = true })
+        local T, cur = rowTarget(D, keys, { map = true }, opts)
         if T.shape ~= "keyed" then fail("only map rows have keys to rename") end
         local f = keyOf(T, oldKey)
         if not f then fail("there is no row " .. tostring(oldKey)) end

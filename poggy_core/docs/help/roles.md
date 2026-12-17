@@ -32,6 +32,14 @@ The setting's list is replaced by the role's list.
 
 Every linked setting in every script is rewritten, and those scripts restart. A script that someone else is editing is skipped, and you are told which.
 
+## Police jobs: change them in Poggy Police
+
+With Poggy Police 1.1.0 or newer, change the police jobs there instead: open the Ledger, then **SOP**, **Edit the SOP**, **Roles**. Renaming a job there changes it in every Poggy script, linked or not, and moves the people who hold it. A new office joins the **Lawmen** role, and a closed one leaves it.
+
+That page also lists every Poggy setting that names a police job, with a **Link** button for the ones that are not linked yet. Nothing restarts until you say so there.
+
+Only admins can do this. Scripts that are not Poggy scripts keep their own job names: change those yourself.
+
 ## Unlinking
 
 Click **Unlink** on the setting and save. The list keeps its current names, and later role changes no longer touch it.

@@ -117,6 +117,10 @@ H["jobs.register"]     = function(_, p, resource) return did(PoggyCore.Providers
 H["duty.register"]     = function(_, p, resource) return did(PoggyCore.Providers.Register(resource, "duty", p.fns)) end
 H["law.register"]      = function(_, p, resource) return did(PoggyCore.Providers.Register(resource, "law", p.fns)) end
 H["law.report"]        = function(_, p, resource) return PoggyCore.Jobs.LawReport(p, resource) end
+-- 0.32.0: the police jobs, changed in one place (server/sv_lawroles.lua). Only the law provider may ask.
+H["law.roles"]         = function(_, p, resource) return PoggyCore.LawRoles.Read(p, resource) end
+H["law.rolesSave"]     = function(_, p, resource) return PoggyCore.LawRoles.Save(p, resource) end
+H["law.rolesRestart"]  = function(_, p, resource) return PoggyCore.LawRoles.Restart(p, resource) end
 H["treasury.register"] = function(_, p, resource) return did(PoggyCore.Providers.Register(resource, "treasury", p.fns)) end
 
 local function treasury(name, ...) return PoggyCore.Providers.Call("treasury", name, ...) end

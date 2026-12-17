@@ -1266,6 +1266,12 @@ function Hub.Apply(src, script, changes, opts)
         if target and target.kind == "strings" then
             return { path = target.path, value = target.value, kind = "strings", meta = meta, node = target }
         end
+        -- opts.groupRows (0.32.0, never from the page): a map of plain values
+        -- (["police"] = "#A0C4FF") is kept as a group; its keys can be renamed.
+        if opts.groupRows and target and target.kind == "group" then
+            local v = groupValue(model, target.path)
+            if v then return { path = target.path, value = v, kind = "map", meta = meta, node = target } end
+        end
         if target and target.kind == "group" and fopts.statementRows and fopts.statementRows[target.path] then
             local bn = I.nodeAt(b.byPath, target.path)
             local lm = I.copy(bn and bn.meta or meta)
@@ -1311,6 +1317,10 @@ function Hub.Apply(src, script, changes, opts)
         local model, perr = modelOf(file)
         if not model then return invalid(path, "the file could not be read as settings: " .. tostring(perr)) end
         local fopts = known[file].opts
+        if opts.groupRows and (op == "renameKey" or op == "remove") then
+            fopts = I.copy(fopts)
+            fopts.groupRows = true
+        end
         local loc = locate(model, b, path)
         if not loc then return invalid(path, "not a setting path") end
 
@@ -1790,7 +1800,7 @@ function Hub.Roles()
         local okB, b = pcall(Hub.Build, s)
         if okB and b then
             for _, n in ipairs(b.nodes) do
-                if n.role then
+                if n.role and n.kind == "strings" then
                     usage[n.role] = usage[n.role] or {}
                     table.insert(usage[n.role], { id = s.id, path = n.path, file = n.file })
                 end
@@ -1933,8 +1943,10 @@ function I.rewriteRoles(text, roles)
 end
 
 --- hub:saveRoles. Rewrites poggy_core's config.lua, then every linked setting,
---- then restarts the scripts that changed.
-function Hub.SaveRoles(src, roles)
+--- then restarts the scripts that changed. opts.noRestart (0.32.0, the law
+--- script's roles editor): restart nothing, name them in value.restart.
+--- opts.only = a role's name: only settings linked to that role are rewritten.
+function Hub.SaveRoles(src, roles, opts)
     local clean, why = I.cleanRoles(roles)
     if not clean then return I.fail("invalid", why, { reason = why }) end
     local who = I.who(src)
@@ -1972,7 +1984,11 @@ function Hub.SaveRoles(src, roles)
         local b = Hub.Build(s)
         local changes, paths = {}, {}
         for _, n in ipairs(b.nodes) do
-            if n.role then
+            -- The link is a comment on the list's line. A one-line group
+            -- (records = { jobs = {...} }, -- poggy:role lawmen) shares that
+            -- line: the list inside it is linked; the group and the number
+            -- beside it are not.
+            if n.role and n.kind == "strings" and not (opts and opts.only and n.role ~= opts.only) then
                 local role = clean[n.role]
                 if role then
                     if not I.equal(n.value, role.list) then
@@ -2006,6 +2022,13 @@ function Hub.SaveRoles(src, roles)
     end
 
     local restarted = {}
+    if opts and opts.noRestart then
+        local ids = {}
+        for _, s in ipairs(restartList) do ids[#ids + 1] = s.id end
+        Util.Log("settings hub: %s saved the roles: %d setting(s) rewritten, %d script(s) skipped, %d to restart",
+            tostring(who.name), #rewritten, #skipped, #ids)
+        return I.ok({ rewritten = rewritten, skipped = skipped, restarted = restarted, restart = ids })
+    end
     for _, s in ipairs(restartList) do
         local ok = I.restartFolder(s.folder, false)
         I.pushViewers("scriptState", { id = s.id, running = GetResourceState(s.folder) == "started" })

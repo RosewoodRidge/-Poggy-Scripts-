@@ -1329,6 +1329,20 @@ Code: `server/sv_jobs.lua`.
 | `law.register` | server | `fns` = `{ report(report) }` | `true` | The law script (Poggy Police) receives every `law.report`. |
 | `law.report` | server | `event`, `suspect?`, `coords?`, `extra?`, `src?` | whatever the provider answers | Any script reports a crime without naming the law script. The provider gets `{ event, suspect, coords, extra, src, source, at }`; `source` is the calling resource, never taken from the payload. `unsupported` when no law script is installed: carry on without one. |
 
+| `law.roles` | server, thread | `src`, `jobs?` | `{ roles, usage, restart }` | 0.32.0. Every setting of every Poggy script that names a police job, and whether it is linked to a role. The three `law.roles*` verbs answer only the resource that called `law.register`, for a `src` who is an admin. |
+| `law.rolesSave` | server, thread | `src`, `role?`, `add?`, `remove?`, `rename?`, `ranks?`, `link?` | `{ rewritten, skipped, restart }` | Changes the jobs everywhere through the settings hub's own save: checked, backed up, in the history. A rename changes the old name wherever it stands; added and removed jobs go to the role and the lists linked to it. A stopped script, or one being edited, is skipped and named. |
+| `law.rolesRestart` | server, thread | `src` | `{ restarted, failed }` | Restarts the scripts a save changed. Nothing restarts before this is called. |
+
+**A job was renamed.** The server event `poggy_core:jobRenamed` (from, to) fires
+for each rename. A script that keeps job names in its own database moves them
+there. It can fire twice for the same rename, so make the handler safe to repeat:
+
+```lua
+AddEventHandler("poggy_core:jobRenamed", function(from, to)
+    MySQL.update("UPDATE my_table SET job = ? WHERE job = ?", { to, from })
+end)
+```
+
 Provider functions are called across resources and may wait (a database
 read); the verbs that reach them need a thread, as the table says. A provider's
 `holders` returns every match: poggy_core filters by grade and `activeOnly`,

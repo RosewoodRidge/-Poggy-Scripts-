@@ -116,7 +116,11 @@ function VORP:init(core)
     -- neither is, the capability stays false and Core.GetChar().onDuty returns
     -- nil rather than defaulting to true, which is what poggy_util did and
     -- means an off-duty check passes for everybody. See dutyOf.
-    if GetResourceState("vorp_police") == "started" or GetResourceState("vorp_medic") == "started" then
+    -- poggy_medic (0.31.1) publishes the same isMedicDuty state bag as vorp_medic.
+    -- It depends on poggy_core, so it is never started yet when this runs:
+    -- being on the server is enough, and dutyOf answers nil until it is up.
+    if GetResourceState("vorp_police") == "started" or GetResourceState("vorp_medic") == "started"
+        or GetResourceState("poggy_medic") ~= "missing" then
         self.caps["char.onduty"] = true
     end
 
@@ -249,10 +253,10 @@ end
 --- onDuty was nil for every player on every server. vorp_police and vorp_medic
 --- also publish duty as the replicated state bags isPoliceDuty / isMedicDuty
 --- (nil, not false, when off duty); vorp_billing and vorp_paycheck read those,
---- so they count here too.
+--- so they count here too. poggy_medic sets isMedicDuty as well (0.31.1).
 function VORP:dutyOf(src)
     local police = GetResourceState("vorp_police") == "started"
-    local medic  = GetResourceState("vorp_medic") == "started"
+    local medic  = GetResourceState("vorp_medic") == "started" or GetResourceState("poggy_medic") == "started"
     if police then
         local ok, on = pcall(function() return exports.vorp_police:isOnDuty(src) end)
         if ok and on then return true end
@@ -654,8 +658,23 @@ function VORP:invRemove(src, item, qty, meta)
     local count = self:invCount(src, item, meta)
     if count < qty then return false, Err.NOT_FOUND end
 
+    -- No meta asked for: any of the player's stacks will do. Passing {} means
+    -- "the stack without metadata" to vorp_inventory: it refuses when every
+    -- stack has some, and takes the whole amount from that one stack even when
+    -- it holds less. So {} only when one plain stack covers it (that also
+    -- leaves the special ones alone), and nil, any stacks, otherwise.
+    if meta == nil then
+        local plain, piles = 0, 0
+        for _, it in ipairs(self:invGet(src)) do
+            if it.name == item and (type(it.meta) ~= "table" or next(it.meta) == nil) then
+                plain, piles = it.amount, piles + 1
+            end
+        end
+        if piles == 1 and plain >= qty then meta = {} end
+    end
+
     local ok, answer = Util.Await(function(resolve)
-        self.inv:subItem(src, item, qty, meta or {}, resolve)
+        self.inv:subItem(src, item, qty, meta, resolve)
     end)
     if not ok then return false, Err.TIMEOUT end
     if not accepted(answer) then return false, Err.FRAMEWORK_ERR end

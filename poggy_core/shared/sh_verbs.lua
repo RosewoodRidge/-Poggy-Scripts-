@@ -103,6 +103,16 @@ PoggyCore.Verbs = {
     -- calling resource is passed on as `source`. 'unsupported' when no law
     -- script has registered: carry on without one.
     ["law.report"]        = { side = "server", args = {"event"}, optional = {"suspect", "coords", "extra", "src"},  returns = "whatever the law provider answers" },
+    -- 0.32.0. The police jobs, changed in one place. Only the resource that
+    -- registered as the law provider may call these, and src must be an admin.
+    -- law.roles lists every setting of every Poggy script that names a police
+    -- job (jobs: more names to look for). law.rolesSave adds, removes or
+    -- renames jobs in all of them; rename = { { from, to } }, ranks =
+    -- { { job, from, to, grade?, newGrade? } } (rank labels in job presets),
+    -- link = { { id, file, path } }. Nothing restarts until law.rolesRestart.
+    ["law.roles"]         = { side = "server", yields = true, args = {"src"}, optional = {"jobs"}, returns = "{ roles, usage, restart }" },
+    ["law.rolesSave"]     = { side = "server", yields = true, args = {"src"}, optional = {"role", "add", "remove", "rename", "ranks", "link"}, returns = "{ rewritten, skipped, restart }" },
+    ["law.rolesRestart"]  = { side = "server", yields = true, args = {"src"}, returns = "{ restarted, failed }" },
 
     -- --------------------------------------------------------------- jobs --
     -- raw = true (0.25.0, server): onDuty as the framework has it, past a

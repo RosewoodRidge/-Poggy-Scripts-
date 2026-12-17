@@ -165,7 +165,10 @@ end
 --- those in GlobalState.poggyLeoJobs.
 function PoggyCore.IsLawJob(job)
     if type(job) ~= "string" then return false end
-    if PoggyCore.InList(job, PoggyCoreConfig.LawJobs or {}) then return true end
+    -- 0.32.0: the server's list as it is now (the law script can change it
+    -- while the server runs); the config's until it has been sent.
+    local okL, live = pcall(function() return GlobalState.poggyLawJobs end)
+    if PoggyCore.InList(job, okL and type(live) == "table" and live or PoggyCoreConfig.LawJobs or {}) then return true end
     if PoggyCoreConfig.LeoJobsAreLaw ~= true then return false end
     local ok, list = pcall(function() return GlobalState.poggyLeoJobs end)
     return ok and type(list) == "table" and PoggyCore.InList(job, list) or false
