@@ -135,6 +135,7 @@
   const plainText = (code) => String(code || "").replace(/<[^>]+>/g, "").replace(/~[^~]+~/g, "");
   const _hoisted_1$6 = { class: "sc-swatches" };
   const _hoisted_2$5 = ["data-paint", "data-color", "title", "onMousedown"];
+  const _hoisted_3$4 = ["title"];
   const _sfc_main$6 = {
     __name: "Swatches",
     props: {
@@ -143,12 +144,16 @@
     },
     emits: ["pick"],
     setup(__props) {
+      const props = __props;
+      const all = vue.ref(false);
+      const hasMore = vue.computed(() => props.items.some((it) => it.more));
+      const shown = vue.computed(() => props.items.filter((it) => all.value || !it.more || it.key === props.active));
       return (_ctx, _cache) => {
         return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$6, [
           (vue.openBlock(true), vue.createElementBlock(
             vue.Fragment,
             null,
-            vue.renderList(__props.items, (it) => {
+            vue.renderList(shown.value, (it) => {
               return vue.openBlock(), vue.createElementBlock("span", {
                 key: String(it.key),
                 class: vue.normalizeClass(["sc-swatch", { "is-active": it.key === __props.active, "is-none": it.key === null }]),
@@ -161,7 +166,13 @@
             }),
             128
             /* KEYED_FRAGMENT */
-          ))
+          )),
+          hasMore.value ? (vue.openBlock(), vue.createElementBlock("span", {
+            key: 0,
+            class: "sc-swatch is-more",
+            title: all.value ? "Fewer colours" : "More colours",
+            onMousedown: _cache[0] || (_cache[0] = vue.withModifiers(($event) => all.value = !all.value, ["prevent"]))
+          }, vue.toDisplayString(all.value ? "−" : "+"), 41, _hoisted_3$4)) : vue.createCommentVNode("v-if", true)
         ]);
       };
     }
@@ -243,56 +254,51 @@
   const _hoisted_5$1 = { class: "sc-options" };
   const _hoisted_6$1 = { class: "sc-option" };
   const _hoisted_7$1 = { class: "sc-option" };
-  const _hoisted_8$1 = { class: "pg-label" };
-  const _hoisted_9 = {
-    id: "sign-tone",
-    class: "sc-seg"
-  };
-  const _hoisted_10 = {
+  const _hoisted_8$1 = {
     key: 0,
     class: "sc-options"
   };
+  const _hoisted_9 = { class: "sc-option" };
+  const _hoisted_10 = { class: "sc-options" };
   const _hoisted_11 = { class: "sc-option" };
-  const _hoisted_12 = { class: "sc-options" };
-  const _hoisted_13 = { class: "sc-option" };
+  const _hoisted_12 = { class: "sc-option" };
+  const _hoisted_13 = { class: "sc-options" };
   const _hoisted_14 = { class: "sc-option" };
-  const _hoisted_15 = { class: "sc-options" };
-  const _hoisted_16 = { class: "sc-option" };
-  const _hoisted_17 = { class: "sc-option" };
-  const _hoisted_18 = {
+  const _hoisted_15 = { class: "sc-option" };
+  const _hoisted_16 = {
     id: "sign-sides",
     class: "sc-seg",
     title: "Both: the back says the same as the front"
   };
-  const _hoisted_19 = { class: "sc-options" };
-  const _hoisted_20 = { class: "sc-option" };
-  const _hoisted_21 = {
+  const _hoisted_17 = { class: "sc-options" };
+  const _hoisted_18 = { class: "sc-option" };
+  const _hoisted_19 = {
     id: "sign-font",
     class: "sc-seg"
   };
-  const _hoisted_22 = { class: "sc-options" };
-  const _hoisted_23 = { class: "sc-option" };
-  const _hoisted_24 = {
+  const _hoisted_20 = { class: "sc-options" };
+  const _hoisted_21 = { class: "sc-option" };
+  const _hoisted_22 = {
     id: "sign-dir",
     class: "sc-seg"
   };
-  const _hoisted_25 = {
+  const _hoisted_23 = {
     id: "sign-toolbar",
     class: "pg-line sc-toolbar"
   };
-  const _hoisted_26 = { class: "sc-sec-body" };
-  const _hoisted_27 = { id: "sign-symbols" };
-  const _hoisted_28 = ["title", "onClick"];
-  const _hoisted_29 = ["data-sym"];
-  const _hoisted_30 = {
+  const _hoisted_24 = { class: "sc-sec-body" };
+  const _hoisted_25 = { id: "sign-symbols" };
+  const _hoisted_26 = ["title", "onClick"];
+  const _hoisted_27 = ["data-sym"];
+  const _hoisted_28 = {
     id: "sign-words",
     class: "sc-sec-body"
   };
-  const _hoisted_31 = {
+  const _hoisted_29 = {
     id: "sign-sliders",
     class: "sc-sec-body"
   };
-  const _hoisted_32 = { class: "pg-actions sc-actions" };
+  const _hoisted_30 = { class: "pg-actions sc-actions" };
   const _sfc_main$4 = {
     __name: "SceneEditor",
     emits: ["hover"],
@@ -382,10 +388,12 @@
       const allowed = (list, key) => !list || list.includes(key);
       const mountOptions = vue.computed(() => signData.value ? none.concat(signData.value.mounts.filter((o) => allowed(signBoardOf(sign.board).mounts, o.key)).map((o) => ({ value: o.key, label: o.label }))) : none);
       const lightOptions = vue.computed(() => signData.value ? none.concat(signData.value.lights.filter((o) => allowed(signBoardOf(sign.board).lights, o.key)).map((o) => ({ value: o.key, label: o.label }))) : none);
-      const toneItems = vue.computed(() => signData.value ? signData.value.tones.filter((t) => (signBoardOf(sign.board).tones || ["l", "d"]).includes(t.key)) : []);
-      const boardTakesFace = vue.computed(() => !!(signData.value && signBoardOf(sign.board).faces));
-      const faceItems = vue.computed(() => [{ key: null, hex: "", title: "None: the wood shows" }].concat(signData.value && signData.value.faces ? signData.value.faces.map((f) => ({ key: f.key, hex: f.hex, title: f.label })) : []));
-      const paintsIn = (keys) => signData.value.paints.filter((p) => keys.includes(p.key)).map((p) => ({ key: p.key, hex: p.hex, title: p.label }));
+      const toneItems = vue.computed(() => signData.value ? coloursIn(signData.value.tones, signBoardOf(sign.board).tones || ["l", "d"]) : []);
+      const faceKeys = (b) => b.faces || [];
+      const boardTakesFace = vue.computed(() => !!signData.value && faceKeys(signBoardOf(sign.board)).length > 0);
+      const faceItems = vue.computed(() => [{ key: null, hex: "", title: "None: the wood shows" }].concat(signData.value ? coloursIn(signData.value.faces, faceKeys(signBoardOf(sign.board))) : []));
+      const coloursIn = (list, keys) => list.filter((p) => keys.includes(p.key)).map((p) => ({ key: p.key, hex: p.hex, title: p.label, more: p.more === true }));
+      const paintsIn = (keys) => coloursIn(signData.value.paints, keys);
       const paintItems = vue.computed(() => signData.value ? paintsIn(signFontOf(sign.font).paints) : []);
       const borderItems = vue.computed(() => [{ key: null, hex: "", title: "None" }].concat(signData.value ? paintsIn(signBoardOf(sign.board).borders) : []));
       const hasSymbols = vue.computed(() => !!(signData.value && signData.value.symbolPaints.length));
@@ -820,7 +828,7 @@
         if (key === "board") {
           const b = signBoardOf(value), tones = b.tones || ["l", "d"];
           if (!tones.includes(sign.tone)) sign.tone = tones[0];
-          if (!b.faces) sign.face = null;
+          if (!faceKeys(b).includes(sign.face)) sign.face = null;
           if (sign.mount && !allowed(b.mounts, sign.mount)) sign.mount = null;
           if (sign.light && !allowed(b.lights, sign.light)) sign.light = null;
           if (sign.border && !b.borders.includes(sign.border)) sign.border = null;
@@ -886,7 +894,7 @@
         if (!data.boards.some((b2) => b2.id === sign.board)) sign.board = data.boards[0].id;
         const b = signBoardOf(sign.board), tones = b.tones || ["l", "d"];
         if (!tones.includes(sign.tone)) sign.tone = tones[0];
-        if (!b.faces) sign.face = null;
+        if (!faceKeys(b).includes(sign.face)) sign.face = null;
         if (sign.mount && !allowed(b.mounts, sign.mount)) sign.mount = null;
         if (sign.light && !allowed(b.lights, sign.light)) sign.light = null;
         if (sign.border && !b.borders.includes(sign.border)) sign.border = null;
@@ -1001,8 +1009,8 @@
             title: "Scene Editor",
             width: "480px",
             onClose: cancel,
-            onMouseenter: _cache[22] || (_cache[22] = ($event) => emit("hover", true)),
-            onMouseleave: _cache[23] || (_cache[23] = ($event) => emit("hover", false))
+            onMouseenter: _cache[23] || (_cache[23] = ($event) => emit("hover", true)),
+            onMouseleave: _cache[24] || (_cache[24] = ($event) => emit("hover", false))
           },
           {
             default: vue.withCtx(() => [
@@ -1072,7 +1080,7 @@
                         [
                           vue.createVNode(_component_PgGroup, {
                             open: open.board,
-                            "onUpdate:open": _cache[7] || (_cache[7] = ($event) => open.board = $event),
+                            "onUpdate:open": _cache[8] || (_cache[8] = ($event) => open.board = $event),
                             class: "sc-sec",
                             "data-sec": "board",
                             title: "Board, mount and light"
@@ -1081,7 +1089,7 @@
                               vue.createElementVNode("div", _hoisted_4$2, [
                                 vue.createElementVNode("div", _hoisted_5$1, [
                                   vue.createElementVNode("div", _hoisted_6$1, [
-                                    _cache[24] || (_cache[24] = vue.createElementVNode(
+                                    _cache[25] || (_cache[25] = vue.createElementVNode(
                                       "span",
                                       { class: "pg-label" },
                                       "Board",
@@ -1096,44 +1104,24 @@
                                     }, null, 8, ["model-value", "options"])
                                   ]),
                                   vue.createElementVNode("div", _hoisted_7$1, [
-                                    vue.createElementVNode(
+                                    _cache[26] || (_cache[26] = vue.createElementVNode(
                                       "span",
-                                      _hoisted_8$1,
-                                      vue.toDisplayString(boardTakesFace.value ? "Wood" : "Board colour"),
-                                      1
-                                      /* TEXT */
-                                    ),
-                                    vue.createElementVNode("div", _hoisted_9, [
-                                      (vue.openBlock(true), vue.createElementBlock(
-                                        vue.Fragment,
-                                        null,
-                                        vue.renderList(toneItems.value, (t) => {
-                                          return vue.openBlock(), vue.createBlock(_component_PgButton, {
-                                            key: t.key,
-                                            "data-tone": t.key,
-                                            variant: sign.tone === t.key ? "primary" : "",
-                                            onClick: ($event) => setSign("tone", t.key)
-                                          }, {
-                                            default: vue.withCtx(() => [
-                                              vue.createTextVNode(
-                                                vue.toDisplayString(t.label),
-                                                1
-                                                /* TEXT */
-                                              )
-                                            ]),
-                                            _: 2
-                                            /* DYNAMIC */
-                                          }, 1032, ["data-tone", "variant", "onClick"]);
-                                        }),
-                                        128
-                                        /* KEYED_FRAGMENT */
-                                      ))
-                                    ])
+                                      { class: "pg-label" },
+                                      "Wood",
+                                      -1
+                                      /* HOISTED */
+                                    )),
+                                    vue.createVNode(_sfc_main$6, {
+                                      id: "sign-tone",
+                                      items: toneItems.value,
+                                      active: sign.tone,
+                                      onPick: _cache[1] || (_cache[1] = (it) => setSign("tone", it.key))
+                                    }, null, 8, ["items", "active"])
                                   ])
                                 ]),
-                                boardTakesFace.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_10, [
-                                  vue.createElementVNode("div", _hoisted_11, [
-                                    _cache[25] || (_cache[25] = vue.createElementVNode(
+                                boardTakesFace.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_8$1, [
+                                  vue.createElementVNode("div", _hoisted_9, [
+                                    _cache[27] || (_cache[27] = vue.createElementVNode(
                                       "span",
                                       { class: "pg-label" },
                                       "Painted face",
@@ -1144,13 +1132,13 @@
                                       id: "sign-face",
                                       items: faceItems.value,
                                       active: sign.face,
-                                      onPick: _cache[1] || (_cache[1] = (it) => setSign("face", it.key))
+                                      onPick: _cache[2] || (_cache[2] = (it) => setSign("face", it.key))
                                     }, null, 8, ["items", "active"])
                                   ])
                                 ])) : vue.createCommentVNode("v-if", true),
-                                vue.createElementVNode("div", _hoisted_12, [
-                                  vue.createElementVNode("div", _hoisted_13, [
-                                    _cache[26] || (_cache[26] = vue.createElementVNode(
+                                vue.createElementVNode("div", _hoisted_10, [
+                                  vue.createElementVNode("div", _hoisted_11, [
+                                    _cache[28] || (_cache[28] = vue.createElementVNode(
                                       "span",
                                       { class: "pg-label" },
                                       "Mount",
@@ -1161,11 +1149,11 @@
                                       id: "sign-mount",
                                       "model-value": sign.mount,
                                       options: mountOptions.value,
-                                      "onUpdate:modelValue": _cache[2] || (_cache[2] = (v) => setSign("mount", v))
+                                      "onUpdate:modelValue": _cache[3] || (_cache[3] = (v) => setSign("mount", v))
                                     }, null, 8, ["model-value", "options"])
                                   ]),
-                                  vue.createElementVNode("div", _hoisted_14, [
-                                    _cache[27] || (_cache[27] = vue.createElementVNode(
+                                  vue.createElementVNode("div", _hoisted_12, [
+                                    _cache[29] || (_cache[29] = vue.createElementVNode(
                                       "span",
                                       { class: "pg-label" },
                                       "Light",
@@ -1176,13 +1164,13 @@
                                       id: "sign-light",
                                       "model-value": sign.light,
                                       options: lightOptions.value,
-                                      "onUpdate:modelValue": _cache[3] || (_cache[3] = (v) => setSign("light", v))
+                                      "onUpdate:modelValue": _cache[4] || (_cache[4] = (v) => setSign("light", v))
                                     }, null, 8, ["model-value", "options"])
                                   ])
                                 ]),
-                                vue.createElementVNode("div", _hoisted_15, [
-                                  vue.createElementVNode("div", _hoisted_16, [
-                                    _cache[28] || (_cache[28] = vue.createElementVNode(
+                                vue.createElementVNode("div", _hoisted_13, [
+                                  vue.createElementVNode("div", _hoisted_14, [
+                                    _cache[30] || (_cache[30] = vue.createElementVNode(
                                       "span",
                                       { class: "pg-label" },
                                       "Painted border",
@@ -1193,24 +1181,24 @@
                                       id: "sign-border",
                                       items: borderItems.value,
                                       active: sign.border,
-                                      onPick: _cache[4] || (_cache[4] = (it) => setSign("border", it.key))
+                                      onPick: _cache[5] || (_cache[5] = (it) => setSign("border", it.key))
                                     }, null, 8, ["items", "active"])
                                   ]),
-                                  vue.createElementVNode("div", _hoisted_17, [
-                                    _cache[31] || (_cache[31] = vue.createElementVNode(
+                                  vue.createElementVNode("div", _hoisted_15, [
+                                    _cache[33] || (_cache[33] = vue.createElementVNode(
                                       "span",
                                       { class: "pg-label" },
                                       "Sides",
                                       -1
                                       /* HOISTED */
                                     )),
-                                    vue.createElementVNode("div", _hoisted_18, [
+                                    vue.createElementVNode("div", _hoisted_16, [
                                       vue.createVNode(_component_PgButton, {
                                         "data-sides": "1",
                                         variant: sign.double ? "" : "primary",
-                                        onClick: _cache[5] || (_cache[5] = ($event) => setSign("double", false))
+                                        onClick: _cache[6] || (_cache[6] = ($event) => setSign("double", false))
                                       }, {
-                                        default: vue.withCtx(() => _cache[29] || (_cache[29] = [
+                                        default: vue.withCtx(() => _cache[31] || (_cache[31] = [
                                           vue.createTextVNode("One")
                                         ])),
                                         _: 1
@@ -1219,9 +1207,9 @@
                                       vue.createVNode(_component_PgButton, {
                                         "data-sides": "2",
                                         variant: sign.double ? "primary" : "",
-                                        onClick: _cache[6] || (_cache[6] = ($event) => setSign("double", true))
+                                        onClick: _cache[7] || (_cache[7] = ($event) => setSign("double", true))
                                       }, {
-                                        default: vue.withCtx(() => _cache[30] || (_cache[30] = [
+                                        default: vue.withCtx(() => _cache[32] || (_cache[32] = [
                                           vue.createTextVNode("Both")
                                         ])),
                                         _: 1
@@ -1235,16 +1223,16 @@
                             _: 1
                             /* STABLE */
                           }, 8, ["open"]),
-                          vue.createElementVNode("div", _hoisted_19, [
-                            vue.createElementVNode("div", _hoisted_20, [
-                              _cache[32] || (_cache[32] = vue.createElementVNode(
+                          vue.createElementVNode("div", _hoisted_17, [
+                            vue.createElementVNode("div", _hoisted_18, [
+                              _cache[34] || (_cache[34] = vue.createElementVNode(
                                 "span",
                                 { class: "pg-label" },
                                 "Lettering",
                                 -1
                                 /* HOISTED */
                               )),
-                              vue.createElementVNode("div", _hoisted_21, [
+                              vue.createElementVNode("div", _hoisted_19, [
                                 (vue.openBlock(true), vue.createElementBlock(
                                   vue.Fragment,
                                   null,
@@ -1272,22 +1260,22 @@
                               ])
                             ])
                           ]),
-                          vue.createElementVNode("div", _hoisted_22, [
-                            vue.createElementVNode("div", _hoisted_23, [
-                              _cache[35] || (_cache[35] = vue.createElementVNode(
+                          vue.createElementVNode("div", _hoisted_20, [
+                            vue.createElementVNode("div", _hoisted_21, [
+                              _cache[37] || (_cache[37] = vue.createElementVNode(
                                 "span",
                                 { class: "pg-label" },
                                 "Words run",
                                 -1
                                 /* HOISTED */
                               )),
-                              vue.createElementVNode("div", _hoisted_24, [
+                              vue.createElementVNode("div", _hoisted_22, [
                                 vue.createVNode(_component_PgButton, {
                                   "data-dir": "h",
                                   variant: sign.vertical ? "" : "primary",
-                                  onClick: _cache[8] || (_cache[8] = ($event) => setSign("vertical", false))
+                                  onClick: _cache[9] || (_cache[9] = ($event) => setSign("vertical", false))
                                 }, {
-                                  default: vue.withCtx(() => _cache[33] || (_cache[33] = [
+                                  default: vue.withCtx(() => _cache[35] || (_cache[35] = [
                                     vue.createTextVNode("Across")
                                   ])),
                                   _: 1
@@ -1296,9 +1284,9 @@
                                 vue.createVNode(_component_PgButton, {
                                   "data-dir": "v",
                                   variant: sign.vertical ? "primary" : "",
-                                  onClick: _cache[9] || (_cache[9] = ($event) => setSign("vertical", true))
+                                  onClick: _cache[10] || (_cache[10] = ($event) => setSign("vertical", true))
                                 }, {
-                                  default: vue.withCtx(() => _cache[34] || (_cache[34] = [
+                                  default: vue.withCtx(() => _cache[36] || (_cache[36] = [
                                     vue.createTextVNode("Down")
                                   ])),
                                   _: 1
@@ -1307,7 +1295,7 @@
                               ])
                             ])
                           ]),
-                          vue.createElementVNode("div", _hoisted_25, [
+                          vue.createElementVNode("div", _hoisted_23, [
                             vue.createVNode(_component_PgSwitcher, {
                               id: "sign-size",
                               class: "sc-switch-small",
@@ -1363,21 +1351,21 @@
                           hasSymbols.value ? (vue.openBlock(), vue.createBlock(_component_PgGroup, {
                             key: 0,
                             open: open.symbols,
-                            "onUpdate:open": _cache[11] || (_cache[11] = ($event) => open.symbols = $event),
+                            "onUpdate:open": _cache[12] || (_cache[12] = ($event) => open.symbols = $event),
                             class: "sc-sec",
                             "data-sec": "symbols",
                             title: "Symbols"
                           }, {
                             default: vue.withCtx(() => [
-                              vue.createElementVNode("div", _hoisted_26, [
-                                _cache[36] || (_cache[36] = vue.createElementVNode(
+                              vue.createElementVNode("div", _hoisted_24, [
+                                _cache[38] || (_cache[38] = vue.createElementVNode(
                                   "div",
                                   { class: "sc-hint sc-hint-left" },
                                   "Click a symbol to write it in where you are typing. It takes the size and paint in use.",
                                   -1
                                   /* HOISTED */
                                 )),
-                                vue.createElementVNode("div", _hoisted_27, [
+                                vue.createElementVNode("div", _hoisted_25, [
                                   (vue.openBlock(true), vue.createElementBlock(
                                     vue.Fragment,
                                     null,
@@ -1387,7 +1375,7 @@
                                         type: "button",
                                         class: vue.normalizeClass(["sc-sym-btn", { "is-wide": y.flourish }]),
                                         title: y.label,
-                                        onMousedown: _cache[10] || (_cache[10] = vue.withModifiers(() => {
+                                        onMousedown: _cache[11] || (_cache[11] = vue.withModifiers(() => {
                                         }, ["prevent"])),
                                         onClick: ($event) => pickSymbol(y)
                                       }, [
@@ -1395,8 +1383,8 @@
                                           class: vue.normalizeClass(["sym", { "sym-flourish": y.flourish }]),
                                           "data-sym": y.key,
                                           style: vue.normalizeStyle({ "--w": y.w, webkitMaskImage: "url(sym_" + y.key + ".png)" })
-                                        }, null, 14, _hoisted_29)
-                                      ], 42, _hoisted_28);
+                                        }, null, 14, _hoisted_27)
+                                      ], 42, _hoisted_26);
                                     }),
                                     128
                                     /* KEYED_FRAGMENT */
@@ -1409,13 +1397,13 @@
                           }, 8, ["open"])) : vue.createCommentVNode("v-if", true),
                           vue.createVNode(_component_PgGroup, {
                             open: open.spacing,
-                            "onUpdate:open": _cache[14] || (_cache[14] = ($event) => open.spacing = $event),
+                            "onUpdate:open": _cache[15] || (_cache[15] = ($event) => open.spacing = $event),
                             class: "sc-sec",
                             "data-sec": "spacing",
                             title: "Line spacing and height"
                           }, {
                             default: vue.withCtx(() => [
-                              vue.createElementVNode("div", _hoisted_30, [
+                              vue.createElementVNode("div", _hoisted_28, [
                                 vue.createVNode(_sfc_main$5, {
                                   "key-name": "gap",
                                   label: "Line spacing",
@@ -1423,7 +1411,7 @@
                                   max: 30,
                                   step: 0.5,
                                   "model-value": sign.gap,
-                                  "onUpdate:modelValue": _cache[12] || (_cache[12] = (v) => setWords("gap", v))
+                                  "onUpdate:modelValue": _cache[13] || (_cache[13] = (v) => setWords("gap", v))
                                 }, null, 8, ["model-value"]),
                                 vue.createVNode(_sfc_main$5, {
                                   "key-name": "dz",
@@ -1432,7 +1420,7 @@
                                   max: 60,
                                   step: 0.5,
                                   "model-value": sign.dz,
-                                  "onUpdate:modelValue": _cache[13] || (_cache[13] = (v) => setWords("dz", v))
+                                  "onUpdate:modelValue": _cache[14] || (_cache[14] = (v) => setWords("dz", v))
                                 }, null, 8, ["model-value"])
                               ])
                             ]),
@@ -1441,33 +1429,33 @@
                           }, 8, ["open"]),
                           vue.createVNode(_component_PgGroup, {
                             open: open.place,
-                            "onUpdate:open": _cache[21] || (_cache[21] = ($event) => open.place = $event),
+                            "onUpdate:open": _cache[22] || (_cache[22] = ($event) => open.place = $event),
                             class: "sc-sec",
                             "data-sec": "place",
                             title: "Position and rotation"
                           }, {
                             default: vue.withCtx(() => [
-                              vue.createElementVNode("div", _hoisted_31, [
+                              vue.createElementVNode("div", _hoisted_29, [
                                 vue.createVNode(_component_PgButton, {
                                   id: "btn-sign-aim",
                                   class: "sc-aim",
                                   variant: "primary",
                                   onClick: aim
                                 }, {
-                                  default: vue.withCtx(() => _cache[37] || (_cache[37] = [
+                                  default: vue.withCtx(() => _cache[39] || (_cache[39] = [
                                     vue.createTextVNode("✥ Move with mouse")
                                   ])),
                                   _: 1
                                   /* STABLE */
                                 }),
-                                _cache[38] || (_cache[38] = vue.createElementVNode(
+                                _cache[40] || (_cache[40] = vue.createElementVNode(
                                   "div",
                                   { class: "sc-hint sc-hint-left" },
                                   "Look where it should go: on a wall it hangs flat against it, on the ground or a table it stands. Left click sets it, right click puts it back.",
                                   -1
                                   /* HOISTED */
                                 )),
-                                _cache[39] || (_cache[39] = vue.createElementVNode(
+                                _cache[41] || (_cache[41] = vue.createElementVNode(
                                   "span",
                                   { class: "pg-label" },
                                   "Position",
@@ -1481,7 +1469,7 @@
                                   max: 4,
                                   step: 0.01,
                                   "model-value": slide.dx,
-                                  "onUpdate:modelValue": _cache[15] || (_cache[15] = (v) => setSlide("dx", v))
+                                  "onUpdate:modelValue": _cache[16] || (_cache[16] = (v) => setSlide("dx", v))
                                 }, null, 8, ["model-value"]),
                                 vue.createVNode(_sfc_main$5, {
                                   "key-name": "dy",
@@ -1490,7 +1478,7 @@
                                   max: 4,
                                   step: 0.01,
                                   "model-value": slide.dy,
-                                  "onUpdate:modelValue": _cache[16] || (_cache[16] = (v) => setSlide("dy", v))
+                                  "onUpdate:modelValue": _cache[17] || (_cache[17] = (v) => setSlide("dy", v))
                                 }, null, 8, ["model-value"]),
                                 vue.createVNode(_sfc_main$5, {
                                   "key-name": "dz",
@@ -1499,9 +1487,9 @@
                                   max: 5,
                                   step: 0.01,
                                   "model-value": slide.dz,
-                                  "onUpdate:modelValue": _cache[17] || (_cache[17] = (v) => setSlide("dz", v))
+                                  "onUpdate:modelValue": _cache[18] || (_cache[18] = (v) => setSlide("dz", v))
                                 }, null, 8, ["model-value"]),
-                                _cache[40] || (_cache[40] = vue.createElementVNode(
+                                _cache[42] || (_cache[42] = vue.createElementVNode(
                                   "span",
                                   { class: "pg-label" },
                                   "Rotation",
@@ -1515,7 +1503,7 @@
                                   max: 180,
                                   step: 0.5,
                                   "model-value": slide.rz,
-                                  "onUpdate:modelValue": _cache[18] || (_cache[18] = (v) => setSlide("rz", v))
+                                  "onUpdate:modelValue": _cache[19] || (_cache[19] = (v) => setSlide("rz", v))
                                 }, null, 8, ["model-value"]),
                                 vue.createVNode(_sfc_main$5, {
                                   "key-name": "rx",
@@ -1524,7 +1512,7 @@
                                   max: 180,
                                   step: 0.5,
                                   "model-value": slide.rx,
-                                  "onUpdate:modelValue": _cache[19] || (_cache[19] = (v) => setSlide("rx", v))
+                                  "onUpdate:modelValue": _cache[20] || (_cache[20] = (v) => setSlide("rx", v))
                                 }, null, 8, ["model-value"]),
                                 vue.createVNode(_sfc_main$5, {
                                   "key-name": "ry",
@@ -1533,7 +1521,7 @@
                                   max: 180,
                                   step: 0.5,
                                   "model-value": slide.ry,
-                                  "onUpdate:modelValue": _cache[20] || (_cache[20] = (v) => setSlide("ry", v))
+                                  "onUpdate:modelValue": _cache[21] || (_cache[21] = (v) => setSlide("ry", v))
                                 }, null, 8, ["model-value"])
                               ])
                             ]),
@@ -1550,7 +1538,7 @@
                   ), [
                     [vue.vShow, vue.unref(ui).sceneMode === "sign"]
                   ]),
-                  vue.createElementVNode("div", _hoisted_32, [
+                  vue.createElementVNode("div", _hoisted_30, [
                     editing.value ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
                       key: 0,
                       id: "btn-text-remove",
@@ -1571,7 +1559,7 @@
                       id: "btn-text-cancel",
                       onClick: cancel
                     }, {
-                      default: vue.withCtx(() => _cache[41] || (_cache[41] = [
+                      default: vue.withCtx(() => _cache[43] || (_cache[43] = [
                         vue.createTextVNode("✕ Cancel")
                       ])),
                       _: 1

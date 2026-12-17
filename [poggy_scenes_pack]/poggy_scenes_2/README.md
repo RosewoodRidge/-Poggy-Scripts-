@@ -12,7 +12,7 @@ Players place coloured floating text in the world, wear a status tag above their
 > placed with 1.x is still there. Never run the two at once.
 >
 > The pack holds three resources: `poggy_scenes_2` (the script), `poggy_scene_props` (the sign props) and
-> `poggy_scenes_sign_pack` (more boards, letterings and gilt). The two prop packs must start first. Restart the script whenever you like; the props never need restarting.
+> `poggy_scenes_sign_pack` (more boards and letterings). The two prop packs must start first. Restart the script whenever you like; the props never need restarting.
 
 ## Contents
 
@@ -130,9 +130,9 @@ resource (`poggy_scene_props`) started before Poggy Scene; without it the editor
 
 Type `/scene` and click **Sign board** at the top of the editor. The sign stands in front of you as you make it.
 
-1. Step through the **boards** with ◄ ► (Plank, Crowned, Oval, Tall, or an Arrow pointing right or left) and choose its colour (**Light** or **Dark**).
+1. Step through the **boards** with ◄ ► (Plank, Crowned, Oval, Tall, or an Arrow pointing right or left) and choose its **wood**: oak, walnut, twelve stains or fifty paint colours (**+** shows them all). Carved boards also keep their own **Light** and **Dark**. Posts take the board's colour.
 2. Choose the **lettering** (Rocks or Serif) and whether the words run **Across** or **Down**.
-3. Type the words. **Enter** starts a new line. Select part of the words and pick a size (Large, Medium, Small) or click one of the eight paints to change just that part.
+3. Type the words. **Enter** starts a new line. Select part of the words and pick a size (Large, Medium, Small) or click a paint to change just that part. Eight paints and gilt show at first; **+** opens all sixty-four colours, seven more metals among them.
 4. Optional: click a **symbol** to write it in like a letter (thirty-five emblems and three flourishes), add a **painted border**, a **mount** (hanging bracket, a post, two posts) and a **light** (a lamp, or bulbs round the frame).
 5. Click **✥ Move with mouse** (under **Position and rotation**) and look where the sign should go: on a wall it hangs flat against it, on the ground or a table it stands on its posts or feet, facing you. **Left click** sets it there, **right click** puts it back. Then move and turn it with the sliders (left / right, near / far, down / up, turn, tilt, lean) at any time; they start again from where the mouse set it.
 6. Set the **line spacing** and move the **words up or down** on the board with the two sliders under the box. Nothing you type is refused for its size: words that are too long run past the frame, and the line under the box says so.
@@ -142,35 +142,36 @@ Set **Sides** to **Both** for a sign read from either side: the back says the sa
 
 #### A smaller props pack
 
-`poggy_scene_props` declares 3,258 models to the game, and every one counts toward the game's limit
-whether a sign uses it or not. From props 1.1.0 (with Poggy Scenes 2.6.0) they are in folders inside
+`poggy_scene_props` 1.2.0 declares 450 models to the game (3,258 before), and every one counts toward
+the game's limit whether a sign uses it or not. They are in ten folders inside
 `poggy_scene_props/stream`, and you can delete the ones your server does not use:
 
 | Folder | What is in it |
 |---|---|
-| `board_plank`, `board_crowned`, `board_oval`, `board_tall`, `board_arrow` | One board each, light and dark (`board_arrow` holds both directions). |
-| `font_rocks_<colour>`, `font_serif_<colour>` | One lettering in one colour, all three sizes. |
-| `symbols_<colour>` | The symbols, the flourishes and the painted borders in one colour. |
+| `board_plank`, `board_crowned`, `board_oval`, `board_tall`, `board_arrow` | One board each, in every wood (`board_arrow` holds both directions). |
+| `font_rocks`, `font_serif` | One lettering in every paint, all three sizes. |
+| `symbols` | The symbols, the flourishes and the painted borders, in every paint. |
 | `mounts` | Brackets and posts. |
 | `lights` | Lamps and bulbs. |
 
-The colours are `dark`, `light`, `red`, `green`, `blue`, `cyan`, `magenta` and `yellow`.
-
-- To drop a colour, delete its three folders: `font_rocks_magenta`, `font_serif_magenta` and `symbols_magenta`.
-- To drop a lettering, delete its eight folders (everything that starts `font_serif_`).
-- Keep at least one board and one lettering, or the editor offers no sign. Keep `dark` and `light`: plain typing uses them.
+- To drop a lettering, delete its folder (`font_rocks` or `font_serif`). Colours take no room of their own, so there is none to drop.
+- Keep at least one board and one lettering, or the editor offers no sign.
 - Restart the whole server afterwards, not only the resource.
 - A placed sign that uses a part you removed stays saved but is not shown. It comes back when the folder does, or when someone opens it and saves it with what is there.
 - When you install a newer props pack, delete the same folders again.
+
+**Updating from an older props pack:** install Poggy Scenes 2.7.0 first, or together with the props, never after:
+Poggy Scene Props 1.2.0 and Sign Pack 1.2.0 show no letters with an older Poggy Scenes. Delete the old
+`poggy_scene_props` and `poggy_scenes_sign_pack` folders before putting the new ones in, then restart the whole server.
 
 #### The Sign Pack
 
 The **Sign Pack** (`poggy_scenes_sign_pack`) comes with Poggy Scenes 2.0. With it started before
 Poggy Scenes, the editor also offers its ten boards in three sizes, up to extra large (shop shingle,
 painted plaque, plain panel, blade sign, sandwich board, shop fascia, theatre ribbon, ticket
-cartouche, inn board, arched tablet) in **Oak** or **Walnut** with a **Painted face** in ten
-colours, the **Tuscan**, **Slab** and **Roman** letterings in four sizes (Extra large to Small),
-and **Gilt** paint. The pack is split into folders and a server may leave any of them out:
+cartouche, inn board, arched tablet) in every wood and paint colour, with a **Painted face** in
+sixty-four colours, the **Tuscan**, **Slab** and **Roman** letterings in four sizes (Extra large to Small).
+The pack is split into folders and a server may leave any of them out:
 the editor offers only what the server has. Mounts and lights are offered only where they fit
 the board (a fascia goes on a wall; a sandwich board stands on the ground).
 

@@ -71,6 +71,9 @@ html, body { background: transparent; overflow: hidden;
 }
 .sc-swatch.is-active { border-color: var(--pg-accent); box-shadow: 0 0 0 1px var(--pg-accent-glow);
 }
+.sc-swatch.is-more { display: flex; align-items: center; justify-content: center; color: var(--pg-text);
+    font-family: var(--pg-font-body); font-size: 14px; line-height: 1;
+}
 .sc-swatch.is-none {
     background: linear-gradient(to top right, transparent calc(50% - 1px), var(--pg-text-muted) calc(50% - 1px),
                 var(--pg-text-muted) calc(50% + 1px), transparent calc(50% + 1px));

@@ -2765,46 +2765,56 @@
   const _hoisted_49 = { class: "pg-label" };
   const _hoisted_50 = {
     key: 1,
+    id: "ps-tints",
     class: "pg-field"
   };
   const _hoisted_51 = { class: "pg-label" };
-  const _hoisted_52 = { class: "pg-line ps-pair" };
-  const _hoisted_53 = { class: "pg-field pg-grow" };
-  const _hoisted_54 = { class: "pg-label" };
-  const _hoisted_55 = { class: "pg-label" };
-  const _hoisted_56 = { class: "pg-text ps-hint" };
-  const _hoisted_57 = { class: "pg-text ps-hint" };
-  const _hoisted_58 = { class: "pg-text ps-hint" };
-  const _hoisted_59 = { class: "pg-line ps-pair" };
-  const _hoisted_60 = { class: "pg-field pg-grow" };
+  const _hoisted_52 = { class: "ps-swatches" };
+  const _hoisted_53 = ["title"];
+  const _hoisted_54 = ["title", "data-tint", "onMousedown"];
+  const _hoisted_55 = ["title"];
+  const _hoisted_56 = {
+    key: 2,
+    class: "pg-field"
+  };
+  const _hoisted_57 = { class: "pg-label" };
+  const _hoisted_58 = { class: "pg-line ps-pair" };
+  const _hoisted_59 = { class: "pg-field pg-grow" };
+  const _hoisted_60 = { class: "pg-label" };
   const _hoisted_61 = { class: "pg-label" };
-  const _hoisted_62 = {
+  const _hoisted_62 = { class: "pg-text ps-hint" };
+  const _hoisted_63 = { class: "pg-text ps-hint" };
+  const _hoisted_64 = { class: "pg-text ps-hint" };
+  const _hoisted_65 = { class: "pg-line ps-pair" };
+  const _hoisted_66 = { class: "pg-field pg-grow" };
+  const _hoisted_67 = { class: "pg-label" };
+  const _hoisted_68 = {
     key: 0,
     class: "pg-field"
   };
-  const _hoisted_63 = { class: "pg-label" };
-  const _hoisted_64 = {
+  const _hoisted_69 = { class: "pg-label" };
+  const _hoisted_70 = {
     key: 1,
     class: "pg-text ps-hint"
   };
-  const _hoisted_65 = { class: "pg-text ps-hint" };
-  const _hoisted_66 = { class: "pg-text ps-hint" };
-  const _hoisted_67 = { class: "pg-scroll ps-list" };
-  const _hoisted_68 = ["title", "onClick"];
-  const _hoisted_69 = { class: "pg-box pg-stack ps-edit" };
-  const _hoisted_70 = { class: "pg-field" };
-  const _hoisted_71 = { class: "pg-label" };
-  const _hoisted_72 = { class: "pg-field" };
-  const _hoisted_73 = { class: "pg-label" };
-  const _hoisted_74 = {
+  const _hoisted_71 = { class: "pg-text ps-hint" };
+  const _hoisted_72 = { class: "pg-text ps-hint" };
+  const _hoisted_73 = { class: "pg-scroll ps-list" };
+  const _hoisted_74 = ["title", "onClick"];
+  const _hoisted_75 = { class: "pg-box pg-stack ps-edit" };
+  const _hoisted_76 = { class: "pg-field" };
+  const _hoisted_77 = { class: "pg-label" };
+  const _hoisted_78 = { class: "pg-field" };
+  const _hoisted_79 = { class: "pg-label" };
+  const _hoisted_80 = {
     key: 3,
     class: "pg-box pg-line ps-pair"
   };
-  const _hoisted_75 = { class: "pg-field pg-grow" };
-  const _hoisted_76 = { class: "pg-label" };
-  const _hoisted_77 = { class: "pg-text" };
-  const _hoisted_78 = { class: "pg-num" };
-  const _hoisted_79 = { class: "pg-actions ps-wrap" };
+  const _hoisted_81 = { class: "pg-field pg-grow" };
+  const _hoisted_82 = { class: "pg-label" };
+  const _hoisted_83 = { class: "pg-text" };
+  const _hoisted_84 = { class: "pg-num" };
+  const _hoisted_85 = { class: "pg-actions ps-wrap" };
   const _sfc_main = {
     __name: "App",
     setup(__props) {
@@ -2853,8 +2863,11 @@
         slides: [],
         shape: "",
         style: "plain",
-        fit: ""
+        fit: "",
+        tint: 0
       });
+      const tints = vue.ref(null);
+      const allTints = vue.ref(false);
       const props = vue.ref({ faces: {}, styles: [] });
       const rent = vue.reactive({ pay: false, prices: { s: 0, m: 0, l: 0 }, min: 1, max: 30, spaces: false, jobs: [] });
       const lock = vue.ref(false);
@@ -2892,6 +2905,7 @@
         shape: draft.shape,
         style: draft.style,
         fit: draft.fit,
+        tint: draft.tint,
         focus: sel.value >= 0 ? sel.value + 1 : null
       });
       let timer = null;
@@ -3078,6 +3092,8 @@
         return { value: v, label: t("ui_size_" + v) + (f ? " · " + span : "") };
       }));
       const styleOptions = vue.computed(() => [{ value: "plain", label: t("ui_style_plain") }].concat((props.value.styles || []).filter((s) => s.key !== "plain" && s.faces && s.faces[faceKey.value]).map((s) => ({ value: s.key, label: s.label }))));
+      const tintable = vue.computed(() => !!(tints.value && tints.value.styles && tints.value.styles[draft.style]));
+      const tintItems = vue.computed(() => (tintable.value ? tints.value.colours : []).filter((c) => allTints.value || !c.more || c.row === draft.tint));
       const kindOptions = vue.computed(() => {
         const kinds = face.value && Array.isArray(face.value.kinds) ? face.value.kinds : ["g", "l"];
         return ["l", "g"].filter((k) => kinds.includes(k) && (k === "l" || limits.allowGlow)).map((v) => ({ value: v, label: t("ui_kind_" + v) }));
@@ -3088,6 +3104,7 @@
         if (!hasFace(draft.shape, draft.size)) draft.size = ["m", "s", "l"].find((z) => hasFace(draft.shape, z)) || "m";
         if (!kindOptions.value.some((k) => k.value === draft.kind)) draft.kind = "l";
         if (!styleOptions.value.some((s) => s.value === draft.style)) draft.style = "plain";
+        if (!tintable.value) draft.tint = 0;
         if (!lampsOf.value.some((l) => l.key === draft.fit)) draft.fit = "";
       }
       function setLook(key, value) {
@@ -3208,10 +3225,13 @@
             shape: d.shape || "",
             style: d.style || "plain",
             fit: d.fit || "",
+            tint: Number(d.tint) || 0,
             slides: Array.isArray(d.slides) ? JSON.parse(JSON.stringify(d.slides)) : []
           });
           symbols.value = Array.isArray(msg.symbols) ? msg.symbols.filter((y) => y && y.key && Number(y.w) > 0) : [];
           props.value = msg.props && typeof msg.props === "object" ? msg.props : { faces: {}, styles: [] };
+          tints.value = msg.tints && Array.isArray(msg.tints.colours) ? msg.tints : null;
+          allTints.value = false;
           isNew.value = !!msg.isNew;
           const rn = msg.rent || {};
           Object.assign(rent, {
@@ -3825,10 +3845,47 @@
                         "onUpdate:modelValue": _cache[17] || (_cache[17] = ($event) => setLook("style", $event))
                       }, null, 8, ["model-value", "options"])
                     ])) : vue.createCommentVNode("v-if", true),
-                    kindOptions.value.length > 1 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_50, [
+                    tintable.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_50, [
                       vue.createElementVNode(
                         "span",
                         _hoisted_51,
+                        vue.toDisplayString(t("ui_tint")),
+                        1
+                        /* TEXT */
+                      ),
+                      vue.createElementVNode("div", _hoisted_52, [
+                        vue.createElementVNode("span", {
+                          class: vue.normalizeClass(["ps-swatch is-own", { "is-active": !draft.tint }]),
+                          title: t("ui_tint_own"),
+                          onMousedown: _cache[18] || (_cache[18] = vue.withModifiers(($event) => setLook("tint", 0), ["prevent"]))
+                        }, null, 42, _hoisted_53),
+                        (vue.openBlock(true), vue.createElementBlock(
+                          vue.Fragment,
+                          null,
+                          vue.renderList(tintItems.value, (c) => {
+                            return vue.openBlock(), vue.createElementBlock("span", {
+                              key: c.row,
+                              class: vue.normalizeClass(["ps-swatch", { "is-active": draft.tint === c.row }]),
+                              title: c.label,
+                              "data-tint": c.row,
+                              style: vue.normalizeStyle({ background: c.hex }),
+                              onMousedown: vue.withModifiers(($event) => setLook("tint", c.row), ["prevent"])
+                            }, null, 46, _hoisted_54);
+                          }),
+                          128
+                          /* KEYED_FRAGMENT */
+                        )),
+                        vue.createElementVNode("span", {
+                          class: "ps-swatch is-more",
+                          title: t(allTints.value ? "ui_tint_fewer" : "ui_tint_more"),
+                          onMousedown: _cache[19] || (_cache[19] = vue.withModifiers(($event) => allTints.value = !allTints.value, ["prevent"]))
+                        }, vue.toDisplayString(allTints.value ? "−" : "+"), 41, _hoisted_55)
+                      ])
+                    ])) : vue.createCommentVNode("v-if", true),
+                    kindOptions.value.length > 1 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_56, [
+                      vue.createElementVNode(
+                        "span",
+                        _hoisted_57,
                         vue.toDisplayString(t("ui_kind")),
                         1
                         /* TEXT */
@@ -3836,14 +3893,14 @@
                       vue.createVNode(_component_PgSwitcher, {
                         "model-value": draft.kind,
                         options: kindOptions.value,
-                        "onUpdate:modelValue": _cache[18] || (_cache[18] = ($event) => setLook("kind", $event))
+                        "onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => setLook("kind", $event))
                       }, null, 8, ["model-value", "options"])
                     ])) : vue.createCommentVNode("v-if", true),
-                    vue.createElementVNode("div", _hoisted_52, [
-                      vue.createElementVNode("div", _hoisted_53, [
+                    vue.createElementVNode("div", _hoisted_58, [
+                      vue.createElementVNode("div", _hoisted_59, [
                         vue.createElementVNode(
                           "span",
-                          _hoisted_54,
+                          _hoisted_60,
                           vue.toDisplayString(t("ui_lamp")),
                           1
                           /* TEXT */
@@ -3862,7 +3919,7 @@
                         onStep: stepRange
                       }, null, 8, ["label", "shown"])
                     ]),
-                    _cache[31] || (_cache[31] = vue.createElementVNode(
+                    _cache[33] || (_cache[33] = vue.createElementVNode(
                       "div",
                       { class: "pg-rule" },
                       null,
@@ -3871,7 +3928,7 @@
                     )),
                     vue.createElementVNode(
                       "span",
-                      _hoisted_55,
+                      _hoisted_61,
                       vue.toDisplayString(t("ui_position")),
                       1
                       /* TEXT */
@@ -3893,7 +3950,7 @@
                     }),
                     vue.createElementVNode(
                       "div",
-                      _hoisted_56,
+                      _hoisted_62,
                       vue.toDisplayString(t("ui_aim_hint")),
                       1
                       /* TEXT */
@@ -3905,7 +3962,7 @@
                       max: 100,
                       step: 0.1,
                       "model-value": cm(moved.side),
-                      "onUpdate:modelValue": _cache[19] || (_cache[19] = ($event) => slideTo("side", $event))
+                      "onUpdate:modelValue": _cache[21] || (_cache[21] = ($event) => slideTo("side", $event))
                     }, null, 8, ["label", "model-value"]),
                     vue.createVNode(_sfc_main$6, {
                       id: "ps-move-depth",
@@ -3914,7 +3971,7 @@
                       max: 100,
                       step: 0.1,
                       "model-value": cm(-moved.depth),
-                      "onUpdate:modelValue": _cache[20] || (_cache[20] = ($event) => slideTo("depth", $event))
+                      "onUpdate:modelValue": _cache[22] || (_cache[22] = ($event) => slideTo("depth", $event))
                     }, null, 8, ["label", "model-value"]),
                     vue.createVNode(_sfc_main$6, {
                       id: "ps-move-up",
@@ -3923,7 +3980,7 @@
                       max: 100,
                       step: 0.1,
                       "model-value": cm(moved.up),
-                      "onUpdate:modelValue": _cache[21] || (_cache[21] = ($event) => slideTo("up", $event))
+                      "onUpdate:modelValue": _cache[23] || (_cache[23] = ($event) => slideTo("up", $event))
                     }, null, 8, ["label", "model-value"]),
                     vue.createVNode(_sfc_main$6, {
                       id: "ps-turn",
@@ -3945,7 +4002,7 @@
                     }, null, 8, ["label", "model-value"]),
                     vue.createElementVNode(
                       "div",
-                      _hoisted_57,
+                      _hoisted_63,
                       vue.toDisplayString(t("ui_move_hint")),
                       1
                       /* TEXT */
@@ -3966,7 +4023,7 @@
                     }),
                     vue.createElementVNode(
                       "div",
-                      _hoisted_58,
+                      _hoisted_64,
                       vue.toDisplayString(t("ui_hint_camera")),
                       1
                       /* TEXT */
@@ -3974,20 +4031,20 @@
                     vue.createCommentVNode(" staff: make this screen a space players rent where it stands "),
                     rent.spaces ? (vue.openBlock(), vue.createElementBlock(
                       vue.Fragment,
-                      { key: 2 },
+                      { key: 3 },
                       [
-                        _cache[30] || (_cache[30] = vue.createElementVNode(
+                        _cache[32] || (_cache[32] = vue.createElementVNode(
                           "div",
                           { class: "pg-rule" },
                           null,
                           -1
                           /* HOISTED */
                         )),
-                        vue.createElementVNode("div", _hoisted_59, [
-                          vue.createElementVNode("div", _hoisted_60, [
+                        vue.createElementVNode("div", _hoisted_65, [
+                          vue.createElementVNode("div", _hoisted_66, [
                             vue.createElementVNode(
                               "span",
-                              _hoisted_61,
+                              _hoisted_67,
                               vue.toDisplayString(t("ui_rent_is_space")),
                               1
                               /* TEXT */
@@ -3995,7 +4052,7 @@
                             vue.createVNode(_component_PgSwitcher, {
                               id: "ps-space",
                               modelValue: space.on,
-                              "onUpdate:modelValue": _cache[22] || (_cache[22] = ($event) => space.on = $event),
+                              "onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => space.on = $event),
                               options: yesNo.value
                             }, null, 8, ["modelValue", "options"])
                           ]),
@@ -4008,10 +4065,10 @@
                             onStep: stepPrice
                           }, null, 8, ["label", "shown"])) : vue.createCommentVNode("v-if", true)
                         ]),
-                        space.on && jobOptions.value.length > 1 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_62, [
+                        space.on && jobOptions.value.length > 1 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_68, [
                           vue.createElementVNode(
                             "span",
-                            _hoisted_63,
+                            _hoisted_69,
                             vue.toDisplayString(t("ui_rent_job")),
                             1
                             /* TEXT */
@@ -4019,19 +4076,19 @@
                           vue.createVNode(_component_PgSwitcher, {
                             id: "ps-space-job",
                             modelValue: space.job,
-                            "onUpdate:modelValue": _cache[23] || (_cache[23] = ($event) => space.job = $event),
+                            "onUpdate:modelValue": _cache[25] || (_cache[25] = ($event) => space.job = $event),
                             options: jobOptions.value
                           }, null, 8, ["modelValue", "options"])
                         ])) : space.on && space.job ? (vue.openBlock(), vue.createElementBlock(
                           "div",
-                          _hoisted_64,
+                          _hoisted_70,
                           vue.toDisplayString(t("ui_rent_job")) + ": " + vue.toDisplayString(space.job),
                           1
                           /* TEXT */
                         )) : vue.createCommentVNode("v-if", true),
                         vue.createElementVNode(
                           "div",
-                          _hoisted_65,
+                          _hoisted_71,
                           vue.toDisplayString(t(space.on ? "ui_rent_space_hint" : "ui_rent_space_off_note")),
                           1
                           /* TEXT */
@@ -4050,7 +4107,7 @@
                     vue.createCommentVNode(" ── Shows ──────────────────────────────────────────────── "),
                     vue.createElementVNode(
                       "div",
-                      _hoisted_66,
+                      _hoisted_72,
                       vue.toDisplayString(t("ui_shows_intro")),
                       1
                       /* TEXT */
@@ -4069,7 +4126,7 @@
                       vue.Fragment,
                       { key: 1 },
                       [
-                        vue.createElementVNode("div", _hoisted_67, [
+                        vue.createElementVNode("div", _hoisted_73, [
                           (vue.openBlock(true), vue.createElementBlock(
                             vue.Fragment,
                             null,
@@ -4085,7 +4142,7 @@
                                     class: "pg-switch-btn ps-mini",
                                     title: t("ui_delete"),
                                     onClick: vue.withModifiers(($event) => vue.unref(ui.post)("show_remove", { id: s.id }), ["stop"])
-                                  }, "×", 8, _hoisted_68)
+                                  }, "×", 8, _hoisted_74)
                                 ]),
                                 _: 2
                                 /* DYNAMIC */
@@ -4106,7 +4163,7 @@
                             /* STABLE */
                           })) : vue.createCommentVNode("v-if", true)
                         ]),
-                        vue.createElementVNode("div", _hoisted_69, [
+                        vue.createElementVNode("div", _hoisted_75, [
                           !showMedia.value.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 0 }, {
                             default: vue.withCtx(() => [
                               vue.createTextVNode(
@@ -4121,55 +4178,55 @@
                             vue.Fragment,
                             { key: 1 },
                             [
-                              vue.createElementVNode("div", _hoisted_70, [
+                              vue.createElementVNode("div", _hoisted_76, [
                                 vue.createElementVNode(
                                   "span",
-                                  _hoisted_71,
+                                  _hoisted_77,
                                   vue.toDisplayString(t("ui_show_what")),
                                   1
                                   /* TEXT */
                                 ),
                                 vue.createVNode(_component_PgSwitcher, {
                                   modelValue: show.media,
-                                  "onUpdate:modelValue": _cache[24] || (_cache[24] = ($event) => show.media = $event),
+                                  "onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => show.media = $event),
                                   options: showMedia.value
                                 }, null, 8, ["modelValue", "options"])
                               ]),
                               vue.createVNode(_component_PgInput, {
                                 modelValue: show.title,
-                                "onUpdate:modelValue": _cache[25] || (_cache[25] = ($event) => show.title = $event),
+                                "onUpdate:modelValue": _cache[27] || (_cache[27] = ($event) => show.title = $event),
                                 label: t("ui_show_title")
                               }, null, 8, ["modelValue", "label"]),
-                              vue.createElementVNode("div", _hoisted_72, [
+                              vue.createElementVNode("div", _hoisted_78, [
                                 vue.createElementVNode(
                                   "span",
-                                  _hoisted_73,
+                                  _hoisted_79,
                                   vue.toDisplayString(t("ui_show_when")),
                                   1
                                   /* TEXT */
                                 ),
                                 vue.createVNode(_component_PgSwitcher, {
                                   modelValue: show.mode,
-                                  "onUpdate:modelValue": _cache[26] || (_cache[26] = ($event) => show.mode = $event),
+                                  "onUpdate:modelValue": _cache[28] || (_cache[28] = ($event) => show.mode = $event),
                                   options: modeOptions.value
                                 }, null, 8, ["modelValue", "options"])
                               ]),
                               show.mode === "daily" ? (vue.openBlock(), vue.createBlock(_component_PgInput, {
                                 key: 0,
                                 modelValue: show.times,
-                                "onUpdate:modelValue": _cache[27] || (_cache[27] = ($event) => show.times = $event),
+                                "onUpdate:modelValue": _cache[29] || (_cache[29] = ($event) => show.times = $event),
                                 label: t("ui_show_times"),
                                 placeholder: "18:00, 21:30"
                               }, null, 8, ["modelValue", "label"])) : (vue.openBlock(), vue.createBlock(_sfc_main$7, {
                                 key: 1,
                                 label: t("ui_show_minutes"),
                                 shown: show.every,
-                                onStep: _cache[28] || (_cache[28] = ($event) => show.every = Math.max(limits.minEvery, Math.min(1440, show.every + $event * 5)))
+                                onStep: _cache[30] || (_cache[30] = ($event) => show.every = Math.max(limits.minEvery, Math.min(1440, show.every + $event * 5)))
                               }, null, 8, ["label", "shown"])),
                               vue.createVNode(_sfc_main$7, {
                                 label: t("ui_show_notice"),
                                 shown: show.announce,
-                                onStep: _cache[29] || (_cache[29] = ($event) => show.announce = Math.max(0, Math.min(30, show.announce + $event)))
+                                onStep: _cache[31] || (_cache[31] = ($event) => show.announce = Math.max(0, Math.min(30, show.announce + $event)))
                               }, null, 8, ["label", "shown"]),
                               vue.createVNode(_component_PgButton, {
                                 id: "ps-show-add",
@@ -4200,7 +4257,7 @@
                   /* STABLE_FRAGMENT */
                 )),
                 vue.createCommentVNode(" rent on a new screen: how many days are paid for when it is placed "),
-                paying.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_74, [
+                paying.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_80, [
                   vue.createVNode(_sfc_main$7, {
                     id: "ps-days",
                     class: "pg-grow",
@@ -4208,15 +4265,15 @@
                     shown: days.value,
                     onStep: stepDays
                   }, null, 8, ["label", "shown"]),
-                  vue.createElementVNode("div", _hoisted_75, [
+                  vue.createElementVNode("div", _hoisted_81, [
                     vue.createElementVNode(
                       "span",
-                      _hoisted_76,
+                      _hoisted_82,
                       vue.toDisplayString(money(dayPrice.value)) + " " + vue.toDisplayString(t("ui_rent_a_day")),
                       1
                       /* TEXT */
                     ),
-                    vue.createElementVNode("span", _hoisted_77, [
+                    vue.createElementVNode("span", _hoisted_83, [
                       vue.createTextVNode(
                         vue.toDisplayString(t("ui_rent_total")) + ": ",
                         1
@@ -4224,7 +4281,7 @@
                       ),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_78,
+                        _hoisted_84,
                         vue.toDisplayString(money(dayPrice.value * days.value)),
                         1
                         /* TEXT */
@@ -4232,7 +4289,7 @@
                     ])
                   ])
                 ])) : vue.createCommentVNode("v-if", true),
-                vue.createElementVNode("div", _hoisted_79, [
+                vue.createElementVNode("div", _hoisted_85, [
                   !isNew.value ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
                     key: 0,
                     id: "ps-remove",

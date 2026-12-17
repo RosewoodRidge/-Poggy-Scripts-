@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_screens'
 author 'Poggy'
 description 'Poggy Screens - screens players place in the world that show words, pictures and video with sound to everyone nearby.'
-version '0.7.4'
+version '0.8.0'
 poggy_core_min '0.28.0'
 
 dependencies {
@@ -19,6 +19,7 @@ shared_scripts {
     'config.lua',
     'translations.lua',
     'shared/props.lua',          -- the faces, surrounds and lamps there are (written by the prop tools)
+    'shared/tints.lua',          -- the colours a surround can take (written by the prop tools)
     'shared/logic.lua',          -- the rules: both sides decide with the same functions
     'shared/packlogic.lua',      -- the pack maker's checks (/screen pack)
 }

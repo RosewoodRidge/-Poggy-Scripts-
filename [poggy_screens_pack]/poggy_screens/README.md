@@ -31,6 +31,7 @@ A player puts up a screen, gives it slides (words, pictures, video with sound) a
 
 - **Real screens in the world.** Five shapes (landscape, portrait, square, a wide banner and a small nameplate), each in three sizes, as a painted board lit by the sun and lamps or (landscape only) as a glowing screen.
 - **Eleven styles.** Put a screen in a timber board, a billboard on posts (the wood one, a rough one of bleached boards on crooked poles with an oil lantern, or a grand one in green and gold between iron columns), a gilt or dark wood frame, a poster board, an easel, a hanging sign, a cloth banner between poles or a theatre front with bulbs. They have depth and a back, and are solid.
+- **Wood and paint.** Every style of wood, cloth or paint can be coloured: oak, walnut, eleven stains and fifty paint colours, or left as it comes. The gilt frame and the metal nameplates keep their own look. Needs `poggy_screens_props` 0.8.0.
 - **Nameplates.** A small plate for a door, a wall or a desk, 21, 30 or 45 cm wide, with four styles of its own: a dark plate with brass screws, a brass rim, a wood plaque and a desk stand. The words and the plate's colour are chosen like any screen's. Needs `poggy_screens_props` 0.6.0.
 - **Lights you can see.** A plain light, or a fitting on the style: gooseneck lamps, a picture light, a hanging lantern or footlights.
 - **Slides.** Words in your own colours or over a background picture, pictures, and video. A screen plays its slides in a loop.
@@ -50,7 +51,7 @@ A player puts up a screen, gives it slides (words, pictures, video with sound) a
 |---|---|
 | `poggy_core` 0.28.0 or newer | The framework layer, the settings hub and the editor's look. Start it first. |
 | `oxmysql` | Saves the screens. |
-| `poggy_screens_props` 0.4.0 or newer (0.5.0 for a smaller props pack, 0.6.0 for nameplates, 0.7.0 for the rough and grand billboards, 0.7.1 with Poggy Screens 0.7.2 for the rough billboard's lantern) | The screen models. Without it nothing is shown; with an older one, words on portrait, square and banner screens are stretched to the screen's shape. |
+| `poggy_screens_props` 0.4.0 or newer (0.5.0 for a smaller props pack, 0.6.0 for nameplates, 0.7.0 for the rough and grand billboards, 0.7.1 with Poggy Screens 0.7.2 for the rough billboard's lantern, 0.8.0 for colours) | The screen models. Without it nothing is shown; with an older one, words on portrait, square and banner screens are stretched to the screen's shape. |
 | A media pack, for example `poggy_screens_pack_basics` | Pictures and videos. Words work without one. |
 | `poggy_screens_pack_live` | Only for the pack maker (`/screen pack`): it holds the pictures made in game. |
 
@@ -145,7 +146,7 @@ Open it from the panel, or stand beside a screen you may change and press **G** 
 The panel sits at the bottom right so you can see the screen. Hold a mouse button anywhere off the panel to look around.
 
 - **Slides**: the playlist. Add words, a picture or a video; press a slide to change it; use the arrows to reorder and the cross to delete. While a slide is selected the screen shows that slide, so you see what you are doing.
-- **Screen**: shape, size, style, kind, light, range, and where it stands. **Move it with the mouse** is the quick way: press it and look where the screen should go; on a wall it lies flat against it, on the ground or a table it stands, left click sets it and right click puts it back. The sliders under it (left / right, nearer / farther, lower / higher, turn, tilt) are for the last touches: drag, turn the wheel for a millimetre or half a degree, or type a number. Turn the mouse wheel over a value to change it; hold Shift for bigger steps.
+- **Screen**: shape, size, style, its wood or paint (the first square is the style as it comes; **+** opens all the colours), kind, light, range, and where it stands. **Move it with the mouse** is the quick way: press it and look where the screen should go; on a wall it lies flat against it, on the ground or a table it stands, left click sets it and right click puts it back. The sliders under it (left / right, nearer / farther, lower / higher, turn, tilt) are for the last touches: drag, turn the wheel for a millimetre or half a degree, or type a number. Turn the mouse wheel over a value to change it; hold Shift for bigger steps.
 - **Shows**: only for players who may schedule shows, and only on a screen that is already placed.
 
 **Place** or **Save** sends it to the server; **Cancel** (or Escape) drops your changes. **Remove** asks you to press twice.

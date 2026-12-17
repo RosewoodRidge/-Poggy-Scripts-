@@ -467,7 +467,7 @@
       "label": "Sign boards",
       "tab": "general",
       "group": "Sign boards",
-      "tooltip": "Lets players choose a wooden sign board with painted letters in the Scene Editor, instead of floating text: several board shapes, light or dark, two letterings, eight paints, painted symbols and a border, a bracket or posts to hold it up and a lamp or bulbs to light it. Needs the Poggy Scene Props resource started before this one; without it the editor offers no sign. The Poggy Scenes Sign Pack expansion adds more boards, painted faces, three letterings and gilt when it is on the server."
+      "tooltip": "Lets players choose a wooden sign board with painted letters in the Scene Editor, instead of floating text: several board shapes in sixty-four woods and paints, two letterings, sixty-four letter colours with gilt and other metals among them, painted symbols and a border, a bracket or posts to hold it up and a lamp or bulbs to light it. Needs the Poggy Scene Props resource started before this one; without it the editor offers no sign. The Poggy Scenes Sign Pack expansion adds more boards, painted faces and three letterings when it is on the server."
     },
     "Config.signs.maxLetters": {
       "label": "Most letters and symbols on a sign",

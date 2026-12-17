@@ -88,8 +88,8 @@ Config.sceneColors = {
 
 -- ── Sign boards ───────────────────────────────────────────────────────────
 -- In the /scene editor a player can choose a sign board instead of floating text: a wooden
--- board (several shapes, light or dark) with painted letters in two letterings and eight
--- paints, painted symbols and a border, a bracket or posts to hold it up and a lamp or bulbs
+-- board (several shapes, in many woods and paints) with painted letters in two letterings and
+-- sixty-four paints, painted symbols and a border, a bracket or posts to hold it up and a lamp or bulbs
 -- to light it, placed and turned with sliders. Needs the Poggy Scene Props
 -- resource (poggy_scene_props) started before this one; without it the editor offers no sign.
 Config.signs = {

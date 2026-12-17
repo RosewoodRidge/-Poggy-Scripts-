@@ -17,12 +17,13 @@ To have **only** sign boards on the server, switch **Floating text scenes** off 
 `/scene` then opens straight on the sign, and floating text can no longer be placed.
 
 1. **Board:** step through the shapes with ◄ ►: Plank board, Crowned board, Oval, Tall board, or an Arrow pointing right or left.
-2. **Board colour:** Light (cream paint) or Dark (stained timber).
+2. **Wood:** oak, walnut and twelve stains, and behind the **+** fifty paint colours. The carved boards also have their
+   own **Light** (cream paint) and **Dark** (stained timber). Posts take the colour of the board.
 3. **Lettering:** Rocks (tall, narrow) or Serif (an old printed face).
 4. **Words run:** Across, or Down (letters stacked, for the Tall board).
 5. Type the words in the box. **Enter** starts a new line (a new column when the words run down).
-6. To change part of the words, **select it**, then pick a size (Large, Medium, Small) or click a paint.
-   Pick a size or paint with nothing selected and what you type next uses it.
+6. To change part of the words, **select it**, then pick a size (Large, Medium, Small) or click a paint
+   (**+** opens the whole set). Pick a size or paint with nothing selected and what you type next uses it.
 7. Click **Move with mouse** and look where it should go: flat on a wall, or standing on the ground or a table. Left click sets it, right click puts it back. Fine-tune with the sliders, at any time.
 8. Click **✓ Place**.
 
@@ -32,12 +33,11 @@ The **Sign Pack** (`poggy_scenes_sign_pack`) comes with Poggy Scenes 2.0. With i
 
 - **Ten more boards**, each medium, big and extra large: shop shingle, painted plaque, plain panel, blade sign,
   sandwich board, shop fascia, theatre ribbon, ticket cartouche, inn board, arched tablet. They
-  come in **Oak** or **Walnut**.
-- **Painted face:** a pack board can have its inside painted in one of ten colours, or **None** to
-  leave the wood showing. Plain typing takes dark paint on a light face, light on a dark one.
+  come in every wood and paint colour too.
+- **Painted face:** a pack board can have its inside painted in one of sixty-four colours, or **None** to
+  leave the wood showing. Where the paint is worn at the edges a darker shade of it shows. Plain typing takes dark paint on a light face, light on a dark one.
 - **Three letterings**, Tuscan, Slab and Roman, each with four sizes (Extra large, Large, Medium,
   Small). Changing lettering keeps every letter the size it was.
-- **Gilt:** gold-leaf paint for letters, symbols and the border.
 
 Only what fits a board is offered: a shop fascia, inn board or arched tablet hangs on a wall (a
 light, no mount), and a sandwich board stands on the ground by itself, leaning back. A server
@@ -50,20 +50,21 @@ its `stream` folder, and the editor offers only what is there:
 
 | Folder | What is in it |
 |---|---|
-| `board_plank`, `board_crowned`, `board_oval`, `board_tall`, `board_arrow` | One board each, light and dark (`board_arrow` holds both directions). |
-| `font_rocks_<colour>`, `font_serif_<colour>` | One lettering in one colour, all three sizes. |
-| `symbols_<colour>` | The symbols, the flourishes and the painted borders in one colour. |
+| `board_plank`, `board_crowned`, `board_oval`, `board_tall`, `board_arrow` | One board each, in every wood (`board_arrow` holds both directions). |
+| `font_rocks`, `font_serif` | One lettering in every paint, all three sizes. |
+| `symbols` | The symbols, the flourishes and the painted borders, in every paint. |
 | `mounts` | Brackets and posts. |
 | `lights` | Lamps and bulbs. |
 
-The colours are `dark`, `light`, `red`, `green`, `blue`, `cyan`, `magenta` and `yellow`.
-
-- To drop a colour, delete its three folders: `font_rocks_magenta`, `font_serif_magenta` and `symbols_magenta`.
-- To drop a lettering, delete its eight folders (everything that starts `font_serif_`).
-- Keep at least one board and one lettering, or the editor offers no sign. Keep `dark` and `light`: plain typing uses them.
+- To drop a lettering, delete its folder (`font_rocks` or `font_serif`). Colours take no room of their own, so there is none to drop.
+- Keep at least one board and one lettering, or the editor offers no sign.
 - Restart the whole server afterwards, not only the resource.
 - A placed sign that uses a part you removed stays saved but is not shown. It comes back when the folder does, or when someone opens it and saves it with what is there.
 - When you install a newer props pack, delete the same folders again.
+
+**Updating from an older props pack:** install Poggy Scenes 2.7.0 first, or together with the props, never after:
+Poggy Scene Props 1.2.0 and Sign Pack 1.2.0 show no letters with an older Poggy Scenes. Delete the old
+`poggy_scene_props` and `poggy_scenes_sign_pack` folders before putting the new ones in, then restart the whole server.
 
 ## Optional extras
 
@@ -79,8 +80,9 @@ None of these is needed; each starts at **None**.
 
 ## The paints
 
-Dark, Light, Red, Green, Blue, Cyan, Magenta and Yellow. Plain typing is Dark
-on a light board and Light on a dark one. Any paint can go on any board, and a
+Dark, Light, Red, Green, Blue, Cyan, Magenta, Yellow and Gilt, and fifty-five more behind the **+**: silver, copper,
+brass, bronze, iron, rose gold and blackened steel, then creams, whites, greys and browns, and every hue from pale to dark. Rest the mouse on one to read its name.
+Plain typing is Dark on a light board and Light on a dark one. Any paint can go on any board, and a
 line can mix paints and sizes.
 
 ## Placing it

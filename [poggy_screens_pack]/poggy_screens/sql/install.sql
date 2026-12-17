@@ -14,6 +14,7 @@
 --   shape       '' landscape, p portrait, q square, b banner
 --   style       what stands round the picture: plain, or a frame, billboard, easel ...
 --   fit         the lamp fitting on it ('' = none)
+--   tint        the colour of what stands round it (0 = the style's own look; the rest: shared/tints.lua)
 --   view_range  how near (metres) a player must be to see and hear it
 --   slides      the playlist, as JSON (on a space nobody rents: its own sign)
 --   vacant_slides  a space's own sign, kept here while a player rents it; it comes back when the space is empty
@@ -37,6 +38,7 @@ CREATE TABLE IF NOT EXISTS `poggy_screens` (
     `shape`      VARCHAR(2)   NOT NULL DEFAULT '',
     `style`      VARCHAR(16)  NOT NULL DEFAULT 'plain',
     `fit`        VARCHAR(16)  NOT NULL DEFAULT '',
+    `tint`       SMALLINT     NOT NULL DEFAULT 0,
     `view_range` FLOAT        NOT NULL DEFAULT 25,
     `slides`     LONGTEXT     NULL DEFAULT NULL,
     `vacant_slides` LONGTEXT  NULL DEFAULT NULL,
@@ -62,6 +64,8 @@ ALTER TABLE `poggy_screens` ADD COLUMN `job` VARCHAR(64) NOT NULL DEFAULT '';
 ALTER TABLE `poggy_screens` ADD COLUMN `tilt` FLOAT NOT NULL DEFAULT 0;
 -- Added in 0.7.1 (a space's own sign).
 ALTER TABLE `poggy_screens` ADD COLUMN `vacant_slides` LONGTEXT NULL DEFAULT NULL;
+-- Added in 0.8.0 (a screen placed before then keeps its style's own look).
+ALTER TABLE `poggy_screens` ADD COLUMN `tint` SMALLINT NOT NULL DEFAULT 0;
 
 -- Rent paid for a job's spaces, waiting to be collected by the job.
 --   amount     what is waiting now        collected  everything collected so far

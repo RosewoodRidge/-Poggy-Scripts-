@@ -199,6 +199,13 @@
     border: 2px solid var(--pg-border); border-radius: var(--pg-radius-sm);
     transition: transform .12s, border-color .12s;
 }
+.ps-swatch.is-more { display: flex; align-items: center; justify-content: center; color: var(--pg-text);
+    font-family: var(--pg-font-body); font-size: 14px; line-height: 1;
+}
+.ps-swatch.is-own {
+    background: linear-gradient(to top right, transparent calc(50% - 1px), var(--pg-text-muted) calc(50% - 1px),
+                var(--pg-text-muted) calc(50% + 1px), transparent calc(50% + 1px));
+}
 .ps-swatch:hover { transform: scale(1.12);
 }
 .ps-swatch.is-active { border-color: var(--pg-accent); box-shadow: 0 0 0 1px var(--pg-accent-glow);
