@@ -41,9 +41,9 @@ Config.DutyExportCall = ""
 -- Which duty script decides who is on duty (1.4.0). Law alerts only reach
 -- on-duty lawmen, and the NPC law response only rides out when there are none.
 Config.Duty = {
-    -- "auto" uses the first duty script it finds running: outsider_policeman,
-    -- vorp_police, rsg-lawman, qbr-policejob, bcc-law, then your framework
-    -- through poggy_core. Or name one: "outsider_policeman", "vorp_police",
+    -- "auto" uses the first duty script it finds running: poggy_police,
+    -- outsider_policeman, vorp_police, rsg-lawman, qbr-policejob, bcc-law, then your framework
+    -- through poggy_core. Or name one: "poggy_police", "outsider_policeman", "vorp_police",
     -- "rsg_lawman", "qbr_policejob", "bcc_law", "framework", "custom", or
     -- "job_only" (everyone with a law job counts as on duty).
     Preset = "auto",
@@ -164,7 +164,7 @@ Config.PoliceJobList = {
     "police",
     "sheriff",
     "marshal"
-} -- Add any other law job names here (exact job names, case-sensitive)
+} -- Add any other law job names here (the job names; capitals do not matter)
 
 Config.PoliceJobRanks = { -- List of police ranks that will receive alerts. Add your job ranks here.
     police = {0,1,2,3,4,5},
@@ -179,6 +179,15 @@ Config.PersistentBlipEnabled = true -- Master toggle for persistent blip feature
 Config.PersistentBlipClearDistance = 25.0 -- Distance in meters at which persistent blips are cleared when player arrives
 Config.PersistentBlipCheckInterval = 1000 -- How often (in ms) to check player distance from persistent blips
 
+-- Two optional keys on any alert row (1.4.1):
+--   restricted = true   players cannot type the command; the server console, another
+--                       resource's server-side ExecuteCommand("<command> <player id>")
+--                       and players with the ACE command.<command> still can.
+--                       false: anyone can type it. Left out: the crime alerts,
+--                       triggerWitness rows and the odd-named rows below that other
+--                       scripts fire are restricted; every other row is not.
+--   clientApi  = true   a client script may name this row as the alertCommand of
+--                       exports.poggy_witnesses:CreateWitnessLocal. Off when left out.
 Config.Alerts = {
     -- Witness: SHOOTING
     {

@@ -35,6 +35,12 @@
 --
 --   exports.poggy_witnesses:CreateWitnessLocal("GraveRobbing", { alertCommand = "graverobbing8x2kp19" })
 --
+-- A client export can be called by any client, cheats included, so since
+-- 1.4.1 a client request is limited: a few at a time, radius/timeout clamped,
+-- no NPC posse (triggerLawResponse / lawActionType are ignored), and its
+-- alertCommand is used only when that Config.Alerts row has `clientApi = true`.
+-- Use the server export when your script can: it has none of these limits.
+--
 -- The `actionType` may be ANY string. If it matches an entry in
 -- Config.LawResponse.CrimeSeverity the law response severity is resolved
 -- automatically; otherwise supply `lawActionType` to map it.
@@ -43,7 +49,7 @@
 -- SERVER EVENTS (listen with AddEventHandler in your own server resource):
 --
 --   AddEventHandler('poggy_witnesses:onWitnessCreated',  function(src, actionType, requestId, data) end)
---   AddEventHandler('poggy_witnesses:onWitnessStopped',  function(src, actionType, requestId, data) end) -- killed / chased off / no report
+--   AddEventHandler('poggy_witnesses:onWitnessStopped',  function(src, actionType, requestId, data) end) -- killed / chased off / no report / expired
 --   AddEventHandler('poggy_witnesses:onWitnessReported', function(src, actionType, requestId, data) end) -- escaped & reported
 --   AddEventHandler('poggy_witnesses:onAlertSent',       function(src, actionType, requestId, alertCommand) end)
 --
@@ -54,102 +60,223 @@ if IsDuplicityVersion() then
     -- SERVER SIDE
     -- ========================================================================
 
-    -- requestId -> { source, actionType, options }
+    -- requestId -> { source, actionType, options, fromClient, startedAt, expiresAt, ... }
     local pendingApiWitnesses = {}
 
+    -- Requests a client asks for itself (CreateWitnessLocal) are limited: a
+    -- few at a time, one every couple of seconds, and never more than their
+    -- options allow (see ClientOptions). Server callers are trusted.
+    local CLIENT_MAX_PENDING   = 3
+    local CLIENT_REQUEST_GAP   = 2000
+    local REPORT_MIN_MS        = 1500  -- a report this soon after the request is not believed
+    local EXPIRY_GRACE_MS      = 30000 -- a request is dropped this long after its timeout
+
     local function generateRequestId()
-        return string.format("wapi_%d_%d", os.time(), math.random(100000, 999999))
+        return string.format("wapi_%d_%d_%d", os.time(), GetGameTimer() % 100000, math.random(100000, 999999))
+    end
+
+    local function AlertRow(command)
+        if type(command) ~= "string" then return nil end
+        for _, alert in ipairs(Config.Alerts or {}) do
+            if alert.command == command then return alert end
+        end
+        return nil
+    end
+
+    local function AlertIsForLaw(alert)
+        for _, job in pairs(alert and alert.jobs or {}) do
+            if WitnessDuty and WitnessDuty.IsLawJob(job) then return true end
+        end
+        return false
+    end
+
+    -- What a client may ask for (1.4.1): the witness search and the toast.
+    -- An alert row only when that row says `clientApi = true`; the NPC posse
+    -- never (only a server caller may ask for it).
+    local function ClientOptions(options)
+        local o = {}
+        if type(options) ~= "table" then return o end
+        local radius = tonumber(options.radius)
+        if radius then o.radius = math.max(1.0, math.min(50.0, radius)) end
+        local timeout = tonumber(options.timeout)
+        if timeout then o.timeout = math.floor(math.max(5000, math.min(120000, timeout))) end
+        o.forceWitness = options.forceWitness == true
+        o.showNotifications = options.showNotifications ~= false
+        local row = AlertRow(options.alertCommand)
+        if row and row.clientApi == true then o.alertCommand = row.command end
+        return o
+    end
+
+    local function PendingCount(src)
+        local n = 0
+        for _, req in pairs(pendingApiWitnesses) do
+            if req.source == src then n = n + 1 end
+        end
+        return n
     end
 
     -- Core entry point shared by the export and the client-initiated path.
-    local function StartWitnessRequest(src, actionType, options)
+    local function StartWitnessRequest(src, actionType, options, fromClient)
         src = tonumber(src)
-        if not src or src <= 0 then
+        if not src or src <= 0 or not GetPlayerName(src) then
             return false
         end
         if type(actionType) ~= "string" or actionType == "" then
             actionType = "Shooting"
         end
-        if type(options) ~= "table" then
+        if fromClient then
+            options = ClientOptions(options)
+        elseif type(options) ~= "table" then
             options = {}
         end
 
+        local now = GetGameTimer()
         local requestId = generateRequestId()
         pendingApiWitnesses[requestId] = {
             source = src,
             actionType = actionType,
             options = options,
+            fromClient = fromClient == true,
+            startedAt = now,
+            expiresAt = now + (tonumber(options.timeout) or 60000) + EXPIRY_GRACE_MS,
         }
 
         -- Relay to the player's client to run the witness flow locally.
-        TriggerClientEvent('poggy_witnesses:api:spawn', src, requestId, actionType, options)
+        TriggerClientEvent('poggy_witnesses:api:spawn', src, requestId, actionType, {
+            radius = options.radius,
+            timeout = options.timeout,
+            forceWitness = options.forceWitness,
+            showNotifications = options.showNotifications,
+        })
         return requestId
     end
 
     -- Public export: exports.poggy_witnesses:CreateWitness(source, actionType, options)
     exports('CreateWitness', function(source, actionType, options)
-        return StartWitnessRequest(source, actionType, options)
+        return StartWitnessRequest(source, actionType, options, false)
     end)
 
     -- Allow client-initiated requests (from the CreateWitnessLocal client export)
-    -- to go through the exact same routing so server events / alerts still fire.
+    -- to go through the same routing, within the limits above.
     RegisterNetEvent('poggy_witnesses:api:request', function(actionType, options)
-        StartWitnessRequest(source, actionType, options)
+        local src = source
+        if type(WitnessRateOk) == "function" and not WitnessRateOk(src, "api:request", CLIENT_REQUEST_GAP) then return end
+        if PendingCount(src) >= CLIENT_MAX_PENDING then return end
+        if type(actionType) ~= "string" or #actionType > 64 then return end
+        StartWitnessRequest(src, actionType, options, true)
     end)
+
+    --- Did a server script (not the client itself) ask for a witness to this
+    --- crime for this player? Such a witness skips the town check (server_core.lua).
+    function ApiWitnessServerAsked(src, crime)
+        local now = GetGameTimer()
+        for _, req in pairs(pendingApiWitnesses) do
+            if req.source == src and req.actionType == crime and not req.fromClient and now < req.expiresAt then
+                return true
+            end
+        end
+        return false
+    end
+
+    --- A crime report that belongs to an API witness with its own alert row:
+    --- the API sends that alert, so the crime's own alert is not sent too.
+    function ApiWitnessCoversCrime(src, crime)
+        local now = GetGameTimer()
+        for _, req in pairs(pendingApiWitnesses) do
+            if req.source == src and req.actionType == crime and now < req.expiresAt
+                and AlertRow(req.options and req.options.alertCommand) then
+                req.crimeReported = true
+                return true
+            end
+        end
+        return false
+    end
+
+    local STAGES = { created = true, stopped = true, reported = true }
+
+    -- Only plain facts from the client reach the public events.
+    local function CleanData(data)
+        local out = {}
+        if type(data) ~= "table" then return out end
+        if data.forced == true then out.forced = true end
+        if type(data.reason) == "string" then out.reason = data.reason:sub(1, 32) end
+        return out
+    end
 
     -- Stage updates coming back from the client as the witness flow progresses.
     RegisterNetEvent('poggy_witnesses:api:stage', function(requestId, stage, data)
         local src = source
+        if type(requestId) ~= "string" or not STAGES[stage] then return end
         local req = pendingApiWitnesses[requestId]
 
-        -- Validate the update belongs to the player who owns the request.
+        -- Only for a request the server made for this very player.
         if not req or req.source ~= src then
             return
         end
 
         local actionType = req.actionType
         local options = req.options or {}
-        data = type(data) == "table" and data or {}
+        data = CleanData(data)
+        local now = GetGameTimer()
 
         if stage == "created" then
+            if req.created then return end
+            req.created = true
             TriggerEvent('poggy_witnesses:onWitnessCreated', src, actionType, requestId, data)
 
         elseif stage == "stopped" then
-            TriggerEvent('poggy_witnesses:onWitnessStopped', src, actionType, requestId, data)
             pendingApiWitnesses[requestId] = nil
+            TriggerEvent('poggy_witnesses:onWitnessStopped', src, actionType, requestId, data)
 
         elseif stage == "reported" then
+            if now - req.startedAt < REPORT_MIN_MS then return end
+            pendingApiWitnesses[requestId] = nil
+            if not req.fromClient and type(NoteValidatedReport) == "function" then
+                NoteValidatedReport(src, options.lawActionType or actionType)
+            end
             TriggerEvent('poggy_witnesses:onWitnessReported', src, actionType, requestId, data)
 
             -- Fire the configured law / job alert (reusing Config.Alerts).
-            local alertCommand = options.alertCommand
-            if alertCommand then
-                for _, alert in ipairs(Config.Alerts or {}) do
-                    if alert.command == alertCommand then
-                        Citizen.CreateThread(function()
-                            AlertPlayer(src, alert, { npcLaw = false })
-                        end)
-                        TriggerEvent('poggy_witnesses:onAlertSent', src, actionType, requestId, alertCommand)
-                        break
-                    end
-                end
+            local alert = AlertRow(options.alertCommand)
+            if alert then
+                Citizen.CreateThread(function()
+                    AlertPlayer(src, alert, { npcLaw = false })
+                end)
+                TriggerEvent('poggy_witnesses:onAlertSent', src, actionType, requestId, alert.command)
             end
 
-            -- The NPC posse, when asked for (the same checks as a witness report:
-            -- enabled, an engaged crime, no lawman on duty).
-            if options.triggerLawResponse == true and type(StartNpcLawResponse) == "function" then
+            -- The NPC posse, when a server caller asked for it (the same checks
+            -- as a witness report: enabled, an engaged crime, no lawman on
+            -- duty); or when the crime's own alert, which would have brought
+            -- it, gave way to this one.
+            local wantPosse = (not req.fromClient and options.triggerLawResponse == true)
+                or (req.crimeReported and AlertIsForLaw(alert))
+            if wantPosse and type(StartNpcLawResponse) == "function" then
                 Citizen.CreateThread(function()
-                    StartNpcLawResponse(src, options.lawActionType or actionType, {})
+                    StartNpcLawResponse(src, (not req.fromClient and options.lawActionType) or actionType, {})
                 end)
             end
+        end
+    end)
 
-            pendingApiWitnesses[requestId] = nil
+    -- Requests a client never answered are dropped (they used to stay until
+    -- the player left).
+    Citizen.CreateThread(function()
+        while true do
+            Citizen.Wait(15000)
+            local now = GetGameTimer()
+            for id, req in pairs(pendingApiWitnesses) do
+                if now > req.expiresAt then
+                    pendingApiWitnesses[id] = nil
+                    TriggerEvent('poggy_witnesses:onWitnessStopped', req.source, req.actionType, id, { reason = 'expired' })
+                end
+            end
         end
     end)
 
     -- Clean up any dangling requests when a player disconnects.
     AddEventHandler('playerDropped', function()
-        local src = source
+        local src = tonumber(source) or source
         for id, req in pairs(pendingApiWitnesses) do
             if req.source == src then
                 pendingApiWitnesses[id] = nil

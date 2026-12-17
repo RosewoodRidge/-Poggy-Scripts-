@@ -61,23 +61,13 @@
       ]
     },
     {
-      "command": "/robbery198sd99720",
-      "who": "Everyone",
-      "description": "One of the hidden alert commands (robbery, break-in, bounty, drug sale, explosives, kidnapping, prisoner escape, train robbery, grave robbing and more). They are meant to be fired by other scripts; the odd names stop players guessing them, but anyone who knows a name can type it. Other scripts can also use exports.poggy_witnesses:TriggerAlertForPlayer(src, command).",
-      "usage": "/<alert command>",
-      "examples": [
-        "/robbery198sd99720",
-        "/graverobbing8x2kp19"
-      ]
-    },
-    {
       "command": "/witness_shooting_alert",
       "configPath": "Config.Checks.Shooting.Command",
-      "who": "Everyone",
-      "description": "Fired by the script itself when a witness reports a shooting. The other crimes have their own: witness_threatening_alert, witness_melee_alert, witness_lassoing_alert, witness_trampling_alert, witness_hijacking_alert and witness_carrying_hostage_alert. A player who types one only reports themselves.",
-      "usage": "/witness_shooting_alert",
+      "who": "ACE: command.witness_shooting_alert (and the server console)",
+      "description": "A crime alert command. Witnesses report through the script itself, so nobody needs to type it; since 1.4.1 it is kept from players. The other crimes have their own: witness_threatening_alert, witness_melee_alert, witness_lassoing_alert, witness_trampling_alert, witness_hijacking_alert and witness_carrying_hostage_alert. The odd-named alerts in the Job alerts list (robbery, break-in, bounty and the rest) are kept from players the same way. Other scripts fire any of them with exports.poggy_witnesses:TriggerAlertForPlayer(src, command), or from the server with ExecuteCommand(\"<command> <player id>\"); a row with Players can type it on is open to everyone again.",
+      "usage": "witness_shooting_alert <player id>",
       "examples": [
-        "/witness_shooting_alert"
+        "witness_shooting_alert 12"
       ]
     },
     {
@@ -611,7 +601,7 @@
     },
     "Config.PoliceJobList": {
       "label": "Law jobs",
-      "tooltip": "The jobs that count as law: they get most alerts, witnesses ignore their crimes while they are on duty (with law immunity on), duty checks apply to them, and NPC law stands down when they are on duty. Exact job names, case-sensitive.",
+      "tooltip": "The jobs that count as law: they get most alerts, witnesses ignore their crimes while they are on duty (with law immunity on), duty checks apply to them, and NPC law stands down when they are on duty. Exact job names; capitals do not matter. Lawmen on duty in Poggy Police count without being listed.",
       "tab": "access",
       "group": "Law jobs",
       "picker": "job"
@@ -655,11 +645,15 @@
     },
     "Config.Duty.Preset": {
       "label": "Duty script",
-      "tooltip": "Where the on-duty answer comes from. Automatic uses the first one it finds running: outsider_policeman, vorp_police, rsg-lawman, qbr-policejob, bcc-law, then your framework through poggy_core. /witnessduty shows which one is in use. The same script says who is in jail (outsider_policeman, rsg-lawman): a jailed player is never reported or chased.",
+      "tooltip": "Where the on-duty answer comes from. Automatic uses the first one it finds running: Poggy Police, outsider_policeman, vorp_police, rsg-lawman, qbr-policejob, bcc-law, then your framework through poggy_core. /witnessduty shows which one is in use. The same script says who is in jail (Poggy Police, outsider_policeman, rsg-lawman): a jailed player is never reported or chased.",
       "options": [
         {
           "value": "auto",
           "label": "Automatic (first one found)"
+        },
+        {
+          "value": "poggy_police",
+          "label": "Poggy Police"
         },
         {
           "value": "outsider_policeman",
@@ -1360,7 +1354,7 @@
         },
         "command": {
           "label": "Command",
-          "tooltip": "The chat command that fires this alert, without the slash. Anyone can type it, so use an odd name for alerts only other scripts should fire. The crime alerts take theirs from Crime detection."
+          "tooltip": "The chat command that fires this alert, without the slash. Rows meant for other scripts are kept from players (see Players cannot type it). The crime alerts take theirs from Crime detection."
         },
         "message": {
           "label": "Message to responders",
@@ -1534,6 +1528,14 @@
         "overrideDutyCheck": {
           "label": "Ignore duty",
           "tooltip": "Optional. When on, law jobs get this alert even when off duty."
+        },
+        "restricted": {
+          "label": "Players cannot type it",
+          "tooltip": "Optional. On: players cannot type this command; the server console, other scripts (TriggerAlertForPlayer, or ExecuteCommand(\"<command> <player id>\") on the server) and players with the ACE command.<command> still can. Off: anyone can type it. Left out: on for the crime alerts, rows with Needs a witness, and the odd-named alerts this script ships for other scripts; off for everything else."
+        },
+        "clientApi": {
+          "label": "Client scripts may use it",
+          "tooltip": "Optional. On: a client script may name this alert in exports.poggy_witnesses:CreateWitnessLocal. Leave off unless a client-side script needs it: any client can call that export. Server scripts use CreateWitness and need nothing here."
         }
       },
       "template": {

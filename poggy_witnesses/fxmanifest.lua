@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_witnesses'
 author 'Poggy'
 description 'Witness system for RedM (runs on poggy_core)'
-version '1.4.0'
+version '1.4.2'
 poggy_core_min '0.14.0'
 
 dependencies {

@@ -10,6 +10,7 @@ Open `/poggy` → **Witnesses** → **Access & permissions** → **Duty**.
 | Duty script | Use it when |
 |---|---|
 | Automatic | You run one of the scripts below. It finds it. |
+| Poggy Police | Your law goes on duty in Poggy Police. |
 | outsider_policeman | Your law clocks in with outsider_policeman. |
 | vorp_police | Your law goes on duty in vorp_police. |
 | rsg-lawman / qbr-policejob | Duty is your framework's job duty. |
@@ -26,10 +27,14 @@ shows the duty script in use and each lawman's duty state.
 
 ## Make sure your lawmen get the alert
 
-1. Their job is in **Law jobs** (exact name, case matters).
+1. Their job is in **Law jobs** (exact name; capitals do not matter).
 2. Their grade is in **Law grades** for that job. Grades that start at 1, or go
    above 5, must be added.
 3. They are on duty in your duty script.
+
+With **Poggy Police** only the third one counts: anyone on duty in one of its
+law departments, in a rank that may cuff, gets the alerts meant for the law.
+An alert set to one law job or certain grades only still goes to those alone.
 
 ## One crime, one alert
 
@@ -38,7 +43,7 @@ player alerts again: 60 seconds by default. A different crime alerts at once.
 
 ## Players in jail
 
-With outsider_policeman or rsg-lawman, a player in jail is never reported for
+With Poggy Police, outsider_policeman or rsg-lawman, a player in jail is never reported for
 a crime and no NPC posse goes after them. They can still call for help.
 
 ## NPC law when nobody is on duty

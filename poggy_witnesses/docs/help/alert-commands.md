@@ -26,8 +26,13 @@ or `/calldoctor`. You can add your own, for example `/callblacksmith`.
 
 ## Good to know
 
-- **Anyone can type any alert command.** For an alert that only another
-  script should fire, give it an odd name that players will not guess.
+- **Who can type it.** A new alert is open to every player. For an alert that
+  only another script should fire, turn on **Players cannot type it**: the
+  server console, other server scripts and players with the ACE
+  `command.<command>` can still fire it. The crime alerts and the odd-named
+  alerts that ship with Witnesses (robbery, break-in, bounty and the rest) are
+  kept from players already; turn the setting off on one of them if a
+  client-side script of yours runs it for the player.
 - **Every command must be unique.** Two alerts with the same command clash.
 - **Law jobs and duty.** If a job in the list is also in the **Law jobs**
   list, and **Only alert on-duty law** is on (both in **Access &
@@ -49,6 +54,13 @@ Fire an alert from a server script without a command:
 
 ```lua
 exports.poggy_witnesses:TriggerAlertForPlayer(src, "callblacksmith")
+```
+
+Or run the command from the server for a player (works for alerts players
+cannot type, too):
+
+```lua
+ExecuteCommand(("robbery198sd99720 %d"):format(src))
 ```
 
 A police alert with its own text, no row needed (on-duty law only, with the

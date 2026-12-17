@@ -43,7 +43,10 @@ no entry cannot be repaired.
 
 Then the player goes to the **anvil** beside the forge and hammers the pickaxe back into
 shape. The panel shows the head on the anvil, glowing with its heat, with its wear as dents
-along the edge (more dents the more worn it is).
+along the edge (more dents the more worn it is). A line at the top of the panel says where
+things stand (hot, cooling, too cold, at the coals, repaired), each blow says what it did, and
+the keys are listed at the bottom. The key names on the panel are words in `translations.lua`
+(`anvil_key_...` and `anvil_reheat_do`): if you change the reheat key, change them to match.
 
 - The character hammers by themselves. Each blow knocks out a dent and puts back a share of
   the pickaxe; the last dent puts it back to full, and they stop.

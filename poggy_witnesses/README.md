@@ -21,7 +21,7 @@ a waypoint. Catch the witness first and nobody hears about it.
 - **Law alerts.** On-duty law gets an alert with what happened, where ("In
   Valentine") and when, a blip, an area circle and an optional waypoint. The
   same crime by the same player alerts once a minute at most.
-- **Duty from your law script.** Presets for outsider_policeman, vorp_police,
+- **Duty from your law script.** Presets for Poggy Police, outsider_policeman, vorp_police,
   rsg-lawman, qbr-policejob and bcc-law, picked automatically, plus your
   framework through poggy_core and a custom option.
 - **Player alert commands.** `/callpolice`, `/calldoctor`, `/undertaker`,
@@ -47,7 +47,7 @@ a waypoint. Catch the witness first and nobody hears about it.
 |---|---|
 | **poggy_core** 0.14.0 or newer | Required. Talks to your framework (VORP, RSG or QBR). |
 | **PolyZone** | Required. The town zones. https://github.com/mkafrin/PolyZone |
-| A duty script | Optional. For duty checks: outsider_policeman, vorp_police, rsg-lawman, qbr-policejob, bcc-law, or any other through the custom option. |
+| A duty script | Optional. For duty checks: Poggy Police, outsider_policeman, vorp_police, rsg-lawman, qbr-policejob, bcc-law, or any other through the custom option. |
 | A jail script with a server export | Optional. NPC law arrests can use it, or Witnesses' built-in Sisika jail (off by default). |
 
 Witnesses never talks to your framework directly. Everything goes through
@@ -104,11 +104,26 @@ The alert commands and every setting are unchanged.
 
 The alert commands are set in the **Job alerts** list, so the names above are
 the ones it ships with. The other alerts in that list (robbery, break-in,
-bounty and so on) have odd names on purpose. They are meant to be fired by
-your other scripts. Anyone who knows a name can type it, so keep them odd.
+bounty and so on) are meant to be fired by your other scripts, and since
+1.4.1 players cannot type them. The same goes for the crime alerts
+(`witness_shooting_alert` and the others), which the script fires itself when
+a witness reports.
 
-The crime alerts (`witness_shooting_alert` and the others) are fired by the
-script itself when a witness reports.
+A row's `restricted` key decides it (**Players cannot type it** in `/poggy`):
+`true` keeps the command from players, `false` opens it to everyone. Left
+out, the crime alerts, rows with `triggerWitness = true` and the odd-named
+rows Witnesses ships are restricted, and every other row (your own included)
+is open, as before. A restricted command still runs for:
+
+- other server scripts: `exports.poggy_witnesses:TriggerAlertForPlayer(src, command)`,
+  or `ExecuteCommand(("%s %d"):format(command, src))` on the **server** (it
+  runs as the console; name the player after the command);
+- the server console: `robbery198sd99720 12`;
+- players with the ACE `command.<command>`.
+
+A **client-side** script that runs one of these commands for the player
+(`ExecuteCommand` in a client file) is refused from 1.4.1: switch it to the
+server export, or set `restricted = false` on that row.
 
 ---
 
@@ -134,7 +149,7 @@ The files, if you prefer to edit them by hand:
 | `Config.WitnessEscape` | How far a witness must run, and how long they need to report. |
 | `Config.EnforceTownLimits` | `true`: only inside the towns in `Config.Towns`. `false`: everywhere. |
 | `Config.BlacklistedTowns` | Areas where nothing is ever noticed. |
-| `Config.PoliceJobList` | Your law jobs. Exact names, case-sensitive. |
+| `Config.PoliceJobList` | Your law jobs. Exact names; capitals do not matter. |
 | `Config.PoliceJobRanks` | The grades of each law job that get alerts. |
 | `Config.DutyCheckEnabled` | Only alert law jobs who are on duty. |
 | `Config.Duty.Preset` | Which duty script says who is on duty. `"auto"` finds it. |
@@ -154,6 +169,7 @@ duty. Other jobs, such as doctors or the undertaker, are always alerted.
 | Preset | Duty script | How it knows |
 |---|---|---|
 | `"auto"` | the first one found running, in the order below | |
+| `"poggy_police"` | Poggy Police | its own departments and duty: whoever is on duty in a law department is law here, whatever the job name or grade |
 | `"outsider_policeman"` | outsider_policeman | its `IsOnPoliceDuty` export (state bag `IsOnDuty` as a back-up) |
 | `"vorp_police"` | vorp_police | the `isPoliceDuty` state bag |
 | `"rsg_lawman"` | rsg-lawman | rsg-core's job duty, through poggy_core |
@@ -392,7 +408,12 @@ exports.poggy_witnesses:IsJailed(src)            -- true when the built-in jail 
 exports.poggy_witnesses:StartLawResponse(src, "Robbery", true)  -- send the posse now (true: skip EngagedCrimes)
 exports.poggy_witnesses:EndLawResponse(src)
 exports.poggy_witnesses:IsWantedByNpcLaw(src)
+exports.poggy_witnesses:GetJailSentences()      -- every built-in jail sentence: { { charId, remaining (s), total (min), reason, online, src }, ... }
 ```
+
+`GetJailSentences` is read only. It exists so another script can take over
+the built-in jail's sentences: they are kept in this resource's own storage,
+which no other resource can read.
 
 Server events: `poggy_witnesses:onPoliceAlert (src, alert, crime, info)`,
 `poggy_witnesses:onLawResponseStarted (src, id, crime, severity, officers)`,
@@ -414,12 +435,20 @@ local requestId = exports.poggy_witnesses:CreateWitness(source, "GraveRobbing", 
 })
 
 -- Client
-exports.poggy_witnesses:CreateWitnessLocal("GraveRobbing", { alertCommand = "graverobbing8x2kp19" })
+exports.poggy_witnesses:CreateWitnessLocal("GraveRobbing", { alertCommand = "mycrimealert" })
 ```
 
 Server events: `poggy_witnesses:onWitnessCreated`, `onWitnessStopped`,
 `onWitnessReported` and `onAlertSent`. The full option list is at the top of
 `shared/api.lua`.
+
+Any client can call a client export, cheats included, so since 1.4.1
+`CreateWitnessLocal` is limited: a few requests at a time, no NPC posse
+(`triggerLawResponse` is ignored), and its `alertCommand` is used only when
+that Job alerts row has `clientApi = true` (**Client scripts may use it** in
+`/poggy`). The server export `CreateWitness` has none of these limits. A
+request nobody answers is dropped after its `timeout` (plus 30 s), with
+`onWitnessStopped` and `reason = "expired"`.
 
 ---
 
@@ -467,6 +496,10 @@ the file.
 
 ## Changelog
 
+- **1.4.1** — Security patch: the server checks witness reports, posse and
+  arrest messages and jail returns itself; alert rows meant for scripts are
+  kept from players (`restricted`); `CreateWitnessLocal` is limited
+  (`clientApi`); the `GetJailSentences` export.
 - **1.4.0** — Police alerts reach on-duty law only, through duty presets for
   outsider_policeman, vorp_police, rsg-lawman, qbr-policejob and bcc-law; a
   per-crime alert cooldown; where and when in every alert; the `PoliceAlert`

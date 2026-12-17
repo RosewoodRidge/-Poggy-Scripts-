@@ -1,82 +1,211 @@
 /* Built by tools/ui-vue from redm/poggy_mining/ui-src. Edit the source there, not this file. */
 
-.an-title { margin: -.15rem 0 .2rem;
+.an-title { margin: -.15rem 0 .35rem;
 }
-.an-stage { position: relative; margin: 0 -.2rem;
+
+/* The state line: what is happening and what to do. */
+.an-state {
+    display: flex; align-items: center; gap: .45rem; padding: .3rem .5rem; margin-bottom: .4rem;
+    font-size: .86rem; line-height: 1.2; color: var(--pg-text);
+    background: rgba(var(--pg-deep-rgb), .45); border-left: 3px solid var(--an-tone);
+    --an-tone: var(--heat-3);
+}
+.an-state-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--an-tone);
+}
+.an-state-text { flex: 1; min-width: 0;
+}
+.an-state-do { flex: none; padding: .05rem .4rem; border: 1px solid var(--an-tone); color: var(--pg-text); border-radius: var(--pg-radius-sm); white-space: nowrap;
+}
+.an-state-num { flex: none; color: var(--pg-text);
+}
+.an-state.is-hot { --an-tone: var(--heat-3);
+}
+.an-state.is-warm { --an-tone: var(--heat-2);
+}
+.an-state.is-cold { --an-tone: var(--pg-danger);
+}
+.an-state.is-cold .an-state-dot, .an-state.is-cold .an-state-do { animation: mn-pulse 900ms ease-in-out infinite;
+}
+.an-state.is-coals { --an-tone: var(--heat-2);
+}
+.an-state.is-coals .an-state-dot { animation: mn-pulse 500ms ease-in-out infinite;
+}
+.an-state.is-done, .an-state.is-tempered { --an-tone: var(--pg-success);
+}
+
+/* The stage: a well the anvil stands in. */
+.an-stage {
+    position: relative; overflow: hidden;
+    background: rgba(var(--pg-deep-rgb), .55); border: 1px solid var(--pg-border);
 }
 .an-stage.is-shaking .mn-svg { animation: mn-shake 240ms ease-out;
 }
-.an-fire-in { stop-color: rgb(var(--pg-accent-rgb)); stop-opacity: .32;
+.an-fire-in { stop-color: rgb(var(--fire-light-rgb)); stop-opacity: .3;
 }
-.an-fire-out { stop-color: rgb(var(--pg-accent-rgb)); stop-opacity: 0;
+.an-fire-out { stop-color: rgb(var(--fire-light-rgb)); stop-opacity: 0;
 }
-.an-firelight { animation: mn-flicker 2.4s ease-in-out infinite; transition: opacity 400ms ease;
+.an-firelight { animation: mn-flicker 2.4s ease-in-out infinite;
 }
 .an-firelight.is-roaring { animation: an-roar .5s ease-in-out infinite;
 }
-.an-anvil { fill: var(--pg-surface-strong); stroke: var(--pg-border-strong); stroke-width: 1.2; stroke-linejoin: round;
+.an-contour { fill: none; stroke: var(--contour); stroke-width: 1.2; stroke-linejoin: round;
 }
-.an-anvil-face { stroke: var(--pg-text-muted); stroke-width: 1; opacity: .55;
+.an-hl { fill: none; stroke: rgba(var(--mt-hi-rgb), .5); stroke-width: .9; stroke-linecap: round; stroke-linejoin: round;
 }
-.an-anvil-shade { fill: rgba(var(--pg-deep-rgb), .35);
+.an-stump { fill: var(--pg-accent);
 }
-.an-metal { fill: var(--pg-surface-hover); stroke: var(--pg-border-strong); stroke-width: 1; stroke-linejoin: round;
+.an-stump-shade { fill: rgba(var(--pg-shade-rgb), var(--wood-a));
 }
-.an-dull { fill: var(--pg-danger);
+.an-grain { fill: none; stroke: rgba(var(--pg-shade-rgb), .4); stroke-width: 1; stroke-linecap: round;
 }
-.an-warm { fill: var(--pg-accent);
+.an-iron { fill: rgb(var(--mt-hi-rgb));
 }
-.an-hot { fill: var(--pg-accent-hi);
+.an-iron-dark { fill: rgba(var(--pg-shade-rgb), .66);
 }
-.an-halo { fill: var(--pg-accent);
+.an-iron-side { fill: rgba(var(--pg-shade-rgb), .3);
 }
-.an-eye { fill: var(--pg-surface-strong); stroke: var(--pg-border-strong); stroke-width: 1;
+.an-face { fill: rgba(var(--mt-hi-rgb), .5);
 }
-.an-eye-hole { fill: rgba(var(--pg-deep-rgb), .9);
+.an-headg { transform-box: fill-box; transform-origin: 50% 100%;
 }
-.is-flashing .an-metal { animation: an-flash 900ms ease-out;
+.an-stage.is-shaking .an-headg { animation: an-squash 160ms ease-out;
 }
-.an-sheen { fill: none; stroke: var(--pg-accent-hi); stroke-width: 2; stroke-dasharray: 40 400; animation: an-sheen 1.6s ease-in-out infinite;
+.an-metal { fill: rgb(var(--mt-hi-rgb));
 }
-.an-notch { fill: rgba(var(--pg-deep-rgb), .92);
+.an-metal-shade { fill: rgba(var(--pg-shade-rgb), .42);
 }
-.an-crack { fill: none; stroke: rgba(var(--pg-deep-rgb), .7); stroke-width: .8; stroke-linecap: round;
+.an-dull { fill: var(--heat-1);
 }
-.an-spark { fill: var(--pg-accent-hi); animation: an-fly 700ms ease-out forwards;
+.an-warm { fill: var(--heat-2);
+}
+.an-hot { fill: var(--heat-3);
+}
+.an-core-in { stop-color: var(--heat-4); stop-opacity: .95;
+}
+.an-core-out { stop-color: var(--heat-4); stop-opacity: 0;
+}
+.an-halo { fill: rgb(var(--heat-2-rgb));
+}
+.an-ridge { fill: none; stroke: rgba(var(--pg-shade-rgb), .3); stroke-width: 1; stroke-linecap: round;
+}
+.an-eye { fill: rgba(var(--pg-shade-rgb), .35); stroke: rgba(var(--mt-hi-rgb), .55); stroke-width: 1;
+}
+.an-eye-hole { fill: rgba(var(--pg-shade-rgb), .92);
+}
+.is-flashing .an-metal-shade { animation: an-flash 900ms ease-out;
+}
+.an-sheen { fill: var(--heat-4); opacity: .7; animation: an-sheen 2.2s ease-in-out infinite;
+}
+.an-bite { fill: rgba(var(--pg-shade-rgb), .95);
+}
+.an-lip { fill: none; stroke: rgba(var(--mt-hi-rgb), .7); stroke-width: .8; stroke-linecap: round;
+}
+.an-mend { fill: rgba(var(--mt-hi-rgb), .5); transform-box: fill-box; transform-origin: center; animation: an-mend 700ms ease-out;
+}
+.an-next { stroke-width: 1.6;
+}
+.an-burst { fill: var(--heat-4); transform-box: fill-box; transform-origin: center; animation: an-burst 480ms ease-out forwards;
+}
+.an-spark { fill: var(--heat-3); animation: an-fly 700ms ease-out forwards;
 }
 .an-spark.is-dull { fill: var(--pg-text-muted);
 }
-.an-handle { stroke: var(--pg-accent); stroke-width: 4; stroke-linecap: round;
+.an-hammerg { transition: opacity 350ms ease;
 }
-.an-hammer { fill: var(--pg-surface-hover); stroke: var(--pg-text-muted); stroke-width: 1;
+.an-hammerg.is-away { opacity: .18;
 }
-.an-hammer-face { fill: var(--pg-text-muted);
+.an-wood { fill: var(--pg-accent);
 }
-.an-reheat {
-    position: absolute; left: 50%; top: 18%; transform: translateX(-50%);
-    padding: .15rem .5rem; border-radius: var(--pg-radius-sm);
-    background: var(--pg-panel); color: var(--pg-accent-hi); font-size: .85rem;
+.an-wood-shade { fill: rgba(var(--pg-shade-rgb), var(--wood-a));
 }
-.an-heat-fill.is-hot { background: var(--pg-accent-hi);
+.an-hammer { fill: rgb(var(--mt-hi-rgb));
 }
-.an-heat-fill.is-warm { background: var(--pg-accent);
+.an-hammer-shade { fill: rgba(var(--pg-shade-rgb), .5);
 }
-.an-heat-fill.is-dull, .an-heat-fill.is-cold { background: var(--pg-danger);
+
+/* What the last blow did. */
+.an-say {
+    position: absolute; left: 50%; bottom: .35rem; transform: translateX(-50%);
+    padding: .12rem .55rem; white-space: nowrap; font-size: .86rem;
+    background: var(--pg-panel); border: 1px solid var(--pg-border); border-radius: var(--pg-radius-sm);
+    animation: an-say 220ms ease-out;
 }
-.an-heat-fill { transition: none;
+.an-say.is-good { color: var(--pg-success); border-color: var(--pg-success);
 }
-.an-under { display: flex; justify-content: space-between; align-items: center; margin-top: .35rem;
+.an-say.is-dim { color: var(--pg-text-soft);
 }
-.an-temper { display: inline-flex; align-items: center; gap: .25rem;
+.an-say.is-bad { color: var(--pg-danger); border-color: var(--pg-danger);
 }
-.an-pip { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--pg-accent);
+.an-say.is-bonus { color: var(--pg-accent-hi); border-color: var(--pg-accent);
 }
-.an-pip.is-on { background: var(--pg-accent-hi); border-color: var(--pg-accent-hi);
+
+/* Dents: one pip each. */
+.an-dents { margin-top: .5rem;
+}
+.an-pips { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding-left: 2px;
+}
+.an-pip { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--pg-text-muted);
+}
+.an-pip.is-out { background: var(--pg-success); border-color: var(--pg-success);
+}
+.an-pip.is-next { border-color: var(--pg-accent-hi); animation: mn-pulse 900ms ease-in-out infinite;
+}
+.an-count { font-size: .85rem; color: var(--pg-text-soft); white-space: nowrap;
+}
+
+/* Heat, against the mark it has to stay above. */
+.an-heat { position: relative; flex: 1; display: flex;
+}
+.an-heat-track { position: relative; height: 8px; border-radius: 4px;
+}
+.an-heat-zone { position: absolute; top: 0; bottom: 0; right: 0; background: rgba(var(--heat-3-rgb), .22);
+}
+.an-heat-fill { position: relative; transition: none;
+}
+.an-heat-fill.is-hot { background: var(--heat-3);
+}
+.an-heat-fill.is-warm { background: var(--heat-2);
+}
+.an-heat-fill.is-cold { background: var(--pg-danger);
+}
+.an-heat-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--pg-text);
+}
+
+/* Tempering. */
+.an-temper { margin-top: .5rem; padding-top: .4rem; border-top: 1px solid var(--pg-border);
+}
+.an-temper-top { display: flex; align-items: center; gap: .3rem;
+}
+.an-temper-top .mn-row-label { width: auto; margin-right: .35rem;
+}
+.an-temper-top .an-count { margin-left: auto;
+}
+.an-star { width: 15px; height: 15px; overflow: visible;
+}
+.an-star path { fill: none; stroke: var(--pg-text-muted); stroke-width: 1.2; stroke-linejoin: round;
+}
+.an-star.is-on path { fill: var(--pg-accent-hi); stroke: var(--pg-accent-hi);
+}
+.an-star.is-on { animation: an-pop 420ms ease-out;
+}
+.an-temper-why { margin-top: .2rem; color: var(--pg-text-dim);
+}
+.an-temper.is-full .an-temper-why { color: var(--pg-accent-hi);
+}
+
+/* The keys. */
+.an-keys { margin-top: .5rem; padding-top: .4rem; border-top: 1px solid var(--pg-border); display: grid; gap: .22rem; color: var(--pg-text-soft);
+}
+.an-keyline { display: flex; align-items: center; gap: .45rem;
+}
+.an-key {
+    flex: none; min-width: 3.6rem; text-align: center; padding: .05rem .35rem; font-size: .76rem;
+    color: var(--pg-text); background: var(--pg-surface-strong); border: 1px solid var(--pg-border-strong); border-radius: var(--pg-radius-sm);
 }
 @keyframes an-fly {
-0% { opacity: 1; transform: translate(0, 0);
+0% { opacity: 1; transform: translateX(0);
 }
-100% { opacity: 0; transform: translate(var(--dx), var(--dy));
+100% { opacity: 0; transform: translateX(var(--d));
 }
 }
 @keyframes an-roar {
@@ -86,15 +215,47 @@
 }
 }
 @keyframes an-flash {
-0% { fill: var(--pg-accent-hi);
+0% { opacity: 0;
 }
-100% { fill: var(--pg-surface-hover);
+100% { opacity: 1;
 }
 }
 @keyframes an-sheen {
-0% { stroke-dashoffset: 440;
+0%, 20% { transform: translateX(0);
 }
-100% { stroke-dashoffset: 0;
+80%, 100% { transform: translateX(300px);
+}
+}
+@keyframes an-squash {
+0% { transform: scaleY(.94);
+}
+100% { transform: scaleY(1);
+}
+}
+@keyframes an-mend {
+0% { opacity: 0; transform: scale(1.8);
+}
+40% { opacity: 1;
+}
+100% { transform: scale(1);
+}
+}
+@keyframes an-burst {
+0% { opacity: .95; transform: scale(.4);
+}
+100% { opacity: 0; transform: scale(1.7);
+}
+}
+@keyframes an-say {
+0% { opacity: 0; transform: translate(-50%, 6px);
+}
+100% { opacity: 1; transform: translate(-50%, 0);
+}
+}
+@keyframes an-pop {
+0% { transform: scale(1.6);
+}
+100% { transform: scale(1);
 }
 }
 /* The forge screen, from design/forge/final-crucible.html (batches A, B, C). Colours: --pg-* tokens only. */
