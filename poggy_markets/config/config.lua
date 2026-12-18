@@ -289,6 +289,12 @@ Config.Admin = {
                                      --   searchable table; route to it, open its manager,
                                      --   transfer, repossess / restore, adjust the ledger,
                                      --   remove staff, set its job.
+        market     = "pmmarket",     -- /pmmarket <market|all|rand|item> <bull|bear|reset> [min%] [max%]
+                                     --   move tracked prices at once: bull = a boom,
+                                     --   bear = a crash, reset = back to normal. Each
+                                     --   item moves a random amount between min% and
+                                     --   max% of its normal price, then fades back.
+                                     --   Needs dynamic pricing.
     },
 
     -- Discord webhook for admin-level shop events. Paste your webhook URL here;

@@ -57,31 +57,40 @@ Config.Pricing = {
     },
 
     -- ── HOW FAR PRICES CAN MOVE ────────────────────────────────────────────
-    -- Multipliers are clamped to this band.  0.20 / 1.80 means a price can
-    -- fall to a fifth of its config value or rise to nearly double it.
+    -- Multipliers are clamped to this band.  0.20 / 1.20 means a price can
+    -- fall to a fifth of its config value or rise a fifth above it.  A high
+    -- ceiling lets quiet weeks build prices players then watch collapse.
     floor   = 0.20,
-    ceiling = 1.80,
+    ceiling = 1.20,
 
     -- ── HOW FAST PRICES MOVE ───────────────────────────────────────────────
-    -- Per unit traded.  These are small on purpose: at 0.012, it takes roughly
-    -- 65 pelts to halve the price, which is a busy evening rather than one
-    -- player with a full satchel.
-    decayPerUnit  = 0.012,   -- multiplier lost per unit players SELL to a shop
+    -- Per unit traded.  These are small on purpose: at 0.008, it takes roughly
+    -- 60 of one item to halve its price, which is a busy evening rather than
+    -- one player with a full satchel.
+    decayPerUnit  = 0.008,   -- multiplier lost per unit players SELL to a shop
     demandPerUnit = 0.008,   -- multiplier gained per unit players BUY
 
-    -- Recovery pulls the multiplier back toward 1.0 while an item is not
-    -- being traded.  Weak, so a crashed price stays crashed for a while.
-    recoveryPerHour = 0.004,
+    -- Recovery pulls the multiplier back toward 1.0, all the time.  At 0.2 a
+    -- price at the floor is back to normal in about 4 hours, and one item
+    -- can take about 25 sales an hour before its price trends down.  Lower it
+    -- (0.02 = about 40 hours) for a market where heavy selling should bite.
+    -- Much lower and a busy server pulls prices down faster than they come
+    -- back, until everything sits at the floor.
+    recoveryPerHour = 0.2,
 
-    -- After this long with no sales an item is treated as scarce and recovers
-    -- faster, and may drift above 1.0 toward the ceiling.
-    scarcityHours = 24,
-    scarcityBonus = 0.006,
+    -- After this long with no sales an item is treated as scarce: it recovers
+    -- faster (scarcityBonus), and once back at normal it climbs slowly above
+    -- 1.0 toward the ceiling (scarcityClimbPerHour, 0.002 = 0.2% an hour).
+    scarcityHours        = 72,
+    scarcityBonus        = 0.006,
+    scarcityClimbPerHour = 0.002,
 
     -- How much of a trade's pressure spills onto other items in the same
     -- market.  0 keeps every item independent; 0.4 means dumping one pelt
-    -- moves its siblings by 40% as much.
-    spillover = 0.40,
+    -- moves EVERY sibling by 40% as much.  Keep it 0 or very small: in a
+    -- market of 40 fish, one sale at 0.4 moves the market sixteen times as
+    -- much as the item itself, and prices sink however little anyone sells.
+    spillover = 0,
 
     -- ── SPREAD ─────────────────────────────────────────────────────────────
     -- Applied on top of the multiplier so buying and selling the same item

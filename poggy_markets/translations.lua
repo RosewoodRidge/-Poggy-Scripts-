@@ -214,5 +214,13 @@ PM.Locale = {
     admin_usage      = "Usage: %s",
     admin_no_shop    = "No shop with that ID.",
     admin_done       = "Done.",
+
+    -- /pmmarket: booms, crashes and resets
+    market_off       = "Dynamic pricing is off, so there are no market prices to move.",
+    market_unknown   = "No market or item called %s. Markets: %s.",
+    market_bad_pct   = "Percentages must be above 0, with the second at least the first.",
+    market_moved     = "%s %s: %d item(s) moved %s%s to %s%s.",
+    market_reset     = "%s: %d item(s) back to their normal price.",
+    market_capped    = "%d item(s) stopped at the %s.",
 }
 

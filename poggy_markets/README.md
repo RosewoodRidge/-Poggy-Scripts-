@@ -103,6 +103,7 @@ store in `config/stores.lua` a `shopId` pointing at its `playershops` row.
 | `/pmreload` | Admins, console | Rebuilds the store index and reloads shops from the database. Config changes still need a restart. |
 | `/pmmanage [shopId]` | Admins | Opens any shop's manager. No ID means the shop you are in. |
 | `/pmadmin` | Admins | The shop admin panel: find any shop, route to it, open its manager, transfer, repossess or restore, adjust the ledger, remove staff, set its job. See [Managing shops](#managing-shops). |
+| `/pmmarket` | Admins | Start a boom or a crash, or put prices back to normal: `/pmmarket <market|all|rand|item> <bull|bear|reset> [min%] [max%]`. Needs dynamic pricing. See [Dynamic pricing](#dynamic-pricing). |
 | `/pmgiveshop <serverId>` | Admins, console | Founds a shop at a player's feet. No deed needed. |
 | `/pmdelshop <shopId>` | Admins, console | Deletes a shop permanently. |
 | `/pmmoveshop <shopId> [x y z]` | Admins, console | Moves a shop. No coordinates means where you stand. |
@@ -255,12 +256,17 @@ Prices move with supply and demand. Every tracked item has a multiplier.
 Players flooding the market push it down; scarcity lets it recover. The quoted
 price is the catalog price times that multiplier, held inside a band you set.
 
-You choose which items are tracked, grouped into markets. Items in one market
-move together, so dumping one kind of pelt softens every pelt. Pelts and fish
+You choose which items are tracked, grouped into markets. Each item moves on
+its own; `spillover` makes items in one market move together, and is 0 by
+default because in a large market it sinks every price. Pelts and fish
 ship as examples; ore is there, commented out.
 
 **This changes the economy of your whole server.** Start with one market and
 watch it for a week.
+
+An admin can start a boom or a crash with `/pmmarket <market|all|rand|item>
+<bull|bear|reset> [min%] [max%]`, for example `/pmmarket pelts bull 10 25`.
+Each item moves its own random amount, then drifts back to normal.
 
 Settings: `config/pricing.lua`.
 

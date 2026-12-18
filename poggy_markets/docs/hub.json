@@ -152,6 +152,18 @@
       "examples": [
         "/openstore"
       ]
+    },
+    {
+      "command": "/pmmarket",
+      "configPath": "Config.Admin.commands.market",
+      "who": "Admins",
+      "description": "Moves tracked prices at once: bull for a boom, bear for a crash, reset to put them back to normal. Each item moves its own random amount between the two percentages of its normal price, inside the lowest and highest multiplier, then drifts back to normal by itself. Target a market (such as fish or pelts), all, rand (10 to 40 random items) or one item. Needs dynamic pricing. Also works from the server console.",
+      "usage": "/pmmarket <market|all|rand|item> <bull|bear|reset> [min%] [max%]",
+      "examples": [
+        "/pmmarket pelts bull 10 25",
+        "/pmmarket fish bear 5 15",
+        "/pmmarket all reset"
+      ]
     }
   ],
   "tabs": [
@@ -1227,7 +1239,7 @@
     },
     "Config.Pricing.ceiling": {
       "label": "Highest multiplier",
-      "tooltip": "The highest a price can rise, as a multiple of its catalog price. 1.80 = nearly double.",
+      "tooltip": "The highest a price can rise, as a multiple of its catalog price. 1.20 = a fifth above normal. A high ceiling lets quiet weeks build prices that players then watch collapse.",
       "tab": "economy",
       "group": "Dynamic pricing",
       "min": 1,
@@ -1237,7 +1249,7 @@
     },
     "Config.Pricing.decayPerUnit": {
       "label": "Drop per unit sold",
-      "tooltip": "How much the multiplier falls for every unit players sell to a store. At 0.012 it takes about 65 units to halve a price.",
+      "tooltip": "How much the multiplier falls for every unit players sell to a store. At 0.008 it takes about 60 of one item to halve its price.",
       "tab": "economy",
       "group": "Dynamic pricing",
       "min": 0,
@@ -1255,16 +1267,16 @@
     },
     "Config.Pricing.recoveryPerHour": {
       "label": "Recovery per hour",
-      "tooltip": "How fast an item's multiplier drifts back toward 1.0 while it is not traded. Small = a crashed price stays down for a long time.",
+      "tooltip": "How fast an item's multiplier drifts back toward 1.0. At 0.2 a price at the floor is back to normal in about 4 hours; 0.02 takes about 40. Too small and a busy server pulls prices down faster than they come back, until everything sits at the floor.",
       "tab": "economy",
       "group": "Dynamic pricing",
       "min": 0,
-      "max": 0.1,
+      "max": 1,
       "step": 0.001
     },
     "Config.Pricing.scarcityHours": {
       "label": "Scarce after",
-      "tooltip": "Hours with no trades before an item counts as scarce: it then recovers faster and may climb above 1.0 toward the highest multiplier.",
+      "tooltip": "Hours with no trades before an item counts as scarce: it then recovers faster and slowly climbs above 1.0 toward the highest multiplier.",
       "tab": "economy",
       "group": "Dynamic pricing",
       "min": 1,
@@ -1281,9 +1293,18 @@
       "max": 0.1,
       "step": 0.001
     },
+    "Config.Pricing.scarcityClimbPerHour": {
+      "label": "Scarcity climb per hour",
+      "tooltip": "How fast a scarce item rises above 1.0 toward the highest multiplier. 0.002 = 0.2% an hour. 0 = scarce items never go above normal.",
+      "tab": "economy",
+      "group": "Dynamic pricing",
+      "min": 0,
+      "max": 0.05,
+      "step": 0.001
+    },
     "Config.Pricing.spillover": {
       "label": "Spillover",
-      "tooltip": "How much one item's trade moves the other items in the same market. 0 = independent; 0.4 = siblings move 40% as much.",
+      "tooltip": "How much one item's trade moves every other item in the same market. 0 = independent (recommended). 0.4 = each sibling moves 40% as much, so in a large market prices sink however little anyone sells.",
       "tab": "economy",
       "group": "Dynamic pricing",
       "min": 0,

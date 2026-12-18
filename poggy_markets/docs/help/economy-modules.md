@@ -12,8 +12,12 @@ Every tracked item has a multiplier that starts at 1.0.
 - Players **buying** it push the price **up**.
 - Left alone, the price drifts back toward normal.
 
-Items are grouped into **markets**. Dumping one pelt softens the price of
-every pelt in the same market.
+Items are grouped into **markets**. Each item moves on its own unless you
+raise **Spillover**; keep it at 0 or very small, because in a big market
+every sale then drags down every other item and prices sink to the floor.
+
+Left unsold for **Scarce after** hours, an item climbs slowly above normal
+at **Scarcity climb per hour**.
 
 **Start small.** This changes your whole server's economy. Track one market,
 watch it for a week, then add more.
@@ -30,6 +34,19 @@ tracked item with its price now, base, multiplier, trend and last trade.
 Type a new price to nudge it (it stays between the lowest and highest
 multiplier), or use **Reset to base**. Open an item to see its price points
 for the last week. Changes apply at once, no restart, and go in the history.
+
+**Booms and crashes.** `/pmmarket` moves a whole market at once, from the
+game or the server console:
+
+| Command | What it does |
+|---|---|
+| `/pmmarket pelts bull 10 25` | A boom: every pelt-market item rises 10 to 25% of its normal price, each by its own amount. |
+| `/pmmarket fish bear 5 15` | A crash: every fish falls 5 to 15%. |
+| `/pmmarket rand bull 5 20` | 10 to 40 random items rise. |
+| `/pmmarket all reset` | Every tracked item back to its normal price. |
+
+Prices stay between the lowest and highest multiplier, then drift back to
+normal at **Recovery per hour**, so a boom or a crash fades by itself.
 
 ## Commodities exchange
 
