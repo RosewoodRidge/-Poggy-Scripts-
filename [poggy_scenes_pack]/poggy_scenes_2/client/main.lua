@@ -475,12 +475,20 @@ AddEventHandler('poggy_scene:receiveStatusPresets', function(presets)
     SendNUIMessage({ type = 'status_presets', presets = presets })
 end)
 
+--- How far a scene is for editing and removing: height above the player, up to
+--- Config.scenereachup metres, is not counted, so a sign high on a wall can be reached from under it.
+local function sceneReach(me, c)
+    local dx, dy, dz = c.x - me.x, c.y - me.y, c.z - me.z
+    if dz > 0 then dz = math.max(0, dz - math.max(0, tonumber(Config.scenereachup) or 0)) end
+    return math.sqrt(dx * dx + dy * dy + dz * dz)
+end
+
 --- The nearest scene within arm's reach that this player may change (wantEdit) or remove.
 local function nearestSceneFor(wantEdit)
     local playerCoords = GetEntityCoords(PlayerPedId())
     local found, foundDist = nil, math.huge
     for _, v in pairs(scenes) do
-        local d = GetDistanceBetweenCoords(playerCoords, v.coords.x, v.coords.y, v.coords.z, true)
+        local d = sceneReach(playerCoords, v.coords)
         if d < (v.sign and 2.0 or 1.5) and d < foundDist then
             local isOwn = myCharId ~= "" and tostring(v.charid or "") == myCharId
             if isOwn or (wantEdit and editAny) or (not wantEdit and removeAny) then
@@ -586,8 +594,9 @@ Citizen.CreateThread(function()
                 -- A sign is props (client/signs.lua), not floating text; it is wider, so its reach is too.
                 if not v.sign and v.id ~= editingId then DrawText3D(v.coords.x, v.coords.y, v.coords.z, v.text) end
                 -- Only consider scenes within arm's reach and when NUI is closed
-                if d < (v.sign and 2.0 or 1.5) and nuiPhase == nil and d < nearestDist then
-                    nearestDist  = d
+                local r = sceneReach(playerCoords, v.coords)
+                if r < (v.sign and 2.0 or 1.5) and nuiPhase == nil and r < nearestDist then
+                    nearestDist  = r
                     nearestScene = v
                 end
             end

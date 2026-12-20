@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_police'
 author 'Poggy'
 description 'Police & Witnesses: NPC witnesses and your own crime events, duty, arrests, jail and the Sheriff\'s Ledger (runs on poggy_core)'
-version '1.1.0'
+version '1.2.1'
 poggy_core_min '0.32.0'        -- law.roles, law.rolesSave (renaming a police job everywhere)
 
 dependencies {
@@ -23,6 +23,7 @@ shared_scripts {
     'config/police.lua',
     'config/ledger.lua',
     'config/web.lua',
+    'config/records.lua',
     'shared/sh_util.lua',
     'shared/sh_events.lua',
     'shared/api.lua',
@@ -52,6 +53,7 @@ client_scripts {
     -- ==== /phase3:A2 ====
     -- ==== phase3:B ====
     'client/cl_ledger.lua',     -- the Ledger: desk prompt, /mdt, /lawreport, the Case Book, its NUI channel and pushes
+    'client/cl_records.lua',    -- the Records Office: the clerks, the desk prompt, /records
     -- ==== /phase3:B ====
     -- ==== phase3:A1 ====
     'client/cl_duty.lua',       -- the duty card (HUD), /dutycard, activity for the AFK check
@@ -95,6 +97,7 @@ server_scripts {
     'server/sv_sop_defaults.lua',    -- the SOP as it ships
     'server/sv_sop.lua',             -- the SOP: the book, its form and its editor (admins)
     'server/sv_belt.lua',            -- the Lawman's Belt: duty, the person in front, the office, in one screen
+    'server/sv_records.lua',         -- the Records Office: change of name, requests and who answers them
     -- ==== /phase3:B ====
     -- ==== phase3:A1 ====
     'server/sv_audit.lua',      -- PP.Audit: who changed what, before and after
@@ -131,6 +134,7 @@ escrow_ignore {
     'config/police.lua',
     'config/ledger.lua',
     'config/web.lua',
+    'config/records.lua',
     'translations.lua',
     'shared/api.lua',
 }

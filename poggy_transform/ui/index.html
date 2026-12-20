@@ -32,6 +32,21 @@
                     <span class="revert-icon">↩</span>
                     <span>Revert to Human</span>
                 </button>
+                <button class="custom-ped-btn look-change-btn hidden" id="lookChangeBtn">Change look</button>
+            </div>
+
+            <!-- Looks: an animal's coats, feathers and markings, shown when its card is clicked -->
+            <div id="lookPanel" class="look-panel hidden">
+                <div class="look-head">
+                    <button class="custom-ped-btn" id="lookBack">◄ Back</button>
+                    <div class="look-title">
+                        <div class="card-name" id="lookName"></div>
+                        <div class="card-model" id="lookModel"></div>
+                    </div>
+                    <button class="custom-ped-btn" id="lookAny">Transform</button>
+                </div>
+                <div class="look-note" id="lookNote"></div>
+                <div class="grid look-grid" id="lookGrid"></div>
             </div>
 
             <!-- Custom Ped Input (admin only) -->

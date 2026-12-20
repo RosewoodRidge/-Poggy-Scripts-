@@ -39,13 +39,16 @@ There is no SQL to import. poggy_core runs `sql/install.sql` when poggy_util sta
 
 ### Area of play
 Every 5 seconds the server finds the zone with the most players. Each player counts for the nearest zone within the search radius.
+The box is a small plaque: an "Area of play" caption over the zone name, a line with the player count, the next restart, the time and the weather, and the duty count as a band along the bottom. A trailing " Zone" in a zone's name is left off ("Blackwater Zone" shows as "Blackwater"). "/aop hides this" shows for the first 20 seconds, then goes.
 The clock and duty count sit inside the same box, so they only show while it does.
+
+The box also counts down to the next server restart. List your restart times in `Config.AOP.Restart.Times` (`{ "03:00", "15:00" }`), in the server's time zone, exactly as txAdmin's Restart Schedule shows them. txAdmin's own warnings (30, 15, 10, 5 ... 1 minutes before) always correct the countdown, and a restart skipped in txAdmin moves it on to the next time. With no times listed, the line shows only from txAdmin's first warning. The line turns to the warning colour `WarnMinutes` before (5 by default).
 
 ### Clock and weather
 The game time and weather from `weathersync`, under the area-of-play box.
 
 ### Duty count
-On-duty law and doctors, inside the area-of-play box.
+On-duty law and doctors, in a red and blue band along the bottom of the area-of-play box. Once the count is on, both always show; "no law" or "no doctor" is dimmed.
 Law is any job in the law jobs list. Doctors are the jobs poggy_core counts as medical (`PoggyCoreConfig.MedicalJobs` in `poggy_core/config.lua`).
 
 ### Music zones

@@ -188,6 +188,18 @@ Config.AOP = {
     Enabled = true,                    -- Master toggle for AOP display
     UpdateInterval = 20,               -- Seconds between automatic zone updates
     SearchRadius = 1000.0,              -- Meters to search for nearest zone node
+
+    -- A countdown to the next server restart, inside the box.
+    Restart = {
+        Enabled = true,
+        -- Your restart times, in the SERVER's time zone, exactly as txAdmin's
+        -- Restart Schedule shows them, e.g. { "03:00", "15:00" }. Empty: the
+        -- countdown shows only from txAdmin's first warning (30 minutes before).
+        -- txAdmin's warnings always correct it, and a restart skipped in txAdmin
+        -- moves it on to the next time.
+        Times = {},
+        WarnMinutes = 5,               -- The line turns to the warning colour this many minutes before
+    },
     Zones = {
         {
             name = "Valentine Zone",

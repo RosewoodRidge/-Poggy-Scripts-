@@ -414,7 +414,7 @@ Config.Shop = {
 }
 
 Config.Shops = {
-    { label = "Mining Supplies", coords = vector3(2742.0, 1300.0, 69.4), blip = true },
+    { label = "Mining Supplies", coords = vector3(2849.19, 1353.25, 64.77), blip = true },
 }
 
 -- ============================================================================

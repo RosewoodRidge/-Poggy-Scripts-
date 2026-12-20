@@ -86,6 +86,7 @@ Three switches, all off as shipped (in `/poggy` → **Police & Witnesses**, or i
 | **Police → Police side** (`Config.Police.Enabled`) | departments, ranks, duty, cuffs, search, lockers, cells | nothing else |
 | **Ledger → The Sheriff's Ledger** (`Config.Ledger.Enabled`) | the records book at desks and with `/mdt` | the police side |
 | **Website → Send the Ledger to poggy.app** (`Config.Web.Enabled`) | the MDT in a browser | the Ledger, a key in server.cfg, one console command |
+| **Records Office** (`Config.Police.Records.Enabled`, on) | a clerk's desk: change of name, public records requests, who answers them | the police side |
 
 Restart poggy_police after changing one.
 
@@ -244,6 +245,7 @@ With the police side on (every name can be changed in `config/police.lua`):
 | `/police` (and its key, F10 at first) | lawmen | the Lawman's Belt: duty, the person in front of you, the office, the Ledger |
 | `/handsup` (and its key, K at first) | everyone | hands up |
 | `/dutycard` | officers | hide or show the duty card |
+| `/records` | ranks told about requests, admins | the Records Office from anywhere, to answer requests (everyone else uses the desk: see `docs/help/records-office.md`) |
 | `/lawhire <id> [grade]` `/lawfire <id>` `/lawrank <id> <grade>` | ranks with the power | hire, dismiss, change rank (for servers without the Ledger) |
 | `/ppfree <id\|me>` `/ppstaffcuff <id\|me>` | ACE `poggy_police.admin` or admin | free anyone, cuff anyone |
 | `policeimport vorp_police [dry]` | console, ACE `command.policeimport`, police admins | bring vorp_police's departments and ranks over (dry: only list the changes) |

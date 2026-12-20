@@ -130,6 +130,32 @@
         }
       ]
     },
+    "Config.SkinChoice": {
+      "label": "Players pick a look",
+      "tooltip": "Clicking a card shows the animal's looks (coats, feathers, markings) as pictures to pick from. A card with a job never offers a choice: its holders always get the card's own Color. Off: every card uses its Color, or a random look.",
+      "tab": "general",
+      "group": "Looks"
+    },
+    "Config.SkinPictures": {
+      "label": "Pictures from RedLookup",
+      "tooltip": "Shows pictures of the animals and their looks, straight from RedLookup's picture site (nothing is downloaded or stored on your server). A card's own image is used only when RedLookup has none. A look with no picture is not offered. Off: looks show as numbers.",
+      "tab": "general",
+      "group": "Looks"
+    },
+    "Config.PictureUrl": {
+      "label": "Animal picture address",
+      "tooltip": "Where a plain animal's picture comes from. {model} is the model name in lower case.",
+      "tab": "general",
+      "group": "Looks",
+      "advanced": true
+    },
+    "Config.SkinPictureUrl": {
+      "label": "Look picture address",
+      "tooltip": "Where one look's picture comes from. {model} is the model name in lower case, {n} the look's number from 0.",
+      "tab": "general",
+      "group": "Looks",
+      "advanced": true
+    },
     "Config.AttackMinInterval": {
       "label": "Server attack limit",
       "tooltip": "Anti-abuse: the server refuses to pass on attacks from one player faster than this. Keep it below the attack cooldowns, or real attacks get dropped.",
@@ -266,10 +292,14 @@
         },
         "outfit": {
           "label": "Color",
-          "tooltip": "Optional. Which of the model's looks to use: coat, feathers or markings, numbered from 0. The parrot has 0 to 2. Leave empty for a random one each time.",
+          "tooltip": "Optional. Which of the model's looks to use: coat, feathers or markings, numbered from 0. The parrot has 0 to 2. Leave empty for a random one each time. Where players may pick a look, this is the one Transform gives them.",
           "min": 0,
           "max": 100,
           "step": 1
+        },
+        "skins": {
+          "label": "Players pick a look",
+          "tooltip": "Optional. Set to false so players cannot pick another look for this card. A card with a job never offers one."
         },
         "brawlStyle": {
           "label": "Brawl style",

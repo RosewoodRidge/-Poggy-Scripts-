@@ -74,6 +74,23 @@ Config.EmoteSoundRange = 150.0
 Config.BirdSafety = "landing"
 
 -- ============================================================================
+-- Looks — an animal's coats, feathers and markings (the game calls them outfits)
+--   SkinChoice    : true = clicking a card shows the animal's looks to pick from.
+--                   A card with a job never offers a choice: it always uses its own
+--                   `outfit`. A card with `skins = false` does not either.
+--   SkinPictures  : true = pictures of the animals and their looks, shown straight from
+--                   RedLookup's picture site (nothing is downloaded or stored). A card's
+--                   own `image` is used only when RedLookup has none. A look with no picture is not shown.
+--                   false = the cards keep their own images and looks show as numbers.
+--   PictureUrl     : the plain animal's picture; {model} is the model name in lower case
+--   SkinPictureUrl : one look's picture; {n} is the look's number, from 0
+-- ============================================================================
+Config.SkinChoice     = true
+Config.SkinPictures   = true
+Config.PictureUrl     = "https://img.redlookup.com/peds/256/{model}.webp"
+Config.SkinPictureUrl = "https://img.redlookup.com/peds-outfits/256/{model}__{n}.webp"
+
+-- ============================================================================
 -- Categories — define the tab/section order and appearance in the UI
 --
 --   id    : matches the 'category' field on each entry
@@ -103,7 +120,10 @@ Config.Categories = {
 --   scale      : (optional) ped scale override, defaults to 1.0
 --   outfit     : (optional) which of the model's looks to use: coat, feathers, markings.
 --                The game numbers them from 0 (A_C_Parrot_01 has 0 to 2). Leave it out for
---                a random one each time.
+--                a random one each time. Players can pick another look in the menu
+--                (Config.SkinChoice); this one is then only where they start.
+--   skins      : (optional) false = players cannot pick a look for this card. A card
+--                with a job never offers one: its holders always get `outfit`.
 --
 -- ATTACK SYSTEM:
 --   attackAnim   : primary attack { dict, name } — triggered by INPUT_ATTACK (LMB / RT)

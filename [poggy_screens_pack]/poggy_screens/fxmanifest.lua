@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_screens'
 author 'Poggy'
 description 'Poggy Screens - screens players place in the world that show words, pictures and video with sound to everyone nearby.'
-version '0.8.0'
+version '0.8.1'
 poggy_core_min '0.28.0'
 
 dependencies {

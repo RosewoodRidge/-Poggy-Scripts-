@@ -898,3 +898,35 @@ CREATE TABLE IF NOT EXISTS `poggy_police_job_moves` (
   PRIMARY KEY (`old_job`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 -- ==== /1.1.0 ====
+
+-- ==== 1.2.0: the Records Office ====
+-- ----------------------------------------------------------------------------
+--  poggy_police_requests: every request filed at a Records Office desk, and
+--  every change of name (kind name_change; done at once, or a request when
+--  approval is on). details: what was asked, in the asker's words (a change
+--  of name keeps the new name as JSON). status: open, approved, denied,
+--  withdrawn or done. owed: a fee to give back the next time they are on.
+--  applied: a granted change of name is on the character.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `poggy_police_requests` (
+  `id`                INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `kind`              VARCHAR(32)  NOT NULL,
+  `char_id`           VARCHAR(64)  NOT NULL,
+  `char_name`         VARCHAR(128) NOT NULL DEFAULT '',
+  `details`           TEXT         NULL,
+  `fee`               INT UNSIGNED NOT NULL DEFAULT 0,
+  `status`            VARCHAR(16)  NOT NULL DEFAULT 'open',
+  `answer`            TEXT         NULL,
+  `answered_by_char`  VARCHAR(64)  NULL,
+  `answered_by_name`  VARCHAR(128) NULL,
+  `answered_at`       INT UNSIGNED NOT NULL DEFAULT 0,
+  `applied`           TINYINT      NOT NULL DEFAULT 0,
+  `owed`              INT UNSIGNED NOT NULL DEFAULT 0,
+  `seen`              TINYINT      NOT NULL DEFAULT 0,
+  `office`            VARCHAR(64)  NOT NULL DEFAULT '',
+  `created_at`        INT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  KEY `idx_ppreq_status` (`status`, `created_at`),
+  KEY `idx_ppreq_char` (`char_id`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+-- ==== /1.2.0 ====

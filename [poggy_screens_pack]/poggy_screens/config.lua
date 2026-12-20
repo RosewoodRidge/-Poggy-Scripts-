@@ -161,6 +161,10 @@ Config.Screens = {
     -- How near (metres) a screen must be for /screen edit and the other /screen commands, and for
     -- "Edit the screen beside me" in the /screen panel.
     EditDistance = 3.5,
+    -- How far (metres) above a player's head a screen may hang and still count as beside them, for
+    -- both distances above. Height up to this much is not counted, so a screen high on a wall can be
+    -- edited from the ground under it. 0 = height counts like any other distance.
+    ReachUp = 5.0,
     -- true = a player standing beside a screen they may change is offered "Edit screen" (the Edit key).
     -- false = no prompt and no key; screens are changed from the /screen panel or with /screen edit.
     EditPrompt = true,

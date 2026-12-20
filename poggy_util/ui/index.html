@@ -14,25 +14,24 @@
         <div id="player"></div>
     </div>
     
+    <!-- Area of play: a small plaque. Caption, zone, one line of details,
+         and the duty band along the bottom. Icons are drawn (currentColor),
+         never emoji, so they look the same on every PC. -->
     <div id="aop-display">
-        <span id="aop-text"></span>
-        <span id="aop-players"></span>
-        <div id="duty-row">
-            <span id="duty-law"></span>
-            <span id="duty-sep"></span>
-            <span id="duty-doc"></span>
+        <div id="aop-caption">Area of play</div>
+        <div id="aop-text"></div>
+        <div id="aop-details">
+            <span id="aop-players" class="aop-item"><svg class="aop-ico" viewBox="0 0 24 24"><circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></svg><span id="aop-players-count"></span></span>
+            <span id="aop-restart" class="aop-item"><svg class="aop-ico" viewBox="0 0 24 24"><path d="M6 2h12M6 22h12M7 2v3.5L12 12l5-6.5V2M7 22v-3.5L12 12l5 6.5V22"/></svg><span id="aop-restart-time"></span></span>
+            <span id="clock-widget" class="aop-item">
+                <span id="clock-celestial" class="aop-ico-wrap"></span><span id="clock-time-text"></span>
+                <span id="clock-weather-icon" class="aop-ico-wrap"></span>
+            </span>
         </div>
-        <span id="aop-help">(do /aop to hide this)</span>
-        <div id="clock-widget">
-            <div id="clock-time">
-                <span id="clock-celestial">☀️</span>
-                <span id="clock-divider">│</span>
-                <span id="clock-time-text"></span>
-            </div>
-            <div id="clock-weather">
-                <span id="clock-weather-icon"></span>
-                <span id="clock-weather-text"></span>
-            </div>
+        <div id="aop-help">/aop hides this</div>
+        <div id="duty-row">
+            <span id="duty-law"><svg class="aop-ico" viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5l-5.3 2.9 1.2-6-4.5-4.1 6-.7z"/></svg><span id="duty-law-text"></span></span>
+            <span id="duty-doc"><svg class="aop-ico" viewBox="0 0 24 24"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg><span id="duty-doc-text"></span></span>
         </div>
     </div>
 

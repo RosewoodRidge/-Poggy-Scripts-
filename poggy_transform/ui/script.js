@@ -28,6 +28,23 @@ let activeTab       = 'all';
 let activeMode      = 'animals';  // 'animals' | 'players'
 let isEmoteMenuOpen = false;
 
+// Looks (1.5.0): an animal's coats, feathers and markings
+const containerEl    = document.querySelector('#app .container');
+const lookPanel      = document.getElementById('lookPanel');
+const lookGrid       = document.getElementById('lookGrid');
+const lookName       = document.getElementById('lookName');
+const lookModel      = document.getElementById('lookModel');
+const lookNote       = document.getElementById('lookNote');
+const lookBack       = document.getElementById('lookBack');
+const lookAny        = document.getElementById('lookAny');
+const lookChangeBtn  = document.getElementById('lookChangeBtn');
+
+let looks        = { choice: true, pictures: true, ped: '', skin: '' };
+let currentForm  = null;     // { id, outfit } when the player is a card whose look may change
+let lookAnimal   = null;     // the card whose looks are open
+let lookMode     = 'pick';   // 'pick' = choose, then transform | 'change' = re-dress in place
+let lookToken    = 0;        // drops an answer that arrives after the panel moved on
+
 // ============================================================================
 // Message listener
 // ============================================================================
@@ -35,6 +52,8 @@ window.addEventListener('message', (event) => {
     const msg = event.data;
 
     if (msg.type === 'open') {
+        looks       = Object.assign({ choice: true, pictures: true, ped: '', skin: '' }, msg.looks || {});
+        currentForm = msg.current || null;
         openUI(msg.animals || [], msg.isAdmin || false, msg.transformed || false, msg.playerSkins || []);
     } else if (msg.type === 'close') {
         closeUI();
@@ -70,6 +89,8 @@ function openUI(animals, isAdmin, isTransformed, playerSkins) {
     } else {
         revertSec.classList.add('hidden');
     }
+    closeLooks();
+    lookChangeBtn.classList.toggle('hidden', !(isTransformed && currentForm && looks.choice !== false));
 
     // Show custom ped input only for admins
     if (isAdmin) {
@@ -103,6 +124,7 @@ function closeUI() {
         app.classList.remove('app-closing');
         grid.innerHTML  = '';
         tabsEl.innerHTML = '';
+        closeLooks();
         allPlayerSkins  = [];
         activeMode      = 'animals';
     }, 250);
@@ -113,6 +135,10 @@ function closeUI() {
 // ============================================================================
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+        if (isOpen && lookAnimal) {
+            closeLooks();            // back to the cards; a second ESC closes the menu
+            return;
+        }
         if (isEmoteMenuOpen) {
             // Close emote menu first; Lua will release NUI focus
             closeEmoteMenuLocal();
@@ -380,11 +406,15 @@ function buildGrid(animals) {
             scaleHTML = `<span class="badge passive" style="top:auto;bottom:10px;right:10px;font-size:9px;">×${animal.scale}</span>`;
         }
 
-        // Image with fallback
+        // Picture: RedLookup's first (the card's own look, then the plain
+        // animal, then its first look), then the card's own image, then the
+        // icon. Never a broken picture.
         const fallbackIcon = isPeople ? '🤠' : '🐾';
-        const imageHTML = animal.image
-            ? `<img src="images/${animal.image}" alt="${animal.label}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-               <div class="fallback-icon" style="display:none;">${fallbackIcon}</div>`
+        const pictures = redLookupPictures(animal.model, animal.outfit);
+        if (animal.image) pictures.push('images/' + animal.image);
+        const imageHTML = pictures.length
+            ? `<img alt="" style="display:none;">
+               <div class="fallback-icon" style="display:flex;">${fallbackIcon}</div>`
             : `<div class="fallback-icon" style="display:flex;">${fallbackIcon}</div>`;
 
         card.innerHTML = `
@@ -399,8 +429,16 @@ function buildGrid(animals) {
             </div>
         `;
 
-        // Click → transform
+        if (pictures.length) {
+            showFirstPicture(card.querySelector('.card-image img'), pictures);
+        }
+
+        // Click → the animal's looks when it has a choice, else transform straight away
         card.addEventListener('click', () => {
+            if (allowsLooks(animal)) {
+                openLooks(animal, 'pick');
+                return;
+            }
             fetch(`https://${GetParentResourceName()}/transform`, {
                 method: 'POST',
                 body: JSON.stringify({ id: animal.id }),
@@ -476,4 +514,166 @@ emoteStopBtn.addEventListener('click', () => {
         body: JSON.stringify({}),
     });
     closeEmoteMenuLocal();
+});
+
+
+// ============================================================================
+// Looks — pictures from RedLookup, and picking an animal's coat / feathers
+// ============================================================================
+function fillUrl(pattern, model, n) {
+    return String(pattern || '')
+        .replace(/\{model\}/g, encodeURIComponent(String(model || '').toLowerCase()))
+        .replace(/\{n\}/g, String(n));
+}
+
+function redLookupPictures(model, outfit) {
+    if (looks.pictures === false || !model) return [];
+    const out = [];
+    const n = Number(outfit);
+    if (looks.skin && Number.isInteger(n) && n > 0) out.push(fillUrl(looks.skin, model, n));
+    if (looks.ped)  out.push(fillUrl(looks.ped, model, 0));
+    if (looks.skin) out.push(fillUrl(looks.skin, model, 0));
+    return out;
+}
+
+// Try each picture in turn; show the first that loads, otherwise leave the icon.
+function showFirstPicture(img, urls) {
+    let i = 0;
+    const icon = img.nextElementSibling;
+    img.addEventListener('load', () => {
+        img.classList.toggle('rl-pic', /^https?:/.test(urls[i] || ''));
+        img.style.display = '';
+        if (icon) icon.style.display = 'none';
+    });
+    img.addEventListener('error', () => {
+        i += 1;
+        if (i < urls.length) { img.src = urls[i]; return; }
+        img.style.display = 'none';
+        if (icon) icon.style.display = 'flex';
+    });
+    img.src = urls[0];
+}
+
+function allowsLooks(animal) {
+    if (!animal || looks.choice === false || animal.skins === false) return false;
+    if (typeof animal.job === 'string' && animal.job !== '') return false;   // job cards: their own look only
+    return animal.category !== 'custom';
+}
+
+function post(name, data) {
+    return fetch(`https://${GetParentResourceName()}/${name}`, {
+        method: 'POST',
+        body: JSON.stringify(data || {}),
+    });
+}
+
+function openLooks(animal, mode) {
+    lookAnimal = animal;
+    lookMode   = mode;
+    const token = ++lookToken;
+
+    lookName.textContent  = animal.label || animal.model || '';
+    lookModel.textContent = animal.model || '';
+    lookAny.classList.toggle('hidden', mode !== 'pick');
+    lookAny.textContent   = (animal.outfit !== undefined && animal.outfit !== null) ? 'Transform' : 'Transform (any look)';
+    lookNote.textContent  = 'Finding looks…';
+    lookGrid.innerHTML    = '';
+    containerEl.classList.add('looking');
+    lookPanel.classList.remove('hidden');
+    containerEl.scrollTop = 0;
+
+    post('skins', { id: animal.id })
+        .then(r => r.json())
+        .then(res => {
+            if (token !== lookToken) return;
+            buildLooks(animal, Number(res && res.count) || 0, res ? res.current : undefined);
+        })
+        .catch(() => {
+            if (token !== lookToken) return;
+            lookNote.textContent = 'The looks could not be read.';
+        });
+}
+
+function closeLooks() {
+    lookToken += 1;
+    lookAnimal = null;
+    lookGrid.innerHTML = '';
+    lookPanel.classList.add('hidden');
+    if (containerEl) containerEl.classList.remove('looking');
+}
+
+function buildLooks(animal, count, current) {
+    lookGrid.innerHTML = '';
+    if (!count) {
+        lookNote.textContent = lookMode === 'pick'
+            ? 'This one has no looks to choose from.'
+            : 'This one has no other looks.';
+        return;
+    }
+    const pictures = looks.pictures !== false && !!looks.skin;
+    lookNote.textContent = lookMode === 'pick' ? 'Pick a look.' : 'Pick a new look.';
+    let shown = count;
+
+    for (let n = 0; n < count; n++) {
+        const card = document.createElement('div');
+        card.className = 'animal-card look-card';
+        if (current !== undefined && current !== null && Number(current) === n) card.classList.add('current');
+        card.innerHTML = `
+            <div class="card-image">
+                ${pictures ? '<img class="rl-pic" alt="" style="display:none;">' : ''}
+                <div class="fallback-icon" style="display:flex;">🐾</div>
+            </div>
+            <div class="card-body">
+                <div class="card-name">Look ${n + 1}</div>
+            </div>
+        `;
+        if (pictures) {
+            const img  = card.querySelector('img');
+            const icon = card.querySelector('.fallback-icon');
+            card.style.display = 'none';            // shown once its picture is there
+            img.addEventListener('load', () => {
+                img.style.display = '';
+                icon.style.display = 'none';
+                card.style.display = '';
+            });
+            img.addEventListener('error', () => {
+                card.remove();                     // no picture: this look is not shown
+                shown -= 1;
+                if (shown <= 0 && lookAnimal === animal) {
+                    lookNote.textContent = 'No pictures of this one\'s looks.';
+                }
+            });
+            img.src = fillUrl(looks.skin, animal.model, n);
+        }
+        card.addEventListener('click', () => pickLook(animal, n, card));
+        lookGrid.appendChild(card);
+    }
+}
+
+let lastChange = 0;
+function pickLook(animal, n, card) {
+    if (lookMode === 'change') {
+        const now = Date.now();
+        if (now - lastChange < 900) return;      // the game needs a moment between looks
+        lastChange = now;
+        post('changeSkin', { skin: n });
+        lookGrid.querySelectorAll('.look-card.current').forEach(c => c.classList.remove('current'));
+        card.classList.add('current');
+        if (currentForm) currentForm.outfit = n;
+        lookNote.textContent = `Now wearing look ${n + 1}.`;
+        return;
+    }
+    post('transform', { id: animal.id, skin: n });
+}
+
+lookBack.addEventListener('click', closeLooks);
+
+lookAny.addEventListener('click', () => {
+    if (lookAnimal) post('transform', { id: lookAnimal.id });
+});
+
+lookChangeBtn.addEventListener('click', () => {
+    if (!currentForm) return;
+    const animal = allAnimals.find(a => a.id === currentForm.id);
+    if (animal) openLooks(animal, 'change');
 });

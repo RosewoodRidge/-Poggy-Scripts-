@@ -373,6 +373,16 @@
       "step": 0.5,
       "unit": "metres"
     },
+    "Config.Screens.ReachUp": {
+      "label": "Reach above the head",
+      "tooltip": "How far, in metres, above a player's head a screen may hang and still count as beside them, for both distances above. Height up to this much is not counted, so a screen high on a wall can be edited from the ground under it. 0: height counts like any other distance.",
+      "tab": "general",
+      "group": "Placing",
+      "min": 0,
+      "max": 15,
+      "step": 0.5,
+      "unit": "metres"
+    },
     "Config.Screens.EditPrompt": {
       "label": "Edit prompt",
       "tooltip": "On: a player standing beside a screen they may change is offered Edit screen and the Edit key opens the editor. Off: no prompt is shown and the key does nothing there; players change a screen from the /screen panel or with /screen edit.",

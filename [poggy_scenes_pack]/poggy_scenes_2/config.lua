@@ -23,6 +23,11 @@ Config.scenevisabilitydistance = 5
 -- false = no hint, and 4 stays the game's own key there. Scenes are then changed with /scene edit
 -- and removed with /scene remove (both always work, standing beside the scene).
 Config.sceneprompt = true
+-- How far (metres) above a player's head a scene or sign may be and still count as beside them for
+-- the edit/remove hint and /scene edit, /scene remove. Height up to this much is not counted, so a
+-- sign high on a wall can be changed from the ground under it. 0 = height counts like any other distance.
+-- (A scene must still be within Config.scenevisabilitydistance to show at all.)
+Config.scenereachup = 4.0
 -- Floating text scenes. false = players can no longer place floating text: /scene opens straight on
 -- Sign board, so everything players put up is a physical sign. Floating text already placed stays
 -- until it is removed (its owner can still remove it, or turn it into a sign).

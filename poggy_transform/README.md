@@ -112,7 +112,10 @@ Everything is in `config.lua`, and **every setting can be changed in game with
 | `Config.AttackRangeTolerance` | Anti-abuse: extra metres a target accepts on top of the animal's reach. |
 | `Config.EmoteSoundRange` | How far away other players hear an animal's emotes, in metres. 0 = nobody else hears them. |
 | `Config.BirdSafety` | `"landing"`: birds take no harm in the air and for 4 seconds after touching down. `"always"`: they cannot be hurt. `"off"`: the game's own behaviour. |
-| `Config.Animals` | Every transformation: model, color (`outfit`), card, category, job lock, attacks, emotes. |
+| `Config.SkinChoice` | `true`: clicking a card shows the animal's looks to pick from, and the menu has **Change look** while transformed. Cards with a job never offer a choice. |
+| `Config.SkinPictures` | `true`: pictures of the animals and their looks, shown straight from RedLookup's picture site (nothing downloaded or stored). A look with no picture is left out. |
+| `Config.PictureUrl`, `Config.SkinPictureUrl` | Where those pictures come from: `{model}` is the model in lower case, `{n}` the look's number. |
+| `Config.Animals` | Every transformation: model, color (`outfit`), `skins = false` to keep a card to one look, card, category, job lock, attacks, emotes. |
 | `Config.AdminAce`, `Config.AdminGroups` | Who counts as an admin. |
 
 The in-game **Help** tab has guides for adding transformations and tuning

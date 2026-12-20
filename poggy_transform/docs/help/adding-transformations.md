@@ -35,8 +35,21 @@ legendary animals use `1.3` to `1.5`.
 
 Many animals come in several colors. **Color** picks one by number, counted
 from `0`; the parrot has `0` to `2`. Leave it empty for a random one each time.
-To let players choose, duplicate the card, and give each copy its own id, name
-and color.
+
+Players can also pick a look themselves: clicking a card shows every look the
+animal has, as pictures, and the one they click is the one they become. They
+can change it later with **Change look** in the menu. Other players see the
+same look. Then **Color** is only the look **Transform** gives them.
+
+- A card with a **Job lock** never offers a choice: everyone with that job gets
+  its **Color** and nothing else.
+- **Players pick a look** on a card, set to `false`, keeps that card to one look.
+- **Looks** on the General tab turns the choice off for every card, or the
+  pictures (then the looks show as numbers).
+
+The pictures are shown straight from RedLookup's picture site; nothing is
+downloaded or kept on your server. A card's own **Card image** is used only when RedLookup has no picture. A
+look with no picture there is left out.
 
 ## Let it attack
 

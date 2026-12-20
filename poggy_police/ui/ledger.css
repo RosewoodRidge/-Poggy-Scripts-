@@ -301,3 +301,38 @@ button.ld-fact:hover { border-color: var(--pg-accent-soft); }
 .sop-write > * { flex: none; }
 .sop-area { height: 17rem; resize: vertical; font-family: var(--pg-font-body); line-height: 1.5; }
 .sop-preview { padding: 0 1rem 0 1.2rem; border-left: 1px solid var(--pg-border-soft); }
+
+/* ── the Ledger's tabs: capitals, a thin rule between each (1.2.0) ── */
+.ld-window .pg-tabs { gap: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.ld-window .pg-tab { flex: none; padding: .5rem .62rem; font-size: .78rem; letter-spacing: .045em; text-transform: uppercase; line-height: 1.1; white-space: nowrap; }
+.ld-window .pg-tab:first-child { padding-left: 0; }
+.ld-window .pg-tab + .pg-tab { border-left: 1px solid var(--pg-border); }
+
+.rc { min-height: 0; height: 100%;
+}
+.rc-page { min-height: 0;
+}
+.rc-now { display: flex; align-items: baseline; gap: .8rem; font-size: 1.05rem;
+}
+.rc-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+}
+.rc-note { padding: .6rem .8rem; border-left: 3px solid var(--pg-warning); background: var(--pg-surface);
+}
+.rc-row { display: flex; flex-wrap: wrap; gap: .4rem 1rem; padding: .6rem .2rem; border-bottom: 1px solid var(--pg-border-soft);
+}
+.rc-row.is-click > .pg-grow { cursor: pointer;
+}
+.rc-row.is-on { background: var(--pg-surface);
+}
+.rc-text { margin: .25rem 0 0; color: var(--pg-text-soft); white-space: pre-wrap; word-break: break-word;
+}
+.rc-answer { margin: .3rem 0 0; padding-left: .6rem; border-left: 2px solid var(--pg-border);
+}
+.rc-side { display: flex; flex-direction: column; align-items: flex-end; gap: .3rem; flex: none;
+}
+.rc-act { flex-basis: 100%; padding: .4rem 0 .2rem;
+}
+.rc-fee .pg-num { margin-left: .4rem; font-size: 1rem;
+}
+.rc-office { padding-top: .4rem; border-top: 1px solid var(--pg-border-soft);
+}

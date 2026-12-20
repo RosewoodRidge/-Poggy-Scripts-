@@ -25,6 +25,17 @@ A duty script with no preset can tell us itself:
 
 `/witnessduty` shows which one is read and every lawman's state.
 
+## Doctors on duty
+
+With **Only on duty** on (as it is for **Call for a doctor**), a `@medical` job
+gets the alert only while on duty. Poggy Medic and vorp_medic decide that: a
+doctor who has not gone on duty there gets no call. On RSG and QBR the
+framework's job.onduty decides. A server with no doctor duty at all alerts
+every doctor, as before.
+
+When no doctor gets the call, the caller is told so. With Poggy Medic running
+they are also told to type `/sendhelp` for a local doctor.
+
 ## Multi-job servers
 
 Only the job a character **wears** counts for duty. Turn on **Alert held jobs

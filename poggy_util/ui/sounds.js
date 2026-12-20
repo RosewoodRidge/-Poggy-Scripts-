@@ -281,24 +281,43 @@ window.addEventListener('message', function(event) {
         case 'updateAOP':
             const aopDisplay = document.getElementById('aop-display');
             const aopText = document.getElementById('aop-text');
-            const aopPlayers = document.getElementById('aop-players');
+            const aopPlayers = document.getElementById('aop-players-count');
             
             if (data.away !== undefined) aopDisplay.classList.toggle('aop-away', data.away === true);
             if (data.visible && data.zoneName) {
-                aopText.textContent = '[AREA OF PLAY]: ' + data.zoneName;
+                // The caption already says "Area of play": "Blackwater Zone" reads as "Blackwater".
+                aopText.textContent = String(data.zoneName).replace(/\s+zone$/i, '') || data.zoneName;
                 
                 // Update player count if provided
                 if (data.playerCount !== undefined) {
-                    aopPlayers.textContent = '[Players]: ' + data.playerCount;
+                    aopPlayers.textContent = data.playerCount;
                 }
                 
                 aopDisplay.classList.add('visible');
+                // "/aop hides this" shows for the first 20 seconds the box is up, then goes.
+                if (!aopHelpTimer) {
+                    aopHelpTimer = setTimeout(function () {
+                        var help = document.getElementById('aop-help');
+                        if (help) help.classList.add('done');
+                    }, 20000);
+                }
                 console.log("[Poggy AOP] Displaying zone: " + data.zoneName);
             } else {
                 aopDisplay.classList.remove('visible');
                 console.log("[Poggy AOP] Hiding AOP display");
             }
             break;
+
+        case 'aopRestart': {
+            // Seconds to the next server restart; counted down here, put right on every refresh.
+            aopRestartWarn = data.warnAfter || 300;
+            aopRestartAt = (typeof data.seconds === 'number' && data.seconds > 0)
+                ? Date.now() + data.seconds * 1000
+                : null;
+            drawAopRestart();
+            if (aopRestartAt && !aopRestartTimer) aopRestartTimer = setInterval(drawAopRestart, 1000);
+            break;
+        }
 
         case 'aopAway': {
             // The map, the pause menu or a black screen is up: step aside.
@@ -321,17 +340,24 @@ window.addEventListener('message', function(event) {
         }
 
         case 'updateDutyCount': {
-            var dutyLaw = document.getElementById('duty-law');
-            var dutyDoc = document.getElementById('duty-doc');
-            var dutySep = document.getElementById('duty-sep');
-            var dutyRow = document.getElementById('duty-row');
-            var lawOn   = (data.lawCount || 0) > 0;
-            var docOn   = (data.docCount || 0) > 0;
+            // The band along the bottom of the plaque: both always shown once a
+            // count arrives, dimmed when nobody of that kind is on duty.
+            var law = data.lawCount || 0;
+            var doc = data.docCount || 0;
+            var lawEl = document.getElementById('duty-law');
+            var docEl = document.getElementById('duty-doc');
+            var box   = document.getElementById('aop-display');
 
-            if (dutyLaw) dutyLaw.textContent = lawOn ? '★ LAW [' + data.lawCount + ']' : '';
-            if (dutyDoc) dutyDoc.textContent = docOn ? '✚ DOC [' + data.docCount + ']' : '';
-            if (dutySep) dutySep.textContent = (lawOn && docOn) ? ' | ' : '';
-            if (dutyRow) dutyRow.style.display = (lawOn || docOn) ? 'flex' : 'none';
+            if (lawEl) {
+                document.getElementById('duty-law-text').textContent = law > 0 ? law + ' law' : 'no law';
+                lawEl.classList.toggle('none', law === 0);
+            }
+            if (docEl) {
+                document.getElementById('duty-doc-text').textContent =
+                    doc > 0 ? doc + (doc === 1 ? ' doctor' : ' doctors') : 'no doctor';
+                docEl.classList.toggle('none', doc === 0);
+            }
+            if (box) box.classList.add('has-duty');
             console.log('[Poggy DutyCount] Law: ' + data.lawCount + ', Doc: ' + data.docCount);
             break;
         }
@@ -344,3 +370,29 @@ setInterval(function() {
         updateVolume();
     }
 }, 100);
+
+// ── Next restart, inside the area-of-play box ───────────────────────────────
+var aopRestartAt = null;     // Date.now() at the restart, or null when none is known
+var aopRestartWarn = 300;    // seconds left at which the line turns to the warning look
+var aopRestartTimer = null;
+var aopHelpTimer = null;     // hides "/aop hides this" once it has been read
+
+function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+function drawAopRestart() {
+    var line = document.getElementById('aop-restart');
+    var time = document.getElementById('aop-restart-time');
+    if (!line || !time) return;
+    var left = aopRestartAt ? Math.round((aopRestartAt - Date.now()) / 1000) : -1;
+    if (left < 0) {
+        line.classList.remove('visible', 'soon');
+        if (aopRestartTimer) { clearInterval(aopRestartTimer); aopRestartTimer = null; }
+        return;
+    }
+    var h = Math.floor(left / 3600), m = Math.floor((left % 3600) / 60), s = left % 60;
+    time.textContent = left === 0 ? 'now'
+        : h > 0 ? h + 'h ' + pad2(m) + 'm'
+        : m + 'm ' + pad2(s) + 's';
+    line.classList.add('visible');
+    line.classList.toggle('soon', left <= aopRestartWarn);
+}

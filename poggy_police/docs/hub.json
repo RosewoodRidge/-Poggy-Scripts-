@@ -22,6 +22,10 @@
       "file": "docs/help/sop.md"
     },
     {
+      "title": "The Records Office: change of name and requests",
+      "file": "docs/help/records-office.md"
+    },
+    {
       "title": "The MDT on poggy.app",
       "file": "docs/help/mdt-website.md"
     },
@@ -80,7 +84,7 @@
     {
       "command": "/calldoctor",
       "who": "Everyone",
-      "description": "Sends for a doctor (the @medical jobs). 120 second cooldown. The built-in event 'Call for a doctor'.",
+      "description": "Sends for a doctor on duty (the @medical jobs). With nobody on duty the caller is told so. 120 second cooldown. The built-in event 'Call for a doctor'.",
       "usage": "/calldoctor [what happened]",
       "examples": [
         "/calldoctor"
@@ -608,6 +612,16 @@
       "examples": [
         "/mdtunlink"
       ]
+    },
+    {
+      "command": "/records",
+      "configPath": "Config.Police.Records.Command",
+      "who": "Anyone the Records Office tells about a kind of request (the ranks an admin ticked), and admins",
+      "description": "Opens the Records Office from anywhere to answer requests. Everyone else uses the desk; filing a request or changing a name always needs the desk.",
+      "usage": "/records",
+      "examples": [
+        "/records"
+      ]
     }
   ],
   "tabs": [
@@ -649,6 +663,11 @@
     {
       "id": "ledger",
       "label": "Ledger",
+      "icon": "book"
+    },
+    {
+      "id": "records",
+      "label": "Records Office",
       "icon": "book"
     },
     {
@@ -4046,6 +4065,126 @@
     },
     "Translations.en": {
       "label": "English"
+    },
+    "Config.Police.Records": {
+      "label": "Records Office",
+      "tooltip": "A clerk's desk where anyone may change their character's name for a fee and file requests (public records and the like). Its desks and clerks are set in config/records.lua (Offices). Who is told about each kind of request is ticked in game by an admin: Records Office screen > Who is told.",
+      "tab": "records",
+      "group": "Records Office"
+    },
+    "Config.Police.Records.Enabled": {
+      "label": "Records Office",
+      "tooltip": "Off: no clerks, no desk, no /records.",
+      "tab": "records",
+      "group": "Records Office"
+    },
+    "Config.Police.Records.Command": {
+      "label": "Command",
+      "tooltip": "/records opens the screen from anywhere for whoever answers requests (and admins). Everyone else is sent to a desk. Empty: no command. Restart after changing it.",
+      "tab": "records",
+      "group": "Records Office"
+    },
+    "Config.Police.Records.Distance": {
+      "label": "Desk distance",
+      "tooltip": "Metres from a desk's prompt point a player may stand to use it.",
+      "tab": "records",
+      "group": "Records Office"
+    },
+    "Config.Police.Records.Account": {
+      "label": "Fees go to",
+      "tooltip": "The job name of an office whose Poggy Banking account takes the fees once a request is granted (a change of name at once). Empty: the fees go nowhere.",
+      "tab": "records",
+      "group": "Records Office"
+    },
+    "Config.Police.Records.NameChange": {
+      "label": "Change of name",
+      "tooltip": "A player writes a first and last name at the desk and pays. Works on VORP and RSG (needs Poggy Core 0.33.0).",
+      "tab": "records",
+      "group": "Change of name"
+    },
+    "Config.Police.Records.NameChange.Enabled": {
+      "label": "Change of name",
+      "tooltip": "Off: the Change of name tab is not shown.",
+      "tab": "records",
+      "group": "Change of name"
+    },
+    "Config.Police.Records.NameChange.Price": {
+      "label": "Fee",
+      "tooltip": "Dollars taken when the name changes (or, with approval, when it is asked for).",
+      "tab": "records",
+      "group": "Change of name"
+    },
+    "Config.Police.Records.NameChange.Approval": {
+      "label": "Needs approval",
+      "tooltip": "Off: the name changes at once when paid. On: it is filed as a request and changes only when someone approves it; the fee is given back if it is denied. A name approved while the player is away changes when they next log in.",
+      "tab": "records",
+      "group": "Change of name"
+    },
+    "Config.Police.Records.NameChange.CooldownDays": {
+      "label": "Days between changes",
+      "tooltip": "How long one character waits before changing their name again. 0: no wait.",
+      "tab": "records",
+      "group": "Change of name"
+    },
+    "Config.Police.Records.NameChange.MinLength": {
+      "label": "Shortest name",
+      "tooltip": "Letters in each of the first and last name, at least.",
+      "tab": "records",
+      "group": "Change of name"
+    },
+    "Config.Police.Records.NameChange.MaxLength": {
+      "label": "Longest name",
+      "tooltip": "Letters in each of the first and last name, at most.",
+      "tab": "records",
+      "group": "Change of name"
+    },
+    "Config.Police.Records.NameChange.Blocked": {
+      "label": "Blocked words",
+      "tooltip": "A name containing one of these (lower case, part of a word counts) is refused.",
+      "tab": "records",
+      "group": "Change of name"
+    },
+    "Config.Police.Records.Requests": {
+      "label": "Requests",
+      "tooltip": "Public records requests and anything else you list. The ranks an admin ticks are told when one is filed, and approve or deny it with a reason.",
+      "tab": "records",
+      "group": "Requests"
+    },
+    "Config.Police.Records.Requests.Enabled": {
+      "label": "Requests",
+      "tooltip": "Off: the Requests tab is not shown.",
+      "tab": "records",
+      "group": "Requests"
+    },
+    "Config.Police.Records.Requests.MaxOpen": {
+      "label": "Waiting at once",
+      "tooltip": "How many requests one character may have waiting.",
+      "tab": "records",
+      "group": "Requests"
+    },
+    "Config.Police.Records.Requests.MinLength": {
+      "label": "Shortest request",
+      "tooltip": "Letters a request must have.",
+      "tab": "records",
+      "group": "Requests"
+    },
+    "Config.Police.Records.Requests.MaxLength": {
+      "label": "Longest request",
+      "tooltip": "Letters a request may have.",
+      "tab": "records",
+      "group": "Requests"
+    },
+    "Config.Police.Records.Requests.RefundOnDeny": {
+      "label": "Fee back on denial",
+      "tooltip": "A denied or withdrawn request gets its fee back (later, if the player is away).",
+      "tab": "records",
+      "group": "Requests"
+    },
+    "Config.Police.Records.Requests.DefaultRecipients": {
+      "label": "Told by default",
+      "tooltip": "Rank names told about a kind of request until an admin ticks ranks for it in game. Matched in every office; case, spaces and underscores do not matter.",
+      "tab": "records",
+      "group": "Requests"
     }
   },
   "lists": {
@@ -4321,26 +4460,81 @@
       "subtitleField": "note",
       "tooltip": "Each prison: its grounds, where a prisoner is put and where they are let out. Never change the id: sentences are kept under it.",
       "columns": [
-        { "field": "label", "label": "Prison" },
-        { "field": "id", "label": "Id" }
+        {
+          "field": "label",
+          "label": "Prison"
+        },
+        {
+          "field": "id",
+          "label": "Id"
+        }
       ],
-      "search": ["label", "id"],
+      "search": [
+        "label",
+        "id"
+      ],
       "fields": {
-        "id": { "label": "Id", "tooltip": "A short name, small letters. Never change it." },
-        "label": { "label": "Name", "tooltip": "Shown to the lawman and the prisoner." },
-        "note": { "label": "Note", "tooltip": "One short line under the name in the Jail list." },
-        "center": { "label": "Middle of the grounds", "tooltip": "Stand there and use my position." },
-        "radius": { "label": "Reach", "tooltip": "How far the grounds reach from the middle, in metres.", "min": 5, "max": 1000 },
-        "spawn": { "label": "Prisoner put at", "tooltip": "Stand there and use my position." },
-        "spawnHeading": { "label": "Facing there", "tooltip": "Which way they face when put in." },
-        "release": { "label": "Let out at", "tooltip": "Stand there and use my position." },
-        "releaseHeading": { "label": "Facing there", "tooltip": "Which way they face when let out." }
+        "id": {
+          "label": "Id",
+          "tooltip": "A short name, small letters. Never change it."
+        },
+        "label": {
+          "label": "Name",
+          "tooltip": "Shown to the lawman and the prisoner."
+        },
+        "note": {
+          "label": "Note",
+          "tooltip": "One short line under the name in the Jail list."
+        },
+        "center": {
+          "label": "Middle of the grounds",
+          "tooltip": "Stand there and use my position."
+        },
+        "radius": {
+          "label": "Reach",
+          "tooltip": "How far the grounds reach from the middle, in metres.",
+          "min": 5,
+          "max": 1000
+        },
+        "spawn": {
+          "label": "Prisoner put at",
+          "tooltip": "Stand there and use my position."
+        },
+        "spawnHeading": {
+          "label": "Facing there",
+          "tooltip": "Which way they face when put in."
+        },
+        "release": {
+          "label": "Let out at",
+          "tooltip": "Stand there and use my position."
+        },
+        "releaseHeading": {
+          "label": "Facing there",
+          "tooltip": "Which way they face when let out."
+        }
       },
       "template": {
-        "id": "new", "label": "New prison", "note": "",
-        "center": { "x": 0, "y": 0, "z": 0 }, "radius": 50,
-        "spawn": { "x": 0, "y": 0, "z": 0 }, "spawnHeading": 0,
-        "release": { "x": 0, "y": 0, "z": 0 }, "releaseHeading": 0
+        "id": "new",
+        "label": "New prison",
+        "note": "",
+        "center": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "radius": 50,
+        "spawn": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "spawnHeading": 0,
+        "release": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "releaseHeading": 0
       }
     },
     "Config.Police.Detain.Cells": {
@@ -4459,6 +4653,57 @@
           "y": 0,
           "z": 0
         }
+      }
+    },
+    "Config.Police.Records.Requests.Types": {
+      "label": "Kinds of request",
+      "itemLabel": "kind",
+      "tab": "records",
+      "kind": "list",
+      "titleField": "label",
+      "subtitleField": "id",
+      "tooltip": "What players may ask for at the desk. Never change the id of a kind players have used.",
+      "columns": [
+        {
+          "field": "label",
+          "label": "Kind"
+        },
+        {
+          "field": "price",
+          "label": "Fee"
+        }
+      ],
+      "search": [
+        "label",
+        "id"
+      ],
+      "fields": {
+        "id": {
+          "label": "Id",
+          "tooltip": "A short name, never changed once used (who is told is kept by it)."
+        },
+        "label": {
+          "label": "Name",
+          "tooltip": "What players and those who answer see."
+        },
+        "price": {
+          "label": "Fee",
+          "tooltip": "Dollars taken when it is filed.",
+          "min": 0,
+          "max": 100000,
+          "step": 1,
+          "unit": "$"
+        },
+        "hint": {
+          "label": "Guidance",
+          "tooltip": "One line under the kind: what to write."
+        }
+      },
+      "template": {
+        "id": "new_kind",
+        "label": "New kind",
+        "price": 0,
+        "hint": ""
       }
     }
   }

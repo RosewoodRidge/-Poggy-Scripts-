@@ -323,6 +323,33 @@
       "unit": "metres",
       "tooltip": "A player counts for the nearest zone within this distance. Players further from every zone count for none."
     },
+    "Config.AOP.Restart": {
+      "label": "Restart countdown",
+      "tab": "world",
+      "tooltip": "A line in the area-of-play box counting down to the next server restart."
+    },
+    "Config.AOP.Restart.Enabled": {
+      "label": "Show the restart countdown",
+      "tab": "world",
+      "group": "Restart countdown",
+      "tooltip": "On: the box shows the time to the next restart. Off: no restart line."
+    },
+    "Config.AOP.Restart.Times": {
+      "label": "Restart times",
+      "tab": "world",
+      "group": "Restart countdown",
+      "tooltip": "Your restart times as HH:MM, in the server's time zone, exactly as txAdmin's Restart Schedule (Settings → FXServer) shows them, e.g. 03:00. Empty: the countdown shows only from txAdmin's first warning, 30 minutes before. txAdmin's warnings always correct it, and a restart skipped in txAdmin moves it on to the next time."
+    },
+    "Config.AOP.Restart.WarnMinutes": {
+      "label": "Warning colour from",
+      "tab": "world",
+      "group": "Restart countdown",
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "minutes",
+      "tooltip": "The countdown turns to the warning colour this many minutes before the restart. 0: never."
+    },
     "Config.DutyCount": {
       "label": "Duty count",
       "tab": "world",
