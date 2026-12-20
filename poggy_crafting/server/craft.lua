@@ -291,6 +291,11 @@ RegisterNetEvent('poggy_crafting:craft', function(recipeName, quantity, location
         return PC.Notify(src, T('unknown_recipe'), 'error')
     end
 
+    -- Spirits are run off a still (config/still.lua), never made at a bench.
+    if PC.IsStillRecipe(recipe) then
+        return PC.Notify(src, T('made_at_still'), 'error')
+    end
+
     local okJob, job = Poggy('job.get', { src = src })
     local jobName = okJob and job and job.name or nil
 

@@ -87,7 +87,19 @@ end
 
 -- character ------------------------------------------------------------------
 
-H["char.get"]     = function(C, p) return ret(C.GetChar(p.src)) end
+--- 0.32.3: lite = true leaves out `native`. The framework's own character (on VORP
+--- every character the player owns, their clothing and some thirty functions) is
+--- copied across to the caller on every call, and that copy, not the lookup, is what
+--- made a duty count or a roster pass of a few players stop the server.
+H["char.get"]     = function(C, p)
+    local ch, err = C.GetChar(p.src)
+    if p.lite == true and type(ch) == "table" and ch.native ~= nil then
+        local out = {}
+        for k, v in pairs(ch) do if k ~= "native" then out[k] = v end end
+        ch = out
+    end
+    return ret(ch, err)
+end
 H["char.byId"]    = function(C, p) return ret(C.GetCharByCharId(p.charId)) end
 H["char.id"]      = function(C, p) return ret(C.GetCharId(p.src)) end
 H["players.list"] = function(C)     return ret(C.GetPlayers()) end
@@ -177,6 +189,25 @@ H["jobs.add"]      = function(_, p) return PoggyCore.Jobs.Mutate("add", p) end
 H["jobs.remove"]   = function(_, p) return PoggyCore.Jobs.Mutate("remove", p) end
 H["jobs.setGrade"] = function(_, p) return PoggyCore.Jobs.Mutate("setGrade", p) end
 H["char.profile"]  = function(_, p) return PoggyCore.Jobs.Profile(p) end
+
+-- 0.33.0. A new name for an online character (Poggy Police's Records Office).
+-- The names arrive checked by the caller; here only what no framework takes:
+-- empty, too long, or a character that would break its table or a chat line.
+local function cleanName(v)
+    if type(v) ~= "string" then return nil end
+    v = v:gsub("%s+", " "):gsub("^ ", ""):gsub(" $", "")
+    if v == "" or #v > 64 or v:find("[%c<>\\\"`]") then return nil end
+    return v
+end
+H["char.setName"] = function(_, p)
+    local a = PoggyCore.State.adapter
+    local can = a ~= nil and type(a.charSetName) == "function"
+    if p.check == true then return true, can, nil end
+    if not can then return false, nil, Err.UNSUPPORTED end
+    local first, last = cleanName(p.firstName), cleanName(p.lastName)
+    if not first or not last then return false, nil, Err.BAD_ARG end
+    return did(a:charSetName(p.src, first, last))
+end
 
 -- inventory ------------------------------------------------------------------
 

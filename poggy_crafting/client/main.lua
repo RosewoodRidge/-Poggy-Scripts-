@@ -35,6 +35,7 @@ end
 --- read again when a character loads, when the job changes, and on a timer.
 local function refreshJob()
     job = PC.Ask('poggy_crafting:job')
+    PC.job = job   -- client/still.lua's blips read it
 end
 
 AddEventHandler('poggy_core:charLoadedLocal', function()
@@ -89,7 +90,7 @@ CreateThread(function()
     -- The press is handled here rather than polled below, so the prompt
     -- library owns the rising edge and the loop only decides what is in range.
     craftPrompt:on('standardJustCompleted', function()
-        if not target or PC.uiOpen or PC.crafting then return end
+        if not target or PC.uiOpen or PC.crafting or PC.stillOpen or PC.atStill then return end
         -- Re-read the job on open so a change made since the last one (a
         -- multijob switch, going on duty) counts.
         job = PC.Ask('poggy_crafting:job')
@@ -106,7 +107,7 @@ CreateThread(function()
     while true do
         local sleep = 1000
 
-        if not PC.uiOpen and not PC.crafting then
+        if not PC.uiOpen and not PC.crafting and not PC.stillOpen then
             local ped = PlayerPedId()
 
             if not IsEntityDead(ped) then
@@ -137,6 +138,10 @@ CreateThread(function()
                     end
                 end
 
+                -- A still in reach wins (client/still.lua): its own prompt
+                -- opens the still's screen, so no bench or prop prompt beside it.
+                if PC.atStill then target = nil end
+
                 if target then
                     sleep = 0
                     promptGroup:setText(target.name)
@@ -163,7 +168,7 @@ end)
 -- still out of reach, so this is a way to read the book, not to skip the bench.
 if Config.Commands.craft then
     RegisterCommand(Config.Commands.craft, function()
-        if PC.uiOpen or PC.crafting then return end
+        if PC.uiOpen or PC.crafting or PC.stillOpen then return end
         if IsEntityDead(PlayerPedId()) then return end
         job = PC.Ask('poggy_crafting:job')
         PC.OpenUI({ id = nil, name = T('ui_title'), Categories = 0, Job = 0 })

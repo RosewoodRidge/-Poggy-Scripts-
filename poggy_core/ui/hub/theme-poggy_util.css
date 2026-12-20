@@ -6,8 +6,8 @@
      grid and its hero tile, a category's page (sections, steps, tips,
      commands), search results, the I'M STUCK button, the footer, and the
      two rich section types (drug-crafting pipeline, medicine grid);
-   - the HUD (music.css, clock.css): the area-of-play lines, the duty
-     count, the clock and weather line;
+   - the HUD (music.css, clock.css): the area-of-play plaque, its duty
+     band, and the drawn sun, moon and weather icons on it;
    - the armour HUD's move-mode hint and the armour repair bar (inline
      styles in index.html, hence !important there).
 
@@ -15,7 +15,7 @@
    - the armour durability icon and shield (img/meter, img/armor.png) and
      the server logo in the help header: image art;
    - item icons in the help pages (they come from the inventory);
-   - emoji (sun, moon, weather, tips' bulb, the location pin);
+   - emoji in the help pages (tips' bulb, the location pin);
    - the hidden YouTube player (music.css draws nothing visible).
 
    Colours the config picks and this skin overrides so the page keeps one
@@ -26,7 +26,7 @@
 
    HUD text used to float straight over the game world. Text in the theme's
    colour cannot be read over the world on a light theme (Ledger), so the
-   area-of-play block and the repair bar get a panel behind them. It is
+   area-of-play plaque has its own panel and the repair bar gets one. It is
    drawn with a box-shadow spread (flat panel colour, then a 1px edge), so
    nothing moves.
    ================================================================ */
@@ -493,60 +493,47 @@ html.pg-themed .med-stat-perm { color: var(--pg-info); }
 html.pg-themed .med-stat-warn .med-stat-label,
 html.pg-themed .med-stat-warn .med-stat-value { color: var(--pg-warning); }
 
-/* ── HUD: area of play + duty count (music.css) ──────────────── */
+/* ── HUD: the area-of-play plaque (music.css, clock.css) ─────── */
+/* A small panel in the theme's colour, edged above and below with the
+   accent. Words (caption, zone) in the display font; numbers in the body
+   font. Law keeps danger red and doctors info blue. Its own background is
+   the panel, so no --util-chip spread. */
 html.pg-themed #aop-display {
-    background: var(--pg-panel);
-    box-shadow: var(--util-chip);
+    background: rgba(var(--pg-bg-rgb), 0.82);
+    border-top-color: var(--pg-accent-soft);
+    border-bottom-color: var(--pg-accent-soft);
+    border-radius: var(--pg-radius-sm);
+    box-shadow: 0 0.4rem 1.2rem rgba(var(--pg-shade-rgb), 0.35);
+    font-family: var(--pg-font-body);
+    color: var(--pg-text);
 }
-html.pg-themed #aop-text,
-html.pg-themed #aop-players {
+html.pg-themed #aop-caption {
+    font-family: var(--pg-font-display);
+    color: var(--pg-accent);
+}
+html.pg-themed #aop-text {
     font-family: var(--pg-font-display);
     font-weight: 400;
-    letter-spacing: 0.04em;
     color: var(--pg-text);
     text-shadow: none;
 }
-html.pg-themed #aop-help {
-    font-family: var(--pg-font-body);
-    color: var(--pg-text-soft);
-    text-shadow: none;
+html.pg-themed #aop-details { color: var(--pg-text-soft); }
+html.pg-themed #aop-restart.soon { color: var(--pg-warning); }
+html.pg-themed #aop-help { color: var(--pg-text-muted); }
+
+html.pg-themed #duty-law { color: var(--pg-danger); background: var(--pg-danger-soft); }
+html.pg-themed #duty-doc { color: var(--pg-info);   background: var(--pg-info-soft); }
+html.pg-themed #duty-law.none,
+html.pg-themed #duty-doc.none {
+    color: var(--pg-text-dim);
+    background: var(--pg-surface);
 }
-html.pg-themed #duty-law,
-html.pg-themed #duty-doc,
-html.pg-themed #duty-sep {
-    font-family: var(--pg-font-body);
-    text-shadow: none;
-}
-html.pg-themed #duty-law { color: var(--pg-danger); }
-html.pg-themed #duty-doc { color: var(--pg-info); }
-html.pg-themed #duty-sep { color: var(--pg-text-muted); }
 
-/* ── HUD: clock and weather (clock.css) ──────────────────────── */
-html.pg-themed #clock-time-text,
-html.pg-themed #clock-weather-text {
-    font-family: var(--pg-font-body);
-    text-shadow: none;
-}
-html.pg-themed #clock-time-text { color: var(--pg-text); }
-html.pg-themed #clock-weather-text { color: var(--pg-text-soft); }
-html.pg-themed #clock-divider { color: var(--pg-text-dim); }
-
-/* Time of day keeps its tint, from the theme's own colours. */
-html.pg-themed #clock-widget.daytime #clock-time-text    { color: var(--pg-text); }
-html.pg-themed #clock-widget.daytime #clock-weather-text { color: var(--pg-text-soft); }
-html.pg-themed #clock-widget.daytime #clock-divider      { color: var(--pg-text-dim); }
-
-html.pg-themed #clock-widget.sunrise #clock-time-text    { color: var(--pg-warning); }
-html.pg-themed #clock-widget.sunrise #clock-weather-text { color: rgba(var(--pg-warning-rgb), 0.82); }
-html.pg-themed #clock-widget.sunrise #clock-divider      { color: rgba(var(--pg-warning-rgb), 0.35); }
-
-html.pg-themed #clock-widget.sunset #clock-time-text     { color: var(--pg-accent); }
-html.pg-themed #clock-widget.sunset #clock-weather-text  { color: rgba(var(--pg-accent-rgb), 0.82); }
-html.pg-themed #clock-widget.sunset #clock-divider       { color: var(--pg-accent-soft); }
-
-html.pg-themed #clock-widget.nighttime #clock-time-text    { color: var(--pg-info); }
-html.pg-themed #clock-widget.nighttime #clock-weather-text { color: rgba(var(--pg-info-rgb), 0.82); }
-html.pg-themed #clock-widget.nighttime #clock-divider      { color: rgba(var(--pg-info-rgb), 0.35); }
+/* Time of day tints the sun or moon, from the theme's own colours. */
+html.pg-themed #clock-widget.daytime   #clock-celestial { color: var(--pg-text); }
+html.pg-themed #clock-widget.sunrise   #clock-celestial { color: var(--pg-warning); }
+html.pg-themed #clock-widget.sunset    #clock-celestial { color: var(--pg-accent); }
+html.pg-themed #clock-widget.nighttime #clock-celestial { color: var(--pg-info); }
 
 /* ── Armour: move-mode hint (inline styles in index.html) ────── */
 html.pg-themed #armor-move-hint {

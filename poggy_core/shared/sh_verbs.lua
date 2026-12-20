@@ -26,7 +26,7 @@ PoggyCore = PoggyCore or {}
 PoggyCore.Verbs = {
 
     -- ---------------------------------------------------------- character --
-    ["char.get"]        = { side = "both",   args = {},        optional = {"src"}, returns = "character table" },
+    ["char.get"]        = { side = "both",   args = {},        optional = {"src", "lite"}, returns = "character table" },
     ["char.byId"]       = { side = "server", args = {"charId"},                    returns = "character table" },
     ["char.id"]         = { side = "both",   args = {},        optional = {"src"}, returns = "character id" },
     ["players.list"]    = { side = "server", args = {},                            returns = "array of server ids" },
@@ -45,6 +45,10 @@ PoggyCore.Verbs = {
     -- dob, gender, nationality, lastSeen; ESX dob, gender, height, lastSeen.
     -- lastSeen is unix seconds (now, for an online character).
     ["char.profile"]    = { side = "server", yields = true, args = {"charId"}, returns = "{ charId, fullName, online, dob?, age?, gender, nationality?, nickname?, description?, lastSeen? }" },
+    -- 0.33.0. Change an online character's first and last name, in the
+    -- framework's memory and its table. VORP and RSG; elsewhere unsupported.
+    -- check = true changes nothing and answers whether this framework can.
+    ["char.setName"]    = { side = "server", yields = true, args = {}, optional = {"src", "firstName", "lastName", "check"}, returns = "true" },
     -- 0.11.0. Re-apply the local player's saved appearance and clothing.
     ["char.reloadSkin"] = { side = "client", args = {},                            returns = "true" },
     -- 0.11.0. Players who are on duty, optionally only those with `job` (a

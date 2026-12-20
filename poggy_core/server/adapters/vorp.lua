@@ -583,6 +583,24 @@ function VORP:jobSet(src, name, grade, label)
     return true
 end
 
+--- 0.33.0. A new name. vorp_core's setters change the character in memory and
+--- its state bag (what the player's own UI reads); the row is written too, so
+--- anything that reads the table sees the new name before the next save.
+function VORP:charSetName(src, first, last)
+    self:forget(src)
+    local _, char = self:raw(src)
+    if not char then return false, Err.NO_CHAR end
+    if not PoggyCore.IsCallable(char.setFirstname) or not PoggyCore.IsCallable(char.setLastname) then
+        return false, Err.UNSUPPORTED
+    end
+    char.setFirstname(first)
+    char.setLastname(last)
+    local affected, err = Util.DbExecute("UPDATE characters SET firstname = ?, lastname = ? WHERE charidentifier = ?",
+        { first, last, tonumber(char.charIdentifier) })
+    if not affected then return false, err end
+    return true
+end
+
 function VORP:jobSetDuty()
     -- vorp_core has no duty concept; vorp_police owns it and exposes no setter.
     return false, Err.UNSUPPORTED

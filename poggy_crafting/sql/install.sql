@@ -37,7 +37,46 @@ CREATE TABLE IF NOT EXISTS `poggy_crafting_list` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
---  2. The campfire item
+--  2. The still's orders (2.2.0)
+--  ---------------------------------------------------------------------------
+--  One row per order on a still (config/still.lua). `still` is the place's id,
+--  or 'w:<x>:<y>' for a still in the world (its position in whole metres, so
+--  the same still is the same cellar next time). The cellar itself is a
+--  storage container, not a table.
+--
+--  `seconds` is the order's normal run time. `startAt` and `readyAt` are unix
+--  seconds, NULL while the order waits its turn; work at the still brings
+--  `readyAt` forward. `taken` is exactly what the order took from the cellar,
+--  so a cancel gives the same things back. `good` and `bad` are the seconds of
+--  good work and the penalty seconds, for purity. `heads` and `tails` are
+--  where this order's first runnings end and last runnings begin (0 to 1).
+--  `owed` is set once the order is finished or cancelled: what still has to go
+--  into the cellar, so a delivery cut short by a crash is finished, never
+--  repeated. The row is deleted when nothing is owed.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `poggy_crafting_still_orders` (
+    `id`             INT          NOT NULL AUTO_INCREMENT,
+    `still`          VARCHAR(64)  NOT NULL,
+    `charidentifier` VARCHAR(64)  NOT NULL,
+    `recipe`         VARCHAR(128) NOT NULL,
+    `item`           VARCHAR(100) NOT NULL,
+    `qty`            INT          NOT NULL,
+    `seconds`        INT          NOT NULL,
+    `taken`          LONGTEXT     NULL,
+    `owed`           LONGTEXT     NULL,
+    `startAt`        INT          NULL,
+    `readyAt`        INT          NULL,
+    `good`           FLOAT        NOT NULL DEFAULT 0,
+    `bad`            FLOAT        NOT NULL DEFAULT 0,
+    `heads`          FLOAT        NOT NULL,
+    `tails`          FLOAT        NOT NULL,
+    `created_at`     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    INDEX `idx_pc_still_owner` (`still`, `charidentifier`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------------------------
+--  3. The campfire item
 --  ---------------------------------------------------------------------------
 --  Config.CampfireItem names a usable item that places a campfire. This adds it
 --  if your database does not have it already; an item you have defined

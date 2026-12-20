@@ -615,6 +615,7 @@ const app = createApp({
         getRecipeJobLabel(recipe) {
             if (!recipe) return "";
             const why = this.whyLocked(recipe);
+            if (why.reason === "still") return this.t("ui_made_at_still");
             if (why.reason === "place") {
                 const names = why.detail.map(id => this.placeNames[id] || id);
                 // ui_craft_at arrived in 2.0.3. A translations.lua from before
@@ -641,6 +642,7 @@ const app = createApp({
             const allows = (list, v) => list === 0 || list === null || list === undefined
                 || (Array.isArray(list) && list.includes(v));
             const asList = list => Array.isArray(list) ? list : [];
+            if (recipe._still) return { reason: "still", detail: [] };   // 2.2.0: made at a still (config/still.lua)
             const cat = this.categories.find(c => c.ident === recipe.Category);
             if (!cat) return { reason: "place", detail: [] };   // this bench does not offer the category
             if (!allows(cat.Job, job)) return { reason: "job", detail: asList(cat.Job), category: true };
@@ -1388,7 +1390,7 @@ const app = createApp({
                 const hasJobSkillcheck = recipe.jobSkillcheck > 0;
                 const jobOk = recipe.Job === 0 || (Array.isArray(recipe.Job) && recipe.Job.includes(job)) || hasJobSkillcheck;
                 const locOk = recipe.Location == 0 || (Array.isArray(recipe.Location) && recipe.Location.includes(location?.id));
-                const accessible = jobOk && locOk && accessibleIdents.has(recipe.Category);
+                const accessible = !recipe._still && jobOk && locOk && accessibleIdents.has(recipe.Category);
                 recipe._locked = !accessible;
                 if (accessible) accessibleRecipes.push(recipe);
             });

@@ -49,7 +49,7 @@ end
 --- Open the browser at `location`. `location.id` is what recipes and
 --- categories match their Location against.
 function PC.OpenUI(location)
-    if PC.uiOpen then return end
+    if PC.uiOpen or PC.stillOpen then return end
 
     itemData = itemData or ask('poggy_crafting:items') or {}
     local inventory = ask('poggy_crafting:inventory') or {}

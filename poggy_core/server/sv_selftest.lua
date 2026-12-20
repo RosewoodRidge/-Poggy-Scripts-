@@ -623,6 +623,7 @@ function PoggyCore.SelfTest(src, full, chat)
         ["inv.close"]      = "closes the player's inventory screen",
         ["callback.await"] = "client-side; this self-test runs on the server",
         ["char.reloadSkin"] = "client-side, and it re-dresses the player's ped",
+        ["char.setName"]   = "would change the tester's own name",
         ["core.register"]  = "every script's bridge calls it at start; poggycore scripts lists the result",
         ["sql.install"]    = "every script's bridge runs it at start; poggycore sql check all covers it",
         -- These need an ordinary stackable item in the tester's satchel to

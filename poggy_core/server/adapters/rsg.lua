@@ -472,6 +472,22 @@ function RSG:jobSet(src, name, grade, label)
     return true
 end
 
+--- 0.33.0. A new name: charinfo through SetPlayerData (rsg-core sends it to
+--- the player's game and saves it with the player), then saved at once.
+function RSG:charSetName(src, first, last)
+    local player, pd = self:raw(src)
+    if not pd then return false, Err.NO_CHAR end
+    local fns = type(player.Functions) == "table" and player.Functions or {}
+    if not PoggyCore.IsCallable(fns.SetPlayerData) then return false, Err.UNSUPPORTED end
+    local info = {}
+    for k, v in pairs(type(pd.charinfo) == "table" and pd.charinfo or {}) do info[k] = v end
+    info.firstname, info.lastname = first, last
+    local ok = pcall(fns.SetPlayerData, "charinfo", info)
+    if not ok then return false, Err.FRAMEWORK_ERR end
+    if PoggyCore.IsCallable(fns.Save) then pcall(fns.Save) end
+    return true
+end
+
 function RSG:jobSetDuty(src, onDuty)
     local player, pd = self:raw(src)
     if not pd then return false, Err.NO_CHAR end

@@ -531,7 +531,7 @@ local list = Core.GetPlayers()          --> { source, ... }
 | `group` | string | |
 | `gender` | string | `'m'`, `'f'` or `'unknown'` |
 | `money` | table | Only supported currencies are present |
-| `native` | table | The framework's own character object |
+| `native` | table | The framework's own character object. Left out when you pass `lite = true` (0.32.3): it is large and is copied to your script on every call, so pass `lite` whenever you do not need it |
 
 On the client, `Core.GetChar()` takes no source and returns the local character,
 read from the framework's state bag where possible and from the server otherwise.
@@ -1170,6 +1170,7 @@ a thread or an event handler.
 | `players.onDuty` | server | `job?` (name or array), `minGrade?` | array of server ids | players whose `onDuty` is `true` (vorp_police `isOnDuty`, or the `isPoliceDuty` / `isMedicDuty` state bag); duty nobody can report counts as off |
 | `char.offline` | server, thread | `charId`, `appearance?` | the character plus `online`; with `appearance = true` also `appearance = { skin, comps, tints }` | the live character when online, otherwise the `characters` row; `not_found` when there is none |
 | `char.list` | server, thread | `search?`, `limit?`, `offset?` | array of `{ charId, ownerId, firstName, lastName, fullName }` | every `characters` row, by name; `search` matches the full name |
+| `char.setName` | server, thread | `src`, `firstName`, `lastName`; or `check = true` | `true` | 0.33.0. A new name for an online character, in memory and in the framework's table. VORP (`setFirstname` / `setLastname`, and the `characters` row) and RSG (`charinfo` through `SetPlayerData`, then `Save`). QBR, ESX and QBCore have no setter: `unsupported`. `check = true` changes nothing and answers whether this framework can. Validate names yourself; poggy_core refuses only empty, over 64 characters, control characters, angle brackets, a backslash, a double quote or a backtick. |
 | `char.reloadSkin` | client | none | `true` | runs `PoggyCoreConfig.VorpReloadSkinCommand` (vorp_character's reload command, `rc` by default) |
 | `job.set` with `persist = true` | server | `persist` | `true` | after the in-memory set, `UPDATE characters SET job, jobgrade, joblabel` (grade and label only when given). On a thread a failed write returns `false` with the job already set in memory; off a thread the write runs on its own and a failure is logged |
 | `inv.items` | server, thread | `search?`, `limit?`, `checkImages?` | array of `{ name, label, desc, weight, limit, type, usable, group, image }`, plus `hasImage` with `checkImages` | `SELECT * FROM items`, read once when poggy_core starts and kept (items cannot change while the server runs); read again only after an `install.sql` seeds item rows. Callers asking during the read share it. Items only, no weapons |

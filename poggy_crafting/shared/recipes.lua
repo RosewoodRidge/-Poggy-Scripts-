@@ -245,3 +245,30 @@ function PC.VisibleRecipes()
     end
     return out
 end
+
+-- ===========================================================================
+--  THE STILL (2.2.0)
+-- ===========================================================================
+
+--- Is this recipe made at a still rather than at a bench? True when the still
+--- is on and the recipe's Category is one of Config.Still.Categories. A recipe
+--- that pays out money or a weapon, or gives no item, stays at the bench: a
+--- still only delivers items into a cellar. The bench's refusal
+--- (server/craft.lua), its grey badge and the still's recipe book all ask this,
+--- so they always agree.
+function PC.IsStillRecipe(recipe)
+    local still = Config.Still
+    if type(recipe) ~= 'table' or type(still) ~= 'table' or not still.Enabled then return false end
+    if recipe.Type == 'weapon' or recipe.UseCurrencyMode then return false end
+    if not PC.Allows(still.Categories or {}, recipe.Category) then return false end
+    for _, reward in ipairs(recipe.Reward or {}) do
+        if type(reward.name) == 'string' and reward.name ~= '' then return true end
+    end
+    return false
+end
+
+-- Each still recipe carries `_still = true`, so the bench browser, which is
+-- handed the recipe tables themselves, greys it with "Made at a still".
+for _, recipe in ipairs(Config.Crafting or {}) do
+    recipe._still = PC.IsStillRecipe(recipe) or nil
+end
