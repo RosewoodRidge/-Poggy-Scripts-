@@ -16,8 +16,12 @@
 
     Optional per-entry fields:
         type   = "item_weapon"   for weapons (default "item_standard")
-        stock  = 50              starting stock (default: unlimited for NPC stores)
-        hidden = true            stocked but not shown to customers
+        stock  = 50              limit it (default: unlimited)
+                                   sell list: the store has 50 to sell, then is sold out
+                                   buy list:  the store takes 50, then is full
+                                 it refills over time: Config.NpcStock in config.lua
+        restock = 5              units back each refill (default: Config.NpcStock.refillPercent)
+        hidden = true            listed but not shown to customers, and not bought or sold
 
     IMPORTANT
     ---------

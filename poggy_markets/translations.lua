@@ -29,6 +29,7 @@ PM.Locale = {
     shop_not_buying  = "This shop is not buying that.",
     shop_cannot_afford = "This shop does not have enough money in its ledger.",
     nothing_to_sell  = "You have nothing this shop wants.",
+    store_full       = "The store has all it wants of that for now. Come back later.",
     cannot_buy_own   = "You cannot buy from your own shop.",
     cannot_sell_own  = "You cannot sell to your own shop.",
     transaction_failed = "That transaction could not be completed.",

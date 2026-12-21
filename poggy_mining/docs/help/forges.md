@@ -20,7 +20,8 @@ store at that forge.
   restarted. Walking away closes the screen.
 
 **The bellows.** Beside the fire is a heat gauge. Each pump of the bellows (click it, or
-press Space) heats the fire; it cools again on its own. Above the hot mark the running
+press Space) heats the fire at once; it holds that heat for a moment (**Heat holds for**,
+1 second) and then cools on its own, so a steady pump-and-breathe keeps it white. Above the hot mark the running
 order smelts faster, up to twice as fast at white heat (**Top speed**). This works only
 while the player stands at the forge with the screen open; away from it, orders run at
 their normal speed, so nobody is punished for leaving. Turn **Bellows** off to keep every
@@ -51,8 +52,10 @@ the keys are listed at the bottom. The key names on the panel are words in `tran
 - The character hammers by themselves. Each blow knocks out a dent and puts back a share of
   the pickaxe; the last dent puts it back to full, and they stop.
 - The metal **cools** as they work. Hot metal takes every blow; warm metal only some; cold
-  metal none. Hold the **reheat key** (R) and the character shovels coal into the forge
-  until it glows again.
+  metal none. When it goes cold the character walks to the coals by themselves, shovels until
+  it glows again and carries on (**Reheat by itself**). Hold the **reheat key** (R) to do it
+  sooner, while it is only warm, so every blow lands. With **Reheat by itself** off, the
+  player must reheat by hand.
 - **Skill checks** come up now and then (with Poggy Skillcheck): a hit knocks out an extra
   dent. Enough **great** hits in one repair **temper** the pickaxe: it lasts 10% longer, for
   good. Each pickaxe can be tempered once.

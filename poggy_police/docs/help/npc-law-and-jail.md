@@ -10,12 +10,29 @@ lawman is on duty. It is **off** by default.
    pick its severity (Low, Medium, High). Shooting and horse theft ship ticked.
 3. **Posse by severity** sets the size, how many ride, how hard they fight and
    the chance they come at all.
+4. An event can also have its own **Chance they ride** and number of
+   **Lawmen**, in place of its severity's, and **Only with no law on duty**,
+   which keeps the posse home whenever a player lawman is on duty.
+
+### Xakra's NPC drug selling
+
+The built-in **Drug sale reported** event answers the command Xakra's
+`xakra_sellnpc` runs when a local reports a sale (`drugsaleaasuydikhjg` as it
+ships). On-duty lawmen get the call; with no lawman on duty, three NPC lawmen
+ride out half the time. If you changed Xakra's `Config.ExecuteCommand`, give
+the event the same command. Set Xakra's `JobsRequired.Amount` to `0`, or
+nobody can sell while no lawman is on duty.
 
 The player is warned at once; the lawmen set out after **Response time**, hunt
 for at most **Response duration**, and give up if the player gets **Escape
 distance** from every one of them. The server measures that distance, checks
 that an officer reported dead really is, and only ever removes lawmen it knows
 are the posse's own.
+
+The lawmen are tougher than townsfolk. With **No headshot kills**, a headshot
+is an ordinary hit instead of an instant kill. **Lawman health** multiplies
+their health (2 takes twice the hits) and **Lawman damage** makes their shots
+hurt more (1.4 is 40% more).
 
 ## Surrender and arrest
 

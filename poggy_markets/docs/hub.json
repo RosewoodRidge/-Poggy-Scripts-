@@ -325,6 +325,37 @@
       "group": "Every store",
       "picker": "item"
     },
+    "Config.NpcStock": {
+      "label": "Stock and limits at NPC stores",
+      "tooltip": "How a catalog item with Stock refills. In a Sells to players list, Stock is how many the store has before it is sold out; in a Buys from players list, how many it takes before it is full. Items without Stock stay unlimited. Counts are kept while the server runs; a restart starts every store full.",
+      "tab": "catalogs"
+    },
+    "Config.NpcStock.refillMinutes": {
+      "label": "Refill every",
+      "tooltip": "How often stores refill their limited items.",
+      "tab": "catalogs",
+      "group": "Stock and limits at NPC stores",
+      "min": 1,
+      "max": 1440,
+      "step": 1,
+      "unit": "min"
+    },
+    "Config.NpcStock.refillPercent": {
+      "label": "Refill amount",
+      "tooltip": "How much comes back each refill, as a share of the item's Stock (at least 1). 10% every 30 minutes = sold out or full to back to normal in 5 hours. An item's own Restock overrides this.",
+      "tab": "catalogs",
+      "group": "Stock and limits at NPC stores",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    "Config.NpcStock.perStore": {
+      "label": "Each store keeps its own count",
+      "tooltip": "On = every store counts for itself, so Valentine being full does not stop Rhodes buying. Off = all stores using the same catalog share one count.",
+      "tab": "catalogs",
+      "group": "Stock and limits at NPC stores"
+    },
     "Config.UI": {
       "label": "Look and interface",
       "tooltip": "The look of the shop panels.",
@@ -1953,13 +1984,19 @@
             },
             "stock": {
               "label": "Stock",
-              "tooltip": "Starting stock. Left out = unlimited.",
+              "tooltip": "How many the store has to sell. When they are gone it is sold out until it refills (Stock and limits at NPC stores). Left out = unlimited.",
               "min": 0,
+              "step": 1
+            },
+            "restock": {
+              "label": "Restock",
+              "tooltip": "How many come back each refill. Left out = the Refill amount in Stock and limits at NPC stores. Only used with Stock.",
+              "min": 1,
               "step": 1
             },
             "hidden": {
               "label": "Hidden",
-              "tooltip": "Stocked but not shown to customers, and not bought or sold."
+              "tooltip": "Listed but not shown to customers, and not sold."
             }
           },
           "template": {
@@ -2023,14 +2060,20 @@
               ]
             },
             "stock": {
-              "label": "Stock",
-              "tooltip": "Starting stock. Left out = unlimited.",
+              "label": "Limit",
+              "tooltip": "How many the store takes from players. Then it is full and buys no more of this item until it refills (Stock and limits at NPC stores), which stops one player selling a mountain of it. Left out = no limit.",
               "min": 0,
+              "step": 1
+            },
+            "restock": {
+              "label": "Restock",
+              "tooltip": "How many more it takes after each refill. Left out = the Refill amount in Stock and limits at NPC stores. Only used with Limit.",
+              "min": 1,
               "step": 1
             },
             "hidden": {
               "label": "Hidden",
-              "tooltip": "Stocked but not shown to customers, and not bought or sold."
+              "tooltip": "Listed but not shown to customers, and not bought."
             }
           },
           "template": {

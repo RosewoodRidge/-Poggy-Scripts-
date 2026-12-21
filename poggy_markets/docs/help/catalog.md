@@ -35,8 +35,29 @@ Run `/pmdiag` to see which lists loaded and how many items each has.
 | Label | The name players see. |
 | Price | Price per unit. |
 | Kind | `Item`, or `Weapon` for guns and tools that are weapons. |
-| Stock | Starting stock. Leave it out for unlimited. |
-| Hidden | Stocked but never shown, bought or sold. |
+| Stock (Sells list) | How many the store has. When they are gone it is sold out until it refills. Leave it out for unlimited. |
+| Limit (Buys list) | How many the store takes from players. Then it is full and buys no more of that item until it refills. Leave it out for no limit. |
+| Restock | How many come back each refill. Leave it out to use the refill amount below. |
+| Hidden | Listed but never shown, bought or sold. |
+
+## Stock and limits
+
+An item with **Stock** or **Limit** is counted at each store. Players see the
+count on the **Buy** tab, and on the **Sell** tab they see how many more the
+store takes, or *Full for now*.
+
+The counts refill on their own. Set how often and how much under
+**Stock and limits at NPC stores** on the **Catalogs** tab: by default every
+30 minutes, 10% of the item's Stock or Limit. A store that is full of deer hide
+with a Limit of 100 takes 10 more every half hour.
+
+Each store counts for itself unless you switch **Each store keeps its own
+count** off; then every store using the same catalog shares one count.
+Counts are not saved: a restart starts every store full.
+
+A limit stops grinding hard: the store simply says no. Dynamic pricing (the
+**Economy & prices** tab) is the softer brake: the price drops as players sell.
+They work together.
 
 ## A store that only buys, or only sells
 

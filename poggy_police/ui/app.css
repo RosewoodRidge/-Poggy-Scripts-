@@ -326,7 +326,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pp-alerts {
     position: fixed; top: 7.5rem; right: 1.5rem; width: 24rem;
     display: flex; flex-direction: column; gap: .6rem;
-    pointer-events: none; z-index: 50;
+    pointer-events: none; z-index: 60;   /* above the Ledger's frame (50): a call shows while it is open */
 }
 .pp-alert {
     position: relative; pointer-events: none;

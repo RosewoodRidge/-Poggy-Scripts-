@@ -1367,6 +1367,30 @@
       "group": "Officer horses and weapons",
       "advanced": true
     },
+    "Config.Witnesses.LawResponse.NoHeadshotKills": {
+      "label": "No headshot kills",
+      "tooltip": "A headshot does not kill a lawman outright. It counts as an ordinary hit.",
+      "tab": "npclaw",
+      "group": "Officer horses and weapons"
+    },
+    "Config.Witnesses.LawResponse.OfficerHealth": {
+      "label": "Lawman health",
+      "tooltip": "The lawmen's health, times a townsman's. 2 takes twice the hits to put one down.",
+      "tab": "npclaw",
+      "group": "Officer horses and weapons",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1
+    },
+    "Config.Witnesses.LawResponse.OfficerDamage": {
+      "label": "Lawman damage",
+      "tooltip": "How much harder the lawmen's shots hit. 1.4 is 40% more, 1 is as the game has it.",
+      "tab": "npclaw",
+      "group": "Officer horses and weapons",
+      "min": 1,
+      "max": 5,
+      "step": 0.1
+    },
     "Config.Witnesses.LawResponse.Weapons": {
       "label": "Officer weapons",
       "tooltip": "Weapons officers may carry. One is picked at random for each.",
@@ -2009,21 +2033,21 @@
     },
     "Config.Police.Departments.SeedPowers.lowest": {
       "label": "Starting powers: lowest grade",
-      "tooltip": "Power names, one chip each. The names: cuff, search, jail, fine, warrant_request, warrant_sign, bounty_post, records_write, records_delete, records_purge, evidence_process, investigate, deputise, hire, fire, promote, manage_any_department, armoury, designer, roster_view, roster_view_all, roster_manage, roster_hidden, admin.",
+      "tooltip": "Power names, one chip each. The names: cuff, search, jail, fine, warrant_request, warrant_sign, bounty_post, records_write, records_delete, records_purge, evidence_process, investigate, deputise, hire, fire, promote, manage_any_department, set_hiring, armoury, designer, roster_view, roster_view_all, roster_manage, roster_hidden, admin.",
       "tab": "police",
       "group": "Departments",
       "advanced": true
     },
     "Config.Police.Departments.SeedPowers.middle": {
       "label": "Starting powers: middle grades",
-      "tooltip": "Power names, one chip each. The names: cuff, search, jail, fine, warrant_request, warrant_sign, bounty_post, records_write, records_delete, records_purge, evidence_process, investigate, deputise, hire, fire, promote, manage_any_department, armoury, designer, roster_view, roster_view_all, roster_manage, roster_hidden, admin.",
+      "tooltip": "Power names, one chip each. The names: cuff, search, jail, fine, warrant_request, warrant_sign, bounty_post, records_write, records_delete, records_purge, evidence_process, investigate, deputise, hire, fire, promote, manage_any_department, set_hiring, armoury, designer, roster_view, roster_view_all, roster_manage, roster_hidden, admin.",
       "tab": "police",
       "group": "Departments",
       "advanced": true
     },
     "Config.Police.Departments.SeedPowers.top": {
       "label": "Starting powers: top grade",
-      "tooltip": "Power names, one chip each. The names: cuff, search, jail, fine, warrant_request, warrant_sign, bounty_post, records_write, records_delete, records_purge, evidence_process, investigate, deputise, hire, fire, promote, manage_any_department, armoury, designer, roster_view, roster_view_all, roster_manage, roster_hidden, admin.",
+      "tooltip": "Power names, one chip each. The names: cuff, search, jail, fine, warrant_request, warrant_sign, bounty_post, records_write, records_delete, records_purge, evidence_process, investigate, deputise, hire, fire, promote, manage_any_department, set_hiring, armoury, designer, roster_view, roster_view_all, roster_manage, roster_hidden, admin.",
       "tab": "police",
       "group": "Departments",
       "advanced": true
@@ -3468,6 +3492,12 @@
           "label": "Modern (MDT)"
         }
       ]
+    },
+    "Config.Ledger.Paper": {
+      "label": "Old paper look",
+      "tooltip": "On: the Ledger and the Records Office are old paper and dark ink, whatever your server's theme. Off: they follow your Poggy theme.",
+      "tab": "ledger",
+      "group": "Switch"
     },
     "Config.Ledger.FieldAccess": {
       "label": "Where the whole book opens",

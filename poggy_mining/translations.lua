@@ -156,6 +156,7 @@ Translations = {
         -- The anvil card. If you change the reheat key (Config.Repair.ReheatKey) or the mining
         -- key, change the key names here to match.
         anvil_sub         = "Hammering is automatic. Keep the metal hot.",
+        anvil_sub_auto    = "Hammering and reheating are automatic. Reheat early for surer blows.",
         anvil_state_hot   = "Hot: every blow knocks out a dent",
         anvil_state_warm  = "Cooling: blows may miss",
         anvil_state_cold  = "Too cold to work",
@@ -175,6 +176,7 @@ Translations = {
         anvil_key_ring_do = "when the ring shows: one more dent",
         anvil_key_reheat  = "Hold R",
         anvil_key_reheat_do = "back to the coals to reheat",
+        anvil_key_reheat_auto_do = "reheat now: every blow lands while it is hot",
         anvil_key_stop    = "Click",
         anvil_key_stop_do = "stop, and keep what is mended",
         anvil_prompt_group = "Anvil",

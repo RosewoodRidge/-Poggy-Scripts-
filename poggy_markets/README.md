@@ -180,6 +180,23 @@ warning names every wrong one.
 A store type points at a catalog list, so one edit changes every store of that
 type. Nine general stores, one edit.
 
+### Stock and limits at NPC stores
+
+NPC stores are unlimited unless a catalog entry says otherwise:
+
+```lua
+sell = { { name = "lantern",    label = "Lantern",   price = 4.00, stock = 10 } },  -- 10 to sell, then sold out
+buy  = { { name = "pelt_deer",  label = "Deer Hide", price = 1.50, stock = 100 } }, -- takes 100, then full
+```
+
+Players see the count on the Buy tab, and "Takes N more" or "Full for now" on
+the Sell tab. Counts refill by themselves (`Config.NpcStock`: every
+`refillMinutes = 30`, `refillPercent = 10` of the entry's stock, or the entry's
+own `restock = n`). `perStore = true` gives each store its own count; `false`
+shares one count across every store using that catalog. Counts are not saved:
+a restart starts every store full. In `/poggy`: Catalogs, *Stock and limits at
+NPC stores*, and each item's Stock / Limit and Restock.
+
 ### Adding a store
 
 ```lua

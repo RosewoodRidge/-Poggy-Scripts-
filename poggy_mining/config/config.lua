@@ -290,6 +290,7 @@ Config.Forge = {
         Enabled = true,
         PerPump = 0.12,         -- heat one pump adds (0 to 1)
         CoolPerSecond = 0.04,   -- heat lost each second
+        HoldSeconds = 1.0,      -- seconds after a pump before the fire starts to cool
         HotAbove = 0.5,         -- no extra speed below this heat
         MaxSpeed = 2.0,         -- how many times faster at white heat
         MinPumpMs = 350,        -- the fastest an arm can pump, in milliseconds
@@ -358,6 +359,11 @@ Config.Repair = {
     -- metal is only warm: a blow does it WarmChance percent of the time.
     HotAbove = 0.6,
     WarmChance = 50,
+
+    -- On: when the metal goes cold the character walks to the coals by
+    -- themselves, reheats it and carries on hammering. The reheat key still
+    -- does it sooner, for surer blows. Off: the player must reheat by hand.
+    AutoReheat = true,
 
     -- The key held to reheat.
     ReheatKey = `INPUT_RELOAD`,

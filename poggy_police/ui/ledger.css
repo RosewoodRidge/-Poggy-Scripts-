@@ -308,6 +308,127 @@ button.ld-fact:hover { border-color: var(--pg-accent-soft); }
 .ld-window .pg-tab:first-child { padding-left: 0; }
 .ld-window .pg-tab + .pg-tab { border-left: 1px solid var(--pg-border); }
 
+/* ── Paper (1.2.2): the Ledger and the Records Office as old paper and dark
+   ink, whatever the server's theme (Config.Ledger.Paper, on by default).
+   The token block below is the only place this look names colours; the
+   derived tokens are restated because a var() resolves where it is set. ── */
+.ld-window.ld-paper {
+    --pg-bg-rgb:        241, 228, 202;
+    --pg-deep-rgb:      233, 217, 186;
+    --pg-raise-rgb:     246, 236, 214;
+    --pg-text-rgb:      30, 23, 17;
+    --pg-accent-rgb:    122, 28, 22;
+    --pg-accent-hi-rgb: 150, 40, 30;
+    --pg-on-accent-rgb: 246, 236, 214;
+    --pg-success-rgb:   46, 98, 42;
+    --pg-danger-rgb:    150, 32, 24;
+    --pg-warning-rgb:   128, 84, 10;
+    --pg-info-rgb:      34, 74, 112;
+    --pg-shade-rgb:     58, 40, 18;
+    --pg-panel-alpha:   0.985;
+    --pg-font-display:  'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --pg-font-body:     'Source Serif 4', Georgia, 'Times New Roman', serif;
+
+    --pg-bg:          rgb(var(--pg-bg-rgb));
+    --pg-panel:       rgba(var(--pg-bg-rgb), var(--pg-panel-alpha));
+    --pg-panel-solid: rgb(var(--pg-bg-rgb));
+    --pg-deep:        rgba(var(--pg-deep-rgb), 0.9);
+    --pg-raise:       rgba(var(--pg-raise-rgb), 0.99);
+    --pg-text:        rgb(var(--pg-text-rgb));
+    --pg-text-soft:   rgba(var(--pg-text-rgb), 0.88);
+    --pg-text-muted:  rgba(var(--pg-text-rgb), 0.68);
+    --pg-text-dim:    rgba(var(--pg-text-rgb), 0.42);
+    --pg-accent:       rgb(var(--pg-accent-rgb));
+    --pg-accent-hi:    rgb(var(--pg-accent-hi-rgb));
+    --pg-accent-soft:  rgba(var(--pg-accent-rgb), 0.35);
+    --pg-accent-glow:  rgba(var(--pg-accent-rgb), 0.45);
+    --pg-accent-faint: rgba(var(--pg-accent-rgb), 0.08);
+    --pg-on-accent:    rgb(var(--pg-on-accent-rgb));
+    --pg-success:      rgb(var(--pg-success-rgb));
+    --pg-success-soft: rgba(var(--pg-success-rgb), 0.12);
+    --pg-danger:       rgb(var(--pg-danger-rgb));
+    --pg-danger-soft:  rgba(var(--pg-danger-rgb), 0.10);
+    --pg-warning:      rgb(var(--pg-warning-rgb));
+    --pg-warning-soft: rgba(var(--pg-warning-rgb), 0.12);
+    --pg-info:         rgb(var(--pg-info-rgb));
+    --pg-info-soft:    rgba(var(--pg-info-rgb), 0.12);
+    --pg-surface:        rgba(var(--pg-text-rgb), 0.035);
+    --pg-surface-hover:  rgba(var(--pg-text-rgb), 0.07);
+    --pg-surface-strong: rgba(var(--pg-text-rgb), 0.11);
+    --pg-border:        rgba(var(--pg-text-rgb), 0.55);
+    --pg-border-soft:   rgba(var(--pg-text-rgb), 0.28);
+    --pg-border-strong: rgba(var(--pg-text-rgb), 0.85);
+    --pg-veil:          rgba(var(--pg-shade-rgb), 0.45);
+    --pg-shadow:        0 1.2rem 3rem rgba(0, 0, 0, 0.55);
+    --pg-shadow-strong: 0 1.2rem 3rem rgba(0, 0, 0, 0.70);
+    /* the paper: a warm middle, browned edges, a faint grain */
+    --pg-panel-bg:
+        radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(var(--pg-shade-rgb), 0.22) 100%),
+        repeating-linear-gradient(97deg, rgba(var(--pg-shade-rgb), 0.018) 0 2px, transparent 2px 7px),
+        repeating-linear-gradient(8deg, rgba(var(--pg-shade-rgb), 0.014) 0 1px, transparent 1px 5px),
+        radial-gradient(circle at 18% 22%, rgba(var(--pg-shade-rgb), 0.05), transparent 30%),
+        radial-gradient(circle at 82% 70%, rgba(var(--pg-shade-rgb), 0.05), transparent 34%),
+        var(--pg-panel);
+    --pg-popup-bg:  var(--pg-raise);
+    --pg-slot-bg:   var(--pg-deep);
+    --pg-btn-bg:         transparent;
+    --pg-btn-bg-hover:   rgba(var(--pg-text-rgb), 0.07);
+    --pg-btn-border:     rgba(var(--pg-text-rgb), 0.75);
+    --pg-btn-primary-bg: rgb(var(--pg-accent-rgb));
+    --pg-btn-danger-bg:  rgb(var(--pg-danger-rgb));
+    --pg-btn-success-bg: rgb(var(--pg-success-rgb));
+    --pg-input-bg:     rgba(var(--pg-raise-rgb), 0.55);
+    --pg-input-border: rgba(var(--pg-text-rgb), 0.75);
+    --pg-focus-ring:   0 0 0 1px var(--pg-accent);
+    color: var(--pg-text);
+    font-family: var(--pg-font-body);
+    border: 1px solid rgba(var(--pg-shade-rgb), 0.6);
+}
+
+/* ink: titles, tabs, labels and buttons in bold capitals */
+.ld-paper .pg-title { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 1.5rem; }
+.ld-paper.pg-window > .pg-panel-head { border-bottom: 3px double var(--pg-border-strong); padding-bottom: .55rem; }
+.ld-paper .pg-label, .ld-paper .pg-subtitle { font-weight: 700; color: var(--pg-text-soft); }
+.ld-paper .pg-tabs { border-bottom: 1px solid var(--pg-border-strong); }
+.ld-paper .pg-tab { font-weight: 700; color: var(--pg-text-soft); border-bottom-width: 3px; }
+.ld-paper .pg-tab:hover { color: var(--pg-text); }
+.ld-paper .pg-tab.is-active { color: var(--pg-accent); border-bottom-color: var(--pg-accent); }
+.ld-paper .pg-tab + .pg-tab { border-left-color: var(--pg-border-strong); }
+.ld-paper .pg-btn { font-weight: 700; color: var(--pg-text); }
+.ld-paper .pg-btn--primary, .ld-paper .pg-btn--danger-fill, .ld-paper .pg-btn--success-fill { color: var(--pg-on-accent); border-color: transparent; }
+.ld-paper .pg-btn--primary:hover { background: var(--pg-accent-hi); }
+.ld-paper .pg-btn--danger { color: var(--pg-danger); border-color: rgba(var(--pg-danger-rgb), .6); }
+.ld-paper .pg-close { border-color: var(--pg-border-strong); }
+.ld-paper .pg-input, .ld-paper .pg-textarea, .ld-paper .pg-select { color: var(--pg-text); }
+.ld-paper .pg-input:focus, .ld-paper .pg-textarea:focus { background: rgba(var(--pg-raise-rgb), 0.85); }
+.ld-paper .ld-col > h2, .ld-paper .ld-page > h2 { font-weight: 700; text-transform: uppercase; letter-spacing: .05em; font-size: 1.05rem; border-bottom-color: var(--pg-border); }
+.ld-paper .ld-tick.is-on .ld-box { background: var(--pg-text); border-color: var(--pg-text); }
+.ld-paper .ld-box { border-color: var(--pg-border-strong); }
+.ld-paper .ld-foot { border-top-color: var(--pg-border); }
+.ld-paper ::-webkit-scrollbar-thumb { background: rgba(var(--pg-text-rgb), .35); }
+.ld-paper .sop-savebar { background: var(--pg-deep); border-top: 1px solid var(--pg-border-soft); padding-left: .6rem; }
+
+/* ── the penal code, to read (1.2.2) ── */
+.pc { gap: 1.1rem; }
+.pc-top { flex: none; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--pg-border-soft); }
+.pc-title { display: flex; flex-direction: column; gap: .15rem; }
+.pc-title h2 { margin: 0; font-weight: 400; }
+.pc-q { width: 24rem; }
+.pc-group { display: flex; flex-direction: column; gap: .2rem; }
+.pc-cat { display: flex; align-items: baseline; gap: .7rem; margin: .2rem 0 .3rem; font-size: 1rem; font-weight: 400; }
+.pc-law { padding: .55rem .2rem .6rem .8rem; border-left: 3px solid var(--ld-cat, var(--pg-border)); border-bottom: 1px solid var(--pg-border-soft); }
+.pc-head { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; }
+.pc-code { min-width: 5.2rem; color: var(--pg-text-muted); font-size: .9rem; }
+.pc-name { font-size: 1.02rem; }
+.pc-words { margin: .3rem 0 .35rem; max-width: 62rem; font-family: var(--pg-font-body); font-size: .93rem; line-height: 1.5; color: var(--pg-text-soft); white-space: pre-wrap; }
+.pc-terms { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem; font-size: .92rem; }
+.pc-terms .pg-label { margin-right: .25rem; }
+.pc-mod { border-left-color: var(--pg-border); }
+.pc-editbar { flex: none; }
+.pc-edit { gap: .6rem; }
+.jp-minutes { width: 5.5rem; text-align: center; }
+.jp-minutes::-webkit-outer-spin-button, .jp-minutes::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
 .rc { min-height: 0; height: 100%;
 }
 .rc-page { min-height: 0;

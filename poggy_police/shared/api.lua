@@ -42,6 +42,11 @@
 --      the player back to the preset.
 --  exports.poggy_police:GetDutyPreset()    -> "vorp_police" | "outsider_policeman" | ...
 --  exports.poggy_police:IsJailed(src)      -> boolean   (the built-in jail, or your jail script)
+--  exports.poggy_police:Jail(src, minutes [, reason [, jailId]]) -> true, minutes | false, why
+--      Sends a player to jail from another script (a bounty turned in, say),
+--      the way the Ledger does: the police jails when they are on (jailId picks
+--      one, nil the default), else the jail set up for NPC arrests. why is
+--      "no_player", "bad_minutes", "no_jail", "disabled" or "failed".
 --
 --  exports.poggy_police:IsWantedByNpcLaw(src)          -> boolean: the NPC posse is after them
 --  exports.poggy_police:StartLawResponse(src, eventId [, force]) -> boolean

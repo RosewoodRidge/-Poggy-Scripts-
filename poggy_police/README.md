@@ -35,7 +35,7 @@ server that only wants witnesses changes nothing. See **The police side** below.
 ## How it works
 
 A crime is an **event** with a fixed id: `shooting`, `hijacking`,
-`bank_vault_breach`. The script ships thirteen:
+`bank_vault_breach`. The script ships fourteen:
 
 | Event | Set off by | On |
 |---|---|---|
@@ -52,6 +52,7 @@ A crime is an **event** with a fixed id: `shooting`, `hijacking`,
 | `call_doctor` | `/calldoctor` | yes |
 | `call_undertaker` | `/undertaker` | yes |
 | `call_train` | `/calltrain` | yes |
+| `drug_sale` | a local reporting a sale to Xakra's NPC drug selling | yes |
 
 When an event happens:
 
@@ -159,7 +160,9 @@ Medical Register* and *The MDT on poggy.app*.
   report (run, walk to the telegraph office, or shout), how long it takes,
   whether they can be killed, scared or bribed and for how much.
 - **Then**: who is alerted (jobs, grades, on duty only), the title and the
-  message, the blip, the sound, what the suspect is told, the NPC posse.
+  message, the blip, the sound, what the suspect is told, the NPC posse:
+  how hard, its own chance to ride, how many lawmen, and whether it waits
+  for no law to be on duty.
 - **After**: a suggested bounty and fine, the statute.
 
 **Test fire** runs the event where you stand: the witnesses are real, the alert
@@ -194,8 +197,29 @@ exports.poggy_police:ReportLocal('picked_lock', { extra = { door = 'Rhodes gunsm
 The server checks the player's real position, the event's zones and a limit of
 six a minute. A player's game can only ever report *itself*.
 
+To send someone to jail from another script (a bounty turned in, say):
+
+```lua
+local ok, why = exports.poggy_police:Jail(src, 30, 'Bounty turned in')
+```
+
+It uses the same jail as the Ledger and answers `false` with a reason when no
+jail takes them.
+
 Everything else (every export, the server events you can listen to) is in
 `shared/api.lua`, which stays readable.
+
+### Xakra's NPC drug selling
+
+`xakra_sellnpc` tells the law by running the command in its
+`Config.ExecuteCommand` (`drugsaleaasuydikhjg` as it ships) when a local
+turns a buyer down and reports them. The built-in `drug_sale` event answers
+that command: on-duty lawmen get the call as usual, and when no lawman is on
+duty three NPC lawmen ride out half the time. Change the chance, the number
+or the command in the designer; if you changed `Config.ExecuteCommand`, put
+the same name on the event. Xakra's `JobsRequired.Amount` must be `0`, or
+nobody can sell while no lawman is on duty and the posse never has a reason
+to ride.
 
 ---
 

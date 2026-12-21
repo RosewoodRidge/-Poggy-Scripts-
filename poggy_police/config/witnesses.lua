@@ -256,6 +256,12 @@ Config.Witnesses = {
             "WEAPON_SHOTGUN_DOUBLEBARREL",
             "WEAPON_PISTOL_M1899",
         },
+        -- A headshot does not kill a lawman outright: it counts as an ordinary hit.
+        NoHeadshotKills = true,
+        -- The lawmen's health, times a townsman's (2.0: twice the hits to put one down).
+        OfficerHealth = 2.0,
+        -- The lawmen's shots hurt this many times as much (1.4: 40% more).
+        OfficerDamage = 1.4,
         -- Lawmen used when a town's model does not load (both sides read this).
         FallbackModels = {
             "s_m_m_dispatchlawrural_01",

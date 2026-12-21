@@ -1540,6 +1540,14 @@ select.input-field option {
 .cust-stock-low { color: var(--orange); }
 .cust-stock-out { color: var(--red); }
 
+/* How many more an NPC store takes of an item it limits (1.14.0), or that it
+   is full: a small note at the right of the item's name on the Sell tab. */
+.customer-container .item-cell .cust-sell-wants {
+    margin-left: auto;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
 /* ============================================================================
    CUSTOMER UI — Larger icons & wider item names
    ============================================================================ */

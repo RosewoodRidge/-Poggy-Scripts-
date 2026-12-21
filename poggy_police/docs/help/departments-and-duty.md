@@ -75,6 +75,12 @@ of them again under **Police → Commands**. vorp_police uses `onduty`,
 `offduty`, `dutytime`, `checkdutytime` and `dutycheck` itself, so while it runs
 pick other names, or two scripts fight over one command.
 
+**Who decides who hires.** Give one rank (a Commissioner, say) the power
+**Set who may hire**. Its holders get a **Hiring** page under Manage in the
+Ledger: for every rank of every law office, switches for hire, let go and
+promote, and the highest grade that rank may hire to. It changes nothing else
+on a rank, and nobody changes their own rank there.
+
 Without the Ledger, bosses can manage from chat: `/lawhire <id> [grade]`,
 `/lawfire <id>`, `/lawrank <id> <grade>`.
 

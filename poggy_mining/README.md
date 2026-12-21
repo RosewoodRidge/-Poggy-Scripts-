@@ -24,8 +24,8 @@ stronger pickaxes.
   tools are waiting in your store when they are done, even if you left or the server
   restarted.
 - **Wear and repairs.** Pickaxes wear as they strike, and only then (one strike in five by default), and break at zero. Pay a bar
-  or two at a forge, then hammer the dents out at its anvil: keep the metal hot, reheat it at
-  the coals, and hit the skill checks to temper the pickaxe so it lasts longer.
+  or two at a forge, then hammer the dents out at its anvil: it goes back to the coals by
+  itself when the metal cools, and hit the skill checks to temper the pickaxe so it lasts longer.
 - **Owner's choice of who may do what.** Mining for everyone or certain jobs, a bonus for
   miners, tool forging for a job or a licence item.
 
@@ -75,7 +75,7 @@ to your items file.
    it in **Your store**. Under **Make**, pick a recipe, choose how many, and press
    **Into the fire**.
 5. **Repair** (the third tab) mends a worn pickaxe you carry: pay, then hammer it at the
-   anvil beside the forge. Hold **R** to reheat it when it dulls. A broken pickaxe is gone.
+   anvil beside the forge. Reheating at the coals is automatic; hold **R** to reheat early for surer blows. A broken pickaxe is gone.
 6. Use the pickaxe again, or press the **Put away** key, to put it away.
 
 ---

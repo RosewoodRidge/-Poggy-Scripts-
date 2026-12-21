@@ -1608,6 +1608,12 @@
        CUSTOMER — RENDER BUY LIST
        ======================================================================== */
 
+    /* Unlimited: an NPC store item with no stock set (count -1).  An NPC store
+       item with stock set (1.14.0) shows its real count, like a player shop. */
+    function custUnlimited(it) {
+        return CustState.shopType === 1 && !((it.itemcount || 0) >= 0);
+    }
+
     function renderCustBuyList() {
         var tbody = $('#cust-buy-tbody');
         var filtered = custFilteredBuyItems();
@@ -1627,9 +1633,9 @@
 
         var html = '';
         filtered.forEach(function (it) {
-            var stock = (CustState.shopType === 1) ? '∞' : (it.itemcount || 0);
+            var stock = custUnlimited(it) ? '∞' : (it.itemcount || 0);
             var stockClass = '';
-            if (CustState.shopType !== 1) {
+            if (!custUnlimited(it)) {
                 if ((it.itemcount || 0) === 0) stockClass = ' class="cust-stock-out"';
                 else if ((it.itemcount || 0) < 5) stockClass = ' class="cust-stock-low"';
             }
@@ -1714,7 +1720,7 @@
         var search = CustState.buySearch.toLowerCase();
         var catFilter = CustState.buyCategory;
         return CustState.buyItems.filter(function (it) {
-            if ((it.itemcount || 0) <= 0 && CustState.shopType !== 1) return false;
+            if (!custUnlimited(it) && (it.itemcount || 0) <= 0) return false;
             if (catFilter && (it.category || 'default') !== catFilter) return false;
             if (!search) return true;
             return (it.itemname || '').toLowerCase().indexOf(search) !== -1 ||
@@ -1727,7 +1733,7 @@
        carry is only known server-side (poggy_core), so Max asks for it; see
        custAskMax.  Shared by the table and the grid. */
     function custBuyMaxQty(it) {
-        return (CustState.shopType === 1) ? 999 : Math.max(1, it.itemcount || 1);
+        return custUnlimited(it) ? 999 : Math.max(1, it.itemcount || 1);
     }
 
     /* Max: ask the server how many the customer can buy right now (the stock,
@@ -1806,9 +1812,9 @@
             return;
         }
 
-        var unlimited = CustState.shopType === 1;
         var html = '';
         filtered.forEach(function (it) {
+            var unlimited = custUnlimited(it);
             var count = it.itemcount || 0;
             // Stock badge only when there is more than one.  Unlimited NPC
             // stock would put the same badge on every tile, so it is left off;
@@ -1837,7 +1843,7 @@
             return;
         }
 
-        var unlimited = CustState.shopType === 1;
+        var unlimited = custUnlimited(it);
         var count = it.itemcount || 0;
         var stockClass = '';
         if (!unlimited) {
@@ -2024,22 +2030,31 @@
                 totalPreview += Math.round((bi.price || 0) * previewQty * 100) / 100;
             }
 
+            // A store with a limit on this item says how many more it takes
+            // (1.14.0); one that is full says so, and nothing can be sold.
+            var wantsNote = '';
+            if (wanted === 0) {
+                wantsNote = '<span class="cust-sell-wants cust-stock-out">Full for now</span>';
+            } else if (wanted !== Infinity && !isPlayerShop) {
+                wantsNote = '<span class="cust-sell-wants cust-stock-low">Takes ' + wanted + ' more</span>';
+            }
+
             html += '<tr>' +
-                '<td><div class="item-cell">' + itemImgTag(bi.name) + '<span>' + escapeHtml(niceLabel(bi.name, bi.label)) + '</span></div></td>' +
+                '<td><div class="item-cell">' + itemImgTag(bi.name) + '<span>' + escapeHtml(niceLabel(bi.name, bi.label)) + '</span>' + wantsNote + '</div></td>' +
                 '<td style="text-align:center">' + fmt(bi.price) + '</td>' +
                 '<td style="text-align:center">' + playerHas + '</td>' +
                 '<td style="text-align:center">' +
                     '<div class="cust-qty-group">' +
-                        '<input type="number" class="input-field cust-sell-qty" data-item="' + escapeHtml(bi.name) + '" data-price="' + (bi.price || 0) + '" value="' + defaultQty + '" min="1" max="' + Math.max(1, maxSell) + '"' + (playerHas <= 0 ? ' disabled' : '') + '>' +
-                        '<button class="btn-max cust-sell-max-btn" data-item="' + escapeHtml(bi.name) + '" data-max="' + maxSell + '"' + (playerHas <= 0 ? ' disabled' : '') + '>Max</button>' +
+                        '<input type="number" class="input-field cust-sell-qty" data-item="' + escapeHtml(bi.name) + '" data-price="' + (bi.price || 0) + '" value="' + defaultQty + '" min="1" max="' + Math.max(1, maxSell) + '"' + (maxSell <= 0 ? ' disabled' : '') + '>' +
+                        '<button class="btn-max cust-sell-max-btn" data-item="' + escapeHtml(bi.name) + '" data-max="' + maxSell + '"' + (maxSell <= 0 ? ' disabled' : '') + '>Max</button>' +
                     '</div>' +
                 '</td>' +
                 '<td style="text-align:right" class="cust-sell-total-cell" data-item="' + escapeHtml(bi.name) + '">' +
-                    fmt((bi.price || 0) * (playerHas > 0 ? defaultQty : 0)) +
+                    fmt((bi.price || 0) * (maxSell > 0 ? defaultQty : 0)) +
                 '</td>' +
                 '<td style="text-align:center">' +
-                    '<button class="cust-btn-sell" data-item="' + escapeHtml(bi.name) + '" data-label="' + escapeHtml(niceLabel(bi.name, bi.label)) + '" data-price="' + (bi.price || 0) + '"' + (playerHas <= 0 ? ' disabled' : '') + '>Sell</button>' +
-                    (playerHas > 0 ? ' <button class="cust-btn-sell-all-row" data-item="' + escapeHtml(bi.name) + '" data-label="' + escapeHtml(niceLabel(bi.name, bi.label)) + '" data-price="' + (bi.price || 0) + '" data-max="' + maxSell + '">Sell All</button>' : '') +
+                    '<button class="cust-btn-sell" data-item="' + escapeHtml(bi.name) + '" data-label="' + escapeHtml(niceLabel(bi.name, bi.label)) + '" data-price="' + (bi.price || 0) + '"' + (maxSell <= 0 ? ' disabled' : '') + '>Sell</button>' +
+                    (maxSell > 0 ? ' <button class="cust-btn-sell-all-row" data-item="' + escapeHtml(bi.name) + '" data-label="' + escapeHtml(niceLabel(bi.name, bi.label)) + '" data-price="' + (bi.price || 0) + '" data-max="' + maxSell + '">Sell All</button>' : '') +
                 '</td>' +
                 '</tr>';
         });
@@ -2251,7 +2266,9 @@
                 CustState.sellBuyList.forEach(function (bi) {
                     var playerHas = custPlayerHeld(bi.name);
                     if (playerHas <= 0) return;
-                    var qty = Math.min(playerHas, bi.amount || 999);
+                    var cap = (typeof bi.amount === 'number' && bi.amount >= 0) ? bi.amount : playerHas;
+                    var qty = Math.min(playerHas, cap);
+                    if (qty <= 0) return;
                     sellList.push({
                         itemName: bi.name,
                         label: bi.label || bi.name,

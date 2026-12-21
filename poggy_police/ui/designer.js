@@ -1051,7 +1051,12 @@
                     a.npcLaw.respond ? fChoice('alert.npcLaw.severity', t('d_a_severity'), [
                         { v: 'LOW', label: t('d_sev_low') }, { v: 'MEDIUM', label: t('d_sev_medium') }, { v: 'HIGH', label: t('d_sev_high') }
                     ]) : h('span')
-                ])
+                ]),
+                a.npcLaw.respond ? h('div.pp-grid', { style: 'grid-template-columns: 10rem 10rem minmax(0,1fr)' }, [
+                    fNum('alert.npcLaw.chance', t('d_a_npc_chance'), { min: 0, max: 100, step: 1, unit: '%', placeholder: t('d_a_npc_bysev'), tip: t('d_a_npc_chance_tip') }),
+                    fNum('alert.npcLaw.officers', t('d_a_npc_officers'), { min: 0, max: 12, step: 1, placeholder: t('d_a_npc_bysev'), tip: t('d_a_npc_officers_tip') }),
+                    fSwitch('alert.npcLaw.noLawOnly', t('d_a_npc_nolaw'), { tip: t('d_a_npc_nolaw_tip') })
+                ]) : h('span')
             ])
         ];
     };

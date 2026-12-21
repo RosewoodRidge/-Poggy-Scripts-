@@ -357,6 +357,11 @@
       "tooltip": "How much heat the fire loses every second. Higher means more pumping to keep it hot.",
       "tab": "forge", "group": "Bellows", "min": 0, "max": 1, "step": 0.01, "advanced": true
     },
+    "Config.Forge.Bellows.HoldSeconds": {
+      "label": "Heat holds for",
+      "tooltip": "Seconds after each pump before the fire starts to cool again. Higher makes the heat easier to keep up.",
+      "tab": "forge", "group": "Bellows", "min": 0, "max": 5, "step": 0.5, "unit": "seconds", "advanced": true
+    },
     "Config.Forge.Bellows.HotAbove": {
       "label": "Hot mark",
       "tooltip": "Below this heat the fire smelts at normal speed; above it, faster and faster up to the top speed at white heat.",
@@ -369,7 +374,7 @@
     },
     "Config.Forge.Bellows.MinPumpMs": {
       "label": "Fastest pump",
-      "tooltip": "The shortest time between two pumps, in milliseconds. Faster clicks are ignored.",
+      "tooltip": "The shortest time between two pumps on average, in milliseconds. One pump may come a little early; a run of faster clicks is ignored.",
       "tab": "forge", "group": "Bellows", "min": 100, "max": 2000, "step": 50, "advanced": true
     },
     "Config.Forge.LicenceJobs": {
@@ -613,9 +618,15 @@
       "step": 5,
       "unit": "%"
     },
+    "Config.Repair.AutoReheat": {
+      "label": "Reheat by itself",
+      "tooltip": "On: when the metal goes cold the player walks to the coals by themselves, reheats it and carries on. The reheat key still does it sooner, for surer blows. Off: they must reheat by hand.",
+      "tab": "forge",
+      "group": "Repairing"
+    },
     "Config.Repair.ReheatKey": {
       "label": "Reheat key",
-      "tooltip": "The key held to go and reheat at the coals.",
+      "tooltip": "The key held to go and reheat at the coals early (or at all, when Reheat by itself is off).",
       "tab": "forge",
       "group": "Repairing",
       "advanced": true

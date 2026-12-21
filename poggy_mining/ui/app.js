@@ -8409,12 +8409,18 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
           at(520 + from.length * 70, seqDone);
         }
       }
-      const heat = vue.reactive({ on: false, heat: 0, at: 0, hot: 0.5, cool: 0.04, max: 2, speed: 1, cur: 0 });
+      const heat = vue.reactive({ on: false, heat: 0, at: 0, hot: 0.5, cool: 0.04, max: 2, speed: 1, cur: 0, per: 0.12, hold: 1, holdLeft: 0 });
+      let lastPumpAt = 0;
       let gain = 0;
       const srvReady = /* @__PURE__ */ new Map();
       function heatNow() {
         if (!heat.on) return 0;
-        return Math.max(0, Math.min(1, heat.heat - heat.cool * (Date.now() - heat.at) / 1e3));
+        return Math.max(0, Math.min(1, heat.heat - heat.cool * Math.max(0, (Date.now() - heat.at) / 1e3 - heat.holdLeft)));
+      }
+      function heatSet(h, hold) {
+        heat.heat = Math.max(0, Math.min(1, Number(h) || 0));
+        heat.holdLeft = Math.max(0, Number(hold) || 0);
+        heat.at = Date.now();
       }
       function speedAt(h) {
         if (!heat.on || h <= heat.hot) return 1;
@@ -8432,8 +8438,9 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
         if (!(heat.hot >= 0 && heat.hot < 1)) heat.hot = 0.5;
         heat.cool = Math.max(0, Number(b.cool) || 0);
         heat.max = Math.max(1, Number(b.max) || 1);
-        heat.heat = Math.max(0, Math.min(1, Number(b.heat) || 0));
-        heat.at = Date.now();
+        heat.per = Math.max(0, Number(b.per) || 0.12);
+        heat.hold = Math.max(0, Number(b.hold) || 0);
+        heatSet(b.heat, b.holdLeft);
         heat.cur = heat.heat;
       }
       function shiftOrders(list, d) {
@@ -8463,8 +8470,9 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       }
       function heatMsg(h) {
         if (!open.value || !h || !heat.on) return;
-        heat.heat = Math.max(0, Math.min(1, Number(h.heat) || 0));
-        heat.at = Date.now();
+        const mine = heatNow();
+        if (Date.now() - lastPumpAt < 700 && mine > (Number(h.heat) || 0)) heatSet(mine, Math.max(Number(h.holdLeft) || 0, heat.holdLeft - (Date.now() - heat.at) / 1e3));
+        else heatSet(h.heat, h.holdLeft);
         if (h.now) stampSoft(Number(h.now));
         if (Array.isArray(h.orders) && view.value) {
           const ids = (l) => l.map((o) => o.id).sort().join(",");
@@ -8502,6 +8510,10 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       }
       function pumped() {
         if (stage.value) stage.value.invite(false);
+        if (!heat.on) return;
+        lastPumpAt = Date.now();
+        heatSet(Math.min(1, heatNow() + heat.per), heat.hold);
+        heat.cur = heat.heat;
       }
       let tickT = 0;
       function tick() {
@@ -8882,8 +8894,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
         }
         settle(v.orders || []);
         if (v.bellows && heat.on) {
-          heat.heat = Math.max(0, Math.min(1, Number(v.bellows.heat) || 0));
-          heat.at = Date.now();
+          if (Date.now() - lastPumpAt >= 700 || Number(v.bellows.heat) >= heatNow()) heatSet(v.bellows.heat, v.bellows.holdLeft);
         } else setHeat(v.bellows);
         view.value = v;
         stampSoft(Number(v.now) || nowS());

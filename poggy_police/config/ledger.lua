@@ -17,6 +17,10 @@ Config.Ledger = {
     -- Book) or "modern" (MDT, BOLO, Dashboard).
     Words = "period",
 
+    -- The look of the Ledger and the Records Office: true, old paper and dark
+    -- ink whatever the server's theme is; false, the server's Poggy theme.
+    Paper = true,
+
     -- Commands. /mdt opens the Ledger where the owner allows it outside a desk
     -- (FieldAccess). The Lawman's Belt (/police, or its key) opens it too, and
     -- its Book button opens the arrest report for the person in front of you.

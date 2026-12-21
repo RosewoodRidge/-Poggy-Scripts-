@@ -399,6 +399,33 @@ Config.Selling = {
     keepMetadata = true,
 }
 
+-- ---------------------------------------------------------------------------
+--  NPC store stock and limits
+--  ---------------------------------------------------------------------------
+--  A catalog entry with `stock = N` (config/catalog_default.lua, or Catalogs in
+--  /poggy) is limited at the NPC stores:
+--    in a SELL list  the store has N to sell; when they are gone it is sold out
+--    in a BUY list   the store takes N from players, then it is full and buys
+--                    no more of that item
+--  Either way the store refills over time, as below.  An entry without `stock`
+--  stays unlimited, as before.  An entry may set its own `restock = n` (units
+--  back each refill) instead of the percentage below.
+--  Stock is kept while the server runs: a restart starts every store full.
+-- ---------------------------------------------------------------------------
+Config.NpcStock = {
+    -- How often stores refill, in minutes.
+    refillMinutes = 30,
+
+    -- How much comes back each refill, as a percentage of the entry's stock
+    -- (at least 1 unit).  10 = a store sold out is full again in 5 hours.
+    refillPercent = 10,
+
+    -- true  = each store keeps its own count, so Valentine being full does
+    --         not stop Rhodes buying.
+    -- false = every store using the same catalog shares one count.
+    perStore = true,
+}
+
 -- ===========================================================================
 --  7.  INTERFACE
 -- ===========================================================================
