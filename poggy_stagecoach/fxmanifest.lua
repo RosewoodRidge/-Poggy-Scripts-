@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_stagecoach'
 author 'Poggy'
 description 'Poggy Stagecoach - hire a coach and driver to any stagecoach post or to your map marker'
-version '2.1.0'
+version '2.3.0'
 poggy_core_min '0.28.0'
 
 dependencies {
@@ -25,6 +25,7 @@ shared_scripts {
 client_scripts {
     '@poggy_core/client/lib/prompts.lua',
     'client/coach.lua',
+    'client/journey.lua',
     'client/ride.lua',
     'client/riders.lua',
     'client/posts.lua',
@@ -43,6 +44,7 @@ files {
     'ui/index.html',
     'ui/app.js',
     'ui/app.css',
+    'ui/*.mp3',            -- the music of the travelling map
     'docs/icon.png',
 }
 

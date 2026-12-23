@@ -15,9 +15,33 @@ Config.Fare = {
     PerKilometre = 0.20,
 }
 
+-- Paid extras while riding. Fare: what it costs, times the fare of the trip. 0.5 is half as much
+-- again. The passenger sees the price before paying. Free when rides are free.
+Config.Hurry = {                -- "Step on it": the driver goes faster for the rest of the way
+    Allowed = true,
+    Fare    = 0.5,
+    Speed   = 1.5,              -- times the coach's own `speed`
+    Key     = "INPUT_CONTEXT_A",        -- Space, held
+}
+-- "Skip the ride": faster than the rest of the way, but not at once. The way is drawn on an old map, and every so often the
+-- coach is seen further along the road. Nobody else sees it until it is there.
+Config.Skip = {
+    Allowed = true,
+    Fare    = 2.0,
+    Instant = false,            -- true: none of that. A black screen, and they are there at once
+    Time    = 0.5,              -- how long it takes, times what the rest of the way takes at the coach's full `speed`
+    Views   = true,             -- false: only the map, never the coach on the road
+    Paper   = true,             -- the map as old paper and dark ink, like Poggy Police's Ledger. false: the server's Poggy theme
+    Music   = { "trail1.mp3", "trail2.mp3", "trail3.mp3" },        -- in ui/, played in any order. {}: none
+    Volume  = 0.2,              -- 0 to 1
+    Key     = "INPUT_CONTEXT_B",        -- F, held
+}
+
 -- ---------------------------------------------------------------------------
 --  The trip
 -- ---------------------------------------------------------------------------
+Config.Pace          = 2.7      -- metres a second on an ordinary ride, for a coach whose `speed` is 9. Quicker coaches are a little
+                                -- quicker. Horses left alone walk at about 2
 Config.ShortestTrip  = 250.0    -- metres of road. Nearer than this, the driver says to walk
 Config.WaitSeconds   = 60       -- how long it waits for its passenger. Nobody aboard: the fare is given back
 Config.FriendSeconds = 6        -- how long it still waits once the passenger sits, so friends can climb in
@@ -57,7 +81,8 @@ Config.Posts = {
 --  The coaches
 -- ---------------------------------------------------------------------------
 -- seats: the seats passengers may take, best first. 0 is beside the driver, 1 to 4 are behind him.
--- fare: times the ordinary fare. speed: metres a second on the open road.
+-- fare: times the ordinary fare. speed: metres a second at full speed, before Config.Hurry.Speed. An ordinary ride goes
+-- at Config.Pace.
 Config.Coaches = {
     { id = "buggy",      model = "buggy01",        label = "Open Buggy",       about = "One seat, beside the driver",       seats = { 0 },             fare = 0.8, speed = 9.5 },
     { id = "hooded",     model = "buggy02",        label = "Hooded Buggy",     about = "One seat, out of the rain",         seats = { 0 },             fare = 0.9, speed = 9.5 },

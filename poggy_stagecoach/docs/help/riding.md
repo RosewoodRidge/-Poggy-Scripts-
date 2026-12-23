@@ -6,6 +6,15 @@
 4. The coach appears beside the post. Press **R** next to it. Friends can climb in too.
 5. Hold **R** on the way to stop early.
 
+## In a hurry?
+
+The price of both is shown before you pay.
+
+- Hold **Space** for **Step on it**: the driver goes faster for the rest of the way.
+- Hold **F** for **Skip the ride**: you watch the way go by on an old map with some music, see your coach on the road now and then, and you are there far sooner. It costs twice the fare, and the key shows how long it takes. Friends aboard come along.
+
+Neither is offered in the last stretch.
+
 ## Fares
 
 Longer trips and better coaches cost more. If no coach comes, or you do not climb aboard in time, you get the
