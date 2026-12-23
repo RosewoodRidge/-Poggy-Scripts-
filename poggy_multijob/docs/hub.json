@@ -53,6 +53,11 @@
       "icon": "sliders"
     },
     {
+      "id": "limit",
+      "label": "Job limit",
+      "icon": "lock"
+    },
+    {
       "id": "access",
       "label": "Access & permissions",
       "icon": "shield"
@@ -123,12 +128,17 @@
       "group": "Commands",
       "advanced": true
     },
+    "Config.LimitJobs": {
+      "label": "Limit how many jobs",
+      "tooltip": "Off: a character keeps every job they are given. On: at the limit, a new job takes the place of an old one, and adding a job from /mjadmin or another script is refused until there is room. Turning it on removes nobody's jobs: a character already over the limit keeps what they have but cannot go higher.",
+      "tab": "limit",
+      "group": "Limit"
+    },
     "Config.MaxJobs": {
       "label": "Maximum jobs",
-      "tooltip": "Not enforced by the current version: a character keeps every job they are given. Remove jobs from the admin panel if needed.",
-      "tab": "general",
-      "group": "Limits",
-      "advanced": true,
+      "tooltip": "The most jobs a character can hold, when the limit is on. Unemployed does not count. A job in the list below uses its own number instead.",
+      "tab": "limit",
+      "group": "Limit",
       "min": 1,
       "max": 50,
       "step": 1,
@@ -182,7 +192,7 @@
     },
     "Locales[\"max_jobs_reached\"]": {
       "advanced": true,
-      "tooltip": "Not used by the current version (there is no job limit)."
+      "tooltip": "Not used by the current version: the job limit has its own two messages."
     },
     "Locales[\"job_already_has\"]": {
       "advanced": true,
@@ -194,6 +204,44 @@
     }
   },
   "lists": {
+    "Config.JobLimits": {
+      "kind": "list",
+      "label": "Jobs with their own limit",
+      "itemLabel": "job",
+      "tab": "limit",
+      "tooltip": "Anyone holding one of these jobs gets its number instead of Maximum jobs, higher or lower. With Maximum jobs at 1, a job listed here with 2 lets its holders have a second job. Someone holding several of these gets the highest number.",
+      "titleField": "job",
+      "subtitleField": "max",
+      "columns": [
+        {
+          "field": "job",
+          "label": "Job name"
+        },
+        {
+          "field": "max",
+          "label": "Jobs allowed"
+        }
+      ],
+      "fields": {
+        "job": {
+          "label": "Job name",
+          "picker": "job",
+          "tooltip": "The job that has its own limit, as your server spells it."
+        },
+        "max": {
+          "label": "Jobs allowed",
+          "tooltip": "How many jobs someone holding this job can have in total, this one included.",
+          "min": 1,
+          "max": 50,
+          "step": 1,
+          "unit": "jobs"
+        }
+      },
+      "template": {
+        "job": "newjob",
+        "max": 2
+      }
+    },
     "Config.JobPresets": {
       "kind": "collection",
       "label": "Job presets",

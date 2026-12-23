@@ -10,8 +10,22 @@ Config.CommandDescription = 'Open Multijob Menu'
 Config.SwitchCommand = 'mj'
 Config.SwitchCommandDescription = 'Quick switch job (e.g. /mj 1)'
 
--- Max jobs a player can have
+-- Limit how many jobs a character can hold. Off: they keep every job they are given.
+-- At the limit, a new job takes the place of an old one. Unemployed never counts.
+-- Turning this on removes nobody's jobs: a character already over the limit keeps
+-- what they have, but cannot go higher.
+Config.LimitJobs = false
+
+-- The most jobs a character can hold (only when LimitJobs is on)
 Config.MaxJobs = 5
+
+-- Jobs with their own limit, used instead of MaxJobs for anyone holding that job.
+-- It can be higher or lower. Holding several of these: the highest one counts.
+-- With MaxJobs = 1, this lets anyone holding 'police' or 'doctor' have a second job:
+--     { job = 'police', max = 2 },
+--     { job = 'doctor', max = 2 },
+Config.JobLimits = {
+}
 
 -- Default job when quitting all jobs
 Config.DefaultJob = 'unemployed'

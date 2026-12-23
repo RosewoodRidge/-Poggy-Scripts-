@@ -48,5 +48,6 @@ button.
 
 ## Good to know
 
+- With the job limit on, **Add as New Job** and presets are refused when the character has no room. Remove a job first.
 - The shipped **shop owner** presets are examples. Rename or delete them to match your jobs.
 - The category filter in the panel knows the group keys `police`, `medical`, `business` and `shops`. Other groups still show under **All Categories**.

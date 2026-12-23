@@ -11,6 +11,7 @@ Every job a character is given is remembered. Players switch from a menu or with
 - **Keeps every job.** Every job change on the server, from any script, admin command or boss menu, is saved to the character's list: both the job they left and the job they took. The job is also saved on join and each time they open the menu.
 - **Server API.** Other scripts can add, remove and re-grade jobs on a character's list, online or offline, without switching their active job (see [For developers](#for-developers)). poggy_markets uses it to give shop staff their shop's job.
 - **Shop jobs in /poggy.** With Poggy Markets installed, `/poggy` → **Poggy Multijob** → **Shop jobs** lists every shop and the job it gives its staff. Change a shop's job there and it applies at once: everyone hired at that shop gets the job added to their list here (their current job is left alone), and loses it when let go. Only server staff can change it (the same table is on the Poggy Markets page; `/pmshopjob` is the optional command).
+- **Job limit (optional).** Cap how many jobs a character can hold, and give any job its own number that is used instead. Off by default.
 - **Menu.** `/multijob` lists every job held, marks the active one, and offers Unemployed, Quit Job and Quit All Jobs.
 - **Quick switch.** `/mj 1` jumps straight to another job.
 - **Admin panel** (`/mjadmin`):
@@ -85,6 +86,9 @@ Every setting can be changed in game with **/poggy** (Poggy Hub). You can also e
 |---|---|---|
 | `Config.Command` | `'multijob'` | Command that opens the job menu. |
 | `Config.SwitchCommand` | `'mj'` | Command that switches job by number. |
+| `Config.LimitJobs` | `false` | Limit how many jobs a character can hold (see [Job limit](#job-limit)). |
+| `Config.MaxJobs` | `5` | The most jobs a character can hold, when the limit is on. |
+| `Config.JobLimits` | empty | Jobs with their own limit, used instead of `Config.MaxJobs`. |
 | `Config.DefaultJob` | `'unemployed'` | Job given after Quit Job or Quit All Jobs. |
 | `Config.DefaultGrade` | `0` | Grade given with it. |
 | `Config.DefaultJobLabel` | `'Unemployed'` | Label given with it. |
@@ -96,9 +100,27 @@ These settings are in the file but **not used** by the current version:
 
 | Setting | Note |
 |---|---|
-| `Config.MaxJobs` | No limit is enforced. Remove jobs in the admin panel if needed. |
 | `Config.Webhook` | Nothing is sent to Discord. |
 | `Config.CommandDescription`, `Config.SwitchCommandDescription` | No chat suggestions are registered. |
+
+### Job limit
+
+Off by default: a character keeps every job they are given. To let everyone have one job, and anyone holding `police` or `doctor` a second:
+
+```lua
+Config.LimitJobs = true
+Config.MaxJobs = 1
+Config.JobLimits = {
+    { job = 'police', max = 2 },
+    { job = 'doctor', max = 2 },
+}
+```
+
+- A job in `Config.JobLimits` uses its own number instead of `Config.MaxJobs`, higher or lower. Someone holding several of these gets the highest number.
+- `max` is the total, that job included. Unemployed never counts.
+- **A job given to the character** (a boss menu, an admin command, any script that sets their job) is always taken. At the limit an old job makes room and the player is told which: a job without its own limit first, then the one they were just wearing, then the one not worn for the longest.
+- **A job added to the list without wearing it** (**Add as New Job** and presets in `/mjadmin`, the `AddJob` export, a Poggy Markets shop job, a Poggy Police hire) is refused until there is room.
+- Turning the limit on removes nobody's jobs. A character already over it keeps what they have but cannot go higher.
 
 ### Job presets
 
@@ -151,6 +173,9 @@ Every job change is saved as it happens (poggy_core reports it), and the current
 - Check that oxmysql is running.
 - Turn on `Config.Debug` for more detail.
 
+**A job was not added, or an old one disappeared.**
+The job limit is on (`Config.LimitJobs`). Raise `Config.MaxJobs`, or give one of the character's jobs a higher number in `Config.JobLimits`.
+
 **The admin panel does not open.**
 Your account or character group must be in `Config.AdminGroups`.
 
@@ -196,11 +221,11 @@ read as a server id.
 `'added'`, `'updated'`, `'unchanged'`, `'removed'` on success;
 `'not_ready'`, `'bad_target'`, `'bad_job'`, `'bad_grade'`, `'not_online'`
 (a server id nobody is using), `'no_character'` (no such character),
-`'not_found'` (not on the list) or `'db_error'` on failure. `HasJob` gives a
+`'not_found'` (not on the list), `'job_limit'` (`AddJob` only: the character
+has no room, see [Job limit](#job-limit)) or `'db_error'` on failure. `HasJob` gives a
 reason only when it returns `false`.
 
-Unemployed (and `none`, `unknown`, empty) can never be added. `Config.MaxJobs`
-is not enforced here either.
+Unemployed (and `none`, `unknown`, empty) can never be added.
 
 ### Through poggy_core (1.7.5, poggy_core 0.25.0)
 
@@ -227,6 +252,7 @@ in the console says so, and everything else works as before.
 
 ## Changelog
 
+- **1.11.0** — Optional job limit: `Config.LimitJobs`, `Config.MaxJobs` and `Config.JobLimits` (jobs with their own limit). `AddJob` can now answer `'job_limit'`. Off by default.
 - **1.7.5** — Registers as poggy_core's jobs provider (poggy_core 0.25.0 or newer): other Poggy scripts see every job on a character's list, and everyone holding a job, offline characters included, through `jobs.of` and `jobs.holders`, and can add, remove or re-grade a job through the same rules as the exports. Nothing changes with an older poggy_core.
 - **1.7.3** — Every job change is captured: poggy_multijob listens to poggy_core's job-change relay (any framework, any script or admin command) and saves both the job left and the job taken. New server API for other scripts: `AddJob`, `RemoveJob`, `SetJobGrade`, `HasJob`, taking a server id or a character id (offline characters too). A removed or quit job is no longer saved straight back by the job change that follows it. Offline active-job changes now also work on QBR. The `/poggy` page has a **Shop jobs** tab showing Poggy Markets' shop jobs (the data and edits belong to poggy_markets). Saving a job is a single statement, so two saves at once cannot collide.
 - **1.7.2** — Poggy Hub support: settings, commands and help pages in `/poggy`. No gameplay changes.
