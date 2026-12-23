@@ -70,7 +70,7 @@ Config.Posts = {
     { id = "flatneck",      label = "Flatneck Station",   coords = vector4(-350.93, -350.84, 86.83, 81.6) },
     { id = "wallace",       label = "Wallace Station",    coords = vector4(-1292.23, 394.22, 93.60, 217.6) },
     { id = "strawberry",    label = "Strawberry",         coords = vector4(-1778.92, -428.07, 154.83, 26.6) },
-    { id = "blackwater",    label = "Blackwater",         coords = vector4(-742.20, -1255.00, 42.40, 90.0) },
+    { id = "blackwater",    label = "Blackwater",         coords = vector4(-858.67, -1337.77, 44.46, 269.76) },
     { id = "macfarlanes",   label = "MacFarlane's Ranch", coords = vector4(-2490.20, -2408.60, 59.40, 301.0) },
     { id = "armadillo",     label = "Armadillo",          coords = vector4(-3725.48, -2612.75, -14.23, 267.0) },
     { id = "tumbleweed",    label = "Tumbleweed",         coords = vector4(-5525.46, -3060.16, -2.30, 166.0) },

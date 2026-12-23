@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_trains'
 author 'Poggy'
 description 'Poggy Trains - a conductor job with ranks, trains players can ride, and the Saint Denis tram'
-version '1.13.0'
+version '1.13.1'
 poggy_core_min '0.28.0'
 
 dependencies {

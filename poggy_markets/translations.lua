@@ -22,6 +22,8 @@ PM.Locale = {
     -- ── Trading ────────────────────────────────────────────────────────────
     bought           = "Bought %sx %s for %s",
     sold             = "Sold %sx %s for %s",
+    sold_all         = "Sold %s items for %s in total",
+    sold_some_failed = "Some of it could not be sold.",
     cannot_afford    = "You cannot afford that.",
     inventory_full   = "You cannot carry any more of that.",
     not_enough_stock = "The store does not have that many in stock.",

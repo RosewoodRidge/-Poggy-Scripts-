@@ -4,7 +4,9 @@
 --   stopPositions  the two ends of the platform's stretch of track. A train going one way stops with
 --                  its engine at the far end, so its carriages stand along the platform.
 --   PassengerCount how many people board a conductor's train here (from, to)
---   npc.spawnPoints[1]  where the waiting passengers stand
+--   npc.spawnPoints[1]  where the waiting passengers stand, within SpreadRadius (config_autotrains.lua)
+--                  of it. The height is the floor there, or your own height standing on it. Put it
+--                  under a roof and they all keep under the roof.
 --   spawnPoints    used by the automatic lines (spawnDirection in config_autotrains.lua)
 Config.TrainStations = {
     {
@@ -22,7 +24,7 @@ Config.TrainStations = {
         trainType = "east",
         PassengerCount = {12, 40},
         npc = {
-            spawnPoints = { vector4(2688.95, -1459.49, 43.27, 215.0) },
+            spawnPoints = { vector4(2688.95, -1459.49, 44.8, 215.0) },
         }
     },
     {
@@ -40,7 +42,7 @@ Config.TrainStations = {
         trainType = "east",
         PassengerCount = {6, 14},
         npc = {
-            spawnPoints = { vector4(1523.81, 431.17, 86.68, 286.53) },
+            spawnPoints = { vector4(1524.94, 431.74, 89.68, 272.69) },
         }
     },
     {
@@ -58,7 +60,7 @@ Config.TrainStations = {
         trainType = "east",
         PassengerCount = {10, 21},
         npc = {
-            spawnPoints = { vector4(-167.05, 633.49, 111.03, 236.75) },
+            spawnPoints = { vector4(-167.05, 633.49, 112.4, 236.75) },
         }
     },
     {
@@ -76,7 +78,7 @@ Config.TrainStations = {
         trainType = "east",
         PassengerCount = {8, 18},
         npc = {
-            spawnPoints = { vector4(-1099.46, -576.25, 79.4, 164.06) },
+            spawnPoints = { vector4(-1099.46, -576.25, 81.2, 164.06) },
         }
     },
     {
@@ -130,7 +132,7 @@ Config.TrainStations = {
         trainType = "east",
         PassengerCount = {10, 25},
         npc = {
-            spawnPoints = { vector4(2948.62, 1279.96, 41.63, 254.08) },
+            spawnPoints = { vector4(2948.62, 1279.96, 42.7, 254.08) },
         }
     },
     {
@@ -184,7 +186,7 @@ Config.TrainStations = {
         trainType = "west",
         PassengerCount = {8, 18},
         npc = {
-            spawnPoints = { vector4(-2495.56, -2428.36, 58.6, 121.22) },
+            spawnPoints = { vector4(-2495.56, -2428.36, 59.6, 121.22) },
         }
     },
     {
@@ -202,7 +204,7 @@ Config.TrainStations = {
         trainType = "west",
         PassengerCount = {10, 21},
         npc = {
-            spawnPoints = { vector4(-3743.78, -2601.14, -15.24, 95.76) },
+            spawnPoints = { vector4(-3743.78, -2601.14, -14.24, 95.76) },
         }
     },
     {
@@ -220,7 +222,7 @@ Config.TrainStations = {
         trainType = "west",
         PassengerCount = {3, 10},
         npc = {
-            spawnPoints = { vector4(-5230.88, -3458.42, -23.42, 94.26) },
+            spawnPoints = { vector4(-5230.88, -3458.42, -22.42, 94.26) },
         }
     }
 }

@@ -30,6 +30,10 @@ changing them.
   straight away, once you give it a name (**Quick command**; off by default,
   and old poggy_mdt uses the same name). `/casebook` likewise.
 
+**Talking while it is open.** Hold your push to talk key as usual. While you are
+typing in a text box the key types its letter instead: click outside the box
+first. The same goes for the Lawman's Belt and the Records Office.
+
 Who sees what: officers of a law office or the bench see the Ledger, officers
 of a medical office see the Medical Register. A lawman sees no medical records
 unless his rank or a person grant gives him *Read the Medical Register*. What

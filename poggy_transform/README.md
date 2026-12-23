@@ -163,10 +163,16 @@ never a broken image.
 
 ---
 
+## Weapons
+
+An animal carries no weapons. Changing back gives the player the weapons and
+ammunition they had, except anything sold, dropped or taken from them in the
+meantime. As another person they keep their weapons.
+
 ## The character browser
 
 Admins can browse every character on the server and wear their exact look:
-face, body, clothing and tints. It is applied on the admin's screen only.
+face, body, clothing (NPC clothes included) and tints. It is applied on the admin's screen only.
 Nothing is written to the database, and the character being copied is not
 touched.
 

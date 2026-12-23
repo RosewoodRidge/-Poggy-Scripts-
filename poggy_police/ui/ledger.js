@@ -18707,8 +18707,39 @@
       };
     }
   };
+  const NOT_TEXT = ["checkbox", "radio", "button", "submit", "reset", "range", "color", "file", "image"];
+  function inTextBox() {
+    const el = document.activeElement;
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    if (el.tagName === "TEXTAREA") return !el.readOnly && !el.disabled;
+    return el.tagName === "INPUT" && !el.readOnly && !el.disabled && !NOT_TEXT.includes(el.type);
+  }
+  function watchTyping() {
+    let last = false, open = false;
+    const look = () => {
+      if (!open) return;
+      const now = inTextBox();
+      if (now === last) return;
+      last = now;
+      ui.post("ledgerTyping", { typing: now });
+    };
+    window.addEventListener("message", (e) => {
+      const type = e.data && e.data.type;
+      if (type === "ledger:open") {
+        open = true;
+        last = false;
+        look();
+      }
+      if (type === "ledger:close") open = false;
+    });
+    document.addEventListener("focusin", look);
+    document.addEventListener("focusout", () => setTimeout(look, 0));
+    setInterval(look, 250);
+  }
   window.addEventListener("message", (e) => {
     if (e.source && e.source !== window.parent && e.source !== window) e.stopImmediatePropagation();
   }, true);
+  watchTyping();
   ui.mount(_sfc_main);
 })(PoggyUI, Vue);

@@ -15,6 +15,7 @@ Translations = {
         talk          = "Hire a coach",
         climb_aboard  = "Climb aboard",
         stop_here     = "Stop here",
+        get_out       = "Get out",
         hurry         = "Step on it",
         skip          = "Skip the ride",
         extra_price   = "%s ($%s)",

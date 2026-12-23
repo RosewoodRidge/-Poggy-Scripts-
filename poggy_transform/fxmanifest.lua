@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_transform'
 author 'Poggy'
 description 'Poggy Transform - Become any animal, any ped, or any character on your server.'
-version '1.5.0'
+version '1.5.5'
 poggy_core_min '0.27.0'
 
 dependencies {
@@ -22,11 +22,13 @@ client_scripts {
     'client/emotes.lua',
     'client/emote_sync.lua',
     'client/outfits.lua',
+    'client/weapons.lua',
     'client/client.lua',
 }
 
 server_scripts {
     'server/permissions.lua',
+    'server/weapons.lua',
     'server/server.lua',
 }
 

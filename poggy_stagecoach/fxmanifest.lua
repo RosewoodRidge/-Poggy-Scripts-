@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_stagecoach'
 author 'Poggy'
 description 'Poggy Stagecoach - hire a coach and driver to any stagecoach post or to your map marker'
-version '2.3.0'
+version '2.3.6'
 poggy_core_min '0.28.0'
 
 dependencies {
