@@ -74,7 +74,7 @@
     {
       "command": "/callpolice",
       "who": "Everyone",
-      "description": "Sends for the law: an alert with a blip at your position to on-duty law. 120 second cooldown. It is the built-in event 'Call for the law'; change its text, jobs or command in the designer.",
+      "description": "Sends for the law: an alert with a blip at your position to on-duty law. The caller gets a card saying word was sent, or that no law is on duty. 120 second cooldown. It is the built-in event 'Call for the law'; change its text, jobs or command in the designer.",
       "usage": "/callpolice [what happened]",
       "examples": [
         "/callpolice",
@@ -1903,7 +1903,7 @@
     },
     "Config.Witnesses.Client.AlertVolume": {
       "label": "Alert sound volume",
-      "tooltip": "How loud the alert card's sound plays: 0 silent, 1 full.",
+      "tooltip": "How loud the cards' sounds play, a lawman's alert and a caller's \"Word sent\": 0 silent, 1 full.",
       "tab": "client",
       "group": "Alerts",
       "min": 0,
@@ -1940,7 +1940,7 @@
     },
     "Config.Witnesses.Client.ArmedTick": {
       "label": "Weapon check interval",
-      "tooltip": "Milliseconds between checks of the player's weapon for the shooting and threatening detectors.",
+      "tooltip": "Milliseconds between checks of the player's weapon and aim for the shooting and threatening detectors. Shots are watched for all the time a weapon is in hand, whatever this is.",
       "tab": "client",
       "group": "Performance",
       "min": 100,

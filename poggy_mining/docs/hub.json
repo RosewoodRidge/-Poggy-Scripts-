@@ -219,6 +219,32 @@
       "group": "Access",
       "picker": "job"
     },
+    "Config.Mining.LicenceItem": {
+      "label": "License item",
+      "tooltip": "A player who carries this item sometimes digs extra ore. The item must exist on your server. Empty: no bonus.",
+      "tab": "general",
+      "group": "License bonus",
+      "picker": "item"
+    },
+    "Config.Mining.LicenceChance": {
+      "label": "Chance of extra ore",
+      "tooltip": "Percent of strikes that dig ore which give a license holder more of it, on top of any job bonus.",
+      "tab": "general",
+      "group": "License bonus",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%"
+    },
+    "Config.Mining.LicenceAmount": {
+      "label": "How much extra",
+      "tooltip": "How many more of the ore the license gives each time.",
+      "tab": "general",
+      "group": "License bonus",
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
     "Config.Mining.SwingKey": {
       "label": "Strike key",
       "tooltip": "Click to strike once, hold to keep striking.",
@@ -293,22 +319,23 @@
       "tab": "forge",
       "group": "Forges"
     },
-    "Config.Forge.Slots": {
-      "label": "Storage slots",
-      "tooltip": "Slots in a forge's storage.",
+    "Config.Forge.HoldsItems": {
+      "label": "Store holds",
+      "tooltip": "How many things one store at a forge holds, everything in it counted together. 200 ore and 50 coal is 250.",
       "tab": "forge",
       "group": "Forges",
-      "min": 5,
-      "max": 500,
-      "step": 1
+      "min": 50,
+      "max": 100000,
+      "step": 50,
+      "unit": "items"
     },
     "Config.Forge.MaxWeight": {
       "label": "Storage weight",
-      "tooltip": "A forge storage's weight limit on RSG and QBR, in grams. VORP limits by slots.",
+      "tooltip": "A forge storage's weight limit on RSG and QBR, in grams. VORP goes by Store holds alone.",
       "tab": "forge",
       "group": "Forges",
       "min": 1000,
-      "max": 2000000,
+      "max": 100000000,
       "step": 1000
     },
     "Config.Forge.AnyWorldForge": {

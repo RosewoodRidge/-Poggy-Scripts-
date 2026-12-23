@@ -14,11 +14,6 @@ body {
     pointer-events: none;
 }
 
-#player {
-    width: 1px;
-    height: 1px;
-}
-
 /* ── Area of play: a small plaque (aop.lua, duty_count.lua, clock.js) ────────
    Caption, zone name, one line of details (players, next restart, time and
    weather), and the duty band along the bottom. Words in the serif, numbers

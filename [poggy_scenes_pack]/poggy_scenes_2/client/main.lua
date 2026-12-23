@@ -6,7 +6,6 @@ local displaytext
 local x,y,z
 local scenes = {}
 local players = {}
-local isplay = false 
 local allowscene = true 
 local allowscene2 = true 
 
@@ -440,8 +439,6 @@ end)
 RegisterNUICallback('status_apply', function(data, cb)
     local text = (data and data.text) or ''
     if text ~= '' then
-        if isplay then TriggerServerEvent('poggy_scene:stopdisplay', GetPlayers()) end
-        isplay = true
         TriggerServerEvent('poggy_scene:shareDisplay2', Config.Language.stat .. text, GetPlayers())
     end
     closeStatusNUI()
@@ -449,10 +446,7 @@ RegisterNUICallback('status_apply', function(data, cb)
 end)
 
 RegisterNUICallback('status_clear', function(data, cb)
-    if isplay then
-        TriggerServerEvent('poggy_scene:stopdisplay', GetPlayers())
-        isplay = false
-    end
+    TriggerServerEvent('poggy_scene:stopdisplay', GetPlayers())
     closeStatusNUI()
     cb('ok')
 end)
@@ -683,8 +677,6 @@ RegisterCommand(Config.statuscommand, function(source, args)
     -- /status alone → open preset manager NUI.
     -- /status some text → apply instantly, no UI (quick-fire still works).
     if #args > 0 then
-        if isplay then TriggerServerEvent('poggy_scene:stopdisplay', GetPlayers()) end
-        isplay = true
         local text = Config.Language.stat
         for i = 1, #args do text = text .. ' ' .. args[i] end
         text = text .. ' '
@@ -709,19 +701,21 @@ Citizen.CreateThread(function()
         Wait(10)
         local coords = GetEntityCoords(PlayerPedId(), false)
         for k,v in pairs(players) do 
-            local coordsMe = GetEntityCoords(GetPlayerPed(GetPlayerFromServerId(v.id)), false)
-            if GetDistanceBetweenCoords(coords, coordsMe, true) < Config.scenevisabilitydistance then
-                DrawText3D(coordsMe['x'], coordsMe['y'], coordsMe['z'], v.texts)
+            -- -1 = too far away for this game to know them. GetPlayerPed(-1) is the player's OWN
+            -- character, so without this check a stranger's tag is drawn on it.
+            local owner = GetPlayerFromServerId(v.id)
+            if owner ~= -1 then
+                local coordsMe = GetEntityCoords(GetPlayerPed(owner), false)
+                if GetDistanceBetweenCoords(coords, coordsMe, true) < Config.scenevisabilitydistance then
+                    DrawText3D(coordsMe['x'], coordsMe['y'], coordsMe['z'], v.texts)
+                end
             end
         end
     end
 end)
 
 RegisterCommand(Config.stopdisplay, function(source, args)
-    if isplay then 
-        TriggerServerEvent('poggy_scene:stopdisplay',GetPlayers())
-        Wait(1000)
-    end
+    TriggerServerEvent('poggy_scene:stopdisplay', GetPlayers())
 end)
 
 

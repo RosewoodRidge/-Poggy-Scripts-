@@ -24,6 +24,12 @@ Translations = {
         NOBODY_DOCTOR              = "Word got out, but there is no doctor on duty to answer.",
         NOBODY_DOCTOR_SENDHELP     = "There is no doctor on duty. Type /sendhelp and a local doctor will come to you.",
         NOBODY_TO_ANSWER_ANYONE    = "Word got out, but there is nobody about to answer.",
+        -- The card a caller gets (/callpolice, /calldoctor, /undertaker, /calltrain)
+        CALLER_SENT_TITLE          = "Word sent",
+        CALLER_SENT                = "Word is on its way.",
+        CALLER_NOBODY_TITLE        = "No answer",
+        CALLER_WAIT_TITLE          = "Not yet",
+        CALLER_REFUSED_TITLE       = "Word not sent",
         TEST_PREFIX                = "[TEST]",
         TELEGRAM_FROM              = "Telegram from %s:",
         TELEGRAMS_NONE             = "No telegrams wait for you at the %s office.",

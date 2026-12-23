@@ -88,7 +88,7 @@ Config.Mines = {
             { item = "coal",       weight = 30 },
             { item = "ironore",    weight = 25 },
             { item = "copperore",  weight = 20 },
-            { item = "goldnugget", weight = 12 },
+            { item = "golden_nugget", weight = 12 },
         },
         rocks = {
             { coords = vector3(-5669.68, -3746.91, -9.29),  rot = vector3(18.0, -7.0, 146.0),       model = -245946243 },
@@ -105,7 +105,7 @@ Config.Mines = {
         ores = {
             { item = "coal",       weight = 30 },
             { item = "ironore",    weight = 25 },
-            { item = "goldnugget", weight = 15 },
+            { item = "golden_nugget", weight = 15 },
         },
         rocks = {
             { coords = vector3(-5976.23, -3167.73, -26.19), rot = vector3(0.0, 0.0, 0.0),      model = -1870963401 },

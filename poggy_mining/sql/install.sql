@@ -64,7 +64,7 @@ INSERT IGNORE INTO `items` (`item`, `label`, `limit`, `can_remove`, `type`, `usa
     ('nickelore',          'Nickel Ore',          100, 1, 'item_standard', 0),
     ('copperore',          'Copper Ore',          100, 1, 'item_standard', 0),
     ('silverore',          'Silver Ore',          100, 1, 'item_standard', 0),
-    ('goldnugget',         'Gold Nugget',         100, 1, 'item_standard', 0),
+    ('golden_nugget',      'Golden Nugget',       100, 1, 'item_standard', 0),
     ('platinumore',        'Platinum Ore',        100, 1, 'item_standard', 0),
     ('ironbar',            'Iron Bar',            50,  1, 'item_standard', 0),
     ('copperbar',          'Copper Bar',          50,  1, 'item_standard', 0),

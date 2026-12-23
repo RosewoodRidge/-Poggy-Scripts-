@@ -129,6 +129,8 @@
             if (window.PPAlert) window.PPAlert.show(m.alert, m);
         } else if (type === 'alert:update') {
             if (window.PPAlert) window.PPAlert.update(m.callId, m.patch);
+        } else if (type === 'alert:notice') {
+            if (window.PPAlert) window.PPAlert.notice(m.notice);
         } else if (type === 'alert:clear') {
             if (window.PPAlert) window.PPAlert.clear(m.callId);
         } else if (type === 'close') {

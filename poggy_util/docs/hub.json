@@ -35,7 +35,7 @@
     {
       "command": "/togglemusic",
       "who": "Everyone",
-      "description": "Turns music zones off or on for this player only; the choice is remembered.",
+      "description": "Mutes or unmutes music zones for this player only; the choice is remembered. The track carries on underneath, so unmuting never restarts it.",
       "usage": "/togglemusic",
       "examples": ["/togglemusic"]
     },
@@ -248,6 +248,18 @@
       "tab": "world",
       "tooltip": "Plays a YouTube track to players near a zone's locations, quieter with distance. Players can turn it off for themselves with /togglemusic."
     },
+    "Config.MusicZones.SameForEveryone": {
+      "label": "Same moment for everyone",
+      "tab": "world",
+      "group": "Music zones",
+      "tooltip": "On: every track runs on the server's clock, so all players hear the same moment whenever they joined. Tracks begin at the top when the script starts, and a zone's start points are not used. Off: each player's track starts on its own."
+    },
+    "Config.MusicZones.KeepPlaying": {
+      "label": "Keep playing out of range",
+      "tab": "world",
+      "group": "Music zones",
+      "tooltip": "On: once a player has heard a zone, its track keeps looping in silence when they leave, so coming back never restarts it. Every zone they have visited keeps streaming from YouTube until they log off. Off: the track is unloaded at the unload distance and loaded again on return."
+    },
     "Config.MusicZones.UnloadDistance": {
       "label": "Unload distance",
       "tab": "world",
@@ -256,7 +268,7 @@
       "max": 1000,
       "step": 5,
       "unit": "metres",
-      "tooltip": "The track stays loaded (silent outside the radius) until the player is this far away, so walking back in resumes it. Keep it larger than every zone's radius."
+      "tooltip": "Used only when Keep playing out of range is off. The track stays loaded (silent outside the radius) until the player is this far away. Keep it larger than every zone's radius."
     },
     "Config.MusicZones.Quality": {
       "label": "Video quality",
@@ -776,7 +788,7 @@
         "loop": {"label": "Loop", "tooltip": "Not used: every zone loops whatever this says.", "advanced": true},
         "timestamps": {
           "label": "Start points",
-          "tooltip": "Seconds into the video where playback may start, picked at random. Empty = always from the start."
+          "tooltip": "Seconds into the video where playback may start, picked at random each time the track is loaded. Empty = always from the start. Not used while Same moment for everyone is on."
         },
         "locations": {"label": "Locations", "tooltip": "Where the music comes from. A zone can have several."},
         "locations[]": {"picker": "coords"}

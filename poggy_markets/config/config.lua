@@ -159,6 +159,26 @@ Config.Tax = {
     weekly  = { days = { 3, 10, 17, 24 }, hour = 6, minute = 10 },
 }
 
+-- ---------------------------------------------------------------------------
+--  Sales tax: a share of what a player shop takes
+--  ---------------------------------------------------------------------------
+--  OFF by default.  When on, this share of every sale at a player's shop is
+--  kept back and the rest reaches its ledger.  Customers pay the price on the
+--  shelf; the owner sees one "Sales tax" line a day in the transactions.  A
+--  busy shop pays more than a quiet one, and no shop is ever repossessed for
+--  it.  It is on top of the flat tax above: set Config.Tax.amount lower, or
+--  0, to lean on this one instead.
+-- ---------------------------------------------------------------------------
+Config.SalesTax = {
+    enabled = false,
+
+    -- Per cent of each sale.
+    percent = 5,
+
+    -- true = sales to ghost buyers (config/ghostbuyer.lua) are taxed too.
+    ghostSales = true,
+}
+
 -- ===========================================================================
 --  4.  STAFF AND PERMISSIONS
 --  ---------------------------------------------------------------------------
@@ -424,6 +444,41 @@ Config.NpcStock = {
     --         not stop Rhodes buying.
     -- false = every store using the same catalog shares one count.
     perStore = true,
+}
+
+--  Selling limits: how much one player can sell to the NPC stores
+--  ---------------------------------------------------------------------------
+--  OFF by default.  Each group below is an amount of money the NPC stores will
+--  pay one player for those goods at the full price.  Past it they go on buying,
+--  for less (afterPercent), so nobody is ever turned away.  Selling uses the
+--  amount up; it comes back a little every refillMinutes.  It is counted per player account and shared by
+--  every store that buys from the group's catalogs, so neither the next town
+--  nor a second character gets round it, and one player never uses up another's.  What is left is
+--  saved through a restart.  Player shops are not limited.
+--
+--  Set `full` well above what most players sell in one visit and nobody but
+--  the heaviest sellers will ever meet it.  Different from `stock` above,
+--  which limits one item at one store for everybody.
+Config.SellLimits = {
+    enabled = false,
+
+    -- How often some of it comes back, in minutes.
+    refillMinutes = 30,
+
+    -- What the stores pay once a player's amount is used up, as a percentage
+    -- of the full price.  50 = half.  0 = they stop buying until some of it
+    -- has come back.
+    afterPercent = 50,
+
+    -- lists  = catalog list names (config/catalog_default.lua) counted together
+    -- full   = what the stores pay one player at the full price, in dollars.
+    --          0 = these goods are not limited.
+    -- refill = how much of it comes back each time, in dollars
+    groups = {
+        mining  = { lists = { "Blacksmith" }, full = 500, refill = 50 },
+        hunting = { lists = { "Butcher" },    full = 300, refill = 30 },
+        fishing = { lists = { "Fish" },       full = 300, refill = 30 },
+    },
 }
 
 -- ===========================================================================

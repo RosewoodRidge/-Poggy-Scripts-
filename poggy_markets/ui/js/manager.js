@@ -1526,6 +1526,9 @@
                     populateCategoryDropdowns();
                 }
                 if (data.shopLedger !== undefined) CustState.shopLedger = data.shopLedger;
+                CustState.sellRoom = data.sellRoom;
+                CustState.sellFull = data.sellFull;
+                CustState.sellAfter = data.sellAfter;
                 if (data.shopMaxSlots !== undefined) CustState.shopMaxSlots = data.shopMaxSlots;
                 if (data.shopStoredCount !== undefined) CustState.shopStoredCount = data.shopStoredCount;
                 renderCustBuyList();
@@ -1545,6 +1548,9 @@
         CustState.shopType     = data.shopType || 1;
         CustState.buyItems     = data.buyItems || [];
         CustState.sellBuyList  = data.sellBuyList || [];
+        CustState.sellRoom     = data.sellRoom;
+        CustState.sellFull     = data.sellFull;
+        CustState.sellAfter    = data.sellAfter;
         CustState.playerItems  = data.playerItems || [];
         CustState.categories   = data.categories || [];
         CustState.buySearch    = '';
@@ -1962,6 +1968,25 @@
         return total;
     }
 
+    /* What `qty` of something bring at this store (1.15.0).  The stores pay one
+       player the full price up to an amount (sellRoom) and a share of it after
+       that (sellAfter); the server works it out the same way when they sell.
+       Returns { pay, full }: the money, and how many went at the full price. */
+    function custSellPay(price, qty, room, fresh) {
+        price = Number(price) || 0;
+        qty = Math.max(0, qty || 0);
+        var after = CustState.sellAfter;
+        if (typeof room !== 'number' || !(after > 0) || price <= 0 || CustState.shopType !== 1) {
+            return { pay: Math.round(price * qty * 100) / 100, full: qty };
+        }
+        var n = Math.floor(room / price + 1e-6);
+        if (n < 1 && fresh) n = 1;
+        n = Math.min(n, qty);
+        var pay = Math.round(price * n * 100) / 100;
+        if (n < qty) pay = Math.round((pay + Math.max(0.01, price * (qty - n) * after)) * 100) / 100;
+        return { pay: pay, full: n };
+    }
+
     function renderCustSellList() {
         var tbody = $('#cust-sell-tbody');
         var totalBar = $('#cust-sell-total-bar');
@@ -1991,6 +2016,7 @@
 
         var html = '';
         var totalPreview = 0;
+        var roomLeft = CustState.sellRoom, roomFresh = CustState.sellFull === true, eased = false;
         var isPlayerShop = (CustState.shopType === 2 || CustState.shopType === 3);
         var simLedger = CustState.shopLedger || 0;
         var simStored = CustState.shopStoredCount || 0;
@@ -2027,8 +2053,17 @@
                 simLedger -= actualCost;
                 simStored += previewQty;
             } else {
-                totalPreview += Math.round((bi.price || 0) * previewQty * 100) / 100;
+                var line = custSellPay(bi.price, previewQty, roomLeft, roomFresh);
+                totalPreview += line.pay;
+                if (line.full < previewQty) eased = true;
+                if (typeof roomLeft === 'number' && line.full > 0) {
+                    roomLeft = Math.max(0, roomLeft - (bi.price || 0) * line.full);
+                    roomFresh = false;
+                }
             }
+            // Past their amount the store pays less for the next one: show that price.
+            var one = custSellPay(bi.price, 1, CustState.sellRoom, CustState.sellFull === true);
+            var paysLess = one.full < 1;
 
             // A store with a limit on this item says how many more it takes
             // (1.14.0); one that is full says so, and nothing can be sold.
@@ -2037,11 +2072,13 @@
                 wantsNote = '<span class="cust-sell-wants cust-stock-out">Full for now</span>';
             } else if (wanted !== Infinity && !isPlayerShop) {
                 wantsNote = '<span class="cust-sell-wants cust-stock-low">Takes ' + wanted + ' more</span>';
+            } else if (paysLess) {
+                wantsNote = '<span class="cust-sell-wants cust-stock-low">Pays less for now</span>';
             }
 
             html += '<tr>' +
                 '<td><div class="item-cell">' + itemImgTag(bi.name) + '<span>' + escapeHtml(niceLabel(bi.name, bi.label)) + '</span>' + wantsNote + '</div></td>' +
-                '<td style="text-align:center">' + fmt(bi.price) + '</td>' +
+                '<td style="text-align:center">' + fmt(paysLess ? one.pay : bi.price) + '</td>' +
                 '<td style="text-align:center">' + playerHas + '</td>' +
                 '<td style="text-align:center">' +
                     '<div class="cust-qty-group">' +
@@ -2050,7 +2087,7 @@
                     '</div>' +
                 '</td>' +
                 '<td style="text-align:right" class="cust-sell-total-cell" data-item="' + escapeHtml(bi.name) + '">' +
-                    fmt((bi.price || 0) * (maxSell > 0 ? defaultQty : 0)) +
+                    fmt(custSellPay(bi.price, maxSell > 0 ? defaultQty : 0, CustState.sellRoom, CustState.sellFull === true).pay) +
                 '</td>' +
                 '<td style="text-align:center">' +
                     '<button class="cust-btn-sell" data-item="' + escapeHtml(bi.name) + '" data-label="' + escapeHtml(niceLabel(bi.name, bi.label)) + '" data-price="' + (bi.price || 0) + '"' + (maxSell <= 0 ? ' disabled' : '') + '>Sell</button>' +
@@ -2061,8 +2098,14 @@
         tbody.innerHTML = html;
 
         // Total bar
+        // The stores may have only so much for one seller (1.15.0): never
+        // promise more than they will pay.
+        var roomCapped = !isPlayerShop && !(CustState.sellAfter > 0) && typeof CustState.sellRoom === 'number' && totalPreview > CustState.sellRoom;
+        if (roomCapped) totalPreview = CustState.sellRoom;
         if (totalPreview > 0) {
             var suffix = '';
+            if (roomCapped) suffix = ' (all this store will take for now)';
+            if (eased) suffix = ' (they pay less after buying a lot from you; the full price comes back with time)';
             if (ledgerCapped) suffix = ' (limited by shop funds)';
             else if (slotsCapped) suffix = ' (limited by shop storage)';
             totalBar.innerHTML = '<span>Potential total if you sell everything: <strong>' + fmt(totalPreview) + '</strong>' + suffix + '</span>';
@@ -2078,7 +2121,7 @@
             if (!input || !cell) return;
             var qty   = parseInt(input.value) || 0;
             var price = parseFloat(input.getAttribute('data-price')) || 0;
-            cell.textContent = fmt(price * Math.max(0, qty));
+            cell.textContent = fmt(custSellPay(price, qty, CustState.sellRoom, CustState.sellFull === true).pay);
         }
 
         $$('.cust-sell-qty').forEach(function (inp) {

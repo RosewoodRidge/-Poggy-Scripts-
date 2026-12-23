@@ -405,7 +405,8 @@ Config.Witnesses = {
         PersistentClearDistance = 25.0,
         -- The size of the blip in the middle of an alert's area.
         AlertBlipScale = 0.8,
-        -- How loud the alert card's sound plays (0 silent, 1 full).
+        -- How loud the cards' sounds play, a lawman's alert and a caller's
+        -- "Word sent" (0 silent, 1 full).
         AlertVolume = 0.4,
         -- The game's own chime with an alert, as { "sound name", "sound set" },
         -- on top of the page's sound. false: the page's sound only.
@@ -414,8 +415,9 @@ Config.Witnesses = {
         CheckInterval = 250,
         -- The most townsfolk looked at for one crime (nearest first).
         MaxCandidates = 24,
-        -- Milliseconds between checks of the player's weapon for the shooting
-        -- and threatening detectors.
+        -- Milliseconds between checks of the player's weapon and aim for the
+        -- shooting and threatening detectors. Shots are watched for all the
+        -- time a weapon is in hand, whatever this is.
         ArmedTick = 250,
         -- Milliseconds between zone checks.
         ZoneTick = 500,

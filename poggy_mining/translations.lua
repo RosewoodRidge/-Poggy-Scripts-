@@ -47,6 +47,8 @@ Translations = {
         forge_bags_full   = "No room in your bags.",
         forge_store_full  = "Your store is full.",
         forge_stored      = "%d %s put in your store.",
+        forge_stored_all  = "%d things put in your store.",
+        forge_stored_part = "%d put in. Your store is full now.",
         forge_taken       = "%d %s taken into your bags.",
 
         -- Forge screen
@@ -97,7 +99,9 @@ Translations = {
         fs_tip_running    = "In the fire, ready in %s",
         fs_tip_queued     = "Waiting its turn, ready in %s",
         fs_tip_amount     = "How many to make",
-        fs_tip_amount_d   = "Shift + click for 5 at a time",
+        fs_tip_amount_how = "Type a number, hold an arrow, or turn the mouse wheel",
+        fs_half           = "Half",
+        fs_most           = "Most",
         fs_hint_load      = "Click a pocket to put it in your store",
         fs_hint_choose    = "Choose what to make",
         fs_hint_fire      = "Press Into the fire",
@@ -143,6 +147,7 @@ Translations = {
         mark_weak_d       = "Splits off a slab: more ore, but the rock runs out sooner.",
         mark_left         = "%d more strike(s) here",
         found_float       = "+%d %s",
+        licence_float     = "%s: +%d %s",
         empty_float       = "Loose rock",
         anvil_title       = "At the anvil",
         anvil_heat        = "Heat",

@@ -342,6 +342,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pp-alert.pp-pri-1::before { background: var(--pg-info); }
 .pp-alert.pp-pri-2::before { background: var(--pg-warning); }
 .pp-alert.pp-pri-3::before { background: var(--pg-danger); }
+.pp-alert.pp-notice-sent::before    { background: var(--pg-success); }
+.pp-alert.pp-notice-nobody::before,
+.pp-alert.pp-notice-wait::before    { background: var(--pg-warning); }
+.pp-alert.pp-notice-refused::before { background: var(--pg-danger); }
 .pp-alert.is-test { border-style: dashed; }
 .pp-alert__head { display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
 .pp-alert__time { margin-left: auto; font-size: .75rem; color: var(--pg-text-muted); }

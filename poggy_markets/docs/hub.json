@@ -356,6 +356,130 @@
       "tab": "catalogs",
       "group": "Stock and limits at NPC stores"
     },
+    "Config.SellLimits": {
+      "label": "Selling limits at NPC stores",
+      "tooltip": "How much money the NPC stores pay one player for a kind of goods at the full price. Past it they pay less. Counted per player account, over all their characters and every store of that kind, and saved through a restart. Player shops are not limited.",
+      "tab": "catalogs"
+    },
+    "Config.SellLimits.enabled": {
+      "label": "Limit what one player sells",
+      "tooltip": "Off = players can sell as much as they carry.",
+      "tab": "catalogs",
+      "group": "Selling limits at NPC stores"
+    },
+    "Config.SellLimits.refillMinutes": {
+      "label": "Comes back every",
+      "tooltip": "How often some of the amount comes back.",
+      "tab": "catalogs",
+      "group": "Selling limits at NPC stores",
+      "min": 1,
+      "max": 1440,
+      "step": 1,
+      "unit": "min"
+    },
+    "Config.SellLimits.afterPercent": {
+      "label": "Paid after that",
+      "tooltip": "What the stores pay once a player has sold the full amount, as a share of the full price. 50 = half. 0 = they stop buying until some of it has come back.",
+      "tab": "catalogs",
+      "group": "Selling limits at NPC stores",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+    },
+    "Config.SellLimits.groups.mining": {
+      "label": "Mining goods",
+      "tooltip": "The selling limit for mining goods.",
+      "tab": "catalogs"
+    },
+    "Config.SellLimits.groups.mining.lists": {
+      "label": "Catalogs counted together",
+      "tooltip": "Catalog list names. Everything players sell to a store using one of them counts toward this limit.",
+      "tab": "catalogs",
+      "group": "Mining goods"
+    },
+    "Config.SellLimits.groups.mining.full": {
+      "label": "Sold at the full price",
+      "tooltip": "How much one player can sell, in dollars, before the stores pay less. Set it well above an ordinary visit. 0 = these goods are not limited.",
+      "tab": "catalogs",
+      "group": "Mining goods",
+      "min": 0,
+      "max": 100000,
+      "step": 10,
+      "unit": "$"
+    },
+    "Config.SellLimits.groups.mining.refill": {
+      "label": "Comes back each time",
+      "tooltip": "How much of it comes back each refill.",
+      "tab": "catalogs",
+      "group": "Mining goods",
+      "min": 0,
+      "max": 100000,
+      "step": 5,
+      "unit": "$"
+    },
+    "Config.SellLimits.groups.hunting": {
+      "label": "Hunting goods",
+      "tooltip": "The selling limit for hunting goods.",
+      "tab": "catalogs"
+    },
+    "Config.SellLimits.groups.hunting.lists": {
+      "label": "Catalogs counted together",
+      "tooltip": "Catalog list names. Everything players sell to a store using one of them counts toward this limit.",
+      "tab": "catalogs",
+      "group": "Hunting goods"
+    },
+    "Config.SellLimits.groups.hunting.full": {
+      "label": "Sold at the full price",
+      "tooltip": "How much one player can sell, in dollars, before the stores pay less. Set it well above an ordinary visit. 0 = these goods are not limited.",
+      "tab": "catalogs",
+      "group": "Hunting goods",
+      "min": 0,
+      "max": 100000,
+      "step": 10,
+      "unit": "$"
+    },
+    "Config.SellLimits.groups.hunting.refill": {
+      "label": "Comes back each time",
+      "tooltip": "How much of it comes back each refill.",
+      "tab": "catalogs",
+      "group": "Hunting goods",
+      "min": 0,
+      "max": 100000,
+      "step": 5,
+      "unit": "$"
+    },
+    "Config.SellLimits.groups.fishing": {
+      "label": "Fishing goods",
+      "tooltip": "The selling limit for fishing goods.",
+      "tab": "catalogs"
+    },
+    "Config.SellLimits.groups.fishing.lists": {
+      "label": "Catalogs counted together",
+      "tooltip": "Catalog list names. Everything players sell to a store using one of them counts toward this limit.",
+      "tab": "catalogs",
+      "group": "Fishing goods"
+    },
+    "Config.SellLimits.groups.fishing.full": {
+      "label": "Sold at the full price",
+      "tooltip": "How much one player can sell, in dollars, before the stores pay less. Set it well above an ordinary visit. 0 = these goods are not limited.",
+      "tab": "catalogs",
+      "group": "Fishing goods",
+      "min": 0,
+      "max": 100000,
+      "step": 10,
+      "unit": "$"
+    },
+    "Config.SellLimits.groups.fishing.refill": {
+      "label": "Comes back each time",
+      "tooltip": "How much of it comes back each refill.",
+      "tab": "catalogs",
+      "group": "Fishing goods",
+      "min": 0,
+      "max": 100000,
+      "step": 5,
+      "unit": "$"
+    },
     "Config.UI": {
       "label": "Look and interface",
       "tooltip": "The look of the shop panels.",
@@ -695,6 +819,33 @@
       "min": 0,
       "max": 59,
       "step": 1
+    },
+    "Config.SalesTax": {
+      "label": "Sales tax",
+      "tooltip": "A share of what a player shop takes, kept back at each sale. The customer pays the shelf price; the rest reaches the shop's ledger.",
+      "tab": "shops"
+    },
+    "Config.SalesTax.enabled": {
+      "label": "Sales tax on",
+      "tooltip": "On = the share below is kept back from every sale at a player's shop. The owner sees one Sales tax line a day. No shop is repossessed for it.",
+      "tab": "shops",
+      "group": "Sales tax"
+    },
+    "Config.SalesTax.percent": {
+      "label": "Share of each sale",
+      "tooltip": "A busy shop pays more than a quiet one. This is on top of the flat Tax per shop.",
+      "tab": "shops",
+      "group": "Sales tax",
+      "min": 0,
+      "max": 50,
+      "step": 0.5,
+      "unit": "%"
+    },
+    "Config.SalesTax.ghostSales": {
+      "label": "Tax ghost buyers' sales",
+      "tooltip": "On = sales to ghost buyers are taxed like any other.",
+      "tab": "shops",
+      "group": "Sales tax"
     },
     "Config.Roles": {
       "label": "Shop staff roles",

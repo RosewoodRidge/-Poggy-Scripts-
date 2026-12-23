@@ -87,6 +87,8 @@
 --      wanted = true (on), false (off) or nil (switch). If the player is yours, handle it and call
 --      CancelEvent() before any Wait; otherwise they are told they are not an officer.
 --  'poggy_police:onJailed'          (src, charId, minutes, reason)     the built-in jail
+--  'poggy_police:onJailedBy'        (officer, src, minutes, where)      a lawman put them there: "jail" | "cell"
+--  'poggy_police:onCuffed'          (officer, src, byLaw)               byLaw false: someone with cuffs, not a lawman
 --  'poggy_police:onJailEnded'       (src, charId, why)                 served | staff | escape | quiet
 --  (1.x fired the same arguments as poggy_witnesses:on<Name>.)
 --

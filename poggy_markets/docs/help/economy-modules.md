@@ -48,6 +48,33 @@ game or the server console:
 Prices stay between the lowest and highest multiplier, then drift back to
 normal at **Recovery per hour**, so a boom or a crash fades by itself.
 
+## Selling limits
+
+**Catalogs** -> **Selling limits at NPC stores**. Off until you switch it on.
+
+Each kind of goods has an amount of money the NPC stores pay **one player** at
+the full price. Past it they pay less, but never turn anyone away. Selling uses it up, and some comes back every 30 minutes. All stores of that
+kind share it, and so do all of a player's characters. A restart keeps it.
+
+- Set **Sold at the full price** well above an ordinary visit. Then only the
+  heaviest sellers ever meet it.
+- **Comes back each time** decides what a heavy seller earns in the long run.
+- **Paid after that** is the lower price: 50% to start with. At 0 the stores stop
+  buying instead, until some of the amount has come back.
+- Set an amount to 0 to leave that kind of goods alone.
+- Players see "Pays less for now" and the lower price on the Sell tab.
+- To stop **one item** at **one store** for everybody, use that item's Limit
+  in the catalog instead.
+
+## Sales tax
+
+**Player shops** -> **Sales tax**. Off until you switch it on.
+
+A share of every sale is kept back before it reaches the shop's ledger. The
+customer pays the shelf price, and the owner sees one line a day. It is on top
+of the flat tax, which is the one that can repossess a shop: with the sales tax
+on, think about lowering it.
+
 ## Commodities exchange
 
 Players pay into an exchange balance, then hold positions on a market:

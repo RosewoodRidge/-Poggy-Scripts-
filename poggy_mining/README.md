@@ -86,7 +86,7 @@ to your items file.
 |---|---|
 | `pickaxe`, `pickaxe_iron`, `pickaxe_copper`, `pickaxe_steel`, `pickaxe_blacksteel` | The five pickaxes (usable) |
 | `coal`, `ironore`, `zincore`, `nickelore`, `copperore` | Common ore |
-| `silverore`, `goldnugget`, `platinumore` | Precious ore |
+| `silverore`, `golden_nugget`, `platinumore` | Precious ore |
 | `sulfur`, `nitrite` | Minerals: dug at their own sites with any pickaxe, and now and then a find elsewhere |
 | `rock`, `salt`, `leadore` | Finds: turn up now and then beside the ore |
 | `ruby_uncut`, `sapphire_uncut`, `emerald_uncut`, `diamond_uncut` | Gems: rare finds |
@@ -112,6 +112,11 @@ Highlights:
 
 - **`Config.Mining.Jobs`**: empty means everyone may mine; list jobs to keep it to them.
 - **`Config.Mining.JobBonus`**: `miner = 1.25` gives miners a quarter more ore.
+- **`Config.Mining.LicenceItem` / `LicenceChance` / `LicenceAmount`**: a player who carries
+  this item (`miners_license`) has a 25% chance on each strike that digs ore of one more of
+  it. The script does not add the item. Empty turns the bonus off.
+- **`Config.Forge.HoldsItems`**: how many things one store at a forge holds, everything in it
+  counted together (5000).
 - **`Config.Forge.LicenceJobs` / `LicenceItem`**: who may forge tools and repair. Both
   empty means everyone.
 - **`Config.Forge.AnyWorldForge`**: let players use the blacksmith forges already on the map.

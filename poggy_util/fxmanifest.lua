@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_util'
 author 'Poggy'
 description 'Optional server utilities: AOP, armor, clock, duty count, music zones, object removal, unstuck, weapon jam, help menu, stipend.'
-version '2.3.0'
+version '2.4.1'
 poggy_core_min '0.27.0'
 
 dependencies {
@@ -39,6 +39,7 @@ server_scripts {
     'server/armor.lua',
     'server/clock_weather.lua',
     'server/duty_count.lua',
+    'server/music.lua',
     'server/object_removal.lua',
     'server/stipend.lua',
 }

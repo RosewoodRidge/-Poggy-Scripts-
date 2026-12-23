@@ -197,6 +197,18 @@ shares one count across every store using that catalog. Counts are not saved:
 a restart starts every store full. In `/poggy`: Catalogs, *Stock and limits at
 NPC stores*, and each item's Stock / Limit and Restock.
 
+### Selling limits at NPC stores
+
+`Config.SellLimits` (off by default) sets how much **money** the NPC stores
+pay one player for a kind of goods at the full price: `full` dollars, with
+`refill` coming back every `refillMinutes`. Past it they go on buying at
+`afterPercent` of the price (50 = half; 0 = they stop buying until some has
+come back), so a long session always earns something. It is counted per player account and shared by every
+store using the group's catalogs, so neither another town nor a second character
+gets round it, and nobody uses up anyone else's. What is left is saved through a restart. A player only
+sees it once they reach it: the Sell tab shows the lower price and "Pays less
+for now", and its totals already count it. Player shops are never limited.
+
 ### Adding a store
 
 ```lua
@@ -417,7 +429,8 @@ they next load in, moving them to `fallbackJob` if they still wear it.
 
 **poggy_markets only takes away jobs it gave.** Every job it hands out is
 recorded in the `poggy_markets_job_grants` table. Someone who already had the
-job before being hired keeps it, at their own grade, when they leave. Someone
+job before being hired keeps it, at their own grade, when they leave. If they
+lose it while they still work there, the next check gives it back. Someone
 on the staff of two shops with the same job keeps it while either employs
 them, at the higher grade.
 
@@ -474,6 +487,15 @@ access.
 `/pmunreposhop` puts it back. `Config.Tax.enabled = false` switches the whole
 thing off.
 
+### Sales tax
+
+`Config.SalesTax` (off by default) keeps back `percent` of every sale at a
+player's shop. Customers pay the shelf price; the owner's ledger gets the rest
+and their transactions show one "Sales tax" line a day. Parts of a cent carry
+over to the next sale. It goes to the treasury when there is one, is on top of
+the flat tax, and never repossesses a shop. `ghostSales = false` leaves ghost
+buyers' sales untaxed.
+
 ---
 
 ## The treasury
@@ -519,6 +541,33 @@ exports.poggy_markets:RegisterDiscount(id, quote, redeem, opts)
 --   redeem(src, item, token, saved)  -- once, after a purchase that used it
 --   opts = { shops = true }  -- also ask when a player buys a shop that is for sale; item.type is "shop" (1.12.0)
 ```
+
+
+```lua
+-- Nudge what NPC stores charge and pay, by catalog list (1.15.0). 1.0 = normal.
+exports.poggy_markets:SetPriceRates({ sell = { GeneralStore = 1.02 }, buy = { Blacksmith = 0.98 } })
+exports.poggy_markets:GetResaleLoops()  -- items one NPC store sells for less than another pays
+exports.poggy_markets:GetPriceLists()   -- { [list] = { sell = how many items, buy = how many } }
+
+-- Run what is sold inside a player's shop, while poggy_markets keeps the shop:
+-- its sale, job, staff, till and taxes (1.16.0). The storefront is an entry in
+-- config/stores.lua with a `key`, `purchasable = true`, and nothing to buy or sell.
+exports.poggy_markets:GetStoreShop("my_tailor")      -- { id, name, ownerId }, or nil when nobody owns it
+exports.poggy_markets:GetShopAccess(src, shopId)     -- { role, admin, can = { setPrices = true, ... } }, or nil
+exports.poggy_markets:RecordShopSale(shopId, { src = src, item = "outfit", label = "Sunday Best", total = 12.50 })
+--   true, or false and why. Call it after the customer paid and has the goods: it charges nobody.
+
+-- Every finished trade, on the server (1.15.0)
+AddEventHandler("poggy_markets:trade", function(t)
+    -- t.kind: store_sale | store_buy (NPC stores), shop_sale | shop_buy (player shops)
+    -- t.src, t.charId, t.item, t.label, t.qty, t.unitPrice, t.total, t.place, t.list, t.store, t.shopId, t.tax
+end)
+```
+
+`SetPriceRates` replaces the calling script's earlier rates, moves the shown and
+the charged price together, and is undone when that script stops. A rate on what
+stores pay is held back wherever it would let players buy an item at one counter
+and sell it at another for more. Player shops keep their owners' prices.
 
 A discount shows on the storefront as the old price struck through, the new
 price and its label, and the counter charges it on the first `units` units.

@@ -143,7 +143,9 @@ Config.ArmorProtection = {
 -- Music Zone configuration
 Config.MusicZones = {
     Enabled = true,                    -- Master toggle for music zones
-    UnloadDistance = 100.0,            -- Distance to unload the video completely (save resources)
+    SameForEveryone = true,            -- Everyone hears the same moment of a track, whenever they joined (a zone's timestamps are then not used); false = each player's track starts on its own
+    KeepPlaying = true,                -- Once heard, a zone's track keeps looping in silence out of range, so coming back never restarts it. Each zone visited keeps streaming; false = unload it at UnloadDistance
+    UnloadDistance = 100.0,            -- Only with KeepPlaying = false: distance to unload the video completely (save resources)
     Quality = 'small',                 -- YouTube quality: 'small' (240p), 'medium' (360p), 'large' (480p), 'hd720', 'hd1080', 'highres'
     VolumeMultiplier = 0.5,            -- Global volume multiplier (0.0 - 1.0)
     Falloff = 2.0,                     -- Volume falloff exponent (2.0 = realistic inverse square law, 1.0 = linear)

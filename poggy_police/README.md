@@ -255,7 +255,7 @@ same, and the server events 1.x fired as `poggy_witnesses:on<Name>` fire as
 |---|---|---|
 | `/witnessdesigner` | ACE `poggy_police.designer` or admin | the event designer |
 | `/witnesstest <id> [law]` | ACE `poggy_police.designer` or admin | test an event where you stand |
-| `/callpolice` `/calldoctor` `/undertaker` `/calltrain` | everyone | built-in call events (`/alertundertaker` too) |
+| `/callpolice` `/calldoctor` `/undertaker` `/calltrain` | everyone | built-in call events (`/alertundertaker` too); the caller gets a card saying word was sent, or that nobody is on duty |
 | `/telegrams` | lawmen, at an office | read the telegram alerts waiting there |
 | `/clearalerts` `/cleanalertblips` `/clearwaypoint` `/clearmarker` | everyone | tidy your map |
 | `/witnesscheck` `/policedescribe` `/policenative` `/policezones` | everyone | checks, written to F8 |

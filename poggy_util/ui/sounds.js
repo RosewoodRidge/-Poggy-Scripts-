@@ -5,10 +5,11 @@ if (!DEBUG) {
     console.warn = function() {};
 }
 
-let player = null;
-let currentYoutubeId = null;
-let targetVolume = 0;
-let isPlaying = false;
+// Music zones: one YouTube player per zone, so a track out of range keeps looping
+// in silence and is mid-song when the player comes back.
+const tracks = {};        // zone index -> see playTrack
+let musicClock = null;    // server's music clock minus performance.now(), in ms
+let youtubeReady = false;
 let preferredQuality = 'small'; // Default to small (240p)
 
 // ============================================
@@ -109,13 +110,24 @@ function playBufferedSound(audioBuffer, volume) {
 
 // YouTube IFrame API ready callback
 function onYouTubeIframeAPIReady() {
-    console.log("[Poggy Music] YouTube IFrame API ready triggered.");
-    
-    player = new YT.Player('player', {
+    youtubeReady = true;
+    Object.keys(tracks).forEach(function(zone) { createTrackPlayer(tracks[zone]); });
+}
+
+function createTrackPlayer(track) {
+    if (track.player) return;
+
+    // YouTube replaces the inner element with its frame; the holder is ours to remove.
+    track.holder = document.createElement('div');
+    const slot = document.createElement('div');
+    track.holder.appendChild(slot);
+    document.getElementById('youtube-container').appendChild(track.holder);
+
+    track.player = new YT.Player(slot, {
         height: '360',
         width: '640',
         playerVars: {
-            'autoplay': 1, // Ensure autoplay is 1
+            'autoplay': 1,
             'controls': 0,
             'disablekb': 1,
             'fs': 0,
@@ -126,68 +138,152 @@ function onYouTubeIframeAPIReady() {
             'origin': window.location.origin
         },
         events: {
-            'onReady': onPlayerReady,
-            'onStateChange': onPlayerStateChange,
-            'onError': onPlayerError
+            'onReady': function() {
+                if (track.stopped) return;
+                track.ready = true;
+                applyVolume(track); // before the track loads: a silent one must never blip
+                track.player.loadVideoById({
+                    videoId: track.youtubeId,
+                    startSeconds: track.length && musicClock !== null
+                        ? clockPosition(track.length) : track.startSeconds,
+                    suggestedQuality: preferredQuality
+                });
+            },
+            'onStateChange': function(event) { onTrackStateChange(track, event.data); },
+            'onError': function(event) {
+                // 2: Invalid param, 5: HTML5 error, 100: Not found, 101/150: Embedded disallowed
+                console.error("[Poggy Music] YouTube player error code:", event.data);
+                if (event.data === 150 || event.data === 101) {
+                    console.error("[Poggy Music] This video does not allow playback in embedded players.");
+                }
+            }
         }
     });
 }
 
-function onPlayerReady(event) {
-    console.log("[Poggy Music] YouTube player ready event received.");
-    
-    // Set quality preference
-    if (player && player.setPlaybackQuality) {
-        player.setPlaybackQuality(preferredQuality);
-    }
-    
-    if (isPlaying && currentYoutubeId) {
-        console.log("[Poggy Music] Player ready, attempting to resume/play video: " + currentYoutubeId);
-        event.target.playVideo();
-        updateVolume();
+function onTrackStateChange(track, state) {
+    if (track.stopped) return;
+
+    if (state === YT.PlayerState.PLAYING) {
+        track.player.setPlaybackQuality(preferredQuality);
+        if (!track.playingSince) track.playingSince = performance.now();
+        applyVolume(track);
+    } else if (state === YT.PlayerState.ENDED) {
+        // Loop from the top of the video.
+        track.lastSeek = performance.now();
+        track.player.seekTo(0, true);
+        track.player.playVideo();
+    } else if (state === YT.PlayerState.PAUSED) {
+        // Nothing here pauses a track, so whatever did is undone.
+        setTimeout(function() {
+            if (!track.stopped && track.player.getPlayerState() === YT.PlayerState.PAUSED) {
+                track.player.playVideo();
+            }
+        }, 1000);
     }
 }
 
-function onPlayerStateChange(event) {
-    // -1 (unstarted), 0 (ended), 1 (playing), 2 (paused), 3 (buffering), 5 (video cued).
-    const states = {
-        '-1': 'Unstarted',
-        '0': 'Ended',
-        '1': 'Playing',
-        '2': 'Paused',
-        '3': 'Buffering',
-        '5': 'Video Cued'
+function applyVolume(track) {
+    // A synced track is silent until it is at the right moment.
+    if (track.ready) track.player.setVolume(track.placed ? Math.round(track.volume * 100) : 0);
+}
+
+// Where a video of this length is now, for every player on the server (seconds).
+function clockPosition(length) {
+    return ((performance.now() + musicClock) / 1000) % length;
+}
+
+function setMusicClock(clock) {
+    if (typeof clock === 'number') musicClock = clock - performance.now();
+}
+
+// Keeps a synced track at the server's moment: placed exactly before it is heard,
+// then moved only if it has slipped (a stalled connection).
+function keepInStep(track) {
+    if (!track.sync || track.stopped || !track.ready || !track.playingSince) return;
+    if (track.player.getPlayerState() !== YT.PlayerState.PLAYING) return;
+
+    const place = function() {
+        if (track.placed) return;
+        track.placed = true;
+        applyVolume(track);
     };
-    console.log("[Poggy Music] Player State Change: " + (states[event.data] || event.data));
+    const now = performance.now();
+    const info = track.player.getVideoData ? track.player.getVideoData() : null;
+    const own = track.player.getDuration();
+    if (info && info.isLive) return place(); // a live stream is already the same for all
+    if (!own) return;
 
-    // Enforce quality on play
-    if (event.data === YT.PlayerState.PLAYING) {
-        if (player && player.setPlaybackQuality) {
-            player.setPlaybackQuality(preferredQuality);
-        }
+    if (!track.length && !track.reported) {
+        track.reported = true;
+        fetch(`https://${GetParentResourceName()}/musicLength`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ youtubeId: track.youtubeId, length: own })
+        }).catch(function() {});
+    }
+    if (musicClock === null || !track.length) {
+        // No answer from the server: play anyway rather than stay silent.
+        if (now - track.playingSince > 5000) place();
+        return;
     }
 
-    // If video ended and should loop, replay it
-    if (event.data === YT.PlayerState.ENDED && isPlaying) {
-        console.log("[Poggy Music] Video ended, looping...");
-        player.playVideo();
-    }
+    // A seek needs a moment to settle; one that is being heard is not moved often.
+    if (track.lastSeek && now - track.lastSeek < (track.placed ? 15000 : 1500)) return;
+
+    // The agreed length, unless it is plainly not this video's.
+    const length = Math.abs(track.length - own) <= 2 ? track.length : own;
+    let behind = clockPosition(length) - track.player.getCurrentTime();
+    if (behind > length / 2) behind -= length;
+    if (behind < -length / 2) behind += length;
+
+    const limit = track.placed && track.volume > 0 ? 1.5 : 0.4;
+    if (Math.abs(behind) <= limit || (!track.placed && track.seeks >= 4)) return place();
+
+    // Loading after a seek costs time; aim ahead by what the last one cost.
+    if (track.seeks > 0 && !track.placed) track.lead = Math.max(0, Math.min(5, track.lead + behind));
+    track.seeks++;
+    track.lastSeek = now;
+    track.player.seekTo((clockPosition(length) + track.lead) % length, true);
 }
 
-function onPlayerError(event) {
-    // 2: Invalid param, 5: HTML5 error, 100: Not found, 101/150: Embedded disallowed
-    console.error("[Poggy Music] YouTube player error code:", event.data);
-    if (event.data === 150 || event.data === 101) {
-        console.error("[Poggy Music] This video does not allow playback in embedded players.");
-    }
+setInterval(function() {
+    Object.keys(tracks).forEach(function(zone) { keepInStep(tracks[zone]); });
+}, 500);
+
+function playTrack(data) {
+    if (tracks[data.zone]) stopTrack(data.zone);
+    setMusicClock(data.clock);
+    const track = {
+        player: null,
+        holder: null,
+        ready: false,
+        stopped: false,
+        youtubeId: data.youtubeId,
+        startSeconds: data.startSeconds || 0,
+        volume: data.volume || 0,
+        sync: data.sync === true,       // runs on the server's clock
+        length: data.length || null,    // seconds, as agreed by the server
+        placed: data.sync !== true,     // at the right moment, so it may be heard
+        playingSince: 0,
+        reported: false,
+        lastSeek: 0,
+        seeks: 0,
+        lead: 0
+    };
+    tracks[data.zone] = track;
+    if (youtubeReady) createTrackPlayer(track); // otherwise made when YouTube's script is ready
 }
 
-// Smooth volume transitions
-function updateVolume() {
-    if (player && player.setVolume) {
-        const vol = Math.round(targetVolume * 100);
-        player.setVolume(vol);
+function stopTrack(zone) {
+    const track = tracks[zone];
+    if (!track) return;
+    delete tracks[zone];
+    track.stopped = true;
+    if (track.player && track.player.destroy) {
+        try { track.player.destroy(); } catch (e) { /* still loading: removing the holder ends it */ }
     }
+    if (track.holder) track.holder.remove();
 }
 
 // Handle messages from client
@@ -205,63 +301,34 @@ window.addEventListener('message', function(event) {
             break;
             
         case 'play':
-            console.log("[Poggy Music] Play request: ID=" + data.youtubeId + ", Vol=" + data.volume + ", Start=" + (data.startSeconds || 0));
-            
-            if (player && data.youtubeId !== currentYoutubeId) {
-                currentYoutubeId = data.youtubeId;
-                isPlaying = true;
-                targetVolume = data.volume || 0.5;
-                
-                console.log("[Poggy Music] Loading new video...");
-                player.loadVideoById({
-                    videoId: data.youtubeId,
-                    startSeconds: data.startSeconds || 0,
-                    suggestedQuality: preferredQuality
-                });
-                
-                updateVolume();
-            } else if (player && !isPlaying) {
-                console.log("[Poggy Music] Resuming existing video...");
-                isPlaying = true;
-                targetVolume = data.volume || 0.5;
-                
-                // If a specific start time was requested on resume/restart, seek to it
-                if (data.startSeconds !== undefined && data.startSeconds !== null) {
-                    player.seekTo(data.startSeconds, true);
-                }
-                
-                player.playVideo();
-                updateVolume();
-            } else if (!player) {
-                console.warn("[Poggy Music] Player object not yet created!");
-                // Store intent to play when ready
-                currentYoutubeId = data.youtubeId;
-                isPlaying = true;
-                targetVolume = data.volume || 0.5;
-                // Note: startSeconds handling for delayed init would require storing it in a global var, 
-                // but usually player is ready by the time zones trigger.
-            }
+            playTrack(data);
             break;
-            
+
         case 'stop':
-            console.log("[Poggy Music] Stopping playback");
-            
-            if (player) {
-                player.stopVideo();
-                // Also clear the video to save memory if possible, or just stop
-                player.clearVideo(); 
-                isPlaying = false;
-                currentYoutubeId = null;
-                targetVolume = 0;
-                updateVolume();
+            // One zone, or every zone when none is named.
+            if (data.zone !== undefined) stopTrack(data.zone);
+            else Object.keys(tracks).forEach(stopTrack);
+            break;
+
+        case 'musicClock':
+            setMusicClock(data.clock);
+            // A length told before the server was listening is told again.
+            Object.keys(tracks).forEach(function(zone) { tracks[zone].reported = false; });
+            break;
+
+        case 'musicLength':
+            Object.keys(tracks).forEach(function(zone) {
+                if (tracks[zone].youtubeId === data.youtubeId) tracks[zone].length = data.length;
+            });
+            break;
+
+        case 'updateVolume':
+            if (tracks[data.zone]) {
+                tracks[data.zone].volume = data.volume || 0;
+                applyVolume(tracks[data.zone]);
             }
             break;
-            
-        case 'updateVolume':
-            targetVolume = data.volume || 0;
-            updateVolume();
-            break;
-        
+
         case 'playJamSound':
             // Play weapon jam sound with specified volume
             if (data.sound && data.volume !== undefined) {
@@ -363,13 +430,6 @@ window.addEventListener('message', function(event) {
         }
     }
 });
-
-// Smooth volume updates
-setInterval(function() {
-    if (player && isPlaying) {
-        updateVolume();
-    }
-}, 100);
 
 // ── Next restart, inside the area-of-play box ───────────────────────────────
 var aopRestartAt = null;     // Date.now() at the restart, or null when none is known

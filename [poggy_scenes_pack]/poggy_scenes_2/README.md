@@ -181,7 +181,9 @@ Signs are capitals, numbers and `& . , ' ! ? - $ : / #`. A placed sign and its p
 
 ## Status Editor
 
-A status tag floats above your character until you clear it. Use it for injuries, moods or RP tags.
+A status tag floats above your character until you clear it or leave the server. Use it for injuries, moods or RP tags.
+
+The tag belongs to the character you set it on. Your other characters do not wear it, and it is back when you switch to that character again.
 
 - **Quick:** `/status Your text` sets it at once, with no colours.
 - **Full editor:** `/status` on its own opens the Status Editor.

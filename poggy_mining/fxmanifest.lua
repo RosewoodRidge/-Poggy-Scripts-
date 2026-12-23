@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_mining'
 author 'Poggy'
 description 'Poggy Mining: pickaxe tiers, mines, forges, smelting and repairs'
-version '1.3.0'
+version '1.5.0'
 poggy_core_min '0.29.0'
 
 dependencies {

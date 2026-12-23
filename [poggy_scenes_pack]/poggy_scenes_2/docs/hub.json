@@ -60,7 +60,7 @@
       "command": "/status",
       "configPath": "Config.statuscommand",
       "who": "Everyone",
-      "description": "Sets a status tag that stays above your character. Alone, it opens the Status Editor with colours and saved presets.",
+      "description": "Sets a status tag that stays above the character you are playing; your other characters do not wear it. Alone, it opens the Status Editor with colours and saved presets.",
       "usage": "/status [text]",
       "examples": [
         "/status",

@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_police'
 author 'Poggy'
 description 'Police & Witnesses: NPC witnesses and your own crime events, duty, arrests, jail and the Sheriff\'s Ledger (runs on poggy_core)'
-version '1.2.5'
+version '1.2.16'
 poggy_core_min '0.32.0'        -- law.roles, law.rolesSave (renaming a police job everywhere)
 
 dependencies {

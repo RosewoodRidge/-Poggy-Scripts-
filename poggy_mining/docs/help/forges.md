@@ -7,12 +7,15 @@ on it, and with **Private forge storage** on nobody else can see or take what is
 store at that forge.
 
 - **Your store** (left): what is kept at this forge, ore first, then fuel, bars and
-  tools. Click an item to take some into your bags.
+  tools. Click an item to take some into your bags. The number at the top is everything in
+  it against what it can hold (**Store holds**, 5000 things).
 - **Your bags** (below it): what the player carries that the forge can use. Click to put
-  it in the store. Only ore from the mines and items a recipe or a repair uses can go in.
+  it in the store, or drag it across for the whole stack. **Put all in** moves everything the
+  forge uses. Only ore from the mines and items a recipe or a repair uses can go in.
+- **How many**: type a number, hold an arrow (it gathers speed), turn the mouse wheel over
+  it, or press **Half**, **All** or **Most**.
 - **Make** (right): **Bars**, **Tools** and **Repair**. A recipe shows what it takes
-  against what is in the store. Choose how many with the arrows, the slider or **Most**,
-  then press **Into the fire**: the ingredients leave the store at once.
+  against what is in the store. Choose how many, then press **Into the fire**: the ingredients leave the store at once.
 - **The fire** (middle) shows the ore going into the crucible, melting and pouring into
   its mould. **Your fire** (bottom) has a place for each order, up to **Orders in the
   fire**; they run one after another.

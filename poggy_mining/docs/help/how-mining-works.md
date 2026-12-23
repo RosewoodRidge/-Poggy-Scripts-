@@ -42,6 +42,18 @@ the bags is left in the rock. Change the list, or turn finds off, under **Genera
 Every item in the list must exist in your inventory's items. Sulfur and nitrite also have
 sites of their own, where they are the main thing a rock gives: see **Adding mines and rocks**.
 
+## The license bonus
+
+A player who carries a miner's license gets more out of the rock: on one strike in four
+that digs ore, one more of that ore. The panel shows it under the ore, with the license's
+name. It comes on top of the job bonus. The license must be in the player's own bags: one in
+a chest does nothing. If the extra does not fit in the bags it is left in the rock.
+
+Set the item, the chance and how much extra under **General → License bonus**. The item is
+`miners_license` to begin with. Mining does not add it: if your server has no such item, add
+one and sell it (the supply counter can), or pick an item you already have. Empty the item
+to turn the bonus off.
+
 ## The marks
 
 | Mark | Looks like | What it does |

@@ -73,15 +73,27 @@
     }
 
     var audio = null;
+    var rangAt = 0;
+    /** An event's sound: "whistle" for the law, "alert" is the bell, "none" is
+        silence, anything else a file in ui/sfx. With the default volume (0.4)
+        the bell plays at 10% of its file and the whistle, a quiet recording,
+        at 40%. A caller who is also the one alerted hears only the first. */
     function sound(name) {
         if (!name || name === 'none') return;
         name = String(name);
+        var gain = 1;
+        if (name === 'alert') name = 'bell';
+        if (name === 'bell' || name === 'whistle') {
+            if (Date.now() - rangAt < 700) return;
+            rangAt = Date.now();
+            gain = name === 'bell' ? 0.25 : 1;
+        }
         if (!/^[a-z0-9_]+$/i.test(name)) return;
         try {
             audio = new Audio('sfx/' + name + '.mp3');
-            audio.volume = Math.max(0, Math.min(1, PP.volume));
+            audio.volume = Math.max(0, Math.min(1, PP.volume * gain));
             var p = audio.play();
-            if (p && p.catch) p.catch(function () { /* no such sound */ });
+            if (p && p.catch) p.catch(function (e) { console.log('[poggy_police] sound "' + name + '" did not play: ' + e); });
         } catch (e) { /* no audio */ }
     }
 
@@ -138,8 +150,30 @@
         arm(id, SHOW);
     }
 
+    /** What a caller is told after /callpolice and the like. One at a time. */
+    function notice(n) {
+        var box = PP.$('alerts');
+        if (!box || !n || !n.message) return;
+        var id = 'notice';
+        var kind = /^(sent|nobody|wait|refused)$/.test(n.kind) ? n.kind : 'sent';
+        if (cards[id]) {
+            clearTimeout(cards[id].timer);
+            box.removeChild(cards[id].el);
+            delete cards[id];
+        }
+        var el = h('div.pp-alert.pp-alert--in', { class: 'pp-notice-' + kind }, [
+            h('div.pp-alert__title', { text: String(n.title || '') }),
+            h('div.pp-alert__msg', { text: String(n.message) })
+        ]);
+        box.insertBefore(el, box.firstChild);
+        cards[id] = { el: el };
+        sound('bell');
+        arm(id, 8);
+    }
+
     window.PPAlert = {
         render: render,
+        notice: notice,
         show: show,
         update: update,
         clear: function (callId) { if (callId === undefined || callId === null) Object.keys(cards).forEach(remove); else remove(String(callId)); }

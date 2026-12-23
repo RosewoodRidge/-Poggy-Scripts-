@@ -245,7 +245,22 @@ CREATE TABLE IF NOT EXISTS `poggy_markets_job_grants` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ----------------------------------------------------------------------------
---  7. Shop deed
+--  7. Selling limits (1.15.0)
+--  ---------------------------------------------------------------------------
+--  Used when Config.SellLimits.enabled is true: what the NPC stores will still
+--  pay one player account for one kind of goods, and since when it has been
+--  refilling (`at`, seconds). Nobody without a row has used any of theirs.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `poggy_markets_sell_limits` (
+    `account`    VARCHAR(100)   NOT NULL,
+    `grp`        VARCHAR(64)    NOT NULL,
+    `money_left` DECIMAL(12,2)  NOT NULL DEFAULT 0.00,
+    `at`         BIGINT         NOT NULL DEFAULT 0,
+    PRIMARY KEY (`account`, `grp`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------------------------------------------------------
+--  8. Shop deed
 --  ---------------------------------------------------------------------------
 --  Only needed when Config.PlayerShops.creationItem is set. `items` is VORP's
 --  table: on a framework that keeps its items elsewhere (RSG:

@@ -54,6 +54,8 @@ Law is any job in the law jobs list. Doctors are the jobs poggy_core counts as m
 ### Music zones
 Plays a YouTube track near a zone's locations. It gets quieter with distance, and (optionally) when looking away.
 Each zone needs a YouTube id, a radius, a volume and at least one location.
+Every track runs on the server's clock, so all players hear the same moment whenever they joined; a zone's `timestamps` are then not used. Set `Config.MusicZones.SameForEveryone = false` for each player's track to start on its own, at one of the `timestamps`.
+Once a player has heard a zone, its track keeps looping in silence when they leave, so coming back never restarts it. Every zone visited keeps streaming from YouTube; set `Config.MusicZones.KeepPlaying = false` to unload tracks at `UnloadDistance` instead.
 
 ### Object removal
 Deletes the listed object models on every player's game, every few minutes.
@@ -87,7 +89,7 @@ On any other framework it prints one yellow console line at start and stays off.
 | `/aop l`, `/aop r` | Everyone | Move the box left or right (remembered) |
 | `/help` | Everyone | Open or close the help menu |
 | `/unstuck` | Everyone | Teleport to the nearest road (name set by `Config.Unstuck.Command`) |
-| `/togglemusic` | Everyone | Music zones off or on for yourself (remembered) |
+| `/togglemusic` | Everyone | Mute or unmute music zones for yourself (remembered); the track carries on underneath |
 | `/movearmor` | Everyone | Drag the armor icon; click anywhere to save |
 | `/removeobjects [model ...]` | Admins | Remove the given models, or every listed one |
 | `/cleandead` | Admins | Run dead entity cleanup now |

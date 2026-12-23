@@ -56,12 +56,12 @@ Config.Pickaxes = {
     {
         item = "pickaxe_steel", tier = 4, durability = { 90, 120 }, prop = "p_pickaxe01x",
         vein = 1.35, check = { speed = 3, difficulty = 2, great = 35 },
-        yield = { coal = 2.0, ironore = 2.0, zincore = 2.0, nickelore = 2.0, sulfur = 2.0, nitrite = 2.0, copperore = 2.0, silverore = 1.0, goldnugget = 1.0 },
+        yield = { coal = 2.0, ironore = 2.0, zincore = 2.0, nickelore = 2.0, sulfur = 2.0, nitrite = 2.0, copperore = 2.0, silverore = 1.0, golden_nugget = 1.0 },
     },
     {
         item = "pickaxe_blacksteel", tier = 5, durability = { 150, 200 }, prop = "p_pickaxe01x",
         vein = 1.5, check = { speed = 2, difficulty = 2, great = 40 },
-        yield = { coal = 2.5, ironore = 2.5, zincore = 2.5, nickelore = 2.5, sulfur = 2.5, nitrite = 2.5, copperore = 2.5, silverore = 1.5, goldnugget = 1.5, platinumore = 1.0 },
+        yield = { coal = 2.5, ironore = 2.5, zincore = 2.5, nickelore = 2.5, sulfur = 2.5, nitrite = 2.5, copperore = 2.5, silverore = 1.5, golden_nugget = 1.5, platinumore = 1.0 },
     },
 }
 
@@ -103,6 +103,14 @@ Config.Mining = {
     JobBonus = {
         miner = 1.25,
     },
+
+    -- The license bonus. A player who carries this item has LicenceChance
+    -- percent on every strike that digs ore to get LicenceAmount more of that
+    -- ore, on top of the job bonus. The item must exist in your items table;
+    -- without it there is no bonus. LicenceItem = "" turns it off.
+    LicenceItem = "miners_license",
+    LicenceChance = 25,
+    LicenceAmount = 1,
 
     -- Keys. These are RedM control hashes. One click starts working the rock,
     -- another stops. The mark is chosen with the mouse wheel, the arrow keys
@@ -262,9 +270,10 @@ Config.Forge = {
     -- another player's ore. Off: everyone at a forge shares one storage.
     PrivateStorage = true,
 
-    -- Slots in a forge's storage (and its weight limit on RSG and QBR, in grams).
-    Slots = 60,
-    MaxWeight = 200000,
+    -- How many things one store holds, everything in it counted together: 200
+    -- ore and 50 coal is 250. RSG and QBR also stop at MaxWeight, in grams.
+    HoldsItems = 5000,
+    MaxWeight = 2000000,
 
     -- On: every forge model in the world (p_forge01x, at blacksmiths) works as
     -- a forge too, not only the forges listed below. A player could then smelt

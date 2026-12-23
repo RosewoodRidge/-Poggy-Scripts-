@@ -29,6 +29,8 @@ PM.Locale = {
     shop_not_buying  = "This shop is not buying that.",
     shop_cannot_afford = "This shop does not have enough money in its ledger.",
     nothing_to_sell  = "You have nothing this shop wants.",
+    sold_eased       = "They have bought a lot from you lately, so some of that went at a lower price. The full price comes back with time.",
+    sell_limit       = "You have sold all they can pay you for just now. Come back in a while.",
     store_full       = "The store has all it wants of that for now. Come back later.",
     cannot_buy_own   = "You cannot buy from your own shop.",
     cannot_sell_own  = "You cannot sell to your own shop.",
@@ -205,6 +207,7 @@ PM.Locale = {
 
     -- ── Tax ────────────────────────────────────────────────────────────────
     tax_paid         = "%s paid %s in tax.",
+    sales_tax_label  = "Sales tax",
     tax_repossessed  = "%s could not pay its tax and has been repossessed.",
 
     -- ── Permissions ────────────────────────────────────────────────────────
