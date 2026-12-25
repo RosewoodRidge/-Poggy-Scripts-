@@ -885,19 +885,26 @@ end
 --- The name is the VORP spelling the scripts use (`WEAPON_REVOLVER_CATTLEMAN`)
 --- or the QBR one; itemName() maps it. not_found when the item list has no
 --- such weapon (or the name is an item that is not a weapon), never a silent
---- false. No info is passed, so qbr-core stamps the serial itself.
-function QBR:weaponAdd(src, weaponName, ammo, components)
+--- false. Without `keep` no info is passed, so qbr-core stamps the serial
+--- itself; `keep.info` (0.34.0) is the item's own info, serial included.
+function QBR:weaponAdd(src, weaponName, ammo, components, keep)
     local key, def = self:itemName(weaponName)
     if not key or not isWeaponItem(def) then return false, Err.NOT_FOUND end
     local player, pd = self:raw(src)
     if not pd then return false, Err.NO_CHAR end
     local can, cerr = self:room(pd, def, 1)
     if not can then return false, cerr or Err.NO_SPACE end
-    local ok, res = pcall(player.Functions.AddItem, key, 1, false)
+    local ok, res = pcall(player.Functions.AddItem, key, 1, false,
+        keep and type(keep.info) == "table" and keep.info or nil)
     if not ok then return false, Err.FRAMEWORK_ERR end
     if res ~= true then return false, Err.NO_SPACE end
     self:itemBox(src, key, "add", 1)
     return true
+end
+
+--- 0.34.0. A weapon is an item here, and its info is all there is to it.
+function QBR:weaponKeep(w)
+    return { info = type(w.meta) == "table" and next(w.meta) and w.meta or nil }
 end
 
 --- Remove one weapon by the id weaponsGet returned: its serial, or its slot.

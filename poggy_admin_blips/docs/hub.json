@@ -2,7 +2,7 @@
   "label": "Admin Blips",
   "tagline": "See every player on the map, live, with their ID and character name",
   "category": "Admin",
-  "description": "Staff see a blip for every player on the map, labelled with their server ID and character name. Access comes from your framework's admin groups, with an optional list of allowed player names on top. Each admin can hide or show the blips with one command.",
+  "description": "Staff see a blip for every player on the map, labelled with their server ID and character name. Access comes from your framework's admin groups, with an optional list of allowed player names on top. Each admin can hide or show the blips with one command, and hide their own blip from the other admins.",
   "readme": "README.md",
   "help": [
     {
@@ -14,10 +14,11 @@
     {
       "command": "/ahb",
       "who": "Admins",
-      "description": "Shows or hides the player blips on your own map. Only players in one of the Admin groups can use it. Blips start visible when you join.",
-      "usage": "/ahb",
+      "description": "Shows or hides the player blips on your own map. With me, hides your own blip from every other admin's map, or shows it again, until you leave or the script restarts. Only players in one of the Admin groups can use it. Blips start visible when you join, and so do you.",
+      "usage": "/ahb  |  /ahb me",
       "examples": [
-        "/ahb"
+        "/ahb",
+        "/ahb me"
       ]
     },
     {

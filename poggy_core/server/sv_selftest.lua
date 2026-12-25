@@ -350,9 +350,14 @@ local function runTests(src, full)
         note("skip", "inv.count", "no items to probe with")
     end
 
-    check("weapon.get", { src = src }, "ok", UNSUPPORTED, function(v)
+    local _, carried = check("weapon.get", { src = src }, "ok", UNSUPPORTED, function(v)
         return ("%d weapon(s)"):format(type(v) == "table" and #v or 0)
     end)
+    local first = type(carried) == "table" and carried[1]
+    if type(first) == "table" then
+        check("weapon.details", { src = src, weaponId = first.id or first.slot or first.name }, "ok", UNSUPPORTED,
+            function(v) return type(v) == "table" and ("%s, serial %s"):format(tostring(v.name), tostring(v.serial)) or "?" end)
+    end
     check("weapon.canCarry", { src = src, qty = 1 }, "ok", UNSUPPORTED, function(v)
         return "room for one more = " .. tostring(v)
     end)
@@ -618,6 +623,7 @@ function PoggyCore.SelfTest(src, full, chat)
         ["storage.close"]  = "only meaningful after storage.open",
         ["storage.rawIds"] = "a server-wide flag; flipping it would affect every resource",
         ["weapon.add"]     = "cannot be paired safely — a failed removal leaves a real weapon",
+        ["weapon.details"] = "needs a weapon on you to look at",
         ["weapon.remove"]  = "same, and it needs a weapon id this test has no safe way to obtain",
         ["inv.setMeta"]    = "would rewrite metadata on an item the player actually owns",
         ["inv.close"]      = "closes the player's inventory screen",

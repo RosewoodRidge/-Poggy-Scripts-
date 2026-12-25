@@ -236,9 +236,12 @@ end
 
 -- weapons --------------------------------------------------------------------
 
-H["weapon.add"]    = function(C, p) return did(C.Weapons.Add(p.src, p.weapon, p.ammo, p.components)) end
+H["weapon.add"]    = function(C, p) return did(C.Weapons.Add(p.src, p.weapon, p.ammo, p.components, p.keep)) end
 H["weapon.remove"] = function(C, p) return did(C.Weapons.Remove(p.src, p.weaponId)) end
 H["weapon.get"]    = function(C, p) return ret(C.Weapons.Get(p.src)) end
+
+-- 0.34.0
+H["weapon.details"] = function(C, p) return ret(C.Weapons.Details(p.src, p.weaponId)) end
 
 -- 0.16.0
 H["weapon.maxCarry"] = function(C, p) return ret(C.Weapons.MaxCarry(p.src, p.weapon, p.cap)) end

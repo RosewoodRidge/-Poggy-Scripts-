@@ -825,7 +825,21 @@ function VORP:weaponsGet(src)
     return weapons
 end
 
-function VORP:weaponAdd(src, weaponName, ammo, components)
+--- 0.34.0. The customization lives in the loadout table's `comps`, which
+--- getUserInventoryWeapons does not carry; this is vorp_inventory's own getter.
+function VORP:weaponKeep(w)
+    local ok, comps = Util.Await(function(resolve)
+        self.inv:getWeaponComponents(w.source or 0, w.id, resolve)
+    end)
+    return {
+        serial = w.serial_number,
+        label  = w.custom_label,
+        desc   = w.custom_desc,
+        comps  = ok and type(comps) == "table" and next(comps) and comps or nil,
+    }
+end
+
+function VORP:weaponAdd(src, weaponName, ammo, components, keep)
     -- Deliberately WITHOUT a callback.
     --
     -- vorp_inventory relays createWeapon's reply callback through an event,
@@ -837,9 +851,21 @@ function VORP:weaponAdd(src, weaponName, ammo, components)
     -- This was found the hard way in poggy_markets; the comment there records a
     -- purchase that took the money, created the gun, and then never updated
     -- stock or told the player, because the wrapper never resumed.
-    local ok, res = pcall(function()
-        return self.inv:createWeapon(src, weaponName, ammo or {}, components or {}, {})
-    end)
+    --
+    -- With `keep` the callback and the weapon id are `false`, not nil: both
+    -- read as "none", and the arguments after them must arrive.
+    local function create(comps)
+        return pcall(function()
+            if not keep then return self.inv:createWeapon(src, weaponName, ammo or {}, components or {}, comps) end
+            return self.inv:createWeapon(src, weaponName, ammo or {}, components or {}, comps, false, false,
+                keep.serial or false, keep.label or nil, keep.desc or nil)
+        end)
+    end
+    local comps = keep and type(keep.comps) == "table" and keep.comps or {}
+    local ok, res = create(comps)
+    -- vorp_inventory refuses a part it no longer knows, before it makes
+    -- anything. The plain weapon is better than none.
+    if ok and res ~= true and next(comps) then ok, res = create({}) end
     if not ok then return false, Err.FRAMEWORK_ERR end
     return res == true
 end

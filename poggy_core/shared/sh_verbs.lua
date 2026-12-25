@@ -188,9 +188,14 @@ PoggyCore.Verbs = {
     ["inv.registerUsable"] = { side = "server", args = {"item", "fn"},                                    returns = "true" },
 
     -- ------------------------------------------------------------ weapons --
-    ["weapon.add"]      = { side = "server", args = {"src", "weapon"}, optional = {"ammo", "components"},   returns = "true" },
+    -- `keep` (0.34.0): what weapon.details answered, so a weapon that was taken
+    -- away comes back with its serial number, its name and its customization.
+    ["weapon.add"]      = { side = "server", args = {"src", "weapon"}, optional = {"ammo", "components", "keep"}, returns = "true" },
     ["weapon.remove"]   = { side = "server", args = {"src", "weaponId"},                                   returns = "true" },
     ["weapon.get"]      = { side = "server", yields = true, args = {"src"},                                               returns = "array of weapons" },
+    -- 0.34.0. One weapon a player carries, with `keep`: plain data to store and
+    -- hand to weapon.add later. Ask BEFORE weapon.remove.
+    ["weapon.details"]  = { side = "server", yields = true, args = {"src", "weaponId"},                    returns = "{ id, name, label, serial, keep }" },
     -- 0.11.0. Like inv.canCarry, for weapons: false comes with err 'no_space'.
     ["weapon.canCarry"] = { side = "server", yields = true, args = {"src"}, optional = {"qty", "weapon"},                returns = "boolean" },
     -- 0.16.0. Like inv.maxCarry, for weapons (of `weapon`, when given).

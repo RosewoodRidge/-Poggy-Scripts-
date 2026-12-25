@@ -835,10 +835,29 @@ local function buildCore(resource)
         return a:weaponsGet(n)
     end
 
-    function Core.Weapons.Add(src, weapon, ammo, components)
+    --- `keep` (0.34.0) is what Details answered: the weapon comes back as it was.
+    function Core.Weapons.Add(src, weapon, ammo, components, keep)
         local a, n, err = guardSrc(src)
         if not a then return false, err end
-        return a:weaponAdd(n, weapon, ammo, components)
+        return a:weaponAdd(n, weapon, ammo, components, type(keep) == "table" and keep or nil)
+    end
+
+    --- 0.34.0. One carried weapon, with everything needed to make it again.
+    --- weapon.get's rows differ per framework, so the row is found by the same id.
+    function Core.Weapons.Details(src, weaponId)
+        local a, n, err = guardSrc(src)
+        if not a then return nil, err end
+        if weaponId == nil then return nil, Err.BAD_ARG end
+        for _, w in ipairs(a:weaponsGet(n)) do
+            local id = w.id or w.slot or w.name
+            if tostring(id) == tostring(weaponId) then
+                return {
+                    id = id, name = w.name, label = w.custom_label or w.label or w.name,
+                    serial = w.serial_number or w.serial, keep = a:weaponKeep(w) or {},
+                }
+            end
+        end
+        return nil, Err.NOT_FOUND
     end
 
     function Core.Weapons.Remove(src, weaponId)

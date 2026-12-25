@@ -51,6 +51,7 @@ local State = {
 
 local admins = {}            -- [src] = true
 local adminBlipsHidden = {}  -- [src] = true when that admin switched their blips off
+local hiddenFromAdmins = {}  -- [src] = true when that admin took their own blip off every other admin's map
 
 local sentTimes = {}         -- GetGameTimer() of each update sent, for the per-minute figure
 
@@ -118,14 +119,26 @@ end)
 
 AddEventHandler('playerDropped', function()
     local src = source
-    admins[src], adminBlipsHidden[src] = nil, nil
+    admins[src], adminBlipsHidden[src], hiddenFromAdmins[src] = nil, nil, nil
 end)
 
 -- /ahb: an admin hides or shows the blips on their own map.
-RegisterCommand('ahb', function(source)
+-- /ahb me: an admin hides or shows their own blip on every other admin's map.
+RegisterCommand('ahb', function(source, args)
     local src = source
     if not admins[src] and not isAdminPlayer(src) then
         return notify(src, "You don't have permission to use this command.")
+    end
+
+    if tostring(args[1] or ""):lower() == "me" then
+        if hiddenFromAdmins[src] then
+            hiddenFromAdmins[src] = nil
+            notify(src, "Other admins can see your blip again.")
+        else
+            hiddenFromAdmins[src] = true
+            notify(src, "Your blip is now hidden from other admins.")
+        end
+        return
     end
 
     if adminBlipsHidden[src] then
@@ -187,6 +200,18 @@ local function positionOf(playerId)
     return coords
 end
 
+--- What one admin is sent: everyone, less the admins who hid themselves with
+--- /ahb me. An admin always gets their own entry (Config.HIDE_OWN_BLIP decides
+--- on their side whether it is drawn).
+local function visibleTo(adminId, playerData)
+    if not next(hiddenFromAdmins) then return playerData end
+    local out = {}
+    for _, data in ipairs(playerData) do
+        if data.id == adminId or not hiddenFromAdmins[data.id] then out[#out + 1] = data end
+    end
+    return out
+end
+
 CreateThread(function()
     while true do
         Wait(State.interval)
@@ -210,7 +235,7 @@ CreateThread(function()
             end
 
             for _, adminId in ipairs(watching) do
-                TriggerClientEvent('poggy_admin_blips:updateBlips', adminId, playerData)
+                TriggerClientEvent('poggy_admin_blips:updateBlips', adminId, visibleTo(adminId, playerData))
                 sentTimes[#sentTimes + 1] = now
             end
 

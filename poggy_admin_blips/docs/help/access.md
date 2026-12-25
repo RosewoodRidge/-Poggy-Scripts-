@@ -12,6 +12,14 @@ A player gets blips when they are in one of the **Admin groups**.
 
 To add a moderator group, add `moderator` to the list and save.
 
+## Hiding yourself from other admins
+
+Type `/ahb me` to take your own blip off every other admin's map. Type it again to show it.
+
+- Your blip goes at the next update, about two seconds later.
+- You still see everyone else.
+- It lasts until you leave the server or the script restarts. Then you are visible again.
+
 ## Allowed player names (optional)
 
 Leave this list empty to give blips to every admin.

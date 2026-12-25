@@ -13,6 +13,7 @@ Only staff see the blips. Players never know they are there.
 - **Optional name list.** Limit blips to named admins only.
 - **Your own look.** Change the icon, colour and label of the blips.
 - **Show or hide.** Each admin can turn the blips on and off with `/ahb`.
+- **Hide from other admins.** `/ahb me` takes your own blip off every other admin's map.
 - **Hide your own blip.** You do not see a blip on top of yourself.
 - **Works on VORP, RSG and QBR** through poggy_core.
 
@@ -45,6 +46,7 @@ No database tables. Nothing to import.
 | Command | Who | What it does |
 |---|---|---|
 | `/ahb` | Admins | Shows or hides the player blips on your own map. Blips start visible when you join. |
+| `/ahb me` | Admins | Hides your own blip from every other admin's map, or shows it again. You start visible when you join. |
 | `/abtest` | Admins, server console | Shows what each blip really is, and can switch the method live. See **Blip methods**. Name set by `Config.TEST_COMMAND`; `false` removes it. |
 
 "Admins" means a player in one of the **Admin groups** (`Config.ADMIN_GROUPS`).
@@ -139,7 +141,7 @@ Only an out-of-range blip can: a player in range is attached to their ped and mo
 Your group is not in `Config.ADMIN_GROUPS`.
 
 **A player has no blip.**
-Players only get a blip once their character has loaded and they have spawned. Until then they are skipped.
+Players only get a blip once their character has loaded and they have spawned. Until then they are skipped. An admin may also have hidden their own blip with `/ahb me`.
 
 ---
 
@@ -181,6 +183,7 @@ admin. To keep one, set it in the config.
 
 ## Changelog
 
+- **1.4.0**: `/ahb me` hides your own blip from every other admin's map; type it again to show it.
 - **1.3.1**: Open source under the MIT licence; every file ships readable. Nothing changes in game.
 - **1.3.0**: Blips attach to the player's ped when they are in range, so they move with the game instead of being moved by the server (`Config.METHOD = "hybrid"`, the new default). Players out of range still get a coordinate blip, now gliding between updates (`Config.GLIDE`), and the shipped update interval is 2000 ms because only those players need it. `/abtest` (`Config.TEST_COMMAND`) shows what each blip really is and switches method live. `Config.METHOD = "coords"` with `Config.UPDATE_INTERVAL_MS = 500` is the old behaviour exactly.
 - **1.2.2**: Every setting in `config.lua` is now read by the script (before, only the admin groups and allowed names were; the rest used fixed values). The shipped update interval is 500 ms, the value the script actually used. Hub page and in-game settings support (`/poggy`).
@@ -191,6 +194,6 @@ admin. To keep one, set it in the config.
 ## Credits and licence
 
 - **Author:** Poggy
-- **Version:** 1.3.1
+- **Version:** 1.4.0
 
 Free and open source under the **MIT licence**; see `LICENSE`. You may read, change and share it, as long as the licence notice stays with the code.

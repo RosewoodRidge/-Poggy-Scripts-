@@ -69,6 +69,9 @@ PoggyCore.Adapters.standalone = {
     weaponsGet = function() return {} end,
     weaponAdd  = UNSUPPORTED,
     weaponRemove = UNSUPPORTED,
+    --- 0.34.0. What makes this row of weaponsGet one of a kind, as plain data
+    --- weaponAdd takes back. Nothing, unless an adapter knows better.
+    weaponKeep = function() return {} end,                 -- (row)
 
     -- --- storage ------------------------------------------------------------
     stRegister     = UNSUPPORTED,
