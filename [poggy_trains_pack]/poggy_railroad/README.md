@@ -61,13 +61,12 @@ Trains go straight past every new junction? Then the wrong list won. A player's 
 
 ## Settings
 
-`config.lua` has three:
+`config.lua` has two:
 
 | Setting | What it does |
 |---|---|
 | `Config.Grass` | keeps grass and bushes from growing through the tracks near a player |
 | `Config.GrassSpots` | how many pieces of track are kept clear round a player at once |
-| `Config.Seats` | players can sit on the benches and chairs of Tumbleweed Station |
 
 ## Never restart it with players in
 
