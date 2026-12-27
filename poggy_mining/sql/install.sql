@@ -51,6 +51,18 @@ CREATE TABLE IF NOT EXISTS `poggy_mining_orders` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- ----------------------------------------------------------------------------
+--  poggy_mining_journal: what each character has dug, and where. One row per
+--  ore per rock. `rock` is where the rock stands, to the metre ("2757:1303").
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `poggy_mining_journal` (
+    `char_id`  VARCHAR(64) NOT NULL,
+    `rock`     VARCHAR(32) NOT NULL,
+    `item`     VARCHAR(64) NOT NULL,
+    `found_at` TIMESTAMP   NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`char_id`, `rock`, `item`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------------------------------------------------------
 --  Items (VORP's `items` table). Rows a server already has are left alone.
 --  On RSG and QBR there is no such table, poggy_core skips this, and the
 --  script names the missing items at start: add them to your items file.
@@ -80,6 +92,7 @@ INSERT IGNORE INTO `items` (`item`, `label`, `limit`, `can_remove`, `type`, `usa
     ('sapphire_uncut',     'Uncut Sapphire',      50,  1, 'item_standard', 0),
     ('emerald_uncut',      'Uncut Emerald',       50,  1, 'item_standard', 0),
     ('diamond_uncut',      'Uncut Diamond',       50,  1, 'item_standard', 0),
+    ('mining_journal',     'Mining Journal',      1,   1, 'item_standard', 1),
     ('pickaxe',            'Pickaxe',             2,   1, 'item_standard', 1),
     ('pickaxe_iron',       'Iron Pickaxe',        2,   1, 'item_standard', 1),
     ('pickaxe_copper',     'Copper Pickaxe',      2,   1, 'item_standard', 1),

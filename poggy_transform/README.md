@@ -18,8 +18,8 @@ Lock whatever you want behind a job whenever you are ready.
   game's own animal behaviour, sound included.
 - Legendary animals at up to one and a half times normal size.
 - Job locks per transformation.
-- For admins: any ped model by name, and a browser to wear any character's
-  exact appearance (VORP).
+- For admins: any ped model by name, a size from 1 to 5 (one and a half times normal),
+  and a browser to wear any character's exact appearance (VORP).
 - Attacks checked at both ends against abuse.
 - Every setting can be changed in game with **`/poggy`**.
 
@@ -60,7 +60,7 @@ loaded, and whether the character browser is on:
 | `/transform` | Everyone | Opens the menu. Pick a card to transform, or turn back. |
 | `/ae` | While an animal with emotes | Opens the emote picker. |
 | `/ae <name>` | While an animal with emotes | Plays an emote, e.g. `/ae howl`. |
-| `/ae stop` | While an animal with emotes | Stops a looping emote. Backspace does too. |
+| `/ae stop` | While an animal with emotes | Stops a looping emote. Backspace does too, and so do moving, attacking and getting hurt. |
 | `/rcp` | While wearing a character | Re-applies the look if clothing colours drift. |
 
 Rename `/transform` with `Config.Command`. `/ae` and `/rcp` are fixed.
@@ -84,7 +84,13 @@ Change the extra keys in `Config.AttackInputs`.
 ## Admins
 
 Admins see every transformation, whatever the job lock. Only admins get the
-custom ped box and the character browser.
+custom ped box, the size row and the character browser.
+
+**Size.** The **Size** row at the top of the menu goes from 1 to 5, each a tenth
+bigger: size 5 is one and a half times normal, whatever the card's own size. It is for whatever you pick next and, if you are already transformed, at once. **Normal
+size** goes back to the card's own. Everyone near sees it, and it ends when you
+turn back. Only the body grows: what it bumps into and how far it reaches stay
+the same, so a big animal can poke through walls and ceilings.
 
 **ACE.** Works on every framework. Add to `server.cfg`:
 
@@ -117,6 +123,7 @@ Everything is in `config.lua`, and **every setting can be changed in game with
 | `Config.PictureUrl`, `Config.SkinPictureUrl` | Where those pictures come from: `{model}` is the model in lower case, `{n}` the look's number. |
 | `Config.Animals` | Every transformation: model, color (`outfit`), `skins = false` to keep a card to one look, card, category, job lock, attacks, emotes. |
 | `Config.AdminAce`, `Config.AdminGroups` | Who counts as an admin. |
+| `Config.AdminSizeMax`, `Config.AdminSizeStep` | How many sizes admins can pick from in the menu (`5`), and how much each adds (`0.1`, so size 5 is 1.5 times normal). A biggest size of `0` takes the size row away. |
 
 The in-game **Help** tab has guides for adding transformations and tuning
 attacks.
@@ -198,6 +205,27 @@ Raise the tolerance if players report attacks missing on a laggy server.
 
 ---
 
+## For other scripts
+
+Client exports, for an inventory, a hotbar or a menu that wants to offer an
+animal's emotes:
+
+```lua
+exports.poggy_transform:GetAnimal()
+-- nil when the player is not transformed, or their animal has no emotes; else
+-- { id = 'wolf', label = 'Wolf', menu = true, playing = 'howl',
+--   emotes = { { cmd = 'howl', label = 'Howl', loop = true }, ... } }
+exports.poggy_transform:PlayEmote('howl')   -- true when the animal has that emote
+exports.poggy_transform:StopEmote()
+```
+
+`menu` says whether the player may open the `/transform` menu: an admin, or
+somebody with at least one transformation open to their job. The server answers
+that, so it turns `true` a moment after the first call. `playing` is the emote that
+keeps going now.
+
+---
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -207,6 +235,7 @@ Raise the tolerance if players report attacks missing on a laggy server.
 | An animal will not attack | It needs `aggressive = true` and an `attackAnim`. |
 | Attacks miss other players | The target needs PvP on. On a laggy server, raise `Config.AttackRangeTolerance`. |
 | A new category shows as its id with a ❓ | The menu only knows the six shipped categories by name. Use one of those. |
+| Restarting the script while players are transformed | They are changed back into themselves. In versions before 1.6.1 it crashes their game: have everyone change back before updating. |
 | A transformation does nothing | Check the model name. Turn on `Config.Debug` and read the F8 console. |
 
 ---

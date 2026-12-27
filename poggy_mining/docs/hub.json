@@ -10,6 +10,10 @@
       "file": "docs/help/how-mining-works.md"
     },
     {
+      "title": "The mining journal",
+      "file": "docs/help/journal.md"
+    },
+    {
       "title": "Adding mines and rocks",
       "file": "docs/help/mines-and-rocks.md"
     },
@@ -218,6 +222,26 @@
       "tab": "general",
       "group": "Access",
       "picker": "job"
+    },
+    "Config.Journal.Enabled": {
+      "label": "Mining journal",
+      "tooltip": "Players who carry the journal have every rock they dig marked on a map, with what it holds. Off: the item does nothing, and the marks already made are kept.",
+      "tab": "general",
+      "group": "Mining journal"
+    },
+    "Config.Journal.Item": {
+      "label": "Journal item",
+      "tooltip": "The item that opens the journal. Sell it in any shop you like: this script does not sell it.",
+      "tab": "general",
+      "group": "Mining journal",
+      "picker": "item"
+    },
+    "Config.Journal.Scenario": {
+      "label": "While reading",
+      "tooltip": "The game scenario the character plays with the journal open. Empty: none.",
+      "tab": "general",
+      "group": "Mining journal",
+      "advanced": true
     },
     "Config.Mining.LicenceItem": {
       "label": "License item",

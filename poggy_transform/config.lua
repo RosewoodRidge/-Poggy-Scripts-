@@ -15,6 +15,17 @@ Config.AdminAce = "poggy_transform.admin"
 Config.AdminGroups = { "admin", "superadmin", "god" }
 
 -- ============================================================================
+-- Size — admins pick a size in the menu (1, 2, 3 ...), for anything they turn into.
+-- Everyone near sees it; it ends with changing back. Only the body grows: what it
+-- bumps into stays as it was.
+--   AdminSizeMax  : how many sizes there are. 0 takes the size row away.
+--   AdminSizeStep : how much each size adds. 0.1 makes size 1 a tenth bigger than
+--                   normal, and size 5 one and a half times normal.
+-- ============================================================================
+Config.AdminSizeMax  = 5
+Config.AdminSizeStep = 0.1
+
+-- ============================================================================
 -- Anti-abuse
 --
 -- Attacks are relayed through the server, so both ends validate: the server

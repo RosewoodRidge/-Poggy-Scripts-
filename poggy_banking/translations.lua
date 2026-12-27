@@ -111,6 +111,18 @@ PB.Locale = {
     buyback_failed       = "The shop could not be handed over. Nothing was paid.",
     buyback_sold         = "%s is the bank's now. %s is in your account.",
     buyback_declined     = "The bank has put its offer away.",
+    buyback_daily_sold   = "%s is the government's now. %s is in your account.",
+    buyback_rate_changed = "A new day, a new rate: the government pays %s%% now. Look at the new price first.",
+    buyback_no_price     = "The government has no price for that shop.",
+    sale_off             = "The government is not buying.",
+    sale_gone            = "That is not yours to sell any more.",
+    sale_pledged         = "That is put up against a loan. The loan has to be paid off before it can be sold.",
+    sale_too_soon        = "The government bought that from you not long ago. It will not buy it again yet.",
+    sale_limit           = "The government buys %s thing(s) a day from one person. Come back tomorrow.",
+    sale_changed         = "The price is %s now. Look at it again before you sell.",
+    sale_no_funds        = "The treasury cannot pay that much just now.",
+    sale_done            = "%s is the government's now. %s is in your account.",
+    one_at_a_time        = "The clerk is still busy with your last request.",
     accounts_frozen      = "The bank has called in one of your loans. Until it is settled you can pay in, but not take out.",
 
     -- Admin

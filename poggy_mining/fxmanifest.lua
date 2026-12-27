@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_mining'
 author 'Poggy'
 description 'Poggy Mining: pickaxe tiers, mines, forges, smelting and repairs'
-version '1.5.0'
+version '1.6.0'
 poggy_core_min '0.29.0'
 
 dependencies {
@@ -30,11 +30,13 @@ client_scripts {
     'client/places.lua',
     'client/anvil.lua',
     'client/forge.lua',
+    'client/journal.lua',
 }
 
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/tools.lua',
+    'server/journal.lua',
     'server/mining.lua',
     'server/forge.lua',
     'server/anvil.lua',
@@ -52,6 +54,7 @@ files {
     'ui/index.html',
     'ui/app.js',
     'ui/app.css',
+    'ui/map.jpg',
     'ui/sounds/*.mp3',
     'docs/icon.png',
 }

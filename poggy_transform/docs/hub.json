@@ -22,7 +22,7 @@
       "command": "/transform",
       "configPath": "Config.Command",
       "who": "Everyone",
-      "description": "Opens the transform menu. Players see only the entries with no job lock or their own job. Admins see everything, plus the custom ped box and (on VORP) the character browser. The menu also has the button to turn back.",
+      "description": "Opens the transform menu. Players see only the entries with no job lock or their own job. Admins see everything, plus the custom ped box, a size row and (on VORP) the character browser. The menu also has the button to turn back.",
       "usage": "/transform",
       "examples": [
         "/transform"
@@ -180,10 +180,28 @@
     },
     "Config.AdminAce": {
       "label": "Admin ACE",
-      "tooltip": "ACE permission that makes someone a transform admin: every entry unlocked, plus the custom ped box and character browser. Grant it in server.cfg, e.g. add_ace group.admin poggy_transform.admin allow.",
+      "tooltip": "ACE permission that makes someone a transform admin: every entry unlocked, plus the custom ped box, the size row and character browser. Grant it in server.cfg, e.g. add_ace group.admin poggy_transform.admin allow.",
       "tab": "access",
       "group": "Admins",
       "advanced": true
+    },
+    "Config.AdminSizeMax": {
+      "label": "Biggest size",
+      "tooltip": "Admins can pick a size from 1 to this for themselves in the menu. 0 takes the size row away.",
+      "tab": "access",
+      "group": "Admin size",
+      "min": 0,
+      "max": 20,
+      "step": 1
+    },
+    "Config.AdminSizeStep": {
+      "label": "Each size adds",
+      "tooltip": "How much bigger each size is. 0.1 makes size 1 a tenth bigger than normal and size 5 one and a half times normal. Only the body grows, so a very big animal pokes through walls.",
+      "tab": "access",
+      "group": "Admin size",
+      "min": 0.05,
+      "max": 1,
+      "step": 0.05
     },
     "Config.AdminGroups": {
       "label": "Admin groups",

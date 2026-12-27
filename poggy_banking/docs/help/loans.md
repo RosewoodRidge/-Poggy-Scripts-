@@ -124,6 +124,30 @@ bank gave plus the **Markup on resale**. A shop founded with a deed is for
 sale the same way, where it stands. A shop put up against a loan, or
 repossessed, cannot be sold.
 
+**A daily rate instead.** Switch on **Daily rate** and there is no asking and
+no waiting: the government buys a shop on the spot for a share of what it
+cost. The share is drawn once a day between **Lowest rate** and **Highest
+rate** (50% and 70%), the same for every shop. Stock and the ledger are paid on
+top. The shop goes back on sale at its full cost.
+
+## 8. Selling things outright
+
+Off until you switch on **Wires & loans → Selling things outright**. Then every
+counter has a **Sell** tab, where players sell what the bank takes as
+collateral for money in their account. No loan, and no getting it back.
+
+It pays what the bank would lend that player against the same thing. You can
+pay less (**Share of the loan paid**), but then taking a loan and never paying
+it back leaves them with more money than selling does.
+
+Things put up against a loan cannot be sold, nor can a type that only records a
+seizure. Shops are sold with **Buying shops back**. Before you switch it on,
+make sure no collateral type is priced higher than the thing costs to buy, and
+try one sale of each type.
+
+With the ledger on, the money comes out of it. A sale it cannot cover is
+refused.
+
 ## Limits worth knowing
 
 - An encrypted config cannot be read for prices.

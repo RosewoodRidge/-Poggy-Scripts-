@@ -1926,6 +1926,71 @@ to { background-position: 70px 0;
 }
 }
 
+.jr-found { font-family: var(--pg-font-body); font-size: .9rem; color: var(--pg-text-soft); margin-right: .6rem;
+}
+.jr-side { width: 14.5rem; flex: none; display: flex; flex-direction: column;
+}
+.jr-side .pg-label { margin: 0 0 .5rem;
+}
+.jr-side .pg-label small { color: var(--pg-text-muted); font-size: .8em; margin-left: .3rem;
+}
+.jr-places { width: 19rem;
+}
+.jr-list { flex: 1; display: flex; flex-direction: column; gap: .4rem; padding-right: .3rem;
+}
+.jr-list .pg-row { flex: none; align-items: flex-start;
+}
+.jr-min {
+    display: flex; align-items: center; gap: .55rem; width: 100%; min-height: 2.6rem; flex: none; padding: .25rem .6rem; margin-bottom: .3rem;
+    font: inherit; font-family: var(--pg-font-body); font-size: .92rem; text-align: left; cursor: pointer;
+    color: var(--pg-text); background: var(--pg-surface); border: 1px solid var(--pg-border-soft);
+}
+.jr-min:hover { background: var(--pg-surface-hover); border-color: var(--pg-accent-soft);
+}
+.jr-min.on { background: var(--pg-accent-faint); border-color: var(--pg-accent);
+}
+.jr-min-name { flex: 1; min-width: 0;
+}
+.jr-pic { width: 2.1rem; height: 2.1rem; flex: none; display: grid; place-items: center; background: var(--pg-slot-bg); border: 1px solid var(--pg-border-soft);
+}
+.jr-pic img { width: 88%; height: 88%; object-fit: contain;
+}
+.jr-pic.sm { width: 1.5rem; height: 1.5rem;
+}
+.jr-map { position: relative; flex: 1; min-width: 0; overflow: hidden; cursor: grab; border: 1px solid var(--pg-border); background: var(--pg-deep); touch-action: none;
+}
+.jr-map:active { cursor: grabbing;
+}
+.jr-paper { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; user-select: none;
+}
+.jr-mark {
+    position: absolute; min-width: 1.75rem; height: 1.75rem; margin: 0; padding: 0 .35rem; transform: translate(-50%, -50%); cursor: pointer; z-index: 1;
+    font: inherit; font-family: var(--pg-font-body); font-size: .85rem; font-weight: 700; line-height: 1;
+    color: var(--pg-text); background: var(--pg-panel-solid); border: 2px solid var(--pg-accent); border-radius: 1rem; box-shadow: 0 2px 6px var(--pg-shadow-strong);
+}
+.jr-mark:hover, .jr-mark.on { z-index: 3; color: var(--pg-on-accent); background: var(--pg-accent);
+}
+.jr-mark.way { border-color: var(--pg-success);
+}
+.jr-tag {
+    position: absolute; left: 50%; bottom: calc(100% + .35rem); transform: translateX(-50%); padding: .25rem .5rem; white-space: nowrap; pointer-events: none; opacity: 0;
+    font-weight: 400; color: var(--pg-text); background: var(--pg-panel-solid); border: 1px solid var(--pg-border-strong);
+}
+.jr-mark:hover .jr-tag, .jr-mark.on .jr-tag { opacity: 1;
+}
+.jr-me { position: absolute; width: .95rem; height: .95rem; transform: translate(-50%, -50%) rotate(45deg); z-index: 2; pointer-events: none; background: var(--pg-info); border: 2px solid var(--pg-panel-solid);
+}
+.jr-hint { position: absolute; left: .6rem; bottom: .6rem; margin: 0; padding: .3rem .55rem; pointer-events: none; font-family: var(--pg-font-body); font-size: .8rem; color: var(--pg-text-soft); background: var(--pg-panel-solid); border: 1px solid var(--pg-border-soft);
+}
+.jr-ores { display: flex; flex-wrap: wrap; gap: .3rem .6rem; margin-top: .4rem;
+}
+.jr-ore { display: inline-flex; align-items: center; gap: .3rem; font-family: var(--pg-font-body); font-size: .82rem; color: var(--pg-text-soft);
+}
+.jr-ore.on { color: var(--pg-accent);
+}
+.jr-way { margin-top: .55rem;
+}
+
 .mn-dock {
     /* Pinned from the top: the panel grows downwards, so the rock never jumps
        when the text under it changes length. */

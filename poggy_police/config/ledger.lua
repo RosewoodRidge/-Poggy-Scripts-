@@ -43,12 +43,12 @@ Config.Ledger = {
         Item = "",
     },
 
-    -- Office desks: stand here and a prompt opens the Ledger. `office` is the
+    -- Office desks: a lawman or judge stands here and a prompt opens the Ledger. `office` is the
     -- code record numbers start with when a report is written at this desk.
     Desks = {
         { label = "Valentine Sheriff's Office",  office = "VAL", coords = { x = -278.52,  y = 805.04,   z = 119.43 } },
         { label = "Strawberry Sheriff's Office", office = "STR", coords = { x = -1812.37, y = -355.89,  z = 164.70 } },
-        { label = "Blackwater Sheriff's Office", office = "BLK", coords = { x = -764.84,  y = -1272.38, z = 44.09 } },
+        { label = "Blackwater Sheriff's Office", office = "BLK", coords = { x = -761.76,  y = -1268.18, z = 44.04 } },
         { label = "Rhodes Sheriff's Office",     office = "RHO", coords = { x = 1361.99,  y = -1302.32, z = 77.85 } },
         { label = "Saint Denis Police",          office = "STD", coords = { x = 2507.56,  y = -1301.95, z = 49.00 } },
         { label = "Tumbleweed Sheriff's Office", office = "TUM", coords = { x = -5531.36, y = -2929.99, z = -1.31 } },
@@ -75,7 +75,7 @@ Config.Ledger = {
     -- Sentencing. The server works the sentence out from the counts; nobody's
     -- game sends a number. Each count's days and fine are kept inside the
     -- statute's range, multiplied by how many counts, then the plea and any
-    -- reduction come off, then the officer's rank cap applies.
+    -- reduction come off, then the officer's rank cap applies (RankJailLimits).
     Sentencing = {
         GuiltyPleaPercent = 25,     -- off the days and the fine for a guilty plea
         NoContestPercent = 10,      -- for "no contest"
@@ -83,6 +83,10 @@ Config.Ledger = {
         MinutesPerDay = 1,          -- real minutes in jail for one sentenced day
         RepeatMultiplier = 1.0,     -- days x this when the person was sentenced in the last RepeatWindowDays
         RepeatWindowDays = 30,
+        -- true: a rank may hand out only so much jail time (set per rank under
+        -- Departments, or DefaultJailCapDays below). false: no rank is limited,
+        -- only the law's own range counts. Fines keep their limits either way.
+        RankJailLimits = true,
         -- Used when the departments part says nothing about the rank's cap.
         DefaultJailCapDays = 120,
         DefaultFineCap = 1000,
@@ -155,6 +159,12 @@ Config.Ledger = {
     -- When true, changing a record that already exists asks for a reason,
     -- kept in the audit trail.
     EditReason = false,
+
+    -- Writing up a call from the Day Book: true puts the real name of whoever
+    -- did it on the report, even when they wore a mask. false puts "Unknown
+    -- person" there (the charge stays), and the name never leaves the server:
+    -- lawmen have to find out who it was.
+    NameSuspects = true,
 
     -- Used only while the departments part of the script is not running:
     -- every law job may do these (jail and fine only on duty), medical jobs

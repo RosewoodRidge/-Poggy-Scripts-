@@ -124,6 +124,22 @@ Config.Mining = {
 }
 
 -- ============================================================================
+--  The mining journal
+-- ============================================================================
+--  A player who carries the journal has every rock they dig marked in it, with
+--  the ores that came out. Using it shows the marks on a map, and which rocks
+--  hold the ore they need. Sell it where you like: this script gives nobody one.
+Config.Journal = {
+    Enabled = true,
+
+    -- The journal item.
+    Item = "mining_journal",
+
+    -- What the character does while reading: a game scenario, or "" for nothing.
+    Scenario = "WORLD_HUMAN_WRITE_NOTEBOOK",
+}
+
+-- ============================================================================
 --  Finds
 -- ============================================================================
 -- Things a strike may turn up beside its ore. Every strike that digs

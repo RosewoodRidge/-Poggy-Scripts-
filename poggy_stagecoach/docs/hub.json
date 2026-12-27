@@ -107,7 +107,7 @@
     },
     "Config.Skip.Fare": {
       "label": "Skipping costs",
-      "tooltip": "Times the fare of the trip. 2 is twice the fare, on top of it. Free when rides are free.",
+      "tooltip": "For the whole way, times the fare of the trip. 2 is twice the fare, on top of it. It costs less the closer they are. Free when rides are free.",
       "tab": "trip",
       "group": "Paid extras",
       "min": 0,

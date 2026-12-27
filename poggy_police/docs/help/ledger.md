@@ -13,7 +13,8 @@ changing them.
 ## Opening it
 
 - **At an office desk.** Stand at a desk (**Ledger → Office desks**) and press
-  the prompt. A desk opens the whole book. The defaults are the stock map's law
+  the prompt. Only lawmen and judges see it: doctors, and admins without a badge,
+  use `/mdt`. A desk opens the whole book. The defaults are the stock map's law
   offices; move them onto your own desks.
 - **`/mdt`.** At a desk, the whole book. Away from a desk, it depends on
   **Where the whole book opens**: *Anywhere* opens the whole book, *Only at a
@@ -39,6 +40,13 @@ of a medical office see the Medical Register. A lawman sees no medical records
 unless his rank or a person grant gives him *Read the Medical Register*. What
 each rank may do is ticked under **Departments** in the Ledger (see the help
 page *Departments, ranks and duty*).
+
+**Writing up a call.** The Day Book lists the latest crimes the law heard about.
+**Write it up** starts a report with the place, what the witness saw and the
+charge. **Name the suspect when writing up a call** decides who is on it: on (as
+shipped), the real name of whoever did it, even if they wore a mask; off,
+*Unknown person*, and the lawman adds the real person once he knows who it was.
+Reports already written keep the names they have.
 
 **Wording** switches every screen between *period* (Sheriff's Ledger,
 Circular, Day Book) and *modern* (MDT, BOLO, Dashboard).
@@ -138,12 +146,38 @@ The server works the sentence out; nobody's game sends a number:
 3. A guilty plea or no contest takes its percentage off; the officer may take
    off more, up to **Most an officer may take off**.
 4. The officer's rank cap applies (set per rank in Departments; the
-   **Default jail cap** and **Default fine cap** when a rank sets none).
+   **Default jail cap** and **Default fine cap** when a rank sets none). Turn
+   off **Limit jail time by rank** and no rank is limited in jail time; fines
+   keep their limits.
+5. The jail itself takes no more than its **Longest sentence**, in minutes.
+
+To count sentences in months instead of days, change the word in
+`translations.lua` (the `ld_` and `sop_` lines that say "days"). The numbers stay
+the same.
 
 Jail needs the prisoner within **Booking distance** of the officer. Each
 sentenced day is **Jail minutes per day** real minutes. The cuffs come off only
 once the jail has taken them. Booking, jail and fines are done in game only,
 never from the website.
+
+### No name, or a false one
+
+Nobody has to be in the Register to be written up. Wherever the Ledger asks for
+a person on a report, warrant, circular or case, the lawman can look them up,
+**write any name they gave**, or press **Unknown suspect**.
+
+- **Change** beside a person on a report puts another name to them: a false
+  name in place of the real one, or the real one once it is found out. It works
+  after filing too, until they are booked. Their charges stay.
+- **Booking a written-in name.** A warrant, a warning or a hold needs only the
+  name. For jail or a fine the prisoner must be there: the one the officer
+  leads, or the only one in cuffs beside them (within **Booking distance**).
+  With two prisoners beside him, the officer leads the one he means.
+- They serve the time or owe the fine as usual, and pay it with `/payfine`. The
+  book keeps the name as written. It never says who they really are, their own
+  page in the Register shows nothing of it, and it does not make them a repeat
+  offender.
+- A written-in name has no page in the Register. Search the **Reports** for it.
 
 ## Fines
 

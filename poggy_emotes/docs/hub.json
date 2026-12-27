@@ -292,10 +292,27 @@
       "tooltip": "Hides emotes built for the other gender, which are the ones most likely to look wrong. Off shows every emote to everyone.",
       "tab": "menu"
     },
+    "Config.Menu.Instruments": {
+      "label": "Show the Instruments category",
+      "tooltip": "The category with the banjo, fiddle, guitar, harmonica and the other instruments. Off removes it from the menu. If it is not in Categories below, it is shown after Eat, Drink & Smoke.",
+      "tab": "menu"
+    },
     "Config.Menu.CategoryOrder": {
       "label": "Categories",
-      "tooltip": "Which categories appear down the left of the menu, and in what order. Remove one to hide it and every emote in it. 'nearby', 'favourites' and 'recent' are built by the script.",
+      "tooltip": "Which categories appear down the left of the menu, and in what order. Remove one to hide it and every emote in it; Instruments has its own switch above. 'nearby', 'favourites' and 'recent' are built by the script.",
       "tab": "menu"
+    },
+    "Config.Music.Enabled": {
+      "label": "Instruments can be heard",
+      "tooltip": "The banjo, concertina, fiddle, guitar, harmonica, jaw harp, mandolin and trumpet play the game's own tunes, for everybody near. The game has none for the double bass and the washboard.",
+      "tab": "behaviour"
+    },
+    "Config.Music.Distance": {
+      "label": "How far instruments are heard",
+      "tooltip": "In metres. The music gets quieter with distance by itself; beyond this it is switched off.",
+      "tab": "behaviour",
+      "min": 5,
+      "max": 150
     },
     "Config.Preview.Enabled": {
       "label": "Show the preview character",

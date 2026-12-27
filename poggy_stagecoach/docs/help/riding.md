@@ -11,7 +11,7 @@
 The price of both is shown before you pay.
 
 - Hold **Space** for **Step on it**: the driver goes faster for the rest of the way.
-- Hold **F** for **Skip the ride**: you watch the way go by on an old map with some music, see your coach on the road now and then, and you are there far sooner. It costs twice the fare, and the key shows how long it takes. Everybody aboard sees the same and comes along.
+- Hold **F** for **Skip the ride**: you watch the way go by on an old map with some music, see your coach on the road now and then, and you are there far sooner. It costs twice the fare at the start and less the closer you are. The key shows the price and how long it takes. Everybody aboard sees the same and comes along.
 
 Neither is offered in the last stretch.
 

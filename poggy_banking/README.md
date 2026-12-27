@@ -245,6 +245,44 @@ that shelf stock, plus `resaleMarkupPercent`. A shop founded with a deed is
 kept too, and is for sale where it stands at that price. A shop put up
 against a loan, or repossessed, cannot be sold.
 
+#### A daily rate instead of an offer
+
+`Config.ShopBuyback.dailyRate.enabled` (off by default) replaces the offer. The
+owner sees today's price and sells on the spot. The government pays a share of
+what the shop cost, drawn once a day between `min` and `max` percent (50 and 70)
+and the same for every shop, plus `stockPercent` of the stock and the cash in
+the ledger. The draw is kept in the database, so a restart does not change it.
+Sales do not count, and there is no `minShopValue` floor except for a
+storefront with no price on record. The shop goes back on sale at its full cost
+plus what was paid for the stock. An offer already made stays good until it
+lapses; a request still waiting is dropped.
+
+### Selling things outright
+
+Off by default (`Config.CollateralSale.enabled`). On, every counter has a
+**Sell** tab where players sell what the bank takes as collateral for money in
+their account at that branch, with no loan.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `percentOfLoan` | `100` | What is paid, as a share of what the bank would lend this player against the same thing. Below 100, taking the loan and never paying it back leaves a player with more than selling does. Never more than the thing is worth. |
+| `maxPerDay` | `3` | The most one character may sell in 24 hours. 0 = no limit. |
+| `sameThingDays` | `30` | The same thing is not bought from the same character again for this many days. |
+
+The bank takes the thing the way its collateral type takes it on a default, and
+tells the other script if the type names one. Each sale is a row in
+`bank_thing_sales`. There is no button to give a sold thing back.
+
+Not for sale this way: anything put up against a loan, a type set to only
+record a seizure (the player would keep the thing), cash, and Poggy Markets
+shops. With the ledger on, the money comes out of it, and a sale it cannot
+cover is refused.
+
+Before switching it on, check that each collateral type's prices are no higher
+than what the thing costs to buy, and test one sale of each type: a script that
+keeps ownership in memory may let the player go on using a sold thing until
+they relog or it restarts.
+
 ## The ledger
 
 `Config.Modules.treasury` (on by default). Every fee and levy the bank takes,

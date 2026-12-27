@@ -199,6 +199,21 @@ Config.Collateral = {
 Config.ShopBuyback = {
     enabled = false,
 
+    -- A daily rate instead of an offer. On, there is no waiting and nothing
+    -- to work out: the government buys a shop on the spot for a share of what
+    -- it cost, and that share is drawn afresh every day between min and max
+    -- (percent), the same for every shop. The stock left in it (stockPercent)
+    -- and the cash in its ledger are paid on top. Sales do not count. It goes
+    -- back on sale at its full cost plus what was paid for the stock.
+    -- Of the settings below only deedPrice, countSlotUpgrades, stockPercent,
+    -- maxOffer and minShopValue (a storefront with no price on record) apply
+    -- then. An offer made before you switched this on stays good.
+    dailyRate = {
+        enabled = false,
+        min     = 50,
+        max     = 70,
+    },
+
     waitHours = 24,          -- how long the bank takes to make its offer
     offerDays = 3,           -- how long the offer stays open
 
@@ -230,4 +245,34 @@ Config.ShopBuyback = {
     -- it goes back on sale at its usual price in Poggy Markets.
     setResalePrice      = true,
     resaleMarkupPercent = 25,
+}
+
+-- ---------------------------------------------------------------------------
+--  Selling things outright
+--  OFF until you switch it on. On, a player can sell anything the bank takes
+--  as collateral (your collateral types: horses, wagons, houses...) to the
+--  government for money in their account, with no loan. The bank takes the
+--  thing the way that type takes it on a default. It is for good: the bank
+--  has no button to give a sold thing back.
+--
+--  Not for sale this way: something put up against a loan, a type set to
+--  "only record it" (the player would keep the thing and the money), cash,
+--  and Poggy Markets shops (they have their own switch above).
+--  With the ledger on, the money comes out of it.
+-- ---------------------------------------------------------------------------
+Config.CollateralSale = {
+    enabled = false,
+
+    -- What is paid, as a share of what the bank would lend this player
+    -- against the same thing. 100 = the same as the loan. Below 100, taking
+    -- the loan and never paying it back leaves a player with more money than
+    -- selling honestly does. Never more than the thing is worth.
+    percentOfLoan = 100,
+
+    -- The most one character may sell in 24 hours (0 = no limit).
+    maxPerDay = 3,
+
+    -- The same thing is not bought from the same character again for this
+    -- many days (0 = no wait).
+    sameThingDays = 30,
 }

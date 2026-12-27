@@ -548,19 +548,27 @@ exports.poggy_markets:RegisterDiscount(id, quote, redeem, opts)
 exports.poggy_markets:SetPriceRates({ sell = { GeneralStore = 1.02 }, buy = { Blacksmith = 0.98 } })
 exports.poggy_markets:GetResaleLoops()  -- items one NPC store sells for less than another pays
 exports.poggy_markets:GetPriceLists()   -- { [list] = { sell = how many items, buy = how many } }
+-- Every item's price at the NPC stores right now (1.18.0): the least one asks, the most one pays.
+exports.poggy_markets:GetStorePrices()  -- { [item] = { label, type, sell = 2.80, buy = 1.10 } }
 
 -- Run what is sold inside a player's shop, while poggy_markets keeps the shop:
 -- its sale, job, staff, till and taxes (1.16.0). The storefront is an entry in
 -- config/stores.lua with a `key`, `purchasable = true`, and nothing to buy or sell.
-exports.poggy_markets:GetStoreShop("my_tailor")      -- { id, name, ownerId }, or nil when nobody owns it
+exports.poggy_markets:GetStoreShop("my_tailor")      -- { id, name, ownerId, tax = 5 }, or nil when nobody owns it
 exports.poggy_markets:GetShopAccess(src, shopId)     -- { role, admin, can = { setPrices = true, ... } }, or nil
 exports.poggy_markets:RecordShopSale(shopId, { src = src, item = "outfit", label = "Sunday Best", total = 12.50 })
 --   true, or false and why. Call it after the customer paid and has the goods: it charges nobody.
+--   (1.17.0) cost = 2.10 : what the goods cost the shop; taken from the till with the sale, never more than it brings in.
+exports.poggy_markets:RecordShopIncome(shopId, { item = "commission", label = "Commission", total = 2.50 })
+--   (1.17.0) income that is not a purchase: taxed like a sale, one line a day in the books. true and the tax, or false and why.
+exports.poggy_markets:KeepFrontForStaff({ "my_tailor" })   -- (1.17.0) customers get no prompt at these shops' fronts once owned
+exports.poggy_markets:ShopTest("begin", src, "my_tailor")  -- (1.17.0) an admin may now buy it as a test; { price, name }, or false and why
+exports.poggy_markets:ShopTest("look", src, "my_tailor")   --   how it stands; ShopTest("finish", ...) puts it back as it was
 
 -- Every finished trade, on the server (1.15.0)
 AddEventHandler("poggy_markets:trade", function(t)
     -- t.kind: store_sale | store_buy (NPC stores), shop_sale | shop_buy (player shops)
-    -- t.src, t.charId, t.item, t.label, t.qty, t.unitPrice, t.total, t.place, t.list, t.store, t.shopId, t.tax
+    -- t.src, t.charId, t.item, t.label, t.qty, t.unitPrice, t.total, t.place, t.list, t.store, t.shopId, t.tax, t.cost
 end)
 ```
 

@@ -718,6 +718,79 @@
       "tab": "loans",
       "group": "Buying shops back"
     },
+    "Config.ShopBuyback.dailyRate": {
+      "label": "Daily rate",
+      "tooltip": "Instead of making an offer, the government buys a shop on the spot for a share of what it cost, drawn once a day.",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.dailyRate.enabled": {
+      "label": "Daily rate",
+      "tooltip": "On: no asking and no waiting. The owner sees today's price and sells: a share of what the shop cost, the same for every shop and different every day, plus its stock and ledger. Sales do not count, and it goes back on sale at its full cost plus what was paid for the stock. Off: the bank makes offers. Needs The bank buys shops on.",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.dailyRate.min": {
+      "label": "Lowest rate",
+      "tooltip": "The least a shop fetches on any day, as a share of what it cost.",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.ShopBuyback.dailyRate.max": {
+      "label": "Highest rate",
+      "tooltip": "The most a shop fetches on any day, as a share of what it cost.",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "tab": "loans",
+      "group": "Buying shops back"
+    },
+    "Config.CollateralSale": {
+      "label": "Selling things outright",
+      "tab": "loans",
+      "tooltip": "Players sell what the bank takes as collateral to the government for money in their account, with no loan. Off until you switch it on."
+    },
+    "Config.CollateralSale.enabled": {
+      "label": "The government buys property",
+      "tooltip": "On: every counter has a Sell tab for anything your collateral types cover (horses, wagons, houses...). It is for good: there is no button to give a sold thing back. Things put up against a loan, types that only record a seizure, and Poggy Markets shops cannot be sold here. With the ledger on, the money comes out of it.",
+      "tab": "loans",
+      "group": "Selling things outright"
+    },
+    "Config.CollateralSale.percentOfLoan": {
+      "label": "Share of the loan paid",
+      "tooltip": "What is paid, as a share of what the bank would lend this player against the same thing. 100 pays the same as the loan. Below 100, taking the loan and never paying it back leaves them with more money than selling. Never more than the thing is worth.",
+      "min": 0,
+      "max": 200,
+      "step": 5,
+      "unit": "%",
+      "tab": "loans",
+      "group": "Selling things outright"
+    },
+    "Config.CollateralSale.maxPerDay": {
+      "label": "Most sold in a day",
+      "tooltip": "How many things one character may sell in 24 hours. 0 = no limit.",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "things",
+      "tab": "loans",
+      "group": "Selling things outright"
+    },
+    "Config.CollateralSale.sameThingDays": {
+      "label": "Wait before buying the same thing again",
+      "tooltip": "The same thing is not bought from the same character again for this many days. 0 = no wait.",
+      "min": 0,
+      "max": 365,
+      "step": 1,
+      "unit": "days",
+      "tab": "loans",
+      "group": "Selling things outright"
+    },
     "Config.ShopBuyback.waitHours": {
       "label": "Time to make an offer",
       "tooltip": "How long the bank takes to answer after the owner asks. 0 answers at once.",

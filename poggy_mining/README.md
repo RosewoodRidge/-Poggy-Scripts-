@@ -18,6 +18,8 @@ stronger pickaxes.
 - **Sulfur and nitrite.** Sites of their own, for gunpowder, medicine and whatever else your
   recipes need: sulfur at Annesburg and Gaptooth, nitrite at Annesburg and Tumbleweed. Any
   pickaxe digs them.
+- **The mining journal.** Carry one, and every rock you dig is marked on its map with the
+  ores it gave. Pick a mineral to see where you have found it, and get a route there.
 - **Forges.** Each player has their own store at each forge, which nobody else can open.
   The forge opens a full screen of its own: the store, your bags, what the forge makes and
   your fire. Move ore, coal and wood in, pick a recipe and seal the order; the bars or
@@ -38,7 +40,7 @@ Store and documentation: [poggy.app/documentation/poggy-mining](https://poggy.ap
 | Resource | Why |
 |---|---|
 | `poggy_core` 0.29.0 or newer | Required by every Poggy script. Must start first. |
-| `oxmysql` | The pickaxe wear and the forge orders are kept in the database. |
+| `oxmysql` | The pickaxe wear, the forge orders and the journals are kept in the database. |
 | `poggy_skillcheck` (optional) | The skill checks while mining. Without it there are none. |
 
 Runs on VORP, RSG and QBR through poggy_core.
@@ -120,6 +122,8 @@ Highlights:
 - **`Config.Forge.LicenceJobs` / `LicenceItem`**: who may forge tools and repair. Both
   empty means everyone.
 - **`Config.Forge.AnyWorldForge`**: let players use the blacksmith forges already on the map.
+- **`Config.Journal`**: the mining journal, on or off, and its item (`mining_journal`). No shop
+  sells it until you add it to one.
 - **`Config.Face`**: the rock face. `Enabled = false` is plain mode (no marks); `Side`
   puts the panel on the left; `Marks` sets what cracks, veins and weak points do.
 - **`Config.SkillCheck`**: how often skill checks come and what a hit gives. Each pickaxe's
@@ -145,6 +149,7 @@ None. Players do everything through items and prompts.
 |---|---|
 | `poggy_mining_tools` | One row per pickaxe: how worn it is. A pickaxe item carries only its number. |
 | `poggy_mining_orders` | What is smelting in a forge, and when it is ready |
+| `poggy_mining_journal` | The rocks each character has dug, and the ores they gave |
 
 Tables are created on start. To manage the database yourself, set
 `PoggyCoreConfig.Sql.AutoInstall = false` in poggy_core and import `sql/install.sql`.

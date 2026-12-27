@@ -3728,6 +3728,12 @@
       "max": 365,
       "unit": "days"
     },
+    "Config.Ledger.Sentencing.RankJailLimits": {
+      "label": "Limit jail time by rank",
+      "tooltip": "On: a rank may hand out only so many days (set per rank under Departments, or the default jail cap). Off: no rank is limited, only the law's own range counts. Fines keep their limits. The jail's own longest sentence still applies.",
+      "tab": "ledger",
+      "group": "Sentencing"
+    },
     "Config.Ledger.Sentencing.DefaultJailCapDays": {
       "label": "Default jail cap",
       "tooltip": "The most days an officer may give when their rank sets no cap.",
@@ -3929,6 +3935,12 @@
     "Config.Ledger.EditReason": {
       "label": "Ask a reason for edits",
       "tooltip": "Changing a record that already exists asks for a reason (at least 3 letters), kept in the audit trail.",
+      "tab": "ledger",
+      "group": "Records"
+    },
+    "Config.Ledger.NameSuspects": {
+      "label": "Name the suspect when writing up a call",
+      "tooltip": "On: a report written from a call in the Day Book starts with the real name of whoever did it, even if they wore a mask. Off: it says Unknown person, with the charge, and lawmen have to find out who it was.",
       "tab": "ledger",
       "group": "Records"
     },
@@ -4646,7 +4658,7 @@
       "kind": "list",
       "titleField": "label",
       "subtitleField": "office",
-      "tooltip": "Stand at a desk and a prompt opens the Ledger; fines are paid at a desk. Office is the code record numbers written there start with.",
+      "tooltip": "Lawmen and judges standing at a desk get a prompt that opens the Ledger; fines are paid at a desk. Office is the code record numbers written there start with.",
       "columns": [
         {
           "field": "label",

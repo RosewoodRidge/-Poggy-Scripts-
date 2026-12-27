@@ -39,6 +39,19 @@ const lookBack       = document.getElementById('lookBack');
 const lookAny        = document.getElementById('lookAny');
 const lookChangeBtn  = document.getElementById('lookChangeBtn');
 
+// Size (1.6.0, admins): null = whatever size the card or character has of its own
+const sizeSection    = document.getElementById('sizeSection');
+const sizeSlider     = document.getElementById('sizeSlider');
+const sizeValue      = document.getElementById('sizeValue');
+const sizeNote       = document.getElementById('sizeNote');
+const sizeDown       = document.getElementById('sizeDown');
+const sizeUp         = document.getElementById('sizeUp');
+const sizeNormal     = document.getElementById('sizeNormal');
+let size        = null;
+let sizeLimits  = null;      // { max, step } for admins, otherwise null
+let sizeLive    = false;     // already transformed: a new size goes on at once
+let sizeTimer   = null;
+
 let looks        = { choice: true, pictures: true, ped: '', skin: '' };
 let currentForm  = null;     // { id, outfit } when the player is a card whose look may change
 let lookAnimal   = null;     // the card whose looks are open
@@ -55,6 +68,7 @@ window.addEventListener('message', (event) => {
         looks       = Object.assign({ choice: true, pictures: true, ped: '', skin: '' }, msg.looks || {});
         currentForm = msg.current || null;
         openUI(msg.animals || [], msg.isAdmin || false, msg.transformed || false, msg.playerSkins || []);
+        openSize(msg.size, msg.transformed || false);
     } else if (msg.type === 'close') {
         closeUI();
     } else if (msg.type === 'openEmoteMenu') {
@@ -177,7 +191,7 @@ function triggerCustomPedTransform() {
 
     fetch(`https://${GetParentResourceName()}/transformCustomPed`, {
         method: 'POST',
-        body: JSON.stringify({ model }),
+        body: JSON.stringify({ model, size }),
     }).finally(() => {
         customPedBtn.disabled = false;
         customPedBtn.textContent = 'Transform';
@@ -355,7 +369,7 @@ function buildPlayerSkinGrid(skins) {
         card.addEventListener('click', () => {
             fetch(`https://${GetParentResourceName()}/transformPlayerSkin`, {
                 method : 'POST',
-                body   : JSON.stringify({ charidentifier: skin.charidentifier }),
+                body   : JSON.stringify({ charidentifier: skin.charidentifier, size }),
             });
         });
 
@@ -441,7 +455,7 @@ function buildGrid(animals) {
             }
             fetch(`https://${GetParentResourceName()}/transform`, {
                 method: 'POST',
-                body: JSON.stringify({ id: animal.id }),
+                body: JSON.stringify({ id: animal.id, size }),
             });
         });
 
@@ -663,13 +677,13 @@ function pickLook(animal, n, card) {
         lookNote.textContent = `Now wearing look ${n + 1}.`;
         return;
     }
-    post('transform', { id: animal.id, skin: n });
+    post('transform', { id: animal.id, skin: n, size });
 }
 
 lookBack.addEventListener('click', closeLooks);
 
 lookAny.addEventListener('click', () => {
-    if (lookAnimal) post('transform', { id: lookAnimal.id });
+    if (lookAnimal) post('transform', { id: lookAnimal.id, size });
 });
 
 lookChangeBtn.addEventListener('click', () => {
@@ -677,3 +691,41 @@ lookChangeBtn.addEventListener('click', () => {
     const animal = allAnimals.find(a => a.id === currentForm.id);
     if (animal) openLooks(animal, 'change');
 });
+
+// ============================================================================
+// Size — admins pick how big they are, for the next change and for what they are now
+// ============================================================================
+function openSize(limits, live) {
+    clearTimeout(sizeTimer);
+    sizeLimits = limits || null;
+    sizeLive   = live;
+    size       = limits && typeof limits.current === 'number' ? limits.current : null;
+    sizeSection.classList.toggle('hidden', !sizeLimits);
+    if (!sizeLimits) return;
+    sizeSlider.max = sizeLimits.max;
+    sizeNote.textContent = live
+        ? 'Changes you now, and stays on for your next pick. Everyone near you sees it.'
+        : 'Set it, then pick what to become. Everyone near you sees it.';
+    drawSize();
+}
+
+function drawSize() {
+    sizeSlider.value      = size === null ? 0 : size;
+    // The size, and how many times normal that is
+    sizeValue.textContent = size === null ? 'Normal' : `${size} (${+(1 + size * sizeLimits.step).toFixed(2)}×)`;
+    sizeNormal.disabled   = size === null;
+}
+
+function setSize(value) {
+    if (!sizeLimits) return;
+    size = value === null || value < 1 ? null : Math.min(sizeLimits.max, Math.round(value));
+    drawSize();
+    if (!sizeLive) return;
+    clearTimeout(sizeTimer);           // dragging: only where it comes to rest
+    sizeTimer = setTimeout(() => post('setSize', { size }), 120);
+}
+
+sizeSlider.addEventListener('input', () => setSize(Number(sizeSlider.value)));
+sizeDown.addEventListener('click', () => setSize((size || 0) - 1));
+sizeUp.addEventListener('click', () => setSize((size || 0) + 1));
+sizeNormal.addEventListener('click', () => setSize(null));

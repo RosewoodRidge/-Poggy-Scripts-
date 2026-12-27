@@ -24,7 +24,8 @@ Config.Hurry = {                -- "Step on it": the driver goes faster for the 
     Key     = "INPUT_CONTEXT_A",        -- Space, held
 }
 -- "Skip the ride": faster than the rest of the way, but not at once. The way is drawn on an old map, and every so often the
--- coach is seen further along the road. Nobody else sees it until it is there.
+-- coach is seen further along the road. Nobody else sees it until it is there. Fare is for the whole way: the closer they
+-- are, the less it costs.
 Config.Skip = {
     Allowed = true,
     Fare    = 2.0,
@@ -69,7 +70,7 @@ Config.Posts = {
     { id = "valentine",     label = "Valentine",          coords = vector4(-194.18, 644.98, 112.10, 60.3) },
     { id = "flatneck",      label = "Flatneck Station",   coords = vector4(-350.93, -350.84, 86.83, 81.6) },
     { id = "wallace",       label = "Wallace Station",    coords = vector4(-1292.23, 394.22, 93.60, 217.6) },
-    { id = "strawberry",    label = "Strawberry",         coords = vector4(-1778.92, -428.07, 154.83, 26.6) },
+    { id = "strawberry",    label = "Strawberry",         coords = vector4(-1747.90, -398.30, 155.06, 147.0) },
     { id = "blackwater",    label = "Blackwater",         coords = vector4(-858.67, -1337.77, 44.46, 269.76) },
     { id = "macfarlanes",   label = "MacFarlane's Ranch", coords = vector4(-2490.20, -2408.60, 59.40, 301.0) },
     { id = "armadillo",     label = "Armadillo",          coords = vector4(-3725.48, -2612.75, -14.23, 267.0) },

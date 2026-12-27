@@ -369,12 +369,15 @@ ALTER TABLE `poggy_police_report_counts` ADD COLUMN `decision` TINYINT NOT NULL 
 ALTER TABLE `poggy_police_report_counts` ADD COLUMN `modifier` VARCHAR(512) NULL AFTER `decision`;
 
 -- poggy_police_sentences: what the server worked out when a person was booked.
+-- held_char: booked under a written-in name (char_id is empty): the character
+-- who is really serving it. For the server only; no page is ever sent it.
 -- release_at is absolute (unix seconds), 0 when no jail time.
 CREATE TABLE IF NOT EXISTS `poggy_police_sentences` (
   `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `report_id`    INT UNSIGNED NOT NULL DEFAULT 0,
   `person_id`    INT UNSIGNED NOT NULL DEFAULT 0,
   `char_id`      VARCHAR(64)  NOT NULL,
+  `held_char`    VARCHAR(64)  NOT NULL DEFAULT '',
   `name`         VARCHAR(128) NOT NULL,
   `days`         INT          NOT NULL DEFAULT 0,
   `minutes`      INT          NOT NULL DEFAULT 0,
@@ -394,12 +397,17 @@ CREATE TABLE IF NOT EXISTS `poggy_police_sentences` (
   KEY `idx_ppsn_status` (`status`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+ALTER TABLE `poggy_police_sentences` ADD COLUMN `held_char` VARCHAR(64) NOT NULL DEFAULT '' AFTER `char_id`;
+
 -- poggy_police_fines: the ledger of debts. account = the job account in
 -- poggy_banking it is paid into; credited = 1 once the bank took it.
+-- held_char: as in poggy_police_sentences, who really owes a fine written
+-- under another name.
 CREATE TABLE IF NOT EXISTS `poggy_police_fines` (
   `id`             INT UNSIGNED NOT NULL AUTO_INCREMENT,
   `number`         VARCHAR(32)  NOT NULL,
   `char_id`        VARCHAR(64)  NOT NULL,
+  `held_char`      VARCHAR(64)  NOT NULL DEFAULT '',
   `name`           VARCHAR(128) NOT NULL,
   `amount`         INT          NOT NULL DEFAULT 0,
   `paid`           INT          NOT NULL DEFAULT 0,
@@ -421,8 +429,12 @@ CREATE TABLE IF NOT EXISTS `poggy_police_fines` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_ppfn_number` (`number`),
   KEY `idx_ppfn_char` (`char_id`),
-  KEY `idx_ppfn_status` (`status`, `due_at`)
+  KEY `idx_ppfn_status` (`status`, `due_at`),
+  KEY `idx_ppfn_held` (`held_char`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE `poggy_police_fines` ADD COLUMN `held_char` VARCHAR(64) NOT NULL DEFAULT '' AFTER `char_id`;
+ALTER TABLE `poggy_police_fines` ADD INDEX `idx_ppfn_held` (`held_char`);
 
 -- poggy_police_warrants: requested -> active -> served / expired / recalled
 -- (or denied). counts is JSON: statute snapshots. requested_grade: the

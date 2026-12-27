@@ -30,7 +30,8 @@ each emote out before you commit to it.
 | Feature | What it does |
 |---|---|
 | **Nearby** | The first tab is not emotes: it is what you can do with what is around you. Sit on that chair, stand at the bar, lean on that railing, pump that water. Pick one and your character walks over and does it. |
-| **330+ emotes** | Scenarios, animations and the game's own built-in emotes, sorted into eight categories. |
+| **360+ emotes** | Scenarios, animations and the game's own built-in emotes, sorted into nine categories. |
+| **Instruments** | Banjo, concertina, double bass, fiddle, guitar, harmonica, jaw harp, mandolin, trumpet and washboard, in the character's hands. They play the game's own tunes, heard by everybody near; the game has none for the double bass and the washboard. |
 | **Search** | Type any part of a name. The search looks across every category at once, not just the one you have open. |
 | **Favourites** | Star the ones you use. They are saved to your character and are there when you come back. |
 | **Recent** | The emotes you played last, newest first, so the one you want is usually one click away. |
@@ -118,7 +119,7 @@ Emotes marked **PROP** put something in your character's hand.
 
 ## Categories
 
-Eight ship with the script, plus three the script builds for each player:
+Nine ship with the script, plus three the script builds for each player:
 
 | Category | What is in it |
 |---|---|
@@ -128,14 +129,16 @@ Eight ship with the script, plus three the script builds for each player:
 | Gestures & Reactions | Waves, claps, points, insults, greetings. |
 | Conversation | Talking, listening, nodding, arguing. |
 | Idle & Leaning | Standing about, leaning on walls, rails and posts. |
-| Sitting & Laying | Sitting on the ground, laying down, reading, playing guitar. |
+| Sitting & Laying | Sitting on the ground, laying down, reading. |
 | Working | Sweeping, chopping, repairing, feeding animals. |
 | Eat, Drink & Smoke | Bottles, coffee, stew, cigarettes and cigars. |
+| Instruments | Banjo, concertina, double bass, fiddle, guitar, harmonica, jaw harp, mandolin, trumpet and washboard. |
 | Dance | Dancing, including the fire and sword dances. |
 | Injury | Limping, clutching wounds, collapsing, passing out. |
 
 Which categories appear, and their order, is `Config.Menu.CategoryOrder`.
-Remove one to hide it and every emote in it.
+Remove one to hide it and every emote in it. Instruments is hidden with
+`Config.Menu.Instruments` instead.
 
 ---
 
@@ -225,6 +228,8 @@ The ones most worth knowing:
 | `Config.Behaviour.CancelOnMove` | Ends the emote when the player walks off. On by default. |
 | `Config.Behaviour.AllowWhileMounted` | Lets emotes play on a horse or wagon. Off by default: most animations look broken mounted. |
 | `Config.Behaviour.HolsterWeapons` | Puts weapons away before an emote starts. |
+| `Config.Music.Enabled` | Lets the instrument emotes be heard, by everybody near. On by default. |
+| `Config.Music.Distance` | How far away the music is heard, in metres. 40 by default. |
 | `Config.Ragdoll.Enabled` / `Key` | The ragdoll key: on or off, and which key. |
 | `Config.Ragdoll.MinSeconds` / `Cooldown` | The least time down before the key lets you up (2 s), and the wait before you can drop again (3 s). |
 | `Config.Menu.StayOpenAfterPlay` | Where the **Keep menu open** switch starts for a new player. After that it is the player's own choice. |

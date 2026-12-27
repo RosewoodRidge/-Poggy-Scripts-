@@ -31,6 +31,11 @@ with different ids.
 **Size** scales the ped: `1.0` is normal, `1.5` is half as big again. The
 legendary animals use `1.3` to `1.5`.
 
+Admins can also pick a size for themselves with the **Size** row in the menu,
+for any card, ped model or character: 1 to 5, where 5 is one and a half times
+normal. It is used instead of the card's own **Size**. **Biggest size** and
+**Each size adds** on the Access & permissions tab change that.
+
 ## Pick its color
 
 Many animals come in several colors. **Color** picks one by number, counted

@@ -1,6 +1,6 @@
 # Hiding emotes you do not want
 
-Not every server wants all 330. `Config.HiddenEmotes` takes them away.
+Not every server wants all 360. `Config.HiddenEmotes` takes them away.
 
 ```lua
 Config.HiddenEmotes = { "pee", "vomitkneel", "spit" }
@@ -42,13 +42,18 @@ Config.Menu.CategoryOrder = {
     "sitting",
     "working",
     "consume",
+    "instruments",
     "dance",
     -- "injury",   -- removed: this server does not want injury emotes
 }
 ```
 
-Those emotes are then gone from the menu and from `/e`, the same as hiding them
-one by one.
+Those emotes are then gone from the menu. A player who knows a name can still
+play it with `/e`; to stop that too, put the name in `Config.HiddenEmotes`.
+
+**Instruments** has a switch of its own: turn off **Show the Instruments
+category** (`Config.Menu.Instruments`) on the **Menu** tab. Taking it out of the
+list is not enough, because a list from before the category existed is given it.
 
 ---
 

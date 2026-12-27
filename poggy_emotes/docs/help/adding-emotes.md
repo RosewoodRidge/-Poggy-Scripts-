@@ -91,8 +91,53 @@ Getting the offsets right is fiddly. Start by copying a shipped prop emote with
 a similar prop and nudge the numbers until it looks right. `poggy_animtool`
 does this visually, with a live preview and keyframes, and exports the numbers.
 
+`bone` may also be a name. `"PH_R_Hand"` and `"PH_L_Hand"` are the game's own
+hold points in each hand, and the game's instruments fit them with no offsets at
+all.
+
+For two props at once, make `prop` a list. This is only possible in
+`config.lua`, not in the `/poggy` form:
+
+```lua
+  prop = { { model = "p_fiddle01x", bone = "PH_L_Hand" },
+           { model = "p_bow01x",    bone = "PH_R_Hand" } } },
+```
+
+Some of the game's props move by themselves: a concertina's bellows, a trumpet's
+valves. They have an animation of their own, made to go with the character's.
+Name it in the prop with `dict` and `anim`, and it plays in step with the
+emote. It must be as long as the emote's own animation. This too is only
+possible in `config.lua`:
+
+```lua
+  dict = "ai_gestures@instruments@concertina@seated@120bpm",
+  anim = "longs_med_01",
+  prop = { model = "p_cs_concertina01x", bone = "PH_R_Hand",
+           dict = "ai_gestures@instruments@concertina@seated@120bpm@prop",
+           anim = "longs_med_01" },
+```
+
 If the prop model cannot be loaded, the emote still plays without it and the
 server console says which model failed.
+
+---
+
+## Music
+
+An emote of any kind can play one of the game's own instrument tunes. Everybody
+near hears it. Only possible in `config.lua`, not in the `/poggy` form:
+
+```lua
+  music = "banjo_upbeat",
+```
+
+The names are `banjo`, `concertina`, `fiddle`, `guitar`, `harmonica`, `jawharp`,
+`mandolin` and `trumpet`. Add `_upbeat` for lively tunes or `_downbeat` for slow
+ones (`trumpet` has no `_downbeat`). A tune is picked by chance, and another
+follows when it ends.
+
+Do not add `music` to an emote that uses one of the game's instrument scenarios,
+such as `WORLD_HUMAN_SIT_GUITAR`. The game plays those itself.
 
 ---
 

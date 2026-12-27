@@ -134,7 +134,13 @@ Config.Menu = {
     -- players pick any animation regardless of their model.
     FilterByGender = true,
 
+    -- Show the Instruments category. Off removes it from the menu. It is a
+    -- switch of its own so that a server whose list below is older than the
+    -- category still gets it, after "consume".
+    Instruments = true,
+
     -- Which categories appear, and in what order. Remove one to hide it.
+    -- (Instruments is hidden with the switch above.)
     -- 'favourites' and 'recent' are built by the script; the rest come from
     -- the category field in shared/emotes.lua and Config.CustomEmotes.
     CategoryOrder = {
@@ -147,9 +153,26 @@ Config.Menu = {
         "sitting",
         "working",
         "consume",
+        "instruments",
         "dance",
         "injury",
     },
+}
+
+-- ============================================================================
+--  Music
+-- ============================================================================
+
+Config.Music = {
+    -- Let the instrument emotes be heard. The banjo, concertina, fiddle,
+    -- guitar, harmonica, jaw harp, mandolin and trumpet play the game's own
+    -- tunes. The game has none for the double bass and the washboard. The
+    -- emotes the game plays itself (the sitting guitars) are not changed by this.
+    Enabled = true,
+
+    -- How near, in metres, somebody must be to hear it. It gets quieter with
+    -- distance by itself; this is where it is switched off altogether.
+    Distance = 40.0,
 }
 
 -- ============================================================================

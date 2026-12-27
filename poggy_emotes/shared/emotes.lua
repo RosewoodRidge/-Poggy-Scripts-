@@ -11,7 +11,7 @@
     Every row has:
       name      what the player types after /e, and how the emote is saved
       label     the name shown in the menu
-      category  one of the keys in Config.CategoryOrder
+      category  one of the keys in Config.Menu.CategoryOrder
       gender    'any', 'male' or 'female' - who sees it in the menu
       kind      'scenario', 'kit' or 'anim' (below)
       gameProp  optional, true when the GAME hands the character a prop for
@@ -33,9 +33,20 @@
       flags     animation flags (1 loops, 2 holds the last frame, 49 upper body)
       prop      optional, the item held during the emote:
                   model     the prop model
-                  bone      the bone it attaches to
+                  bone      the bone it attaches to: its number, or its name.
+                            'PH_R_Hand' and 'PH_L_Hand' are the game's own hold
+                            points; its instruments fit them with no offsets
                   x, y, z   position offset from that bone
                   rx,ry,rz  rotation offset, in degrees
+                  dict, anim  optional, the prop's own animation, for one that
+                            moves (a concertina's bellows). Played in step
+                            with the character's, so it must be as long
+                For two items at once (a fiddle and its bow), a list of those:
+                  prop = { { model = ... }, { model = ... } }
+      music     optional, any kind: the game's own tunes to play from the
+                character, for everybody near. An instrument, alone or with
+                _upbeat or _downbeat: 'banjo', 'fiddle_upbeat'. The names are
+                in docs/help/adding-emotes.md
 ]]
 
 PoggyEmoteCatalogue = {
@@ -210,7 +221,6 @@ PoggyEmoteCatalogue = {
     { name = 'thumbsup', label = 'Thumbs Up', category = 'gestures', gender = 'any', kind = 'kit', hash = 425751659 },
     { name = 'tiedup', label = 'Tied Up', category = 'gestures', gender = 'any', kind = 'anim', dict = 'amb_camp@world_camp_kieran_tied_up@cold@male_b@react_look@loop@generic', anim = 'react_look_front_loop', speed = 2.0, speedX = 2.0, duration = -1, flags = 1 },
     { name = 'tiedup2', label = 'Tied Up 2', category = 'gestures', gender = 'any', kind = 'anim', dict = 'amb_camp@world_camp_kieran_tied_up_tree@sit_ground@male_a@base', anim = 'base', speed = 2.0, speedX = 2.0, duration = -1, flags = 1 },
-    { name = 'trumpet', label = 'Trumpet', category = 'gestures', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_TRUMPET', gameProp = true },
     { name = 'warcry', label = 'War Cry', category = 'gestures', gender = 'any', kind = 'kit', hash = 987239450 },
     { name = 'washface', label = 'Wash Face', category = 'gestures', gender = 'any', kind = 'scenario', scenario = 'PROP_PLAYER_WASH_FACE_BARREL' },
     { name = 'washhands', label = 'Wash Hands', category = 'gestures', gender = 'any', kind = 'scenario', scenario = 'WORLD_HUMAN_WASH_FACE_BUCKET_GROUND_NO_BUCKET' },
@@ -310,9 +320,6 @@ PoggyEmoteCatalogue = {
     { name = 'drinkground', label = 'Drink Ground', category = 'sitting', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_BUCKET_DRINK_GROUND', gameProp = true },
     { name = 'drunkpassout', label = 'Drunk Passout', category = 'sitting', gender = 'any', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GROUND_DRINKING_DRUNK_PASSED_OUT', gameProp = true },
     { name = 'drunkslump', label = 'Drunk Slump', category = 'sitting', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_DRUNK_BAR_SLUMPED' },
-    { name = 'guitar2', label = 'Guitar (Downbeat)', category = 'sitting', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR_DOWNBEAT', gameProp = true },
-    { name = 'guitar', label = 'Guitar (Upbeat)', category = 'sitting', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR_UPBEAT', gameProp = true },
-    { name = 'ledgeharm', label = 'Harmonica on a Ledge', category = 'sitting', gender = 'any', kind = 'scenario', scenario = 'WORLD_HUMAN_SEAT_LEDGE_HARMONICA', gameProp = true },
     { name = 'kneel', label = 'Kneel', category = 'sitting', gender = 'any', kind = 'anim', dict = 'MECH_DYNAMIC@WORLD_PLAYER_DYNAMIC_KNEEL_GROUND@GENERIC@MALE_A@base', anim = 'base', speed = 2.0, speedX = 2.0, duration = -1, flags = 2 },
     { name = 'kneel2', label = 'Kneel 2', category = 'sitting', gender = 'any', kind = 'anim', dict = 'mech_dynamic@world_player_dynamic_kneel_ground@cook@stick@male_a@idle_b', anim = 'idle_e', speed = 2.0, speedX = 2.0, duration = -1, flags = 1 },
     { name = 'kneel3', label = 'Kneel 3', category = 'sitting', gender = 'any', kind = 'anim', dict = 'mech_dynamic@world_player_dynamic_kneel_ground@generic@male_a@react_look@loop@generic', anim = 'react_look_backleft_loop', speed = 2.0, speedX = 2.0, duration = -1, flags = 1 },
@@ -334,14 +341,10 @@ PoggyEmoteCatalogue = {
     { name = 'sitground2', label = 'Sit Ground 2', category = 'sitting', gender = 'any', kind = 'scenario', scenario = 'WORLD_CAMP_FIRE_SIT_GROUND_RECLINE' },
     { name = 'sitground3', label = 'Sit Ground 3', category = 'sitting', gender = 'any', kind = 'scenario', scenario = 'WORLD_CAMP_FIRE_SEATED_GROUND' },
     { name = 'sitgroundsmoke', label = 'Sit Ground Smoke', category = 'sitting', gender = 'any', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_SMOKE', gameProp = true },
-    { name = 'sitguitar1', label = 'Sit Guitar 1', category = 'sitting', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR', gameProp = true },
-    { name = 'sitguitar2', label = 'Sit Guitar 2', category = 'sitting', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR_UPBEAT', gameProp = true },
-    { name = 'sitguitar3', label = 'Sit Guitar 3', category = 'sitting', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR_DOWNBEAT', gameProp = true },
     { name = 'sitread', label = 'Sit Read', category = 'sitting', gender = 'any', kind = 'anim', dict = 'amb_rest_sit@world_human_sit_ground@read_book@male_a@react_look@enter@high', anim = 'react_look_front_enter', speed = 2.0, speedX = 2.0, duration = -1, flags = 2,
       prop = { model = 'p_journal_open01x', bone = 22798, x = 0.1, y = 0.07, z = -0.08, rx = 0.0, ry = 180.0, rz = 70.0 } },
     { name = 'sitread2', label = 'Sit Read 2', category = 'sitting', gender = 'any', kind = 'anim', dict = 'amb_rest_sit@world_human_sit_ground@sketching@female_a@react_look@active_look', anim = 'active_front_look', speed = 2.0, speedX = 2.0, duration = -1, flags = 1,
       prop = { model = 'p_journal_open01x', bone = 34606, x = 0.0, y = 0.15, z = 0.18, rx = -70.0, ry = 240.0, rz = 30.0 } },
-    { name = 'sitguitar', label = 'Sit With a Guitar', category = 'sitting', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR', gameProp = true },
     { name = 'sitsketch', label = 'Sit and Sketch', category = 'sitting', gender = 'any', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GROUND_SKETCHING', gameProp = true },
     { name = 'sleepbedroll', label = 'Sleep in a Bedroll', category = 'sitting', gender = 'any', kind = 'scenario', scenario = 'WORLD_PLAYER_SLEEP_BEDROLL', gameProp = true },
     { name = 'sleep', label = 'Sleep', category = 'sitting', gender = 'any', kind = 'anim', dict = 'amb_rest@world_human_passed_out_floor@male_a@idle_a', anim = 'idle_b', speed = 2.0, speedX = 2.0, duration = -1, flags = 2 },
@@ -386,4 +389,70 @@ PoggyEmoteCatalogue = {
     { name = 'washdishes', label = 'Wash Dishes', category = 'working', gender = 'female', kind = 'scenario', scenario = 'WORLD_HUMAN_WASH_DISHES_TABLE_LEFT', gameProp = true },
     { name = 'weeding', label = 'Weeding', category = 'working', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_FARMER_WEEDING' },
     { name = 'wrench', label = 'Wrench', category = 'working', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_REPAIR_HIGH_WRENCH', gameProp = true },
+    -- Instruments. The held ones play on the upper body, so the player stands,
+    -- and sit on the game's own hold point in the hand, which needs no offsets.
+    { name = 'trumpet', label = 'Trumpet', category = 'instruments', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_TRUMPET', gameProp = true },
+    { name = 'guitar2', label = 'Guitar (Downbeat)', category = 'instruments', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR_DOWNBEAT', gameProp = true },
+    { name = 'guitar', label = 'Guitar (Upbeat)', category = 'instruments', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR_UPBEAT', gameProp = true },
+    { name = 'ledgeharm', label = 'Harmonica on a Ledge', category = 'instruments', gender = 'any', kind = 'scenario', scenario = 'WORLD_HUMAN_SEAT_LEDGE_HARMONICA', gameProp = true },
+    { name = 'sitguitar1', label = 'Sit Guitar 1', category = 'instruments', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR', gameProp = true },
+    { name = 'sitguitar2', label = 'Sit Guitar 2', category = 'instruments', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR_UPBEAT', gameProp = true },
+    { name = 'sitguitar3', label = 'Sit Guitar 3', category = 'instruments', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR_DOWNBEAT', gameProp = true },
+    { name = 'sitguitar', label = 'Sit With a Guitar', category = 'instruments', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SIT_GUITAR', gameProp = true },
+    { name = 'ledgejawharp', label = 'Jaw Harp on a Ledge', category = 'instruments', gender = 'male', kind = 'scenario', scenario = 'WORLD_HUMAN_SEAT_LEDGE_JAW_HARP', gameProp = true },
+    { name = 'airbanjo', label = 'Air Banjo', category = 'instruments', gender = 'any', kind = 'kit', hash = -1861447822 },
+    { name = 'banjo', label = 'Banjo', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@banjo@seated@120bpm', anim = 'spine_0_hand_0_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'banjo_upbeat',
+      prop = { model = 'p_banjo01x', bone = 'PH_R_Hand' } },
+    { name = 'banjo2', label = 'Banjo (Slow)', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@banjo@seated@80bpm', anim = 'downb_strum_pick_-1_0_03', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'banjo_downbeat',
+      prop = { model = 'p_banjo01x', bone = 'PH_R_Hand' } },
+    { name = 'concertina', label = 'Concertina', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@concertina@seated@120bpm', anim = 'longs_med_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'concertina_upbeat',
+      prop = { model = 'p_cs_concertina01x', bone = 'PH_R_Hand', dict = 'ai_gestures@instruments@concertina@seated@120bpm@prop', anim = 'longs_med_01' } },
+    { name = 'concertina2', label = 'Concertina (Slow)', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@concertina@seated@120bpm', anim = 'longs_slow_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'concertina_downbeat',
+      prop = { model = 'p_cs_concertina01x', bone = 'PH_R_Hand', dict = 'ai_gestures@instruments@concertina@seated@120bpm@prop', anim = 'longs_slow_01' } },
+    { name = 'doublebass', label = 'Double Bass', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@double_bass@standing@male@normal', anim = 'dbass_med_pick_0_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25,
+      prop = { model = 'p_cs_contrabass01x', bone = 'PH_R_Hand' } },
+    { name = 'doublebassf', label = 'Double Bass', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@double_bass@standing@female@normal', anim = 'dbass_med_pick_0_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25,
+      prop = { model = 'p_cs_contrabass01x', bone = 'PH_R_Hand' } },
+    { name = 'doublebass2', label = 'Double Bass (Slap)', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@double_bass@standing@male@normal', anim = 'dbass_low_slap_0_-1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25,
+      prop = { model = 'p_cs_contrabass01x', bone = 'PH_R_Hand' } },
+    { name = 'doublebass2f', label = 'Double Bass (Slap)', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@double_bass@standing@female@normal', anim = 'dbass_low_slap_0_-1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25,
+      prop = { model = 'p_cs_contrabass01x', bone = 'PH_R_Hand' } },
+    { name = 'fiddle', label = 'Fiddle', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@fiddle@standing@male@normal', anim = 'fiddle_low_long_shorts_-1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'fiddle_downbeat',
+      prop = { { model = 'p_fiddle01x', bone = 'PH_L_Hand' }, { model = 'p_bow01x', bone = 'PH_R_Hand' } } },
+    { name = 'fiddlef', label = 'Fiddle', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@fiddle@standing@female@normal', anim = 'fiddle_low_long_shorts_-1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'fiddle_downbeat',
+      prop = { { model = 'p_fiddle01x', bone = 'PH_L_Hand' }, { model = 'p_bow01x', bone = 'PH_R_Hand' } } },
+    { name = 'fiddle2', label = 'Fiddle (Fast)', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@fiddle@standing@male@normal', anim = 'fiddle_med_shorts_-1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'fiddle_upbeat',
+      prop = { { model = 'p_fiddle01x', bone = 'PH_L_Hand' }, { model = 'p_bow01x', bone = 'PH_R_Hand' } } },
+    { name = 'fiddle2f', label = 'Fiddle (Fast)', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@fiddle@standing@female@normal', anim = 'fiddle_med_shorts_-1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'fiddle_upbeat',
+      prop = { { model = 'p_fiddle01x', bone = 'PH_L_Hand' }, { model = 'p_bow01x', bone = 'PH_R_Hand' } } },
+    { name = 'guitarstand', label = 'Guitar (Standing)', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@guitar@standing@male@normal', anim = 'guitar_med_strum_-1_0_+1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'guitar_upbeat',
+      prop = { model = 'p_guitar01x', bone = 'PH_R_Hand' } },
+    { name = 'guitarstandf', label = 'Guitar (Standing)', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@guitar@standing@female@normal', anim = 'guitar_med_strum_-1_0_+1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'guitar_upbeat',
+      prop = { model = 'p_guitar01x', bone = 'PH_R_Hand' } },
+    { name = 'guitarstand2', label = 'Guitar (Standing, Picking)', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@guitar@standing@male@normal', anim = 'guitar_med_pick_melody_-1_0_+1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'guitar',
+      prop = { model = 'p_guitar01x', bone = 'PH_R_Hand' } },
+    { name = 'guitarstand2f', label = 'Guitar (Standing, Picking)', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@guitar@standing@female@normal', anim = 'guitar_med_pick_melody_-1_0_+1_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'guitar',
+      prop = { model = 'p_guitar01x', bone = 'PH_R_Hand' } },
+    { name = 'harmonica', label = 'Harmonica', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@harmonica@seated@120bpm', anim = 'spine_bwd_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'harmonica_upbeat',
+      prop = { model = 'p_harmonica01x', bone = 'PH_R_Hand' } },
+    { name = 'harmonicaf', label = 'Harmonica', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@harmonica@seated@female@120bpm', anim = 'spine_bwd_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'harmonica_upbeat',
+      prop = { model = 'p_harmonica01x', bone = 'PH_R_Hand' } },
+    { name = 'harmonica2', label = 'Harmonica (Blues)', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@harmonica@seated@80bpm', anim = 'down_blues_spine_cen_04', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'harmonica_downbeat',
+      prop = { model = 'p_harmonica01x', bone = 'PH_R_Hand' } },
+    { name = 'harmonica2f', label = 'Harmonica (Blues)', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@harmonica@seated@female@80bpm', anim = 'down_blues_spine_cen_04', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'harmonica_downbeat',
+      prop = { model = 'p_harmonica01x', bone = 'PH_R_Hand' } },
+    { name = 'jawharp', label = 'Jaw Harp', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@jawharp@seated@80bpm', anim = 'longs_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'jawharp',
+      prop = { model = 'p_jawharp01x', bone = 'PH_R_Hand' } },
+    { name = 'mandolin', label = 'Mandolin', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@mandolin@seated@120bpm', anim = 'strum_pick_0_+1_02', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'mandolin_upbeat',
+      prop = { model = 'p_mandolin01x', bone = 'PH_R_Hand' } },
+    { name = 'mandolin2', label = 'Mandolin (Slow)', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@mandolin@seated@80bpm', anim = 'down_pick_0_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'mandolin_downbeat',
+      prop = { model = 'p_mandolin01x', bone = 'PH_R_Hand' } },
+    { name = 'trumpet2', label = 'Trumpet (Lively)', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@trumpet@standing@140bpm', anim = 'upbeat_cen_002', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'trumpet_upbeat',
+      prop = { model = 'p_trumpet01x', bone = 'PH_L_Hand', dict = 'ai_gestures@instruments@trumpet@standing@140bpm@prop', anim = 'upbeat_cen_002' } },
+    { name = 'trumpet3', label = 'Trumpet (Slow)', category = 'instruments', gender = 'any', kind = 'anim', dict = 'ai_gestures@instruments@trumpet@standing@100bpm', anim = 'downbeat_cen_001', speed = 2.0, speedX = 2.0, duration = -1, flags = 25, music = 'trumpet',
+      prop = { model = 'p_trumpet01x', bone = 'PH_L_Hand', dict = 'ai_gestures@instruments@trumpet@standing@100bpm@prop', anim = 'downbeat_cen_001' } },
+    { name = 'washboard', label = 'Washboard', category = 'instruments', gender = 'male', kind = 'anim', dict = 'ai_gestures@instruments@washboard@seated@male@normal', anim = 'wb_med_rt_lt_altern_slide_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25,
+      prop = { model = 'mp006_p_mnshn_washboard01x', bone = 'PH_R_Hand' } },
+    { name = 'washboardf', label = 'Washboard', category = 'instruments', gender = 'female', kind = 'anim', dict = 'ai_gestures@instruments@washboard@seated@female@normal', anim = 'wb_med_rt_lt_altern_slide_01', speed = 2.0, speedX = 2.0, duration = -1, flags = 25,
+      prop = { model = 'mp006_p_mnshn_washboard01x', bone = 'PH_R_Hand' } },
 }

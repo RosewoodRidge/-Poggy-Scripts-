@@ -210,6 +210,7 @@ PM.Locale = {
     -- ── Tax ────────────────────────────────────────────────────────────────
     tax_paid         = "%s paid %s in tax.",
     sales_tax_label  = "Sales tax",
+    materials_label  = "Materials: %s",
     tax_repossessed  = "%s could not pay its tax and has been repossessed.",
 
     -- ── Permissions ────────────────────────────────────────────────────────

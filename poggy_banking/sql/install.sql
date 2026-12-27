@@ -322,3 +322,37 @@ CREATE TABLE IF NOT EXISTS `bank_shop_offers` (
     KEY `idx_shop_state` (`shop_id`, `state`),
     KEY `idx_state_ready` (`state`, `ready_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------------------------------------------------------
+--  12. The government's daily rate for shops (Config.ShopBuyback.dailyRate).
+--      One row a day: where that day fell between the lowest and the highest
+--      rate, 0 to 1. Kept, so a restart does not draw again.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bank_daily_rates` (
+    `day`  VARCHAR(10) NOT NULL,
+    `draw` DOUBLE      NOT NULL DEFAULT 0,
+    PRIMARY KEY (`day`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ----------------------------------------------------------------------------
+--  13. Things sold outright (Config.CollateralSale). One row per sale:
+--      paying -> paid, or void when it could not be finished. sold_at is unix
+--      seconds. The table and the id say what was sold, for setting a mistake
+--      right by hand.
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `bank_thing_sales` (
+    `id`             INT           NOT NULL AUTO_INCREMENT,
+    `charidentifier` VARCHAR(64)   NOT NULL,
+    `type_id`        INT           NOT NULL DEFAULT 0,
+    `type_label`     VARCHAR(60)   NOT NULL DEFAULT '',
+    `table_name`     VARCHAR(64)   NOT NULL DEFAULT '',
+    `item_id`        VARCHAR(100)  NOT NULL DEFAULT '',
+    `item_name`      VARCHAR(100)  NOT NULL DEFAULT '',
+    `value`          DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+    `paid`           DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+    `branch`         VARCHAR(64)   NOT NULL DEFAULT '',
+    `state`          VARCHAR(16)   NOT NULL DEFAULT 'paying',
+    `sold_at`        INT           NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_char_sold` (`charidentifier`, `sold_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -35,6 +35,19 @@
                 <button class="custom-ped-btn look-change-btn hidden" id="lookChangeBtn">Change look</button>
             </div>
 
+            <!-- Size (admin only): for the next change, and for what the player is now -->
+            <div id="sizeSection" class="custom-ped-section hidden">
+                <div class="custom-ped-label">Size</div>
+                <div class="size-row">
+                    <button class="custom-ped-btn" id="sizeDown" aria-label="Smaller">◄</button>
+                    <input type="range" id="sizeSlider" min="0" step="1" aria-label="Size">
+                    <button class="custom-ped-btn" id="sizeUp" aria-label="Bigger">►</button>
+                    <span class="size-value" id="sizeValue"></span>
+                    <button class="custom-ped-btn" id="sizeNormal">Normal size</button>
+                </div>
+                <div class="size-note" id="sizeNote"></div>
+            </div>
+
             <!-- Looks: an animal's coats, feathers and markings, shown when its card is clicked -->
             <div id="lookPanel" class="look-panel hidden">
                 <div class="look-head">

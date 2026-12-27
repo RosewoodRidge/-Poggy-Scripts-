@@ -79,6 +79,7 @@ Translations = {
         ["cat_sitting"]         = "Sitting & Laying",
         ["cat_working"]         = "Working",
         ["cat_consume"]         = "Eat, Drink & Smoke",
+        ["cat_instruments"]     = "Instruments",
         ["cat_dance"]           = "Dance",
         ["cat_injury"]          = "Injury",
     },

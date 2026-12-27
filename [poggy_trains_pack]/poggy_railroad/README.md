@@ -50,8 +50,8 @@ Without Poggy Trains, one thing to know: the game's list of tracks still knows t
 Three more folders you can delete by themselves:
 
 - `map` inside each place: the drawing on the pause map and the minimap. Delete all of them if your server has a map of its own.
-- `trees` inside each place: takes the game's trees and boulders out of the new tracks. Keep them, or trees stand in the way.
-- `colter/trees_village`: delete it if you run **Spooni's Colter Reborn**, which changes the same two pieces of the game's map. Look at the tracks in the village afterwards: trees may stand near them.
+- `trees` inside each place: takes the game's trees and boulders out of the new tracks, and what was solid about them. Keep them, or trees stand in the way and people standing in a train are hit.
+- `colter/trees_village`: delete it if you run **Spooni's Colter Reborn**, which changes the same pieces of the game's map. Look at the tracks in the village afterwards: trees may stand near them.
 
 ## With Spooni's Railroad
 

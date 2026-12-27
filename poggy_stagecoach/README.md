@@ -26,7 +26,7 @@ There is no database table and no item.
 
 `(Fare.Start + Fare.PerKilometre x kilometres) x the coach's fare`. The server works it out and takes it.
 
-*Step on it* costs `Hurry.Fare` times that, *Skip the ride* `Skip.Fare` times that. Each can be bought once a trip, by the player who hired the coach, until the last 150 metres. If the driver then cannot go on, what is given back counts them in.
+*Step on it* costs `Hurry.Fare` times that, *Skip the ride* `Skip.Fare` times that for the whole way, and less the closer they are: with half of the way left, half as much. Each can be bought once a trip, by the player who hired the coach, until the last 150 metres. If the driver then cannot go on, what is given back counts them in.
 
 | What happens | Given back |
 |---|---|
