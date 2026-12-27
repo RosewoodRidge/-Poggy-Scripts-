@@ -4,7 +4,7 @@ Every route comes with its switches worked out, so they set themselves for whoev
 may still set one by hand with **Left** and **Right**, unless other conductors are on the line.
 
 With Spooni's Railroad switched on, its eight junctions are worked out for every route too, and with Poggy Railroad its
-twenty. A switch that leads to a place taken out of Poggy Railroad always stands straight on.
+26. A switch that leads to a place taken out of Poggy Railroad always stands straight on.
 
 One switch always sets itself, on a free run too: the fork east of MacFarlane's, for a train coming from Stillwater Creek
 or from the desert line. The other way leads over rails that are not there.

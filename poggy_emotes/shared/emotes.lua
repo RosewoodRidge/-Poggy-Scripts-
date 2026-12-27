@@ -46,19 +46,37 @@
     kind = 'shared'     two characters together. The other player is asked first
                         (Y or N) and nothing plays without a yes
       dict      the animation dictionary both halves are in
-      a, b      the animation of the one who asks, and of the one who is asked.
+      a, b      the animations of the two parts. The one who asks has part a
+                until they choose the other in the menu.
                 {g} in it becomes m or f and {sex} male or female, whichever
                 that character is. A half in another dictionary is written
                 { 'dictionary', 'animation' }
       loop      true: goes on until one of them stops
       steps     instead of a, b and loop: a list of those, played in order
       cycle     true: the steps start again from the second when they run out
-      roles     'mf' when a is the man's part and b the woman's. A woman who
-                asks a man then takes b; any other two keep a and b
-      place     where the other stands, seen from the one who asks:
+      parts     what the two parts are called in the menu, a and then b:
+                { 'Hug them', 'Get hugged' }. Not needed when both do the same
+      roles     'mf' when a is the man's part and b the woman's. A woman then
+                has b until she chooses the other
+      group     where it is listed in the shared emotes window: 'close',
+                'dance', 'sit', 'photo', or a name of your own
+      from, till  play only a piece of the animations, in seconds from their
+                beginning, for a long scene of which one moment is wanted.
+                Either may be left out. Works in a step too
+      place     where the one with part b stands, seen from the one with a:
                 { x = right, y = in front, heading = turned by }, metres and
                 degrees. Left out, the game says it: its own scenes for two
                 know where everybody stands
+      nudge     moves the one with part b from there, for lining two up by
+                hand: { x = , y = , z = up, heading = }
+      close     true: both are held at the exact height, for a scene in which
+                the two touch or one is on top of something
+      seat      for a scene that is played sitting on a chair: the one with
+                part a is put on a free chair close by, and the other where
+                the scene has them. { x = right, y = in front, z = up,
+                heading = turned by }, where the middle of the one sitting is
+                from the seat: about z = 0.5 for most of the game's scenes.
+                With no chair about, it plays where they stand
 
       music     optional, any kind: the game's own tunes to play from the
                 character, for everybody near. An instrument, alone or with
@@ -68,23 +86,27 @@
 
 PoggyEmoteCatalogue = {
     -- For two. The scenes without a `place` were made by the game for two people.
-    { name = 'hug', label = 'Hug', category = 'shared', kind = 'shared',
-      dict = 'script_special_ped@pdcwv_bum_civil_war_veteran@ig@ig_2', a = 'hug_res_pos_mickey', b = 'hug_res_pos_arthur' },
-    { name = 'holdclose', label = 'Hold Close', category = 'shared', kind = 'shared', loop = true,
+    { name = 'hug', label = 'Hug', category = 'shared', kind = 'shared', group = 'close', parts = { 'Hug them', 'Get hugged' },
+      dict = 'script_re@proposal@accept', place = { x = 0.07, y = 0.95, heading = 170.0 }, steps = {
+          { a = 'action_male', b = 'action_female', from = 9.2 },
+          { a = 'action_male', b = 'action_female', from = 10.3 }, { a = 'action_male', b = 'action_female', from = 10.3 },
+          { a = 'exit_left_male', b = 'exit_left_female', till = 1.1 } } },
+    { name = 'holdclose', label = 'Hold Close', category = 'shared', kind = 'shared', group = 'close', loop = true,
       dict = 'mech_carry_box', a = 'idle', b = 'idle', place = { x = 0.04, y = 0.34, heading = 180.0 } },
-    { name = 'kiss', label = 'Kiss', category = 'shared', kind = 'shared', roles = 'mf',
+    { name = 'kiss', label = 'Kiss', category = 'shared', kind = 'shared', group = 'close', roles = 'mf',
       dict = 'cnv_camp@rchso@cnv@ccsnk_par_cnv2', a = 'sean_base_outro', b = 'karen_base_outro' },
-    { name = 'goodbyekiss', label = 'Goodbye Kiss', category = 'shared', kind = 'shared',
-      dict = 'script_rc@fma@ig@rc6_ig5', a = 'kiss_frenchartist', b = 'kiss_playerzero' },
-    { name = 'propose', label = 'Propose (They Say Yes)', category = 'shared', kind = 'shared', roles = 'mf',
+    { name = 'goodbyekiss', label = 'Goodbye Kiss', category = 'shared', kind = 'shared', group = 'close', parts = { 'Give the kiss', 'Get the kiss' },
+      dict = 'script_rc@fma@ig@rc6_ig5', a = 'kiss_frenchartist', b = 'kiss_playerzero', from = 3.0, till = 9.6,
+      place = { x = 0.07, y = 0.83, heading = 158.0 } },
+    { name = 'propose', label = 'Propose (They Say Yes)', category = 'shared', kind = 'shared', group = 'close', parts = { 'Propose', 'Be proposed to' },
       dict = 'script_re@proposal@accept', steps = {
           { a = 'base_male', b = 'base_female' }, { a = 'action_male', b = 'action_female' } } },
-    { name = 'shakehands', label = 'Shake Hands', category = 'shared', kind = 'shared',
-      dict = 'script_mp@emotes@handshake@male@unarmed@full', a = 'fullbody', b = 'fullbody', place = { x = 0.0, y = 0.95, heading = 180.0 } },
-    { name = 'partnerdance', label = 'Partner Dance', category = 'shared', kind = 'shared', roles = 'mf',
+    { name = 'shakehands', label = 'Shake Hands', category = 'shared', kind = 'shared', group = 'close',
+      dict = 'script_mp@emotes@handshake@male@unarmed@full', a = 'fullbody_alt1', b = 'fullbody_alt1', place = { x = 0.21, y = 1.82, heading = 180.0 } },
+    { name = 'partnerdance', label = 'Partner Dance', category = 'shared', kind = 'shared', group = 'dance', parts = { 'Lead', 'Follow' }, roles = 'mf',
       dict = 'cnv_camp@rchso@cnv@ccdtc33@player_karen', steps = {
           { a = 'arthur_dance_enter', b = 'karen_dance_enter' }, { a = 'arthur_dance_loop', b = 'karen_dance_loop', loop = true } } },
-    { name = 'partnerdance2', label = 'Partner Dance (Twirls)', category = 'shared', kind = 'shared', roles = 'mf', cycle = true,
+    { name = 'partnerdance2', label = 'Partner Dance (Twirls)', category = 'shared', kind = 'shared', group = 'dance', parts = { 'Lead', 'Follow' }, roles = 'mf', cycle = true,
       dict = 'cnv_camp@rchso@cnv@ccdtc33@player_karen', steps = {
           { a = 'arthur_dance_enter', b = 'karen_dance_enter' },
           { a = 'arthur_dance_loop', b = 'karen_dance_loop' }, { a = 'arthur_dance_flare_a', b = 'karen_dance_flare_a' },
@@ -92,42 +114,46 @@ PoggyEmoteCatalogue = {
           { a = 'arthur_dance_loop', b = 'karen_dance_loop' }, { a = 'arthur_dance_flare_c', b = 'karen_dance_flare_c' },
           { a = 'arthur_dance_loop', b = 'karen_dance_loop' }, { a = 'arthur_dance_flare_d', b = 'karen_dance_flare_d' },
           { a = 'arthur_dance_loop', b = 'karen_dance_loop' }, { a = 'arthur_dance_flare_e', b = 'karen_dance_flare_e' } } },
-    { name = 'partnerdance3', label = 'Partner Dance (Turning)', category = 'shared', kind = 'shared', roles = 'mf',
+    { name = 'partnerdance3', label = 'Partner Dance (Turning)', category = 'shared', kind = 'shared', group = 'dance', parts = { 'Lead', 'Follow' }, roles = 'mf', cycle = true,
       dict = 'cnv_camp@rchso@cnv@ccdtc33@player_karen', steps = {
-          { a = 'arthur_dance_enter', b = 'karen_dance_enter' }, { a = 'arthur_dance_rot_rt_loop', b = 'karen_dance_rot_rt_loop', loop = true } } },
-    { name = 'formaldance', label = 'Formal Dance', category = 'shared', kind = 'shared', loop = true,
+          { a = 'arthur_dance_enter', b = 'karen_dance_enter' },
+          { a = 'arthur_dance_rot_rt_long', b = 'karen_dance_rot_rt_long' }, { a = 'arthur_dance_rot_lt_long', b = 'karen_dance_rot_lt_long' } } },
+    { name = 'formaldance', label = 'Formal Dance', category = 'shared', kind = 'shared', group = 'dance', loop = true,
       dict = 'script_mp@emotes@dance@formal@a@male@unarmed@full', a = 'fullbody', b = 'fullbody', place = { x = 0.0, y = 1.4, heading = 180.0 } },
-    { name = 'gracefuldance', label = 'Graceful Dance', category = 'shared', kind = 'shared', loop = true,
+    { name = 'gracefuldance', label = 'Graceful Dance', category = 'shared', kind = 'shared', group = 'dance', loop = true,
       dict = 'script_mp@emotes@dance@graceful@a@male@unarmed@full', a = 'fullbody', b = 'fullbody', place = { x = 0.0, y = 1.6, heading = 180.0 } },
-    { name = 'jigtogether', label = 'Jig Together', category = 'shared', kind = 'shared', loop = true,
+    { name = 'jigtogether', label = 'Jig Together', category = 'shared', kind = 'shared', group = 'dance', loop = true,
       dict = 'script_mp@emotes@prospector_jig@male@unarmed@full', a = 'fullbody', b = 'fullbody', place = { x = 0.0, y = 1.6, heading = 180.0 } },
-    { name = 'cancantogether', label = 'Can Can Together', category = 'shared', kind = 'shared', loop = true,
+    { name = 'cancantogether', label = 'Can Can Together', category = 'shared', kind = 'shared', group = 'dance', parts = { 'First dancer', 'Second dancer' }, loop = true,
       dict = 'script_shows@cancandance@p1', a = 'cancandance_fem0', b = 'cancandance_fem1' },
-    { name = 'cancantogether2', label = 'Can Can Together 2', category = 'shared', kind = 'shared', loop = true,
+    { name = 'cancantogether2', label = 'Can Can Together 2', category = 'shared', kind = 'shared', group = 'dance', parts = { 'First dancer', 'Second dancer' }, loop = true,
       dict = 'script_shows@cancandance@p2', a = 'cancandance_p2_fem0', b = 'cancandance_p2_fem1' },
-    { name = 'sittogether', label = 'Sit Together', category = 'shared', kind = 'shared', loop = true,
+    { name = 'sittogether', label = 'Sit Together', category = 'shared', kind = 'shared', group = 'sit', loop = true,
       dict = 'amb_camp@world_camp_fire_sit_ground@male_d@base', a = 'base', b = 'base', place = { x = 0.75, y = 0.0, heading = 0.0 } },
-    { name = 'dozetogether', label = 'Doze Off Together', category = 'shared', kind = 'shared', loop = true,
+    { name = 'dozetogether', label = 'Doze Off Together', category = 'shared', kind = 'shared', group = 'sit', loop = true,
       dict = 'amb_rest_sit@world_human_sit_ground@fall_asleep@{sex}_a@sleeping@base', a = 'base', b = 'base', place = { x = 0.6, y = 0.0, heading = 0.0 } },
-    { name = 'photo1', label = 'Photo Pose 1', category = 'shared', kind = 'shared', loop = true,
+    { name = 'cuddle', label = 'Cuddle on a Chair', category = 'shared', kind = 'shared', group = 'sit', loop = true,
+      parts = { 'Sit and hold them', 'Lean against them' }, seat = { x = 0.0, y = 0.08, z = 0.5 },
+      dict = 'script_rc@abi3@ig@ig3_watchingfilm', a = 'idle_hug_base_player', b = 'idle_hug_base_abigail' },
+    { name = 'photo1', label = 'Photo Pose 1', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_a', a = 'pose1_{g}_a1', b = 'pose1_{g}_a2' },
-    { name = 'photo2', label = 'Photo Pose 2', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo2', label = 'Photo Pose 2', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_a', a = 'pose2_{g}_a1', b = 'pose2_{g}_a2' },
-    { name = 'photo3', label = 'Photo Pose 3', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo3', label = 'Photo Pose 3', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_a', a = 'pose3_{g}_a1', b = 'pose3_{g}_a2' },
-    { name = 'photo4', label = 'Photo Pose 4', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo4', label = 'Photo Pose 4', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_a', a = 'pose4_{g}_a1', b = 'pose4_{g}_a2' },
-    { name = 'photo5', label = 'Photo Pose 5', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo5', label = 'Photo Pose 5', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_a', a = 'pose5_{g}_a1', b = 'pose5_{g}_a2' },
-    { name = 'photo6', label = 'Photo Pose 6', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo6', label = 'Photo Pose 6', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_b', a = 'pose1_{g}_b1', b = 'pose1_{g}_b2' },
-    { name = 'photo7', label = 'Photo Pose 7', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo7', label = 'Photo Pose 7', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_b', a = 'pose2_{g}_b1', b = 'pose2_{g}_b2' },
-    { name = 'photo8', label = 'Photo Pose 8', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo8', label = 'Photo Pose 8', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_b', a = 'pose3_{g}_b1', b = 'pose3_{g}_b2' },
-    { name = 'photo9', label = 'Photo Pose 9', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo9', label = 'Photo Pose 9', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_b', a = 'pose4_{g}_b1', b = 'pose4_{g}_b2' },
-    { name = 'photo10', label = 'Photo Pose 10', category = 'shared', kind = 'shared', loop = true,
+    { name = 'photo10', label = 'Photo Pose 10', category = 'shared', kind = 'shared', group = 'photo', parts = { 'First person', 'Second person' }, loop = true,
       dict = 'script_mp@last_round@photos@pair_b', a = 'pose5_{g}_b1', b = 'pose5_{g}_b2' },
 
     { name = 'beer', label = 'Beer', category = 'consume', gender = 'any', kind = 'scenario', scenario = 'WORLD_HUMAN_DRINKING', gameProp = true },

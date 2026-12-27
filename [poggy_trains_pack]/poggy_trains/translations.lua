@@ -51,10 +51,37 @@ Text = {
     speeding            = "Too fast for %s. The limit is %d mph.",
     fined               = "Fined $%s for speeding through %s.",
     zone_enter          = "%s: %d mph limit.",
+    bend_ahead          = "Tight bend ahead. Slow down to %d mph.",
+    bend_name           = "the bend",
     cruise_slow         = "Get the train moving first, then set the cruise control.",
     switch_set          = "The switches are set for you on this route. From rank %d you may set them yourself.",
     locked_boarding     = "Passengers are still boarding.",
     locked_paused       = "The route is paused. Press R to carry on.",
+
+    -- two conductors on one train (Config.Crew)
+    crew_names          = "%s and %s",
+    crew_asking         = "You asked %s to share the train.",
+    crew_waiting        = "You have already asked somebody. Wait for their answer.",
+    crew_asked_already  = "%s is being asked by somebody else.",
+    crew_again          = "%s said no. You can ask again in %s.",
+    crew_far            = "They are too far away.",
+    crew_locked         = "%s may not drive the %s.",
+    crew_said_no        = "%s would rather not.",
+    crew_no_answer      = "%s did not answer.",
+    crew_too_late       = "That train does not need a second conductor any more.",
+    crew_train_gone     = "The train is too far away by now.",
+    crew_joined         = "You share the train with %s. Stop it to change places in the cab.",
+    crew_has_joined     = "%s shares the train with you. Stop it to change places in the cab.",
+    crew_busy           = "%s is at the controls.",
+    crew_rolling        = "Stop the train to change places.",
+    crew_cab_far        = "Come to the engine to take the controls.",
+    crew_took           = "%s has taken the controls.",
+    crew_paid           = "Your share of the fares: $%s.",
+    crew_missed         = "You were not aboard for most of that trip. The fares went to %s.",
+    crew_no_round       = "That round does not count for you: you were not there for every stop.",
+    crew_left           = "%s has left the train.",
+    crew_left_drove     = "%s has left the train. The controls are yours.",
+    crew_stop_first     = "Stop the train before you leave it.",
 
     -- ranks and records (config/config_career.lua)
     need_route          = "%s, full rounds",
@@ -117,6 +144,21 @@ Text = {
     test_no_run         = "Take a train out on a route first.",
     rec_help            = "/trainrecord starts, /trainrecord stop ends it, /trainrecord list shows what is recorded, /trainrecord forget clears the route you are on.",
 
+    -- /spawntrain
+    spawn_admin         = "Only staff can spawn a train.",
+    spawn_disabled      = "The conductor job is switched off on this server, so no train can be spawned.",
+    spawn_help          = "/spawntrain faces the way you look. Add N, S, E or W, or L or R as you look, to choose. /spawntrain turn turns yours round, /spawntrain off takes it away.",
+    spawn_no_rail       = "There are no rails near you.",
+    spawn_across        = "The rails run %s and %s here. Choose one of those.",
+    spawn_busy          = "%s has a train out. A spawned train needs the line to itself.",
+    spawn_making        = "Your train is being put on the rails.",
+    spawn_ready         = "Your train is on the rails, facing %s. No stops to make and no clock. Set the switches yourself.",
+    spawn_swap          = "Your train is taken away first. The new one comes in about ten seconds.",
+    spawn_turning       = "Your train is being turned round. That takes about ten seconds.",
+    spawn_moving        = "Stop the train first, then turn it round.",
+    spawn_none          = "You have no spawned train out.",
+    spawn_off           = "The train is taken away.",
+
     -- why a run ended
     end_done            = "Run finished",
     end_away            = "You were away from the train too long",
@@ -143,7 +185,16 @@ Text = {
     seconds             = "%d seconds",
 }
 
+-- The eight ways a train may face
+Text.compass = {
+    n = "north", ne = "north-east", e = "east", se = "south-east", s = "south", sw = "south-west", w = "west", nw = "north-west",
+}
+
 -- Words on the screens (ui/app.js)
+-- The cameras
+Text.cam_not_aboard = "The cameras are for a train you are on."
+Text.cam_which = "Cameras: %s, or off."
+
 Text.ui = {
     title = "Station Conductor", take = "Take a train out", times = "Train times", run = "Your run",
     route = "Route", first = "First stop", train = "Train", stops = "Stops", stop = "Stop",
@@ -164,15 +215,20 @@ Text.ui = {
     boarding = "Boarding", paused = "Paused", running = "Running", ready = "Ready to leave", late = "Hurry", making = "On its way",
     away = "Get back to your train", pause_left = "Pause left", waiting_left = "Waiting time left", about = "about %s",
     keys = "Controls", k_faster = "Faster", k_slower = "Slower, then reverse", k_hold = "Cruise control on or off", k_brake = "Brake",
-    k_tracks = "Set the switches", k_whistle = "Whistle", k_bell = "Bell", k_pause = "Pause the route", k_sheet = "Run sheet", k_move = "Move the dashboard", k_map = "Open or close the map",
+    k_tracks = "Set the switches", k_whistle = "Whistle", k_bell = "Bell", k_pause = "Pause the route", k_sheet = "Run sheet", k_move = "Move the dashboard", k_map = "Open or close the map", k_cam = "Next camera, hold to go back",
     -- the short names on the dashboard's own row of keys
     s_faster = "Faster", s_slower = "Slower", s_hold = "Cruise", s_brake = "Brake", s_tracks = "Switches",
-    s_whistle = "Whistle", s_bell = "Bell", s_pause = "Pause", s_sheet = "Run sheet", s_move = "Move this", s_map = "Map",
+    s_whistle = "Whistle", s_bell = "Bell", s_pause = "Pause", s_sheet = "Run sheet", s_move = "Move this", s_map = "Map", s_cam = "Camera",
     cruise_off = "Cruise off", cruise_on = "Cruise %d", cruise_ease = "Slowing",
     move_title = "Move the dashboard", move_how = "Drag it anywhere on the screen. It stays there next time.", move_reset = "Back to its corner", move_done = "Done",
     record = "Your record", rank = "Rank", next_rank = "Next rank", top_rank = "This is the top rank.", trains = "Trains", achievements = "Achievements", promoted = "Promoted",
     achievement = "Achievement", first_round = "First full round", train_open = "New train", bonus = "Bonuses", water = "Water", w_empty = "Empty", w_fill = "Filling",
     water_paid = "Water bought", towards = "Towards", free = "Free run", nearest = "Next station", called_in = "Called in", away_short = "Get back", none_yet = "None yet", opened = "Open", rank_pay = "Bonus", full_rounds = "Full rounds", clean_rounds = "Without a fine", miles = "Miles", towers = "Water towers",
+    crew = "Second conductor", crew_ask = "Ask", crew_none = "No other conductor without a train is near you.", crew_asked = "Waiting for %s to answer.",
+    crew_how = "Two on one train take turns driving. Together you earn %s more than one alone, in equal parts.", crew_how_none = "Two on one train take turns driving and share the pay.",
+    crew_with = "With %s", crew_gone = "%s is not with the train", crew_drives = "%s drives", crew_you = "You drive", crew_nobody = "Nobody at the controls", crew_leave = "Leave the train", crew_leave_sure = "Press again to leave it to %s",
+    crew_part = "Leave now and you are paid %s for the trip so far.",
+    crew_question = "%s asks you to be second conductor", crew_question_how = "%s. You take turns driving and share the pay.", crew_yes = "Yes", crew_no = "No",
     small_map = "Small map", map_close = "%s closes the map", map_you = "Your train", map_others = "Another conductor", map_auto = "Automatic train", map_waiting = "Waiting for you to finish", map_clear = "Section clear", map_taken = "Section taken",
     map_way = "The way it goes", map_here = "You are here", map_yours = "Clear for you", map_water = "Water",
     unread = "Your record could not be read just now. Try again in a moment.", tower = "Water tower", free_info = "No stops, no clock, no fares. Water and speed limits still count. Away from it for %s and it goes back to the yard.",

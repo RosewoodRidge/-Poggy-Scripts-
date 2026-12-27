@@ -37,13 +37,24 @@
       "command": "/e",
       "configPath": "Config.PlayCommand",
       "who": "Everyone",
-      "description": "Plays one emote straight away. A shared emote, like hug, opens the list of people near you. On its own, with no name after it, it opens the menu.",
+      "description": "Plays one emote straight away. A shared emote, like hug, opens the shared emotes window on it. On its own, with no name after it, it opens the menu.",
       "usage": "/e <emote name>",
       "examples": [
         "/e wave",
         "/e hug",
         "/e sitground1",
         "/e"
+      ]
+    },
+    {
+      "command": "/es",
+      "configPath": "Config.SharedCommand",
+      "who": "Everyone",
+      "description": "Opens the shared emotes window: hugs, dances and more, with somebody close to you. With a name after it, that emote is already chosen.",
+      "usage": "/es [emote name]",
+      "examples": [
+        "/es",
+        "/es hug"
       ]
     },
     {
@@ -135,6 +146,12 @@
     "Config.PlayCommand": {
       "label": "Play command",
       "tooltip": "The word players type after a slash to play one emote by name, as in /e wave. Do not include the slash.",
+      "tab": "general",
+      "group": "Commands"
+    },
+    "Config.SharedCommand": {
+      "label": "Shared emotes command",
+      "tooltip": "The word players type after a slash to open the shared emotes window, as in /es or /es hug. Do not include the slash. Leave it empty to turn the command off; the button in the menu stays.",
       "tab": "general",
       "group": "Commands"
     },
@@ -305,12 +322,12 @@
     },
     "Config.Menu.CategoryOrder": {
       "label": "Categories",
-      "tooltip": "Which categories appear down the left of the menu, and in what order. Remove one to hide it and every emote in it; Instruments has its own switch above, and Shared has one on the Shared tab. 'nearby', 'favourites' and 'recent' are built by the script.",
+      "tooltip": "Which categories appear down the left of the menu, and in what order. Remove one to hide it and every emote in it; Instruments has its own switch above. Emotes for two are not in this list on the screen: they have a window of their own. 'nearby', 'favourites' and 'recent' are built by the script.",
       "tab": "menu"
     },
     "Config.Shared.Enabled": {
       "label": "Allow shared emotes",
-      "tooltip": "Hugs, dances and other emotes for two. The player picks one and then somebody nearby, who is asked first. Off removes the Shared category. If Shared is not in Categories on the Menu tab, it is shown after Gestures & Reactions.",
+      "tooltip": "Hugs, dances and other emotes for two. The player picks one, which part they want, and then somebody nearby, who is asked first. Off removes their button, window and command.",
       "tab": "shared"
     },
     "Config.Shared.Distance": {
@@ -339,6 +356,19 @@
       "label": "Show character names",
       "tooltip": "In the list of people and in the question. Off shows the player's number instead, for servers where names are learned in roleplay.",
       "tab": "shared"
+    },
+    "Config.Shared.FindChair": {
+      "label": "Find a chair",
+      "tooltip": "For emotes played on a chair: look for a free chair, bench or couch close by and sit the character on it first. Off plays them where the players stand.",
+      "tab": "shared"
+    },
+    "Config.Shared.ChairDistance": {
+      "label": "How far away the chair may be",
+      "tooltip": "In metres.",
+      "tab": "shared",
+      "min": 1,
+      "max": 15,
+      "step": 0.5
     },
     "Config.Shared.YesKey": {
       "label": "Yes key",

@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_needs'
 author 'Poggy'
 description 'Hunger, thirst, cleanliness, calm and reputation on one lettered ring round the minimap, 490 things to eat, drink and smoke, each held in the hand, and townsfolk who react to your name.'
-version '1.1.1'
+version '1.1.2'
 poggy_core_min '0.28.0'
 
 dependencies {

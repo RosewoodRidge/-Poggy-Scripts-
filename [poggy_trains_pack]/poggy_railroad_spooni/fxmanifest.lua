@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_railroad_spooni'
 author 'Poggy'
 description 'Poggy Railroad with Spooni\'s Railroad – joins both maps in one list of tracks'
-version '1.1.0'
+version '1.2.0'
 
 -- Only for a server that has Spooni's Railroad too. Without it, delete this folder.
 -- The game reads one list of tracks, the one started last. This one holds the game's tracks, Spooni's and ours,

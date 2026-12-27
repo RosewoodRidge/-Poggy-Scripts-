@@ -43,6 +43,10 @@ At a station conductor, a map beside the window shows the route you are looking 
 
 A small map above the dashboard follows the train; **J** opens the whole route in the middle of the screen, and the train is driven on under it. Both show the stops, the water towers, the other conductors' trains by name, the automatic trains (pale while they wait for a conductor to finish), and the signals: green for a clear section, red for one with another train in it. `Config.Map` in `config/config.lua` has the key, how much the small one shows, the automatic trains, and old paper or the server's theme.
 
+## Cameras
+
+**C** on a train shows the next camera: from the side, from far off, by the wheels, from the front, from behind, from the engine, from above, from high above, beside the rails (it stands still and jumps ahead once the train has gone by), and all of them in turn. Hold **C** to go back. The driving goes on as before, with the same keys (W and S also make it faster and slower while a camera is on), and everything on the screen is hidden. The mouse wheel (or Page Up and Page Down) changes the distance, a left click goes to the other side of the train. Passengers have them too. `Config.Cameras` in `config/config.lua`.
+
 ## Several conductors on one line
 
 - Up to four trains in the east (`Config.Traffic.MaxTrains`). All go the same way round where they share rails: the first one out chooses it.
@@ -60,6 +64,8 @@ A small map above the dashboard follows the train; **J** opens the whole route i
 - No breaks while somebody else is on the line. Whoever is on one has two minutes, then the run ends and pays. A train that holds up others for five minutes is taken in and paid too.
 - A free train, and a route whose switches are only partly recorded, still need the line to themselves.
 - `/traintest` (staff) puts a pretend train in front of yours to try the signals alone.
+- `/traincam` (anyone on a train) shows the next camera, the same as **C**. `/traincam rails`, or another name, shows that one, `/traincam off` goes back.
+- `/spawntrain` (staff) puts a standard train on the nearest rail and starts a free run with it. It faces the way you look, or N, S, E, W, L, R, F or B if you add one. `/spawntrain turn` turns yours round, `/spawntrain off` takes it away.
 
 ## Spooni's Railroad
 
@@ -78,7 +84,7 @@ Do you run Spooni's Railroad, the map with the new line through Blackwater and M
 
 ## Poggy Railroad
 
-The map Poggy Railroad comes with this script: new lines, bridges and twenty junctions, Tumbleweed Station and a platform at Colter. Put it on your server and start it before `poggy_trains`; its own README has the install steps and what each folder is. `Config.PoggyRailroad` is on already, and without the map nothing is added.
+The map Poggy Railroad comes with this script: new lines, bridges and 26 junctions, Tumbleweed Station and a platform at Colter. Put it on your server and start it before `poggy_trains`; its own README has the install steps and what each folder is. `Config.PoggyRailroad` is on already, and without the map nothing is added.
 
 **Put this line at the top of `server.cfg`**, or players can crash while joining with "Pool Full, Size == 66700":
 
@@ -116,6 +122,15 @@ And with Spooni's Railroad as well:
 - Up to seven trains can be out at once with both maps, where the settings allow it: `Config.Traffic.MaxTrains` counts a train that runs through the east and New Austin on both. `east = 6` and `west = 5` make full use of it.
 - Its stations, routes and pay are in the map's own `data/railroad.json`. A pay you set in `config/config_career.lua` for a route counts instead.
 
+## Two conductors on one train
+
+- The conductor who is out opens the run sheet (Q, or `/conductor`) and asks somebody nearby. Only conductors without a train can be asked, and they answer with Y or N.
+- Both see the dashboard and the map. They change places in the cab while the train stands.
+- `Config.Crew.Bonus` is how much more the two earn together. 50, the default, gives each of them 75% of what one alone would earn; 0 cuts one pay in half. It covers fares and the pay for full rounds, and only while both are with the train. Bonuses for a rank, a first round or an achievement are not shared.
+- A route above somebody's rank is open to them beside a conductor who may drive it (`Config.Career.OpenWithOthers`). A route staff closed for them stays closed.
+- If one leaves, loses the job or drops out of the game, the other keeps the train.
+- `Config.Crew.Enabled = false` switches it off.
+
 ## Ranks
 
 | Rank | Needs (full rounds, each way round at least once) | Opens | Fare | Bonus |
@@ -139,7 +154,7 @@ In `/poggy`, or by hand:
 |---|---|
 | `config/config.lua` | the job, the trains, the dashboard, the circles, the routes |
 | `config/config_career.lua` | ranks, bonuses, achievements, free trains, water |
-| `config/config_speedzones.lua` | speed limits and fines |
+| `config/config_speedzones.lua` | speed limits in towns and tight bends, and fines |
 | `config/config_stations.lua` | stations and where their conductors stand |
 | `config/config_autotrains.lua` | the automatic trains, their passengers and the tram |
 | `config/config_junctions.lua` | the switches (leave the ids as they are) |

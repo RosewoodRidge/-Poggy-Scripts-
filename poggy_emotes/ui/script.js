@@ -26,13 +26,16 @@
     propsOnly: false,
     open: false,
     confirming: null,  // the nearby row whose block question is showing
-    hover: true,       // the mouse is over the panel
-    pick: null,        // the shared emote somebody is being picked for
-    people: null       // who is near, or null until the game has answered
+    hover: true        // the mouse is over the panel
   };
 
   var el = {
     root: document.getElementById('root'),
+    panel: document.getElementById('panel'),
+    sharedPanel: document.getElementById('shared'),
+    big: document.getElementById('btn-shared'),
+    sharedKeep: document.getElementById('sh-keep'),
+    sharedStop: document.getElementById('sh-stop'),
     title: document.getElementById('title'),
     count: document.getElementById('count'),
     search: document.getElementById('search'),
@@ -48,6 +51,7 @@
     empty: document.getElementById('empty'),
     ask: document.getElementById('ask'),
     askText: document.getElementById('ask-text'),
+    askPart: document.getElementById('ask-part'),
     askButtons: document.getElementById('ask-buttons'),
     askYes: document.getElementById('ask-yes'),
     askNo: document.getElementById('ask-no'),
@@ -80,8 +84,6 @@
   function computeVisible() {
     var query = state.query.trim().toLowerCase();
     var rows;
-
-    if (state.pick) { state.visible = state.people || []; return; }
 
     if (query) {
       // A search looks everywhere. Narrowing it to the open category is the
@@ -135,7 +137,6 @@
       button.className = 'cat' + (cat.key === state.category && !state.query ? ' active' : '');
       button.textContent = cat.label;
       button.addEventListener('click', function () {
-        leavePick();
         state.category = cat.key;
         state.query = '';
         el.search.value = '';
@@ -148,93 +149,9 @@
     });
   }
 
-  // ── Shared emotes: who with? ──────────────────────────────────
-
-  var peopleTimer = null;
-
-  function startPick(emote) {
-    state.pick = emote;
-    state.people = null;
-    state.cursor = -1;
-    state.query = '';
-    el.search.value = '';
-    el.clear.classList.add('hidden');
-    post('sharedPeople');
-    if (peopleTimer) clearInterval(peopleTimer);
-    // People walk about, so the list keeps up while it is showing.
-    peopleTimer = setInterval(function () { post('sharedPeople'); }, 1000);
-    draw();
-  }
-
-  function leavePick() {
-    if (!state.pick) return;
-    state.pick = null;
-    state.people = null;
-    state.cursor = -1;
-    if (peopleTimer) clearInterval(peopleTimer);
-    peopleTimer = null;
-    post('sharedMark', {});
-  }
-
-  function choosePerson(person) {
-    var emote = state.pick;
-    leavePick();
-    post('sharedAsk', { name: emote.name, id: person.id });
-    if (state.options.keepOpen) draw();
-  }
-
-  function takePeople(people) {
-    if (!state.pick) return;
-    var at = state.people && state.cursor >= 0 ? state.people[state.cursor] : null;
-    state.people = people || [];
-    state.cursor = -1;
-    state.people.forEach(function (p, i) { if (at && p.id === at.id) state.cursor = i; });
-    computeVisible();
-    drawList();
-  }
-
-  function drawPeople() {
-    var head = document.createElement('li');
-    head.className = 'group-head';
-    var title = document.createElement('span');
-    title.className = 'group-name';
-    title.textContent = state.pick.label + ' · ' + (state.strings.sharedPick || 'Who with?');
-    head.appendChild(title);
-    var back = document.createElement('button');
-    back.type = 'button';
-    back.className = 'filter';
-    back.textContent = state.strings.sharedBack || 'Back';
-    back.addEventListener('click', function () { leavePick(); draw(); });
-    head.appendChild(back);
-    el.list.appendChild(head);
-
-    state.visible.forEach(function (person, index) {
-      var row = document.createElement('li');
-      row.className = 'emote person' + (index === state.cursor ? ' cursor' : '');
-      var label = document.createElement('span');
-      label.className = 'emote-label';
-      label.textContent = person.name;
-      row.appendChild(label);
-      var dist = document.createElement('span');
-      dist.className = 'group-dist';
-      dist.textContent = fmtDist(person.dist);
-      row.appendChild(dist);
-      row.addEventListener('click', function () { choosePerson(person); });
-      row.addEventListener('mouseenter', function () { state.cursor = index; markCursor(); });
-      el.list.appendChild(row);
-    });
-
-    el.empty.classList.toggle('hidden', state.people === null || state.people.length > 0);
-    el.empty.textContent = state.strings.sharedNobody || 'Nobody is close enough.';
-    el.count.textContent = '';
-    el.hint.textContent = '';
-  }
-
   function drawList() {
     var query = state.query.trim().toLowerCase();
     el.list.textContent = '';
-    if (state.pick) { drawPeople(); return; }
-
     var lastGroup = null;
     var grouped = state.category === 'nearby' && !query;
 
@@ -400,7 +317,7 @@
       label.appendChild(highlight(emote.label, query));
       row.appendChild(label);
 
-      if (emote.shared && (query || state.category !== 'shared')) {
+      if (emote.shared) {
         var pairTag = document.createElement('span');
         pairTag.className = 'tag';
         pairTag.textContent = state.strings.sharedTag || 'For two';
@@ -523,11 +440,6 @@
   // chair or the barrel that row belongs to.
   var lastHighlight = null;
   function highlightThing() {
-    if (state.pick) {
-      var person = state.cursor >= 0 ? state.visible[state.cursor] : null;
-      post('sharedMark', { id: person ? person.id : null });
-      return;
-    }
     var row = onNearby() && state.cursor >= 0 ? state.visible[state.cursor] : null;
     var id = row && row.nearby ? row.id : null;
     if (id === lastHighlight) return;
@@ -546,7 +458,7 @@
   var previewTimer = null;
 
   function preview(emote) {
-    if (!state.options.preview || !emote || emote.nearby || state.pick) return;
+    if (!state.options.preview || !emote || emote.nearby) return;
     // Waiting a moment stops a fast scroll down the list from firing twenty
     // animations at the preview character in a row.
     if (previewTimer) clearTimeout(previewTimer);
@@ -568,9 +480,8 @@
   }
 
   function play(emote) {
-    if (state.pick) { choosePerson(emote); return; }
     if (emote.nearby) { playNearby(emote); return; }
-    if (emote.shared) { startPick(emote); return; }
+    if (emote.shared) { openShared(emote.name); return; }
     state.playing = emote.name;
     post('play', { name: emote.name });
     if (state.options.keepOpen) drawList();
@@ -594,8 +505,33 @@
     else drawList();
   }
 
+  // ── The shared emotes window (shared.js) ──────────────────────
+  // It takes the menu's place on the screen, so the stand-ins stay in view.
+
+  var shared = window.SharedEmotes({
+    state: state, post: post, highlight: highlight, distance: fmtDist,
+    close: function () { close(); },
+    back: function () { backToMenu(); },
+    favourite: toggleFavourite
+  });
+
+  function openShared(name, direct) {
+    el.panel.classList.add('hidden');
+    lastHighlight = null;
+    post('highlight', { id: null });
+    post('tab', { key: 'shared' });
+    shared.show(name, !direct);
+  }
+
+  function backToMenu() {
+    shared.hide();
+    el.panel.classList.remove('hidden');
+    draw();
+    tabChanged();
+  }
+
   function close() {
-    leavePick();
+    shared.hide();
     state.open = false;
     el.root.classList.add('hidden');
     post('close');
@@ -616,7 +552,6 @@
 
   function cycleCategory(step) {
     if (state.categories.length === 0) return;
-    leavePick();
 
     var at = 0;
     for (var i = 0; i < state.categories.length; i++) {
@@ -677,12 +612,14 @@
     if (!state.open) return;
 
     if (state.options.closeKey && event.key === state.options.closeKey &&
-        (event.key.length > 1 || document.activeElement !== el.search)) {
+        (event.key.length > 1 || (document.activeElement || {}).tagName !== 'INPUT')) {
       // A letter key only closes the menu when the player is not typing it.
       event.preventDefault();
       close();
       return;
     }
+
+    if (shared.isOpen()) { shared.key(event); return; }
 
     if (onNearby() && event.key === 'Tab') {
       event.preventDefault();
@@ -694,7 +631,6 @@
       case 'Escape':
         event.preventDefault();
         if (state.confirming) { state.confirming = null; drawList(); break; }
-        if (state.pick) { leavePick(); draw(); break; }
         close();
         break;
 
@@ -754,8 +690,9 @@
 
   // ── Wiring ────────────────────────────────────────────────────
 
+  el.big.addEventListener('click', function () { openShared(); });
+
   el.search.addEventListener('input', function () {
-    leavePick();
     state.query = el.search.value;
     state.cursor = state.query ? 0 : -1;
     el.clear.classList.toggle('hidden', !state.query);
@@ -780,27 +717,34 @@
     draw();
   });
 
-  el.keep.addEventListener('change', function () {
-    state.options.keepOpen = el.keep.checked;
-    post('keepOpen', { on: el.keep.checked });
+  [el.keep, el.sharedKeep].forEach(function (box) {
+    box.addEventListener('change', function () {
+      state.options.keepOpen = el.keep.checked = el.sharedKeep.checked = box.checked;
+      post('keepOpen', { on: box.checked });
+    });
   });
 
   // The game is told when the mouse is over the menu, so a click here is only
   // a click here, and off the menu the player can walk and look about.
-  var panelEl = document.getElementById('panel');
-  panelEl.addEventListener('mouseenter', function () {
-    state.hover = true;
-    post('hover', { on: true });
-    if (!onNearby()) el.search.focus();
-  });
-  panelEl.addEventListener('mouseleave', function () {
-    state.hover = false;
-    el.search.blur();
-    post('hover', { on: false });
+  [el.panel, el.sharedPanel].forEach(function (panel) {
+    panel.addEventListener('mouseenter', function () {
+      state.hover = true;
+      post('hover', { on: true });
+      if (shared.isOpen()) shared.focus();
+      else if (!onNearby()) el.search.focus();
+    });
+    panel.addEventListener('mouseleave', function () {
+      state.hover = false;
+      el.search.blur();
+      shared.blur();
+      post('hover', { on: false });
+    });
   });
 
   el.close.addEventListener('click', close);
-  el.stop.addEventListener('click', function () { post('cancel'); state.playing = null; drawList(); });
+  [el.stop, el.sharedStop].forEach(function (button) {
+    button.addEventListener('click', function () { post('cancel'); state.playing = null; drawList(); });
+  });
 
   // ── The question, and short notes ─────────────────────────────
   // The game reads Y and N itself while no screen has the keyboard. The buttons
@@ -820,6 +764,8 @@
     hideAsk();
     askIsOffer = true;
     el.askText.textContent = msg.text || '';
+    el.askPart.textContent = msg.part || '';
+    el.askPart.classList.toggle('hidden', !msg.part);
     document.getElementById('ask-yes-text').textContent = msg.yes || 'Yes';
     document.getElementById('ask-no-text').textContent = msg.no || 'No';
     document.getElementById('ask-yes-key').textContent = msg.yesKey || 'Y';
@@ -839,6 +785,7 @@
     if (askIsOffer) return;   // never over a question that waits for an answer
     hideAsk();
     el.askText.textContent = text || '';
+    el.askPart.classList.add('hidden');
     el.askButtons.classList.add('hidden');
     el.askTime.classList.add('hidden');
     el.ask.classList.remove('hidden');
@@ -876,10 +823,6 @@
         if (state.visible.length > 0) break;
       }
 
-      // Opened by /e with an emote for two: straight to the people for it.
-      var wanted = msg.pick && state.emotes.filter(function (e) { return e.name === msg.pick; })[0];
-      if (wanted) state.category = wanted.category;
-
       el.title.textContent = state.strings.title || 'Emotes';
       el.search.placeholder = state.strings.search || 'Search emotes';
       el.stop.textContent = state.strings.cancelEmote || 'Stop emote';
@@ -887,26 +830,35 @@
       el.props.classList.toggle('on', state.propsOnly);
       el.list.classList.toggle('props-only', state.propsOnly);
       el.keepText.textContent = state.strings.keepOpen || 'Keep menu open';
-      el.keep.checked = state.options.keepOpen === true;
+      el.keep.checked = el.sharedKeep.checked = state.options.keepOpen === true;
+      document.getElementById('sh-keep-text').textContent = el.keepText.textContent;
+      el.sharedStop.textContent = el.stop.textContent;
+      el.big.classList.toggle('hidden', !state.options.shared || !state.emotes.some(function (e) { return e.shared; }));
+      document.getElementById('big-title').textContent = state.strings.sharedTitle || 'Shared emotes';
+      document.getElementById('big-sub').textContent = state.strings.sharedSub || '';
+      document.getElementById('big-cmd').textContent = state.options.sharedCommand ? '/' + state.options.sharedCommand : '';
       el.hint.textContent = state.strings.hintKeys || '';
       el.search.value = '';
       el.clear.classList.add('hidden');
 
+      shared.hide();
       draw();
+      el.panel.classList.remove('hidden');
       el.root.classList.remove('hidden');
+      // /es, or /e with an emote for two: straight to their own window.
+      if (msg.view === 'shared') { openShared(msg.pick, true); return; }
       el.search.focus();
       tabChanged();
-      if (wanted) startPick(wanted);
       return;
     }
 
-    if (msg.action === 'sharedPeople') { takePeople(msg.people); return; }
+    if (msg.action === 'sharedPeople') { shared.people(msg.people); return; }
     if (msg.action === 'sharedOffer') { showOffer(msg); return; }
     if (msg.action === 'sharedOfferGone') { if (askIsOffer) hideAsk(); return; }
     if (msg.action === 'sharedNote') { showNote(msg.text); return; }
 
     if (msg.action === 'close') {
-      leavePick();
+      shared.hide();
       state.open = false;
       el.root.classList.add('hidden');
       return;
@@ -919,7 +871,7 @@
           break;
         }
       }
-      if (state.open) drawList();
+      if (state.open) { drawList(); shared.redraw(); }
       return;
     }
 
@@ -943,7 +895,7 @@
       state.recents = msg.recents || [];
       if (msg.nearby) takeNearby(msg.nearby);
       if (typeof msg.dev === 'boolean') state.options.dev = msg.dev;
-      if (state.open) draw();
+      if (state.open) { draw(); shared.redraw(); }
     }
   });
 })();

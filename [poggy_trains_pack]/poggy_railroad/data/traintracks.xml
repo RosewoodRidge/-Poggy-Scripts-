@@ -12,16 +12,13 @@
 	<train_track filename="common:/data/levels/rdr3/trolley_intersection2.dat" trainConfigName="trolley_intersection2" stopsAtStations="true" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trolley_intersection3.dat" trainConfigName="trolley_intersection3" stopsAtStations="true" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trolley_intersection5.dat" trainConfigName="trolley_intersection5" stopsAtStations="true" brakingDist="10"/>
-	<train_track filename="common:/data/levels/rdr3/trains_nb1.dat" trainConfigName="trains_nb1" stopsAtStations="true" brakingDist="10"/>
-	<train_track filename="common:/data/levels/rdr3/trains_nb2.dat" trainConfigName="trains_nb2" stopsAtStations="true" brakingDist="10"/>
-	<train_track filename="common:/data/levels/rdr3/trains_nb3.dat" trainConfigName="trains_nb3" stopsAtStations="true" brakingDist="10"/>
+	<train_track filename="resources:/poggy_railroad/data/pack_trains_nb1.dat" trainConfigName="trains_nb1" stopsAtStations="true" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trains_rob3.dat" trainConfigName="trains_rob3" stopsAtStations="true" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trains_intersection1_3.dat" trainConfigName="trains_intersection1_3" stopsAtStations="false" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trains_intersection2_3.dat" trainConfigName="trains_intersection2_3" stopsAtStations="false" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trains_intersection1_ann.dat" trainConfigName="trains_intersection1_ann" stopsAtStations="false" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trains_intersection2_ann.dat" trainConfigName="trains_intersection2_ann" stopsAtStations="false" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trains_intersection3_cor.dat" trainConfigName="trains_intersection3_cor" stopsAtStations="false" brakingDist="10"/>
-	<train_track filename="common:/data/levels/rdr3/trains_intersection1_app.dat" trainConfigName="trains_intersection1_app" stopsAtStations="false" brakingDist="10"/>
 	<train_track filename="common:/data/levels/rdr3/trains_rob3.dat" trainConfigName="trains_rob3" stopsAtStations="false" brakingDist="10"/>
 	<train_track filename="resources:/poggy_railroad/data/pack_trains_old_west03.dat" trainConfigName="trains_old_west03" stopsAtStations="true" brakingDist="10"/>
 	<train_track filename="resources:/poggy_railroad/data/pack_trains_old_west02.dat" trainConfigName="trains_old_west02" stopsAtStations="true" brakingDist="10"/>
@@ -40,4 +37,7 @@
 	<train_track filename="resources:/poggy_railroad/data/poggy_line09.dat" trainConfigName="poggy_line09" stopsAtStations="false" brakingDist="10" />
 	<train_track filename="resources:/poggy_railroad/data/poggy_line10.dat" trainConfigName="poggy_line10" stopsAtStations="false" brakingDist="10" />
 	<train_track filename="resources:/poggy_railroad/data/poggy_line11.dat" trainConfigName="poggy_line11" stopsAtStations="false" brakingDist="10" />
+	<train_track filename="resources:/poggy_railroad/data/poggy_line12.dat" trainConfigName="poggy_line12" stopsAtStations="false" brakingDist="10" />
+	<train_track filename="resources:/poggy_railroad/data/poggy_line13.dat" trainConfigName="poggy_line13" stopsAtStations="false" brakingDist="10" />
+	<train_track filename="resources:/poggy_railroad/data/poggy_line14.dat" trainConfigName="poggy_line14" stopsAtStations="false" brakingDist="10" />
 </train_tracks>

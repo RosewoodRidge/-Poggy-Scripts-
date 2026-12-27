@@ -32,7 +32,7 @@ each emote out before you commit to it.
 |---|---|
 | **Nearby** | The first tab is not emotes: it is what you can do with what is around you. Sit on that chair, stand at the bar, lean on that railing, pump that water. Pick one and your character walks over and does it. |
 | **390+ emotes** | Scenarios, animations and the game's own built-in emotes, sorted into ten categories. |
-| **Shared emotes** | Hugs, kisses, dances and photo poses for two. Pick one, pick somebody near you, and they are asked: Y or N. Nothing plays without a yes. |
+| **Shared emotes** | Hugs, kisses, dances and photo poses for two. Pick one, choose who does what, pick somebody near you, and they are asked: Y or N. Nothing plays without a yes. |
 | **Instruments** | Banjo, concertina, double bass, fiddle, guitar, harmonica, jaw harp, mandolin, trumpet and washboard, in the character's hands. They play the game's own tunes, heard by everybody near; the game has none for the double bass and the washboard. |
 | **Search** | Type any part of a name. The search looks across every category at once, not just the one you have open. |
 | **Favourites** | Star the ones you use. They are saved to your character and are there when you come back. |
@@ -75,7 +75,8 @@ script starts.
 | Command | Who | What it does |
 |---|---|---|
 | `/emotes` | Everyone | Opens the emote menu. Typing it again closes it. |
-| `/e <name>` | Everyone | Plays one emote straight away, e.g. `/e wave`. A shared emote, e.g. `/e hug`, opens the list of people near you. On its own it opens the menu. |
+| `/e <name>` | Everyone | Plays one emote straight away, e.g. `/e wave`. A shared emote, e.g. `/e hug`, opens the shared emotes window on it. On its own it opens the menu. |
+| `/es` | Everyone | Opens the shared emotes window. With a name, e.g. `/es hug`, that emote is already chosen. |
 | `/ec` | Everyone | Stops the emote and puts away any prop. |
 | `/ragdoll` | Everyone | Drops your character limp. Again to get up. |
 
@@ -130,7 +131,6 @@ Ten ship with the script, plus three the script builds for each player:
 | Favourites | The emotes that player starred. |
 | Recent | The emotes that player played last. |
 | Gestures & Reactions | Waves, claps, points, insults, greetings. |
-| Shared | Hugs, kisses, dances and photo poses for two. See [Shared emotes](#shared-emotes). |
 | Conversation | Talking, listening, nodding, arguing. |
 | Idle & Leaning | Standing about, leaning on walls, rails and posts. |
 | Sitting & Laying | Sitting on the ground, laying down, reading. |
@@ -142,7 +142,8 @@ Ten ship with the script, plus three the script builds for each player:
 
 Which categories appear, and their order, is `Config.Menu.CategoryOrder`.
 Remove one to hide it and every emote in it. Instruments is hidden with
-`Config.Menu.Instruments` instead, and Shared with `Config.Shared.Enabled`.
+`Config.Menu.Instruments` instead. Emotes for two are not in a category of the
+menu: they have [a window of their own](#shared-emotes).
 
 ---
 
@@ -192,12 +193,27 @@ Nearby tab** covers naming, hiding and adding actions.
 
 ## Shared emotes
 
-The Shared category holds the emotes for two people:
+Shared emotes, for two people, have a window of their own. The big button at the
+top of the menu opens it, and so does `/es`.
 
-1. Pick an emote. The menu shows the people close to you, closest first. A ring
-   on the ground shows which person the highlighted name belongs to.
-2. Pick a person. They see your name, the emote, and two keys: `Y` and `N`.
-3. On a yes they walk up to you and both characters start together.
+1. Pick an emote. Two stand-in characters act it out, and the one with the ring
+   is you.
+2. Choose your part. When you propose, you are the one proposing until you press
+   **Switch parts**. Some emotes are the same for both, so there is nothing to
+   choose.
+3. Pick a person under **Who with?**. The people close to you are listed, closest
+   first, and a ring on the ground shows which person a name belongs to.
+4. They see your name, the emote, what their part would be, and two keys: `Y` and
+   `N`. On a yes they walk up to you and both characters start together.
+
+The star adds an emote to the same Favourites as every other. The menu's search
+finds shared emotes too.
+
+**On a chair.** An emote that is played sitting, such as Cuddle on a Chair, looks
+for a free chair, bench or couch within 4 metres. The one whose part is to sit
+goes there first; that is you, until you switch parts. A bench or couch with room
+for two goes before a single chair. If there is none, it plays where you stand.
+Sit Together and Doze Off Together are played on the ground, not on a chair.
 
 It ends for both when either one stops it (`Backspace`, `/ec`), walks off, or
 starts another emote.
@@ -257,7 +273,9 @@ The ones most worth knowing:
 | `Config.Behaviour.HolsterWeapons` | Puts weapons away before an emote starts. |
 | `Config.Music.Enabled` | Lets the instrument emotes be heard, by everybody near. On by default. |
 | `Config.Music.Distance` | How far away the music is heard, in metres. 40 by default. |
-| `Config.Shared.Enabled` | Shared emotes and their category. On by default. |
+| `Config.Shared.Enabled` | Shared emotes, with their button, window and command. On by default. |
+| `Config.SharedCommand` | The command that opens the shared emotes window, `es`. `""` turns it off. |
+| `Config.Shared.FindChair` / `ChairDistance` | For emotes played on a chair: look for a free one first (on by default), and how far away it may be (4 metres). |
 | `Config.Shared.Distance` | How close somebody must be to be asked, in metres. 5 by default. |
 | `Config.Shared.AnswerSeconds` / `DeclineWait` | How long the question stays up (15 s), and the wait before asking the same person again after a no (30 s). |
 | `Config.Shared.ShowCharacterNames` | Character names in the list and the question. Off shows the player's number instead. |
@@ -316,4 +334,5 @@ More in `docs/help/upgrading.md`.
 | **The preview stands in a wall.** | Move it with `Config.Preview.OffsetRight` and `OffsetForward`. |
 | **An emote is in the wrong category.** | Add a row to `Config.CustomEmotes` with the same `name` and the category you want. |
 | **Two characters do not line up in a shared emote.** | On uneven ground they can stand a little apart or at different heights. Try it on flat ground. For one of your own, set `place`. |
+| **A chair is not found, or somebody sits beside it.** | A chair must be free, upright, and within `Config.Shared.ChairDistance`. A bench or couch fits two best: on a single chair the second person has nothing under them. |
 | **Emotes stop the moment a player moves.** | That is `Config.Behaviour.CancelOnMove`. Turn it off to make emotes hold. |

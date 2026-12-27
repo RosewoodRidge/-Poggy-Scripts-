@@ -1,6 +1,6 @@
 # Poggy Railroad
 
-New railroad for RedM: ten lines, bridges, twenty working junctions, Tumbleweed Station and a platform at Colter. The new tracks join the game's own, real trains run on them, and they are drawn on the pause map and the minimap.
+New railroad for RedM: thirteen lines, bridges, 26 working junctions, Tumbleweed Station and a platform at Colter. The new tracks join the game's own, real trains run on them, and they are drawn on the pause map and the minimap.
 
 It works on the game's own tracks, needs no framework, and runs beside Spooni's Railroad if you have it. With **Poggy Trains** it also gets conductors, routes, signals and switches; without it, any script that puts trains on the game's tracks can use the new ones.
 
@@ -29,7 +29,7 @@ Put this line at the top of `server.cfg`, above every `ensure`:
 increase_pool_size "DrawableStore" 5000
 ```
 
-RedM has room for a fixed number of models, and the game itself fills most of it. This pack adds 154 more, and the maps and prop packs you already run take their share too. When the room is full, players crash while joining with **"Pool Full, Size == 66700"**. The line makes room for 5,000 more. It costs nothing when it is not needed, so put it in even if everybody gets in today. It only counts after a full server restart.
+RedM has room for a fixed number of models, and the game itself fills most of it. This pack adds 191 more, and the maps and prop packs you already run take their share too. When the room is full, players crash while joining with **"Pool Full, Size == 66700"**. The line makes room for 5,000 more. It costs nothing when it is not needed, so put it in even if everybody gets in today. It only counts after a full server restart.
 
 ## A folder for each place
 
@@ -40,7 +40,7 @@ RedM has room for a fixed number of models, and the game itself fills most of it
 | `armadillo` | the cut-off at Armadillo. 2 junctions |
 | `colter` | the mountain line with its high iron bridges, and the platform at Colter. 2 junctions |
 | `saint_denis` | the line through the bayou west of Saint Denis. 2 junctions |
-| `kamassa` | the line at the Kamassa River. 2 junctions |
+| `kamassa` | the Valentine bypass with its iron bridges, and the line at the Kamassa River. 8 junctions |
 | `shared` | models that several places use. **Never delete this one** |
 
 **Do not want a place?** Delete its folder from `poggy_railroad/stream` and restart the server. Everything else keeps working. Poggy Trains notices by itself: the station, the junctions and every route through that place are left out.

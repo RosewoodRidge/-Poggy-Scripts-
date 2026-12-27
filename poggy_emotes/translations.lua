@@ -15,11 +15,14 @@ Translations = {
         ["cmd_play_help"]       = "Plays an emote. Type /emotes for the full list.",
         ["cmd_play_arg"]        = "Emote name",
         ["cmd_play_arg_help"]   = "The name in brackets in the emote menu.",
+        ["cmd_shared_help"]     = "Opens the shared emotes: hugs, dances and more, with somebody close to you.",
+        ["cmd_shared_arg_help"] = "Optional: the emote to open it on, for example hug.",
         ["cmd_cancel_help"]     = "Stops the emote you are playing and puts away any prop.",
         ["cmd_ragdoll_help"]    = "Drops your character limp on the ground. Again to get up.",
 
         -- Refusals
         ["unknown_emote"]       = "There is no emote called '%s'.",
+        ["unknown_shared"]      = "There is no shared emote called '%s'.",
         ["no_emote_playing"]    = "You are not playing an emote.",
         ["cannot_mounted"]      = "You cannot do that while mounted.",
         ["cannot_swimming"]     = "You cannot do that in the water.",
@@ -73,6 +76,7 @@ Translations = {
         -- second is the emote.
         ["shared_person"]       = "Player %s",
         ["shared_question"]     = "%s offers you: %s",
+        ["shared_your_part"]    = "Your part: %s",
         ["shared_yes"]          = "Yes",
         ["shared_no"]           = "No",
         ["shared_waiting"]      = "You asked %s. Waiting for an answer.",
@@ -86,10 +90,36 @@ Translations = {
         ["shared_too_far"]      = "They are too far away.",
         ["shared_apart"]        = "You could not get close enough to each other.",
         ["shared_ended"]        = "The other person stopped.",
+        ["shared_no_chair"]     = "There is no free chair close by, so it plays where you stand.",
+        ["ui_shared_title"]     = "Shared emotes",
+        ["ui_shared_sub"]       = "Hugs, dances and more, with somebody close to you",
+        ["ui_shared_all"]       = "All",
+        ["ui_shared_search"]    = "Search shared emotes",
+        ["ui_shared_choose"]    = "Choose an emote from the list.",
+        ["ui_shared_you"]       = "You",
+        ["ui_shared_them"]      = "Them",
+        ["ui_shared_switch"]    = "Switch parts",
+        ["ui_shared_same"]      = "You both do the same.",
+        ["ui_shared_seat"]      = "Played on a chair. If one is free close by, the one who sits takes it first.",
+        ["ui_shared_ask"]       = "Ask",
+        ["ui_shared_keys"]      = "Enter: choose, then ask  ·  Left / Right: switch parts",
         ["ui_shared_pick"]      = "Who with?",
         ["ui_shared_nobody"]    = "Nobody is close enough. Walk up to somebody and they will show up here.",
-        ["ui_shared_back"]      = "Back",
+        ["ui_shared_back"]      = "All emotes",
         ["ui_shared_tag"]       = "For two",
+
+        -- The two parts of a shared emote, for one that has no names of its own for them
+        ["part_man"]            = "The man's part",
+        ["part_woman"]          = "The woman's part",
+        ["part_first"]          = "First part",
+        ["part_second"]         = "Second part",
+
+        -- The groups in the shared emotes window
+        ["group_close"]         = "Affection",
+        ["group_dance"]         = "Dances",
+        ["group_sit"]           = "Sitting",
+        ["group_photo"]         = "Photographs",
+        ["group_other"]         = "Other",
 
         -- Category names
         ["cat_shared"]          = "Shared",

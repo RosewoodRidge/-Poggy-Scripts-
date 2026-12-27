@@ -5,6 +5,15 @@ Config.SpeedZones = {
     fineInterval = 5,            -- seconds over the limit before a fine
     fineCooldown = 10,           -- at least this many seconds between two fines
     defaultFine = 5,             -- dollars, for a zone with no fine of its own
+    -- Tight bends have a limit of their own: 15, 20 or 25 mph, measured from the rails, also on the lines a map adds.
+    -- It starts before the bend and ends after it, and the dashboard shows it in time to slow down.
+    bends = {
+        enabled = true,
+        grip = 1.8,              -- higher: faster through the bends and fewer of them with a limit (1.0 strict, 3.0 easy)
+        lowest = 15,             -- mph: no bend asks for less than this
+        highest = 25,            -- mph: a bend that allows more than this has no limit
+        fine = 3,                -- dollars
+    },
     zones = {
         -- center, radius (metres), speedLimit (mph), fine (dollars), and the name players see
         saint_denis = {

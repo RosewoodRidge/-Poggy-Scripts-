@@ -53,6 +53,31 @@
       ]
     },
     {
+      "command": "/spawntrain",
+      "who": "Staff",
+      "description": "Puts a standard train on the nearest rail and starts a free run with it: you can drive it at once, there are no stops and no clock. It faces the way you look. Add N, S, E or W, or L or R as you look, to choose. Again: a new train takes its place. turn turns yours round where it stands, off takes it away. Like every free train it needs the line to itself.",
+      "usage": "/spawntrain [N | S | E | W | L | R | F | B | turn | off]",
+      "examples": [
+        "/spawntrain",
+        "/spawntrain N",
+        "/spawntrain L",
+        "/spawntrain turn",
+        "/spawntrain off"
+      ]
+    },
+    {
+      "command": "/traincam",
+      "who": "Everyone on a train",
+      "description": "The next camera, the same as its key. With a name: that camera. off goes back to normal. Drive on as before while one is on.",
+      "usage": "/traincam [side | far | wheels | front | behind | engine | top | sky | rails | film | off]",
+      "examples": [
+        "/traincam",
+        "/traincam rails",
+        "/traincam film",
+        "/traincam off"
+      ]
+    },
+    {
       "command": "/traincheck",
       "who": "Everyone",
       "description": "Prints in F8 where each automatic train is and whether this player's game can see it. Only reads.",
@@ -276,6 +301,32 @@
       "tooltip": "The same for a conductor who drops out of the game. It is paid the next time that character is in the game.",
       "tab": "job",
       "group": "The job"
+    },
+    "Config.Crew.Enabled": {
+      "label": "Two conductors on one train",
+      "tooltip": "A conductor with a train out can ask another one nearby to share it, from the run sheet. They take turns driving. Off: one conductor to a train.",
+      "tab": "job",
+      "group": "Several conductors"
+    },
+    "Config.Crew.Bonus": {
+      "label": "Extra pay for two",
+      "tooltip": "How much more two on one train earn together than one alone. It is split equally: 50 gives each of them 75% of a lone conductor's pay, 0 gives each half. Only paid while both are with the train.",
+      "tab": "job",
+      "group": "Several conductors",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+    },
+    "Config.Crew.AskDistance": {
+      "label": "How near to ask",
+      "tooltip": "How close another conductor must stand to be asked to share a train.",
+      "tab": "job",
+      "group": "Several conductors",
+      "min": 3,
+      "max": 50,
+      "step": 1,
+      "unit": "m"
     },
     "Config.Traffic.Enabled": {
       "label": "Several trains on one line",
@@ -644,6 +695,51 @@
       "tooltip": "For a place with no fine of its own.",
       "tab": "speed",
       "group": "Speed limits",
+      "min": 0,
+      "max": 1000,
+      "step": 1,
+      "unit": "$"
+    },
+    "Config.SpeedZones.bends.enabled": {
+      "label": "Limits in tight bends",
+      "tooltip": "Measured from the rails, on every line. Off: only the places below have a limit.",
+      "tab": "speed",
+      "group": "Tight bends"
+    },
+    "Config.SpeedZones.bends.grip": {
+      "label": "How fast through a bend",
+      "tooltip": "Higher: faster, and fewer bends with a limit. 1 is strict, 3 is easy.",
+      "tab": "speed",
+      "group": "Tight bends",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1
+    },
+    "Config.SpeedZones.bends.lowest": {
+      "label": "Lowest limit",
+      "tooltip": "No bend asks for less than this.",
+      "tab": "speed",
+      "group": "Tight bends",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "mph"
+    },
+    "Config.SpeedZones.bends.highest": {
+      "label": "Highest limit",
+      "tooltip": "A bend that allows more than this has no limit.",
+      "tab": "speed",
+      "group": "Tight bends",
+      "min": 5,
+      "max": 60,
+      "step": 5,
+      "unit": "mph"
+    },
+    "Config.SpeedZones.bends.fine": {
+      "label": "Fine in a bend",
+      "tooltip": "For being too fast in a bend.",
+      "tab": "speed",
+      "group": "Tight bends",
       "min": 0,
       "max": 1000,
       "step": 1,
@@ -1493,6 +1589,39 @@
       "tab": "looks",
       "group": "Map"
     },
+    "Config.Cameras.Enabled": {
+      "label": "Cameras for the ride",
+      "tooltip": "Views of the train from the side, from far off, from above, from the front and from beside the rails. Only the player's own picture changes.",
+      "tab": "looks",
+      "group": "Cameras"
+    },
+    "Config.Cameras.Key": {
+      "label": "Key for the next camera",
+      "tooltip": "A letter. Pressed: the next camera. Held: back to normal.",
+      "tab": "looks",
+      "group": "Cameras"
+    },
+    "Config.Cameras.Passengers": {
+      "label": "Passengers have them too",
+      "tooltip": "Off: only the conductors with the train.",
+      "tab": "looks",
+      "group": "Cameras"
+    },
+    "Config.Cameras.HideScreens": {
+      "label": "Hide everything on the screen",
+      "tooltip": "The dashboard, the map, the bars and the marks on the rails are away while a camera is on.",
+      "tab": "looks",
+      "group": "Cameras"
+    },
+    "Config.Cameras.FilmSeconds": {
+      "label": "All in turn: seconds for each",
+      "tooltip": "How long each camera is shown when they change by themselves.",
+      "tab": "looks",
+      "group": "Cameras",
+      "min": 3,
+      "max": 60,
+      "step": 1
+    },
     "Config.Map.Range": {
       "label": "The small one shows",
       "tooltip": "Metres across.",
@@ -1585,7 +1714,7 @@
     },
     "Config.PoggyRailroad": {
       "label": "Use Poggy Railroad",
-      "tooltip": "The map that comes with Poggy Trains: Tumbleweed and Colter, twenty junctions and more routes. Without the map on your server nothing is added. Is its folder not called poggy_railroad, write the name in config/config.lua. Restart the script after a change.",
+      "tooltip": "The map that comes with Poggy Trains: Tumbleweed and Colter, 26 junctions and more routes. Without the map on your server nothing is added. Is its folder not called poggy_railroad, write the name in config/config.lua. Restart the script after a change.",
       "tab": "routes",
       "group": "Poggy Railroad"
     },

@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_emotes'
 author 'Poggy'
 description 'A searchable emote menu with 360+ animations, shared emotes for two, favourites, recents, a live preview, and a Nearby tab for the chairs, bars and props around you.'
-version '1.4.0'
+version '1.5.1'
 poggy_core_min '0.27.0'
 
 dependencies {
@@ -29,6 +29,7 @@ client_scripts {
     'client/music.lua',
     'client/moving_props.lua',
     'client/player.lua',
+    'client/seats.lua',
     'client/shared.lua',
     'client/nearby.lua',
     'client/preview.lua',
@@ -49,6 +50,7 @@ poggy_ui 'ui/index.html'
 files {
     'ui/index.html',
     'ui/style.css',
+    'ui/shared.js',
     'ui/script.js',
     'docs/icon.png',
 }

@@ -14,6 +14,10 @@ Config.MenuCommand = "emotes"
 -- Plays one emote by name, e.g. /e wave. On its own it opens the menu.
 Config.PlayCommand = "e"
 
+-- Opens the shared emotes window: hugs, dances and other emotes for two. With a
+-- name it opens on that one, e.g. /es hug. "" turns the command off.
+Config.SharedCommand = "es"
+
 -- Stops whatever emote is playing and puts away any prop.
 Config.CancelCommand = "ec"
 
@@ -140,8 +144,8 @@ Config.Menu = {
     Instruments = true,
 
     -- Which categories appear, and in what order. Remove one to hide it.
-    -- (Instruments is hidden with the switch above, Shared with
-    -- Config.Shared.Enabled.)
+    -- (Instruments is hidden with the switch above. Shared emotes have a window
+    -- of their own; Config.Shared.Enabled hides them.)
     -- 'favourites' and 'recent' are built by the script; the rest come from
     -- the category field in shared/emotes.lua and Config.CustomEmotes.
     CategoryOrder = {
@@ -164,11 +168,12 @@ Config.Menu = {
 -- ============================================================================
 --  Shared emotes
 -- ============================================================================
--- Hugs, dances and other emotes for two. The player picks one and then somebody
--- nearby. That person is asked, and nothing plays unless they say yes.
+-- Hugs, dances and other emotes for two, in a window of their own. The player
+-- picks one, which of its two parts they want, and somebody nearby. That person
+-- is asked, and nothing plays unless they say yes.
 
 Config.Shared = {
-    -- Turn shared emotes on. Off removes the Shared category.
+    -- Turn shared emotes on. Off removes their button, window and command.
     Enabled = true,
 
     -- How close somebody must be to be asked, in metres.
@@ -184,6 +189,14 @@ Config.Shared = {
     -- Show character names in the list and in the question. Off shows the
     -- player's number instead, for servers where names are learned in roleplay.
     ShowCharacterNames = true,
+
+    -- For emotes played sitting on a chair: look for a free chair, bench or couch
+    -- close by and sit the character on it first. Off plays them where the
+    -- players stand.
+    FindChair = true,
+
+    -- How far away that chair may be, in metres.
+    ChairDistance = 4.0,
 
     -- The keys that answer: a single letter or digit. A tap says no; holding the
     -- key does not, because N is also the key players hold to talk.

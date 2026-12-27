@@ -27,6 +27,19 @@ End the run whenever you like from the run sheet (**Q**). Between two stops you 
 drove: the same part of everybody's fare, and of the bonus for a full round. The run sheet shows how much. If you drop
 out of the game, it is paid the next time that character is in the game.
 
+## Two on one train
+
+With your train out, open the run sheet (**Q**, or `/conductor`). Under **Second conductor** are the conductors near you
+who have no train. Press **Ask**. They answer with **Y** or **N**.
+
+- You both see the dashboard and the map. Only the one in the driver's seat drives.
+- To change places, stop the train. One gets up, the other goes to the cab and presses **G**.
+- Together you earn more than one alone, in equal parts: with the usual setting each gets 75% of a lone
+  conductor's pay. The run sheet shows your part.
+- The fares of a trip go to those who were aboard for at least half of it. If one of you was elsewhere, the other gets it all, as if alone.
+- A round counts for the rank of each who was there for every stop of it. Whoever drives pays the speeding fines.
+- **Leave the train** on the run sheet takes only you off. The other keeps the train, also when you drop out of the game.
+
 ## Other trains on the line
 
 Several conductors can drive on one line. Everybody goes the same way round: the first one out chooses it.
@@ -44,6 +57,20 @@ both at once. `Config.Traffic.HeadOn` is how long such a stretch may be, in metr
 
 Staff can try this alone: with a train out, `/traintest` puts a pretend train in front of it.
 
+## A train anywhere, for staff
+`/spawntrain` puts a standard train on the nearest rail, up to 300 m away, and starts a free run with it. No station and no
+rank needed. It works on every track the game knows, also on rails of a map this script has no routes for.
+
+| Type | And it faces |
+|---|---|
+| `/spawntrain` | the way you look |
+| `/spawntrain N` (S, E, W, NE, NW, SE, SW) | that way on the map |
+| `/spawntrain L` (R, F, B) | to your left, right, ahead of you, behind you |
+| `/spawntrain turn` | the other way round, on the spot. Stop it first |
+| `/spawntrain off` | nowhere: it is taken away |
+
+Typed again, the new train takes the old one's place. While a conductor is out on the same line no train can be spawned there.
+
 A route over Spooni's Railroad runs through the east and New Austin, so its train counts on both lines. While it is out,
 others on either line go the same way round where they share its rails.
 
@@ -52,6 +79,9 @@ others on either line go the same way round where they share its rails.
 The plate beside the dial shows the limit. It turns amber for one coming up and red when you are over it. Cruise
 control (**Up**) takes the speed you are doing. **Shift** and **Ctrl** then go to the next 5 mph mark (23 becomes 25 or 20). It slows down for
 limits by itself.
+
+Towns have a limit, and so do tight bends: 15, 20 or 25 mph. The plate shows a bend's limit well before you reach it,
+and it ends a little after the bend. Going too fast for more than a few seconds costs a fine.
 
 ## Water
 
@@ -69,6 +99,17 @@ the whole route in the middle of the screen, and you keep driving while it is op
 
 Both show the other conductors' trains with their names, the automatic trains, the water towers and the signals. A
 green signal: that section is clear. A red one: another train is in it. The green stretch of line is yours.
+
+## Cameras
+
+On a train, press **C** to look at it from outside. Each press shows the next camera: from the side, from far off, by
+the wheels, from the front, from behind, from the engine, from above, from high above, beside the rails, and all of
+them in turn. Hold **C** to go back to normal.
+
+You drive on as before while one is on: speed, brake, cruise control, switches, whistle and bell keep their keys, and
+**W** and **S** also make it faster and slower. Everything on the screen is hidden, the junction posts and the stop circles too. A free camera of another script hides them as well. The mouse wheel, or **Page Up** and
+**Page Down**, changes the distance. A left click goes to the other side of the train. The camera beside the rails stands
+still while the train comes past, then jumps ahead. Passengers can use all of them too.
 
 ## The dashboard
 

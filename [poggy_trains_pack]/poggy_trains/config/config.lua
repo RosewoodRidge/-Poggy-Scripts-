@@ -7,7 +7,7 @@ Config = Config or {}
 Config.SpooniRailroad = false
 
 -- Poggy Railroad, the map that comes with this script: new lines to Tumbleweed, Colter and more.
--- true: adds its rails, 20 junctions, the stations Tumbleweed and Colter, and its routes. Without the map on your
+-- true: adds its rails, 26 junctions, the stations Tumbleweed and Colter, and its routes. Without the map on your
 -- server they are simply left out, and a place whose folder you deleted from the map is left out with its routes.
 -- With Spooni's Railroad too, poggy_railroad_spooni must start after both maps. It comes with this script as well.
 -- Is the map's folder not called poggy_railroad, write the name here instead: Config.PoggyRailroad = 'its folder'
@@ -64,6 +64,15 @@ Config.Traffic = {
     HoldUpMinutes = 5,       -- a train that stands for no reason while others wait behind it: after this long its run ends and pays
 }
 
+-- Two conductors on one train. The one who is out asks another conductor nearby from the run sheet. Either may take the
+-- controls while the train stands, and both are paid. A round counts for the rank of each who was there for all of it
+Config.Crew = {
+    Enabled = true,          -- false = one conductor to a train
+    Bonus = 50,              -- percent more pay in all for two: 50 gives each of them 75% of what they would earn
+                             -- alone. 0 = one pay cut in half. The extra is only paid while both are with the train
+    AskDistance = 15.0,      -- metres: how close somebody must stand to be asked
+}
+
 -- Driving
 Config.TrainMaxSpeed = 15.0      -- metres a second forward (15 is about 34 mph)
 Config.TrainReverseSpeed = 5.0   -- metres a second in reverse (5 is about 11 mph)
@@ -90,6 +99,17 @@ Config.Map = {
     Range = 2400,                -- metres across the small one
     AutoTrains = true,           -- the automatic trains are on it too
     Paper = true,                -- old paper and dark ink. false: the colours of the server's theme
+}
+
+-- Cameras for the ride: from the side, from far off, by the wheels, from the front, from behind, from the engine, from above,
+-- from high above, beside the rails (it stays where it is and jumps ahead once the train has gone by), and all of them in turn.
+-- The key goes to the next one and holding it goes back. The driving goes on as before, and nobody else sees any of it
+Config.Cameras = {
+    Enabled = true,              -- false = none of them, and no /traincam
+    Key = "C",                   -- a letter: the next camera. Held: back to normal
+    Passengers = true,           -- whoever sits in a train has them too. false: only the conductors with the train
+    HideScreens = true,          -- the dashboard, the map, the bars and the marks on the rails are away while one is on
+    FilmSeconds = 9,             -- "all in turn": how long each one is shown
 }
 
 -- The wide, low circle on the rails where the engine should stop, seen only by the conductor driving.

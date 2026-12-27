@@ -474,6 +474,9 @@ kbd {
 }
 
 /* ── messages ──────────────────────────────────────────────────────── */
+/* a camera is on: nothing at all */
+body.is-film .says, body.is-film .cheer { opacity: 0; }
+
 .says { position: fixed; top: 7vh; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: .4rem; pointer-events: none; }
 .say {
     padding: .5rem 1rem; max-width: 34rem; text-align: center;
@@ -701,3 +704,22 @@ body.is-away .bigmap { opacity: 0; }
 .k-own i { background: var(--pg-accent) !important; } .k-auto i { background: var(--pg-text-muted) !important; } .k-wait i { background: none !important; border: .12em dashed var(--pg-text-muted); box-sizing: border-box; } .k-clear i { background: var(--pg-success) !important; } .k-red i { background: var(--pg-danger) !important; }
 .k-here i { background: var(--pg-success) !important; } .k-way i { width: .7em; border-radius: 0; clip-path: polygon(0 0, 100% 50%, 0 100%); }
 .k-mine i { width: 1.5em; height: .28em; border-radius: 0; background: var(--pg-success) !important; } .k-water i { border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: var(--pg-info) !important; }
+
+/* ── two conductors on one train ───────────────────────────────────── */
+/* whoever is not driving sees the same dashboard: the lever, the cruise lamp and the set speed are not theirs */
+.is-riding .d-lever, .is-riding .d-cruise, .is-riding #want { opacity: .3; }
+.d-strip .is-crew { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .is-tall .d-strip .is-crew { flex: 0 0 100%; text-align: center; }
+.crew { margin-top: 1rem; padding: .7rem .85rem; background: var(--pg-surface); border: 1px solid var(--pg-border-soft); border-left: 3px solid var(--pg-accent); font-size: .92rem; color: var(--pg-text-soft); }
+.crew p { margin: .2rem 0 0; line-height: 1.45; } .crew b { color: var(--pg-text); font-weight: 600; }
+.crew ul { list-style: none; margin: .55rem 0 0; padding: 0; }
+.crew li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .3rem 0; border-top: 1px solid var(--pg-border-soft); color: var(--pg-text); }
+.crew li span { min-width: 0; overflow-wrap: anywhere; } .crew li .pg-btn { flex: none; padding: .35rem 1.1rem; }
+.ask { position: fixed; left: 50%; bottom: 16vh; transform: translateX(-50%); width: 25rem; max-width: 92vw; padding: 1rem 1.3rem 1.1rem; text-align: center; }
+.ask h2 { margin: 0; font-family: var(--pg-font-display); font-weight: 400; font-size: 1.4rem; line-height: 1.25; color: var(--pg-text); overflow-wrap: anywhere; }
+.ask p { margin: .35rem 0 .8rem; font-size: .92rem; line-height: 1.45; color: var(--pg-text-soft); }
+.ask-keys { display: flex; justify-content: center; gap: 2rem; color: var(--pg-text); }
+.ask-left { height: 2px; margin-top: .9rem; background: var(--pg-border-soft); }
+.ask-left i { display: block; height: 100%; background: var(--pg-accent); transform-origin: left; animation: ask-left linear forwards; }
+@keyframes ask-left { to { transform: scaleX(0); } }
+body.is-away .ask { opacity: 0; }
+.is-wide .d-strip .is-crew ~ div { flex: none; margin-left: 1em; }

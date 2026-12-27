@@ -76,27 +76,36 @@ Only possible in `config.lua`, not in the `/poggy` form.
 ```lua
 { name = "myhug", label = "Old Friends", category = "shared", gender = "any",
   kind = "shared",
-  dict = "script_special_ped@pdcwv_bum_civil_war_veteran@ig@ig_2",
-  a = "hug_res_pos_mickey",     -- the one who asks
-  b = "hug_res_pos_arthur",     -- the one who is asked
+  dict = "script_re@proposal@accept",
+  a = "action_male",            -- the first part
+  b = "action_female",          -- the second part
+  from = 9.2,                   -- only the end of a long scene, where they hug
+  parts = { "Hug them", "Get hugged" },
+  place = { x = 0.07, y = 0.95, heading = 170.0 },
   loop = false },
 ```
 
 | Field | What |
 |---|---|
 | `dict` | The animation dictionary both halves are in. |
-| `a`, `b` | The animation of the one who asks, and of the one who is asked. `{g}` in it becomes `m` or `f` and `{sex}` becomes `male` or `female`, for that character. A half from another dictionary is written `{ "dictionary", "animation" }`. |
+| `a`, `b` | The animations of the two parts. The one who asks has `a` until they press **Switch parts**. `{g}` in it becomes `m` or `f` and `{sex}` becomes `male` or `female`, for that character. A half from another dictionary is written `{ "dictionary", "animation" }`. |
 | `loop` | `true` goes on until one of them stops. |
-| `steps` | Instead of `a`, `b` and `loop`: a list of those, played in order. |
+| `from`, `till` | Play only a piece of the animations, in seconds from their beginning. `from = 3.0, till = 9.6` skips the first three seconds and stops after 9.6. Leave out either one for the beginning or the end. With `loop`, only `from` counts, and only the first time round. |
+| `steps` | Instead of `a`, `b`, `loop`, `from` and `till`: a list of those, played in order. |
 | `cycle` | `true` starts the steps again from the second one when they run out. |
-| `roles` | `"mf"` when `a` is the man's part and `b` the woman's. A woman who asks a man then plays `b`. |
-| `place` | Where the other person stands, seen from the one who asks: `{ x = 0.0, y = 0.7, heading = 180.0 }` is 70 centimetres in front, face to face. |
+| `parts` | What the two parts are called in the window, `a` first. Without it they are "First part" and "Second part". Not needed when both do the same. |
+| `roles` | `"mf"` when `a` is the man's part and `b` the woman's. A woman then starts with `b`. |
+| `group` | The group it is listed under in the window: `"close"`, `"dance"`, `"sit"`, `"photo"`, or a name of your own. An emote in a category of your own is grouped by that category. |
+| `place` | Where the one with part `b` stands, seen from the one with `a`: `{ x = 0.0, y = 0.7, heading = 180.0 }` is 70 centimetres in front, face to face. |
+| `nudge` | Moves the one with part `b` from where they would stand: `{ x = 0.0, y = 0.1, z = 0.0, heading = 0.0 }`. |
+| `close` | `true` for a scene where the two touch or lie down. Keeps the game's exact distance and height, and does not drop them to the floor. |
+| `seat` | For a scene that is played on a chair. The one with part `a` is put on a free chair close by, and `b` where the scene has them. `{ x = 0.0, y = 0.1, z = 0.5 }` is where the middle of the one sitting is from the seat: right, in front, up. Start with those numbers and change them until it looks right. |
 
 Leave `place` out for the game's own scenes for two: they know where everybody
 stands. If the game does not say, the two stand face to face. Give a `place`
 when you pair two animations that were not made for each other.
 
-Hover the emote in the menu to see it with two stand-in characters.
+Choose the emote in the shared emotes window to see it with two stand-in characters.
 
 ---
 

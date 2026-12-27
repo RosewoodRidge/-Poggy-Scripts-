@@ -94,7 +94,7 @@ Config.Branches = {
         label   = "Armadillo Bank",
         coords  = vector3(-3666.07, -2626.57, -13.59),
         heading = 2.05,
-        npc     = { model = "S_M_M_BankClerk_01", coords = vector3(-3666.13, -2628.60, -12.59), heading = 2.05 },
+        npc     = { model = "S_M_M_BankClerk_01", coords = vector3(-3666.13, -2628.60, -14.59), heading = 2.05 },
         blip    = true,
         hours   = { open = 6, close = 22 },
         safebox = { enabled = true, slots = 10, maxSlots = 100, slotPrice = 10.0, weapons = true },

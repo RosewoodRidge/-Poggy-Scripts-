@@ -89,8 +89,10 @@
         if (Math.abs(v - shown) > .6 || v < .3) shown = Math.round(v);   // no flicker between two numbers
         set($('d-num'), 'textContent', String(shown));
     }
+    // the dashboard is up in the cab, and for the second of two conductors anywhere on the train
+    function board() { return !!(drive.inCab || drive.riding); }
     function glide(t) {
-        if (!run || !drive.inCab) { rolling = false; return; }
+        if (!run || !board()) { rolling = false; return; }
         var dt = Math.min(.1, Math.max(0, (t - frameAt) / 1000));
         frameAt = t;
         eye.v += (goal.v - eye.v) * (1 - Math.exp(-dt / .14));
@@ -99,7 +101,7 @@
         requestAnimationFrame(glide);
     }
     function roll() {
-        if (rolling || !run || !drive.inCab) return;
+        if (rolling || !run || !board()) return;
         rolling = true;
         eye.v = goal.v; eye.w = goal.w; frameAt = performance.now();
         paint();
@@ -198,16 +200,40 @@
         else post('move_done');
     });
 
+    // ── two on one train ─────────────────────────────────────────────
+    // who has the controls, in words; '' for somebody alone
+    function atControls() { return !run || !run.mate ? '' : !run.seated ? T.crew_nobody : run.mine ? T.crew_you : fill(T.crew_drives, run.mate.name); }
+    function mateLine() { return fill(run.mate.near ? T.crew_with : T.crew_gone, run.mate.name); }
+    // both in one line, without the same name twice
+    function crewLine() { return run.mate.near && run.seated && !run.mine ? atControls() : mateLine() + ' · ' + atControls(); }
+    function crewBox() {
+        var c = screen && screen.crew;
+        if (run && run.mate) return '<div class="crew"><span class="pg-label">' + esc(T.crew) + '</span><p><b>' + esc(crewLine()) + '</b></p></div>';
+        if (!c) return '';
+        var list = c.asked ? '<p>' + esc(fill(T.crew_asked, c.asked)) + '</p>' : !c.near || !c.near.length ? '<p>' + esc(T.crew_none) + '</p>'
+            : '<ul>' + c.near.map(function (p) { return '<li><span>' + esc(p.name) + '</span><button class="pg-btn" data-ask="' + Number(p.id) + '">' + esc(T.crew_ask) + '</button></li>'; }).join('') + '</ul>';
+        return '<div class="crew"><span class="pg-label">' + esc(T.crew) + '</span><p>' + esc(c.bonus > 0 && !(run && run.free) ? fill(T.crew_how, c.bonus + '%') : T.crew_how_none) + '</p>' + list + '</div>';
+    }
+    var askTimer;
+    function ask(d) {
+        clearTimeout(askTimer);
+        $('ask').innerHTML = '<h2>' + esc(fill(T.crew_question, d.name)) + '</h2><p>' + esc(fill(T.crew_question_how, d.route)) + '</p>'
+            + '<div class="ask-keys"><span><kbd>Y</kbd>' + esc(T.crew_yes) + '</span><span><kbd>N</kbd>' + esc(T.crew_no) + '</span></div><div class="ask-left"><i style="animation-duration:' + Number(d.seconds) + 's"></i></div>';
+        $('ask').classList.remove('hidden');
+        askTimer = setTimeout(askGone, d.seconds * 1000 + 1000);
+    }
+    function askGone() { clearTimeout(askTimer); $('ask').classList.add('hidden'); }
+
     // ── the display ──────────────────────────────────────────────────
     function hud() {
         var on = !!run && run.phase !== 'making';
         $('hud').classList.toggle('hidden', !on);
         if (!on) return;
-        var cab = !!drive.inCab, st = status(), stops = run.stops, next = stops[run.next - 1];
+        var cab = board(), rides = cab && !drive.inCab, st = status(), stops = run.stops, next = stops[run.next - 1];
         var here = run.phase === 'station' && run.at ? stops.filter(function (s) { return s.id === run.at; })[0] : null;
 
         var facts1 = [], atStop = here && st.k !== 'leg';
-        var name = run.free ? run.towards || run.route : atStop ? here.name : next.name, over = run.free ? T.nearest : atStop ? T.at : T.next;
+        var name = run.free ? run.towards || run.route : atStop ? here.name : next.name, over = run.free ? (run.towards ? T.nearest : T.run) : atStop ? T.at : T.next;
         if (run.free) facts1.push(esc(T.free));
         else if (atStop) facts1.push(esc(T.next) + ' <b>' + esc(next.name) + '</b>');
         else facts1.push(esc(T.stop) + ' <b>' + run.next + '</b> / ' + stops.length);
@@ -218,11 +244,12 @@
         facts1 = facts1.join(' &nbsp;·&nbsp; ');
         map.head(run.route, run.free ? '' : next.id, esc(over) + ' <b>' + esc(name) + '</b>' + (atStop ? '' : ' &nbsp;·&nbsp; ' + facts1));
         $('dash').classList.toggle('hidden', !cab);
+        $('hud').classList.toggle('is-riding', rides);
         $('keys').classList.toggle('hidden', !cab);
         if ($('card').classList.contains('hidden') !== cab) { $('card').classList.toggle('hidden', cab); place(); }
 
         if (!cab) {
-            set($('card'), 'innerHTML', '<span class="pg-label">' + esc(over) + '</span><h2>' + esc(name) + '</h2><p>' + facts1 + '</p>'
+            set($('card'), 'innerHTML', '<span class="pg-label">' + esc(over) + '</span><h2>' + esc(name) + '</h2><p>' + facts1 + '</p>' + (run.mate ? '<p>' + esc(crewLine()) + '</p>' : '')
                 + '<div class="status ' + st.tone + '"><span>' + esc(st.word) + '</span><b>' + (timeless(st) ? '' : clock(st.left)) + '</b></div>');
         } else {
             set($('s-over'), 'textContent', over + (run.rec ? ' · ' + T.recording + ' ' + run.rec.done + ' / ' + run.rec.total : ''));
@@ -252,7 +279,8 @@
             set($('c-glass'), 'className', 'd-cap' + lack + (run.filling ? ' is-good' : ''));
 
             // the limit: here (red and flashing when over it), or the next one while it is close
-            var lim = drive.limit, coming = !lim && drive.ahead;
+            var lim = drive.limit, coming = drive.ahead && (!lim || !drive.over && drive.ahead.dist < 200) ? drive.ahead : null;
+            if (coming) lim = null;   // a lower one close in front counts more than the one here
             set($('limit'), 'className', 'd-limit ' + (red && !drive.over ? 'is-signal' : drive.over ? 'is-over' : lim ? 'is-on' : coming ? 'is-ahead' : 'is-none'));
             set($('l-word'), 'textContent', drive.over ? T.slow : coming ? T.ahead : T.limit);
             set($('l-num'), 'textContent', String(lim || (coming ? coming.limit : T.no_limit)));
@@ -274,19 +302,21 @@
             if (on1.nextSibling !== $('p-lh')) $('plate').insertBefore(on1, $('p-lh'));
             set($('c-plate'), 'textContent', look.board === 'tall' ? j ? dist(j.dist) : left ? T.left : T.right : (left ? T.left : T.right) + (j ? ' · ' + dist(j.dist) : ''));
 
-            set($('strip'), 'innerHTML', (run.rank ? '<div><b>' + esc(run.rank) + '</b></div>' : '')
+            set($('strip'), 'innerHTML', (run.mate ? '<div class="is-crew"><b>' + esc(run.mate.near ? atControls() : mateLine()) + '</b></div>' : '') + (run.rank && !run.mate ? '<div><b>' + esc(run.rank) + '</b></div>' : '')
                 + (run.free ? '' : '<div><span>' + esc(T.passengers) + '</span><b>' + run.aboard + '</b></div>')
-                + '<div><span>' + esc(T.cars) + '</span><b>' + run.cars + '</b></div>'
+                + (run.mate ? '' : '<div><span>' + esc(T.cars) + '</span><b>' + run.cars + '</b></div>')
                 + '<div class="is-paid"><span>' + esc(T.earned) + '</span><b>' + money(run.earned) + '</b></div>'
                 + (run.unpaid > 0 ? '<div><span>' + esc(T.next_fares) + '</span><b>' + money(run.unpaid) + '</b></div>' : '')
                 + (run.fined > 0 ? '<div class="is-fine"><span>' + esc(T.fines) + '</span><b>' + money(run.fined) + '</b></div>' : ''));
         }
 
     }
+    var camKey = null;
     function keyDefs() {
+        if (board() && !drive.inCab) return [['/conductor', 'sheet'], [map.key(), 'map'], [camKey, 'cam'], [moveKey, 'move']].filter(function (k) { return (k[1] !== 'map' || map.on()) && (k[1] !== 'cam' || camKey); });
         return [['Shift', 'faster'], ['Ctrl', 'slower'], ['↑', 'hold'], ['↓', 'brake'], ['← →', 'tracks'],
-            ['R', 'pause'], ['Q', 'sheet'], ['G', 'whistle'], ['RMB', 'bell'], [map.key(), 'map'], [moveKey, 'move']]
-            .filter(function (k) { return !(k[1] === 'map' && !map.on()) && !(k[1] === 'tracks' && drive.locked) && !(k[1] === 'pause' && run && (run.free || run.many)); });
+            ['R', 'pause'], ['Q', 'sheet'], ['G', 'whistle'], ['RMB', 'bell'], [map.key(), 'map'], [camKey, 'cam'], [moveKey, 'move']]
+            .filter(function (k) { return !(k[1] === 'map' && !map.on()) && !(k[1] === 'cam' && !camKey) && !(k[1] === 'tracks' && drive.locked) && !(k[1] === 'pause' && run && (run.free || run.many)); });
     }
     // short: the names on the dashboard's rail; else the longer ones on the run sheet
     function keyRow(short) {
@@ -352,9 +382,10 @@
             + facts([[T.train, r.train], [T.cars, r.cars]].concat(r.water != null ? [[T.water, r.water + '%', r.water <= 25 ? 'is-fine' : '']] : [], r.free ? [] : [[T.passengers, r.aboard], [T.carried, r.carried], [T.unpaid, money(r.unpaid)], [T.earned, money(r.earned), 'is-paid']], r.bonus > 0 ? [[T.bonus, money(r.bonus)]] : [], r.watered > 0 ? [[T.water_paid, money(r.watered)]] : [],
                 [[T.fines, money(r.fined), r.fined > 0 ? 'is-fine' : '']], r.free ? [] : [[T.stops, r.done], [T.rounds, r.rounds]], [[T.shift, shift(r.shift)]], r.free ? [] : [[T.waiting_left, clock(r.paused ? st.left : r.pauseLeft)]]))
             + '</div></div><hr class="pg-rule"><span class="pg-label">' + esc(T.keys) + '</span><div class="keylist">' + keyRow() + '</div>'
-            + (r.part > 0 ? '<p class="note">' + esc(fill(T.finish_part, money(r.part))) + '</p>' : '')
+            + crewBox()
+            + (r.part > 0 ? '<p class="note">' + esc(fill(r.mate ? T.crew_part : T.finish_part, money(r.part))) + '</p>' : '')
             + '<div class="acts">' + (r.free || r.many && !r.paused ? '' : '<button class="pg-btn pg-btn--primary" data-act="pause">' + esc(r.paused ? T.resume : T.pause) + '</button>')
-            + '<button class="pg-btn ' + (sure ? 'pg-btn--danger-fill' : 'pg-btn--danger') + '" data-act="finish">' + esc(sure ? T.finish_sure : T.finish) + '</button></div>';
+            + '<button class="pg-btn ' + (sure ? 'pg-btn--danger-fill' : 'pg-btn--danger') + '" data-act="finish">' + esc(r.mate ? sure ? fill(T.crew_leave_sure, r.mate.name) : T.crew_leave : sure ? T.finish_sure : T.finish) + '</button></div>';
     }
     // rank, what the next one asks for, trains, achievements
     function recordTab() {
@@ -416,6 +447,7 @@
             if (k === 'route') pick.way = openWay(screen.routes[pick.route]);
             draw();
         }
+        else if (b.dataset.ask) { b.disabled = true; post('crew_ask', { id: Number(b.dataset.ask) }); }
         else if (act === 'close') post('close');
         else if (act === 'start') post('start', { station: screen.station.id, route: screen.routes[pick.route].id, dir: screen.routes[pick.route].ways[pick.way].dir, train: screen.trains[pick.train].id });
         else if (act === 'pause' && run) post('pause', { on: !run.paused });
@@ -517,6 +549,7 @@
             first = { board: String(D.Board).toLowerCase() === 'wide' ? 'wide' : 'tall', size: Number(D.Size) || 1, keys: D.Keys !== false, map: !d.map || d.map.Small !== false };
             map.init(T, d.map);
             moveKey = /^[a-z]$/i.test(D.MoveKey) ? D.MoveKey.toUpperCase() : 'K';
+            camKey = d.cam ? /^[a-z]$/i.test(d.cam) ? d.cam.toUpperCase() : 'C' : null;
             volume = D.Volume >= 0 && D.Volume <= 1 ? Number(D.Volume) : .75;
             spot = readSpot(d.spot); look = readLook(d.spot);
             set($('keys'), 'innerHTML', keyRow(true));
@@ -525,6 +558,7 @@
             hud();
             place();
         },
+        film: function (d) { document.body.classList.toggle('is-film', !!d.on); },
         away: function (d) { document.body.classList.toggle('is-away', !!d.away); },
         run: function (d) {
             if (!d) { drive = {}; $('s-name')._textContent = ''; map.off(); }
@@ -550,6 +584,12 @@
             tab = d.run ? 'run' : 'take';
             draw();
         },
+        crew: function (d) {
+            if (!screen || JSON.stringify(screen.crew) === JSON.stringify(d)) return;   // drawn again only when it changed: a click is not lost
+            screen.crew = d;
+            draw();
+        },
+        ask: ask, ask_gone: askGone,
         close: function () { screen = null; map.plan(null); $('win').classList.add('hidden'); },
         summary: summary, say: say, cheer: cheer, sound: function (d) { sound(d.name); }, horn: horn
     };
