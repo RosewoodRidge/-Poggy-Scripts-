@@ -69,7 +69,30 @@ Translations = {
         ["nearby_wall"]         = "Wall",
         ["nearby_spot"]         = "Spot",
 
+        -- Shared emotes. In the questions, the first %s is the person and the
+        -- second is the emote.
+        ["shared_person"]       = "Player %s",
+        ["shared_question"]     = "%s offers you: %s",
+        ["shared_yes"]          = "Yes",
+        ["shared_no"]           = "No",
+        ["shared_waiting"]      = "You asked %s. Waiting for an answer.",
+        ["shared_coming"]       = "%s said yes.",
+        ["shared_said_no"]      = "%s said no.",
+        ["shared_no_answer"]    = "%s did not answer.",
+        ["shared_cannot"]       = "%s cannot do that right now.",
+        ["shared_busy"]         = "%s is busy with somebody else.",
+        ["shared_you_busy"]     = "Finish what you are doing with the other person first.",
+        ["shared_wait"]         = "%s said no a moment ago. Give it a little time.",
+        ["shared_too_far"]      = "They are too far away.",
+        ["shared_apart"]        = "You could not get close enough to each other.",
+        ["shared_ended"]        = "The other person stopped.",
+        ["ui_shared_pick"]      = "Who with?",
+        ["ui_shared_nobody"]    = "Nobody is close enough. Walk up to somebody and they will show up here.",
+        ["ui_shared_back"]      = "Back",
+        ["ui_shared_tag"]       = "For two",
+
         -- Category names
+        ["cat_shared"]          = "Shared",
         ["cat_nearby"]          = "Nearby",
         ["cat_favourites"]      = "Favourites",
         ["cat_recent"]          = "Recent",

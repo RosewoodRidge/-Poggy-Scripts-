@@ -49,6 +49,17 @@
     </div>
   </div>
 
+  <!-- Shared emotes: the question somebody asked, and short notes. Outside the
+       menu, because it shows while the menu is closed. -->
+  <div id="ask" class="ask hidden">
+    <p class="ask-text" id="ask-text"></p>
+    <div class="ask-buttons" id="ask-buttons">
+      <button class="ask-yes" id="ask-yes" type="button"><kbd id="ask-yes-key">Y</kbd><span id="ask-yes-text">Yes</span></button>
+      <button class="ask-no" id="ask-no" type="button"><kbd id="ask-no-key">N</kbd><span id="ask-no-text">No</span></button>
+    </div>
+    <div class="ask-time" id="ask-time"><span id="ask-bar"></span></div>
+  </div>
+
   <script src="script.js"></script>
 </body>
 </html>

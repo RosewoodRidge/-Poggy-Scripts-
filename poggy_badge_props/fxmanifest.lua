@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_badge_props'
 author 'Poggy'
 description 'Poggy Badge Props – badges and armbands for Poggy Badge'
-version '1.0.2'
+version '1.1.0'
 
 -- A model pack only: no scripts and no poggy_core link, like Poggy Chess Props.
 -- A prop pack is never restarted while players are in, so it must not be something

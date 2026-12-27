@@ -18,11 +18,11 @@ on the next update. To change one of those emotes, add a row to
 | `label` | The name shown in the menu. |
 | `category` | Which category it sits under. It must also be in `Config.Menu.CategoryOrder`, or it will not be shown. |
 | `gender` | `"any"`, `"male"` or `"female"`. Only matters while **Match emotes to the character** is on. |
-| `kind` | `"scenario"`, `"kit"` or `"anim"`. The rest of the fields depend on this. |
+| `kind` | `"scenario"`, `"kit"`, `"anim"` or `"shared"`. The rest of the fields depend on this. |
 
 ---
 
-## The three kinds
+## The kinds
 
 ### Scenario
 
@@ -67,6 +67,36 @@ kind that can hold a prop.
 | `1` | Loops. Use it with `duration = -1` for anything that should hold. |
 | `2` | Holds the last frame when it ends. |
 | `49` | Plays on the upper body only, so the player can still walk. |
+
+### Shared emote
+
+Two characters together. The other player is picked from a list and asked first.
+Only possible in `config.lua`, not in the `/poggy` form.
+
+```lua
+{ name = "myhug", label = "Old Friends", category = "shared", gender = "any",
+  kind = "shared",
+  dict = "script_special_ped@pdcwv_bum_civil_war_veteran@ig@ig_2",
+  a = "hug_res_pos_mickey",     -- the one who asks
+  b = "hug_res_pos_arthur",     -- the one who is asked
+  loop = false },
+```
+
+| Field | What |
+|---|---|
+| `dict` | The animation dictionary both halves are in. |
+| `a`, `b` | The animation of the one who asks, and of the one who is asked. `{g}` in it becomes `m` or `f` and `{sex}` becomes `male` or `female`, for that character. A half from another dictionary is written `{ "dictionary", "animation" }`. |
+| `loop` | `true` goes on until one of them stops. |
+| `steps` | Instead of `a`, `b` and `loop`: a list of those, played in order. |
+| `cycle` | `true` starts the steps again from the second one when they run out. |
+| `roles` | `"mf"` when `a` is the man's part and `b` the woman's. A woman who asks a man then plays `b`. |
+| `place` | Where the other person stands, seen from the one who asks: `{ x = 0.0, y = 0.7, heading = 180.0 }` is 70 centimetres in front, face to face. |
+
+Leave `place` out for the game's own scenes for two: they know where everybody
+stands. If the game does not say, the two stand face to face. Give a `place`
+when you pair two animations that were not made for each other.
+
+Hover the emote in the menu to see it with two stand-in characters.
 
 ---
 

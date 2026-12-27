@@ -140,7 +140,8 @@ Config.Menu = {
     Instruments = true,
 
     -- Which categories appear, and in what order. Remove one to hide it.
-    -- (Instruments is hidden with the switch above.)
+    -- (Instruments is hidden with the switch above, Shared with
+    -- Config.Shared.Enabled.)
     -- 'favourites' and 'recent' are built by the script; the rest come from
     -- the category field in shared/emotes.lua and Config.CustomEmotes.
     CategoryOrder = {
@@ -148,6 +149,7 @@ Config.Menu = {
         "favourites",
         "recent",
         "gestures",
+        "shared",
         "conversation",
         "idle",
         "sitting",
@@ -157,6 +159,36 @@ Config.Menu = {
         "dance",
         "injury",
     },
+}
+
+-- ============================================================================
+--  Shared emotes
+-- ============================================================================
+-- Hugs, dances and other emotes for two. The player picks one and then somebody
+-- nearby. That person is asked, and nothing plays unless they say yes.
+
+Config.Shared = {
+    -- Turn shared emotes on. Off removes the Shared category.
+    Enabled = true,
+
+    -- How close somebody must be to be asked, in metres.
+    Distance = 5.0,
+
+    -- How long the question stays up, in seconds. No answer counts as no.
+    AnswerSeconds = 15,
+
+    -- After a no, how many seconds before the same player may ask that person
+    -- again. It stops somebody being asked over and over.
+    DeclineWait = 30,
+
+    -- Show character names in the list and in the question. Off shows the
+    -- player's number instead, for servers where names are learned in roleplay.
+    ShowCharacterNames = true,
+
+    -- The keys that answer: a single letter or digit. A tap says no; holding the
+    -- key does not, because N is also the key players hold to talk.
+    YesKey = "Y",
+    NoKey = "N",
 }
 
 -- ============================================================================
@@ -413,7 +445,7 @@ Config.Preview = {
 -- replaces it, which is how you re-label, re-categorise or re-time a shipped
 -- emote without editing code.
 --
--- The fields are the same as shared/emotes.lua. The three shapes are:
+-- The fields are the same as shared/emotes.lua. The usual shapes are:
 --
 --   { name = "mysalute", label = "Salute", category = "gestures", gender = "any",
 --     kind = "kit", hash = 901097731 },

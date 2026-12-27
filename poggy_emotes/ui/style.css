@@ -578,3 +578,58 @@ html, body {
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover { background: rgba(201, 168, 76, 0.4); }
+
+/* ── Shared emotes: the question and notes ────────────────────── */
+
+.group-head .filter { margin-left: auto; }
+
+.ask {
+  position: fixed;
+  left: 50%;
+  bottom: 17vh;
+  transform: translateX(-50%);
+  min-width: 300px;
+  max-width: 460px;
+  padding: 14px 18px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  text-align: center;
+}
+
+.ask-text { font-size: 15px; line-height: 1.4; color: var(--text); overflow-wrap: anywhere; }
+
+.ask-buttons { display: flex; justify-content: center; gap: 10px; margin-top: 12px; }
+
+.ask-yes, .ask-no {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px 6px 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-input);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.ask-yes:hover, .ask-no:hover { background: var(--bg-hover); }
+
+.ask kbd {
+  min-width: 24px;
+  padding: 3px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--gold);
+  color: var(--btn-text);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ask-no kbd { background: var(--text-muted); }
+
+.ask-time { height: 3px; margin-top: 12px; background: var(--bg-input); border-radius: 2px; overflow: hidden; }
+.ask-time span { display: block; height: 100%; width: 100%; background: var(--gold); }

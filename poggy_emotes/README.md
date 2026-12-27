@@ -1,6 +1,6 @@
 # Poggy Emotes
 
-An emote menu for RedM with over 330 animations, a search box that actually
+An emote menu for RedM with over 390 emotes, a search box that actually
 finds things, favourites saved per character, and a stand-in character who acts
 each emote out before you commit to it.
 
@@ -15,13 +15,14 @@ each emote out before you commit to it.
 5. [Using the menu](#using-the-menu)
 6. [Categories](#categories)
 7. [The Nearby tab](#the-nearby-tab)
-8. [Adding your own emotes](#adding-your-own-emotes)
-9. [Hiding emotes](#hiding-emotes)
-10. [Configuration](#configuration)
-11. [Database](#database)
-12. [Translations](#translations)
-13. [Upgrading from another emote script](#upgrading-from-another-emote-script)
-14. [Troubleshooting](#troubleshooting)
+8. [Shared emotes](#shared-emotes)
+9. [Adding your own emotes](#adding-your-own-emotes)
+10. [Hiding emotes](#hiding-emotes)
+11. [Configuration](#configuration)
+12. [Database](#database)
+13. [Translations](#translations)
+14. [Upgrading from another emote script](#upgrading-from-another-emote-script)
+15. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -30,7 +31,8 @@ each emote out before you commit to it.
 | Feature | What it does |
 |---|---|
 | **Nearby** | The first tab is not emotes: it is what you can do with what is around you. Sit on that chair, stand at the bar, lean on that railing, pump that water. Pick one and your character walks over and does it. |
-| **360+ emotes** | Scenarios, animations and the game's own built-in emotes, sorted into nine categories. |
+| **390+ emotes** | Scenarios, animations and the game's own built-in emotes, sorted into ten categories. |
+| **Shared emotes** | Hugs, kisses, dances and photo poses for two. Pick one, pick somebody near you, and they are asked: Y or N. Nothing plays without a yes. |
 | **Instruments** | Banjo, concertina, double bass, fiddle, guitar, harmonica, jaw harp, mandolin, trumpet and washboard, in the character's hands. They play the game's own tunes, heard by everybody near; the game has none for the double bass and the washboard. |
 | **Search** | Type any part of a name. The search looks across every category at once, not just the one you have open. |
 | **Favourites** | Star the ones you use. They are saved to your character and are there when you come back. |
@@ -73,7 +75,7 @@ script starts.
 | Command | Who | What it does |
 |---|---|---|
 | `/emotes` | Everyone | Opens the emote menu. Typing it again closes it. |
-| `/e <name>` | Everyone | Plays one emote straight away, e.g. `/e wave`. On its own it opens the menu. |
+| `/e <name>` | Everyone | Plays one emote straight away, e.g. `/e wave`. A shared emote, e.g. `/e hug`, opens the list of people near you. On its own it opens the menu. |
 | `/ec` | Everyone | Stops the emote and puts away any prop. |
 | `/ragdoll` | Everyone | Drops your character limp. Again to get up. |
 
@@ -81,6 +83,7 @@ script starts.
 |---|---|
 | `End` | Opens and closes the menu. |
 | `Backspace` | Stops the emote and puts away any prop. Works at any time, including while riding. |
+| `Y` / `N` | Answers when somebody offers a shared emote. |
 | `Z` | Ragdoll. Press once to drop, press again to get up (after 2 seconds, by default). Not a key to hold. Does nothing while the chat box is open. |
 
 RedM has no in-game rebinding screen, so both keys are set in `config.lua` and
@@ -119,7 +122,7 @@ Emotes marked **PROP** put something in your character's hand.
 
 ## Categories
 
-Nine ship with the script, plus three the script builds for each player:
+Ten ship with the script, plus three the script builds for each player:
 
 | Category | What is in it |
 |---|---|
@@ -127,6 +130,7 @@ Nine ship with the script, plus three the script builds for each player:
 | Favourites | The emotes that player starred. |
 | Recent | The emotes that player played last. |
 | Gestures & Reactions | Waves, claps, points, insults, greetings. |
+| Shared | Hugs, kisses, dances and photo poses for two. See [Shared emotes](#shared-emotes). |
 | Conversation | Talking, listening, nodding, arguing. |
 | Idle & Leaning | Standing about, leaning on walls, rails and posts. |
 | Sitting & Laying | Sitting on the ground, laying down, reading. |
@@ -138,7 +142,7 @@ Nine ship with the script, plus three the script builds for each player:
 
 Which categories appear, and their order, is `Config.Menu.CategoryOrder`.
 Remove one to hide it and every emote in it. Instruments is hidden with
-`Config.Menu.Instruments` instead.
+`Config.Menu.Instruments` instead, and Shared with `Config.Shared.Enabled`.
 
 ---
 
@@ -186,6 +190,29 @@ Nearby tab** covers naming, hiding and adding actions.
 
 ---
 
+## Shared emotes
+
+The Shared category holds the emotes for two people:
+
+1. Pick an emote. The menu shows the people close to you, closest first. A ring
+   on the ground shows which person the highlighted name belongs to.
+2. Pick a person. They see your name, the emote, and two keys: `Y` and `N`.
+3. On a yes they walk up to you and both characters start together.
+
+It ends for both when either one stops it (`Backspace`, `/ec`), walks off, or
+starts another emote.
+
+A no, or no answer within 15 seconds, means nothing happens. After a no the same
+player cannot ask that person again for 30 seconds. `N` counts when it is tapped,
+not when it is held, because it is also the key players hold to talk. Neither key
+does anything while the player is typing in the chat.
+
+People who cannot be seen (staff looking on unseen) are not in the list.
+
+The settings are under `Config.Shared`, and in `/poggy` on the Shared tab.
+
+---
+
 ## Adding your own emotes
 
 Put them in `Config.CustomEmotes` in `config.lua`, or add them from the Emotes
@@ -201,8 +228,8 @@ Config.CustomEmotes = {
 Giving a custom emote the same `name` as one that ships replaces it, which is
 how you re-label, re-categorise or re-time a shipped emote without editing code.
 
-Full instructions, including prop emotes and where to find animation names, are
-in `docs/help/adding-emotes.md`.
+Full instructions, including prop emotes, shared emotes and where to find
+animation names, are in `docs/help/adding-emotes.md`.
 
 ---
 
@@ -230,6 +257,11 @@ The ones most worth knowing:
 | `Config.Behaviour.HolsterWeapons` | Puts weapons away before an emote starts. |
 | `Config.Music.Enabled` | Lets the instrument emotes be heard, by everybody near. On by default. |
 | `Config.Music.Distance` | How far away the music is heard, in metres. 40 by default. |
+| `Config.Shared.Enabled` | Shared emotes and their category. On by default. |
+| `Config.Shared.Distance` | How close somebody must be to be asked, in metres. 5 by default. |
+| `Config.Shared.AnswerSeconds` / `DeclineWait` | How long the question stays up (15 s), and the wait before asking the same person again after a no (30 s). |
+| `Config.Shared.ShowCharacterNames` | Character names in the list and the question. Off shows the player's number instead. |
+| `Config.Shared.YesKey` / `NoKey` | The keys that answer, `Y` and `N`. One letter or digit each. |
 | `Config.Ragdoll.Enabled` / `Key` | The ragdoll key: on or off, and which key. |
 | `Config.Ragdoll.MinSeconds` / `Cooldown` | The least time down before the key lets you up (2 s), and the wait before you can drop again (3 s). |
 | `Config.Menu.StayOpenAfterPlay` | Where the **Keep menu open** switch starts for a new player. After that it is the player's own choice. |
@@ -283,4 +315,5 @@ More in `docs/help/upgrading.md`.
 | **The preview character is missing.** | `Config.Preview.Enabled` is off, or `Config.Preview.Model` is not a valid ped model. The server console says if the model failed to load. |
 | **The preview stands in a wall.** | Move it with `Config.Preview.OffsetRight` and `OffsetForward`. |
 | **An emote is in the wrong category.** | Add a row to `Config.CustomEmotes` with the same `name` and the category you want. |
+| **Two characters do not line up in a shared emote.** | On uneven ground they can stand a little apart or at different heights. Try it on flat ground. For one of your own, set `place`. |
 | **Emotes stop the moment a player moves.** | That is `Config.Behaviour.CancelOnMove`. Turn it off to make emotes hold. |

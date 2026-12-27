@@ -1,6 +1,6 @@
 # Poggy Badge Props
 
-Prop models for **Poggy Badge**: 37 badges and five armbands. Start this resource before
+Prop models for **Poggy Badge**: 38 badges and five armbands. Start this resource before
 `poggy_badge`, then use a model name below as the `prop` of a badge grade.
 
 ```
@@ -36,6 +36,7 @@ from your Cfx portal, not through Poggy Core's updater.
 | `p_poggy_badge_bailiff` | Gold seal with scales, "District Court / Bailiff" |
 | `p_poggy_badge_bountyhunter` | Dark iron star with a dollar sign, "Bounty Hunter" |
 | `p_poggy_badge_railroad` | Brass shield with a locomotive, "Railroad / Police" |
+| `p_poggy_badge_conductor` | Wide brass cap plate with a red emblem and a locomotive, "Conductor" (picture in Poggy Badge 1.6.1) |
 | `p_poggy_badge_express` | Brass oval with a strongbox, "Express Guard" |
 | `p_poggy_badge_gamewarden` | Bronze shield with a pine on green, "Game Warden / State" |
 | `p_poggy_badge_indianpolice` | Nickel six-point star, "Indian Police" |

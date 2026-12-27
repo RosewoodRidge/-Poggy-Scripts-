@@ -5,8 +5,8 @@ lua54 'yes'
 
 poggy_id 'poggy_emotes'
 author 'Poggy'
-description 'A searchable emote menu with 360+ animations, favourites, recents, a live preview, and a Nearby tab for the chairs, bars and props around you.'
-version '1.3.0'
+description 'A searchable emote menu with 360+ animations, shared emotes for two, favourites, recents, a live preview, and a Nearby tab for the chairs, bars and props around you.'
+version '1.4.0'
 poggy_core_min '0.27.0'
 
 dependencies {
@@ -29,6 +29,7 @@ client_scripts {
     'client/music.lua',
     'client/moving_props.lua',
     'client/player.lua',
+    'client/shared.lua',
     'client/nearby.lua',
     'client/preview.lua',
     'client/ragdoll.lua',
@@ -38,6 +39,7 @@ client_scripts {
 server_scripts {
     '@oxmysql/lib/MySQL.lua',
     'server/main.lua',
+    'server/shared.lua',
 }
 
 -- The screen is shown by poggy_core (0.27.0), not as a page of this script's own:
