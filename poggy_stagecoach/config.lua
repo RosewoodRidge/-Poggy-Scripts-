@@ -63,18 +63,18 @@ Config.Marker = {
 -- man = "model" gives a post its own man.
 Config.Posts = {
     { id = "saint_denis",   label = "Saint Denis",        coords = vector4(2653.38, -1460.49, 45.25, 274.63), stop = vector4(2658.26, -1458.71, 45.25, 3.78), man = "cs_cornwalltrainconductor" },
-    { id = "rhodes",        label = "Rhodes",             coords = vector4(1387.15, -1323.93, 77.83, 100.8), stop = vector4(1383.10, -1319.60, 76.30, 120.0) },
+    { id = "rhodes",        label = "Rhodes",             coords = vector4(1387.15, -1323.93, 76.83, 100.8), stop = vector4(1383.10, -1319.60, 76.30, 120.0) },
     { id = "emerald_ranch", label = "Emerald Ranch",      coords = vector4(1518.14, 445.00, 89.07, 88.7) },
     { id = "van_horn",      label = "Van Horn",           coords = vector4(2956.38, 556.96, 43.67, 263.7) },
-    { id = "annesburg",     label = "Annesburg",          coords = vector4(2918.38, 1268.16, 44.02, 69.7) },
-    { id = "valentine",     label = "Valentine",          coords = vector4(-194.18, 644.98, 112.10, 60.3) },
-    { id = "flatneck",      label = "Flatneck Station",   coords = vector4(-350.93, -350.84, 86.83, 81.6) },
-    { id = "wallace",       label = "Wallace Station",    coords = vector4(-1292.23, 394.22, 93.60, 217.6) },
+    { id = "annesburg",     label = "Annesburg",          coords = vector4(2918.38, 1268.16, 43.54, 69.7) },
+    { id = "valentine",     label = "Valentine",          coords = vector4(-194.18, 644.98, 112.38, 60.3) },
+    { id = "flatneck",      label = "Flatneck Station",   coords = vector4(-350.93, -350.84, 86.36, 81.6) },
+    { id = "wallace",       label = "Wallace Station",    coords = vector4(-1292.23, 394.22, 94.08, 217.6) },
     { id = "strawberry",    label = "Strawberry",         coords = vector4(-1747.90, -398.30, 155.06, 147.0) },
-    { id = "blackwater",    label = "Blackwater",         coords = vector4(-858.67, -1337.77, 44.46, 269.76) },
+    { id = "blackwater",    label = "Blackwater",         coords = vector4(-858.67, -1337.77, 43.46, 269.76) },
     { id = "macfarlanes",   label = "MacFarlane's Ranch", coords = vector4(-2490.20, -2408.60, 59.40, 301.0) },
     { id = "armadillo",     label = "Armadillo",          coords = vector4(-3725.48, -2612.75, -14.23, 267.0) },
-    { id = "tumbleweed",    label = "Tumbleweed",         coords = vector4(-5525.46, -3060.16, -2.30, 166.0) },
+    { id = "tumbleweed",    label = "Tumbleweed",         coords = vector4(-5525.46, -3060.16, -2.90, 166.0) },
     { id = "benedict",      label = "Benedict Point",     coords = vector4(-5247.15, -3477.74, -22.71, 84.8) },
 }
 
