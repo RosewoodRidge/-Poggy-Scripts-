@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_markets'
 author 'Poggy'
 description 'Player-owned stores, dynamic pricing and a commodities exchange for RedM.'
-version '1.18.0'
+version '1.19.0'
 poggy_core_min '0.27.0'
 
 dependencies {
@@ -42,6 +42,7 @@ server_scripts {
     'server/npcstock.lua',
     'server/selllimits.lua',
     'server/rates.lua',
+    'server/pricehelp.lua',
     'server/trade.lua',
     'server/shops.lua',
     'server/jobs.lua',

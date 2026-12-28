@@ -84,7 +84,7 @@
 
         // Buy list
         buyList: [],
-        allItems: {},       // all server items (name → label)
+        itemList: [],       // every item on the server: { name, label }, by label
         buylistSearch: '',
         buylistSelected: null,
 
@@ -93,7 +93,8 @@
         storageInvSearch: '',
 
         // Analytics / transactions
-        transactions: [],
+        transactions: [],   // the ledger tab's list, as filtered
+        recent: [],         // the newest few, for the dashboard
         topSellers: [],
         topRevenue: [],
         revenueChart: [],
@@ -107,6 +108,15 @@
         employeeData: {},      // { directEmployees, jobEmployees, onlinePlayers }
         empSearch: '',
         empSelectedPlayer: null,
+
+        // Price help and working the tables (1.19.0)
+        priceHelp: null,       // what the NPC stores ask and pay, and what to suggest
+        lastPrices: {},        // item (lower case) -> what the shop last sold it for
+        soldLately: [],        // { name, label } sold in the last two weeks
+        text: {},              // words from translations.lua
+        typed: {},             // see typed()
+        sent: {},              // see settle()
+        tab: 'dashboard',
     };
 
     /* ========================================================================
@@ -176,7 +186,8 @@
         if (!str) return '';
         var div = document.createElement('div');
         div.textContent = str;
-        return div.innerHTML;
+        // Quotes too: this also goes into attributes, and names have them.
+        return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     function $(sel) { return document.querySelector(sel); }
@@ -219,7 +230,12 @@
         return months[d.getMonth()] + ' ' + day + suffix + ', ' + rpYear;
     }
 
-    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    /* "2026-12-20" -> "Dec 20", for the foot of a chart. */
+    function chartDay(v) {
+        var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(v || ''));
+        return m ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m[2] - 1] + ' ' + Number(m[3]) : String(v || '');
+    }
+
 
     function relativeTime(dateStr) {
         if (!dateStr) return '';
@@ -229,7 +245,217 @@
         if (diff < 3600) return Math.floor(diff / 60) + 'm ago';
         if (diff < 86400) return Math.floor(diff / 3600) + 'h ago';
         if (diff < 604800) return Math.floor(diff / 86400) + 'd ago';
-        return formatDate(dateStr);
+        return formatDateShort(dateStr);
+    }
+
+    /* ========================================================================
+       SMALL PARTS THE TABS SHARE
+       ======================================================================== */
+
+    function lower(s) { return String(s || '').toLowerCase(); }
+
+    /* Words from translations.lua (every mgr_ key), with %s filled in. */
+    function t(key, fallback) {
+        var text = (State.text && State.text[key]) || fallback || '';
+        for (var i = 2; i < arguments.length; i++) text = text.replace('%s', arguments[i]);
+        return text;
+    }
+
+    /* A search box's filter over a list of items. */
+    function matches(search) {
+        search = lower(search);
+        return function (it) {
+            return !search || lower(it.itemname).indexOf(search) !== -1 || lower(niceLabel(it.itemname, it.itemlabel)).indexOf(search) !== -1;
+        };
+    }
+
+    function findItem(list, name) {
+        return list.filter(function (it) { return it.itemname === name; })[0] || null;
+    }
+
+    /* A price as it stands in a box: 3 -> "3.00". */
+    function cents(v) { return v === '' || v === null || v === undefined ? '' : Number(v).toFixed(2); }
+
+    /* The picture-and-name cell every item table starts with. */
+    function itemCell(name, label) {
+        label = niceLabel(name, label);
+        return '<td><div class="item-cell" title="' + escapeHtml(label) + '">' + itemImgTag(name) + '<span>' + escapeHtml(label) + '</span></div></td>';
+    }
+
+    /* What somebody has typed, kept until it is used or saved.  The tables are
+       drawn again whenever anything in the shop changes (a customer buying is
+       enough), and a price half typed must not be lost to that.
+       State.typed: "<box>|<item or character>" -> the text. */
+    function typed(box, id, fallback) {
+        var v = State.typed[box + '|' + id];
+        return v === undefined ? fallback : v;
+    }
+
+    function forget(id) {
+        for (var i = 1; i < arguments.length; i++) delete State.typed[arguments[i] + '|' + id];
+    }
+
+    /* Typed, and not the same as what is saved.  Lets go of it once it is. */
+    function differs(box, id, saved) {
+        var key = box + '|' + id, v = State.typed[key];
+        if (v === undefined) return false;
+        if (v !== '' && parseFloat(v) === (saved || 0)) { delete State.typed[key]; return false; }
+        return true;
+    }
+
+    function numberBox(box, id, value, attrs, cls, title) {
+        if (/-price$/.test(box)) value = cents(value);
+        return '<input type="number" class="input-field num-box' + (cls ? ' ' + cls : '') + '" data-keep="' + box + '" data-id="' + escapeHtml(String(id)) +
+            '" value="' + escapeHtml(String(typed(box, id, value))) + '"' + (title ? ' title="' + escapeHtml(title) + '"' : '') + ' ' + (attrs || '') + '>';
+    }
+
+    /* Draw a table's rows, leaving the box somebody is typing in alone: the
+       very same box goes back into the new rows, cursor and all. */
+    function paint(tbody, html) {
+        var was = document.activeElement;
+        if (!was || !was.getAttribute('data-keep') || !tbody.contains(was)) was = null;
+        tbody.innerHTML = html;
+        if (!was) return;
+        var again = null;
+        tbody.querySelectorAll('input[data-keep]').forEach(function (i) {
+            if (i.getAttribute('data-keep') === was.getAttribute('data-keep') && i.getAttribute('data-id') === was.getAttribute('data-id')) again = i;
+        });
+        if (!again) return;
+        if (State.typed[was.getAttribute('data-keep') + '|' + was.getAttribute('data-id')] === undefined) { again.focus({ preventScroll: true }); return; }
+        was.max = again.max;
+        again.parentNode.replaceChild(was, again);
+        was.focus({ preventScroll: true });
+    }
+
+    /* ── What the NPC stores ask and pay (Config.PriceHelp) ── */
+
+    function storePrice(name) {
+        return (State.priceHelp && State.priceHelp.items && State.priceHelp.items[lower(name)]) || null;
+    }
+
+    /* Where a price box starts: the price on the shelf, else what the shop last
+       sold it for, else the suggestion. */
+    function startPrice(name) {
+        var on = State.inventory.filter(function (it) { return lower(it.itemname) === lower(name) && it.itemprice > 0; })[0];
+        if (on) return { price: on.itemprice, from: 'shelf' };
+        var last = State.lastPrices[lower(name)];
+        if (last > 0) return { price: last, from: 'last' };
+        var help = storePrice(name);
+        if (help && help.sell > 0 && State.priceHelp.fill !== false) return { price: help.sell, from: 'stores' };
+        return { price: '', from: '' };
+    }
+
+    /* The line under a price: what the stores ask or pay, or a warning when the
+       price would let somebody make money out of the shop.  Clicking it puts
+       the suggested price in the box. */
+    function priceHint(name, current, side) {
+        var h = storePrice(name);
+        if (!h) return '';
+        var selling = side === 'sell', use = selling ? h.sell : h.buy, price = parseFloat(current);
+        var text = '', warn = false;
+        if (selling && h.pay && price > 0 && price < h.pay) {
+            text = t('below_pay', 'Stores pay %s: customers could sell it on for more', fmt(h.pay));
+            warn = true;
+        } else if (!selling && h.ask && price > h.ask) {
+            text = t('above_ask', 'Stores only ask %s for it', fmt(h.ask));
+            warn = true;
+        } else if (h.ask && (selling || !h.pay)) {
+            text = h.askHigh > h.ask ? t('ask_range', 'Stores ask %s to %s', fmt(h.ask), fmt(h.askHigh)) : t('ask', 'Stores ask %s', fmt(h.ask));
+        } else if (h.pay) {
+            text = t('pay', 'Stores pay %s', fmt(h.pay));
+        }
+        if (!text) return '';
+        var why = [];
+        if (h.askAt) why.push(t('ask_at', 'Cheapest at %s.', h.askAt));
+        if (h.payAt) why.push(t('pay', 'Stores pay %s', fmt(h.pay)) + '. ' + t('pay_at', 'Best paid at %s.', h.payAt));
+        var offer = use > 0 && price !== use;
+        if (offer) why.push(t('use', 'Click to use %s.', fmt(use)));
+        return '<button type="button" class="price-hint' + (warn ? ' is-warn' : '') + '"' + (offer ? ' data-use="' + use + '"' : '') +
+            ' title="' + escapeHtml(why.join(' ')) + '">' + escapeHtml(text) + '</button>';
+    }
+
+    /* The price cell for goods about to go on the shelf.  ok = they can. */
+    function askingCell(box, name) {
+        var start = startPrice(name);
+        if (!hasPermission('setPrices')) {
+            // Staff who may stock but not price: the shop's own price, or nobody's.
+            var known = start.from === 'shelf' || start.from === 'last';
+            return { ok: known, html: known ? fmt(start.price) : '<span class="price-hint">' + escapeHtml(t('no_price', 'Ask a manager to price it')) + '</span>' };
+        }
+        var untouched = State.typed[box + '|' + name] === undefined;
+        var title = !untouched ? '' : start.from === 'stores' ? t('filled') : start.from === 'last' ? t('last') : '';
+        return { ok: true, html: numberBox(box, name, start.price, 'min="0.01" step="0.01" placeholder="0.00"',
+                untouched && start.from === 'stores' ? 'is-suggested' : '', title) +
+            '<div class="price-note">' + priceHint(name, typed(box, name, start.price), 'sell') + '</div>' };
+    }
+
+    /* The price to send: what is in the box, or the shop's own for staff who
+       cannot change it.  Says so and answers null when there is none. */
+    function askedPrice(box, name) {
+        var price = parseFloat(hasPermission('setPrices') ? typed(box, name, startPrice(name).price) : startPrice(name).price);
+        if (price > 0) return price;
+        say(t('price_needed'), false);
+        return null;
+    }
+
+    function askedAmount(box, name, all) {
+        var n = parseInt(typed(box, name, all), 10);
+        if (n > 0) return n;
+        say(t('amount_needed'), false);
+        return null;
+    }
+
+    /* ── One line at the foot of the window: what just happened, or why not ── */
+    var sayTimer = null;
+    function say(text, good) {
+        var el = $('#mgr-says');
+        if (!el || !text) return;
+        el.textContent = text;
+        el.classList.toggle('is-good', good === true);
+        el.classList.add('show');
+        clearTimeout(sayTimer);
+        sayTimer = setTimeout(function () { el.classList.remove('show'); }, Math.max(3500, text.length * 70));
+    }
+
+    /* ── A second click before money is spent or somebody is let go ── */
+    function unsure(btn) {
+        if (!btn || btn._label === undefined) return;
+        clearTimeout(btn._timer);
+        btn.innerHTML = btn._label;
+        btn._label = undefined;
+        btn.classList.remove('is-sure');
+    }
+    function makeSure(btn, act) {
+        if (btn._label !== undefined) { unsure(btn); act(); return; }
+        btn._label = btn.innerHTML;
+        btn.textContent = t('sure', 'Click again to confirm');
+        btn.classList.add('is-sure');
+        btn._timer = setTimeout(function () { unsure(btn); }, 4000);
+    }
+
+    /* ── ◄ value ► instead of a drop-down list: those leave marks on the
+       screen in game.  The <select> stays, hidden, and holds the value. ── */
+    function dressSelect(select) {
+        if (!select._switch) {
+            var box = document.createElement('div');
+            box.className = 'switcher';
+            box.innerHTML = '<button type="button" class="switcher-btn" data-by="-1">&#9668;</button><span class="switcher-text"></span>' +
+                '<button type="button" class="switcher-btn" data-by="1">&#9658;</button>';
+            box.addEventListener('click', function (e) {
+                var by = e.target.closest('.switcher-btn');
+                if (!by) return;
+                var open = [].filter.call(select.options, function (o) { return !o.disabled; });
+                var at = open.indexOf(select.options[select.selectedIndex]);
+                select.value = open[(at + Number(by.getAttribute('data-by')) + open.length) % open.length].value;
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                dressSelect(select);
+            });
+            select.classList.add('hidden');
+            select.parentNode.insertBefore(box, select.nextSibling);
+            select._switch = box;
+        }
+        var on = select.options[select.selectedIndex];
+        select._switch.querySelector('.switcher-text').textContent = on ? on.textContent : '';
     }
 
     /* ========================================================================
@@ -247,14 +473,44 @@
                 closeUI();
                 break;
             case 'updateLedger':
+                var moved = (data.ledger || 0) !== State.ledger;
                 State.ledger = data.ledger || 0;
                 renderLedgerBalance();
+                // Money moved: the list and the day's figures did too.
+                if (moved && State.visible) {
+                    if (State.tab === 'ledger') askTransactions();
+                    else if (State.tab === 'dashboard') sendNUI('getDashboard', { shopId: State.shopId });
+                }
+                break;
+            case 'managerSays':
+                say(data.text, data.good === true);
+                break;
+            case 'refreshShop':
+                if (data.shopName) {
+                    // The name as it was saved, unless another is being typed.
+                    var nameBox = $('#settings-name');
+                    if (State.nameSent || nameBox.value === State.shopName) nameBox.value = data.shopName;
+                    State.nameSent = false;
+                    State.shopName = data.shopName;
+                    $('#shop-title').textContent = data.shopName;
+                }
+                if (typeof data.slots === 'number') State.slots = data.slots;
+                $('#settings-slots').textContent = State.slots;
+                break;
+            case 'refreshPrices':
+                State.lastPrices = data.lastPrices || {};
+                State.soldLately = Array.isArray(data.soldLately) ? data.soldLately : [];
+                break;
+            case 'refreshRecent':
+                State.recent = data.transactions || [];
                 renderDashboard();
                 break;
             case 'refreshInventory':
                 if (data.inventory) {
+                    settle('shelf', State.inventory, data.inventory, ['shelf-take']);
                     State.inventory = data.inventory;
                     renderInventory();
+                    renderPersonalInventory();   // its prices start from the shelf's
                 }
                 break;
             case 'refreshBuyList':
@@ -286,12 +542,14 @@
                 break;
             case 'refreshSoldItems':
                 if (data.soldItems) {
+                    settle('store', State.soldItems, data.soldItems, ['store-qty', 'store-price']);
                     State.soldItems = data.soldItems;
                     renderSoldItems();
                 }
                 break;
             case 'refreshPersonalInventory':
                 if (data.personalItems) {
+                    settle('bag', State.personalItems, data.personalItems, ['bag-qty', 'bag-price', 'stash-qty']);
                     State.personalItems = data.personalItems;
                     renderPersonalInventory();
                     renderStoragePersonalInventory();
@@ -324,14 +582,24 @@
         State.permissions   = (data.permissions && typeof data.permissions === 'object' && !Array.isArray(data.permissions)) ? data.permissions : null;
         State.inspecting    = data.inspecting === true;
         State.isDbOwner     = data.isDbOwner || false;
-        State.upgradeCost   = data.upgradeCost || 0.75;
-        State.moveCost      = data.moveCost || 750;
+        State.upgradeCost   = typeof data.upgradeCost === 'number' ? data.upgradeCost : 0.75;
+        State.moveCost      = typeof data.moveCost === 'number' ? data.moveCost : 750;
         State.allowWebhooks = data.allowWebhooks !== false;
         State.inventory     = data.inventory || [];
         State.buyList       = data.buyList || [];
-        State.allItems      = data.allItems || {};
+        State.itemList      = Object.keys(data.allItems || {}).map(function (name) {
+            return { name: name, label: niceLabel(name, data.allItems[name].label) };
+        }).sort(function (a, b) { return a.label.localeCompare(b.label); });
+        State.priceHelp     = data.priceHelp || null;
+        State.lastPrices    = data.lastPrices || {};
+        State.soldLately    = Array.isArray(data.soldLately) ? data.soldLately : [];
+        State.text          = data.text || {};
+        State.typed         = {};
+        State.sent          = {};
+        State.personalItems = [];
         State.soldItems     = data.soldItems || [];
         State.transactions  = data.transactions || [];
+        State.recent        = State.transactions;
         State.topSellers    = data.topSellers || [];
         State.topRevenue    = data.topRevenue || [];
         State.revenueChart  = data.revenueChart || [];
@@ -339,8 +607,16 @@
         State.chartDays     = data.chartDays || 14;
         State.lastSaleAt    = data.lastSaleAt || null;
         State.employeeData  = {};
-        State.empSearch     = '';
         State.empSelectedPlayer = null;
+
+        // Nothing left over from the shop before: searches, filters, messages.
+        State.invSearch = State.personalInvSearch = State.storageInvSearch = State.buylistSearch = State.empSearch = '';
+        ['#inv-search', '#personal-inv-search', '#storage-inv-search', '#buylist-search', '#emp-search', '#ledger-amount'].forEach(function (sel) { $(sel).value = ''; });
+        State.ledgerFilterType = State.ledgerFilterRange = 'all';
+        ['#ledger-filter-type', '#ledger-filter-range'].forEach(function (sel) { $(sel).value = 'all'; dressSelect($(sel)); });
+        clearBuyPick();
+        clearHire();
+        $('#mgr-says').classList.remove('show');
 
         // Set header
         // Capitals come from the stylesheet, so a skin can show the name as typed.
@@ -351,17 +627,20 @@
         $('#settings-name').value = State.shopName;
         $('#settings-blip').checked = State.blip === 1;
         $('#settings-blip-label').textContent = State.blip === 1 ? 'Visible' : 'Hidden';
-        if ($('#settings-blipsprite')) $('#settings-blipsprite').value = State.blipSprite || '';
+        $('#settings-blipsprite').value = State.blipSprite || '';
         $('#settings-slots').textContent = State.slots;
         $('#settings-slot-cost').textContent = fmt(State.upgradeCost);
         updateUpgradeTotal();
         updateStorageUpgradeTotal();
 
         // Show/hide webhook card
-        if (!State.allowWebhooks) {
-            var wc = $('#settings-webhook-card');
-            if (wc) wc.classList.add('hidden');
-        }
+        $('#settings-webhook-card').classList.toggle('hidden', !State.allowWebhooks);
+        $('#settings-webhook').value = data.webhook || '';
+
+        // Moving is for shops players founded; a storefront stays where it is.
+        unsure($('#btn-move-shop'));
+        $('#settings-move-card').classList.toggle('hidden', data.canRelocate !== true);
+        $('#settings-move-cost').textContent = State.moveCost > 0 ? fmt(State.moveCost) : 'free';
 
         // Hide society-only features for non-society shops
         // (currently no society-specific tabs)
@@ -389,8 +668,9 @@
         });
 
         // Hide withdraw button if no permission
-        var withdrawBtn = $('#btn-withdraw');
-        if (withdrawBtn) withdrawBtn.style.display = hasPermission('withdrawLedger') ? '' : 'none';
+        ['#btn-withdraw', '#btn-ledger-all'].forEach(function (sel) {
+            $(sel).style.display = hasPermission('withdrawLedger') ? '' : 'none';
+        });
 
         // Switch to dashboard tab
         switchTab('dashboard');
@@ -404,6 +684,8 @@
         renderTransactionHistory();
         renderAnalytics();
         renderSoldItems();
+        renderPersonalInventory();
+        renderStoragePersonalInventory();
 
         $('#manager-container').classList.remove('hidden');
     }
@@ -418,6 +700,7 @@
        ======================================================================== */
 
     function switchTab(tabName) {
+        State.tab = tabName;
         // The manager's own tabs only: the /pmadmin panel reuses .tab-content
         // for its body, and switching tabs here once hid it until a relog.
         $$('#manager-container .tab-btn').forEach(function (btn) {
@@ -431,11 +714,7 @@
         if (tabName === 'analytics') {
             sendNUI('getAnalytics', { shopId: State.shopId });
         } else if (tabName === 'ledger') {
-            sendNUI('getTransactions', {
-                shopId: State.shopId,
-                filterType: State.ledgerFilterType,
-                filterRange: State.ledgerFilterRange
-            });
+            askTransactions();
         } else if (tabName === 'dashboard') {
             sendNUI('getDashboard', { shopId: State.shopId });
         } else if (tabName === 'inventory') {
@@ -459,68 +738,57 @@
         $('#dash-week-revenue').textContent = fmt(stats.weekRevenue || 0);
         $('#dash-today-items').textContent = stats.todayItems || 0;
 
-        // Stock count
-        var totalStock = 0;
-        State.inventory.forEach(function (it) { totalStock += (it.itemcount || 0); });
-        $('#dash-stock-count').textContent = totalStock;
-        $('#dash-storage-used').textContent = totalStock + ' / ' + State.slots;
+        // Shelf and storeroom share the same slots.
+        $('#dash-stock-count').textContent = countUnits(State.inventory);
+        $('#dash-storage-used').textContent = (countUnits(State.inventory) + countUnits(State.soldItems)) + ' / ' + State.slots;
 
-        // Top sellers
-        var topEl = $('#dash-top-sellers');
-        if (State.topSellers.length === 0) {
-            topEl.innerHTML = '<div class="empty-state">No sales data yet</div>';
-        } else {
-            var html = '';
-            State.topSellers.slice(0, 5).forEach(function (item, idx) {
-                html += '<div class="top-seller-row">' +
-                    '<span class="top-seller-rank">' + (idx + 1) + '</span>' +
-                    itemImgTag(item.label) +
-                    '<span class="top-seller-name">' + escapeHtml(item.label) + '</span>' +
-                    '<span class="top-seller-qty">' + (item.qty || 0) + ' sold</span>' +
-                    '</div>';
-            });
-            topEl.innerHTML = html;
-        }
+        renderTopList('#dash-top-sellers', State.topSellers, 5, soldText);
 
-        // Low stock alerts (items with qty < 5)
+        // To restock: what has run out first, then what is nearly gone.
         var lowEl = $('#dash-low-stock');
-        var lowItems = State.inventory.filter(function (it) {
-            return (it.itemcount || 0) > 0 && (it.itemcount || 0) < 5;
+        var onShelf = {};
+        State.inventory.forEach(function (it) { if (it.itemcount > 0) onShelf[lower(it.itemname)] = true; });
+        var rows = (State.soldLately || []).filter(function (it) { return !onShelf[lower(it.name)]; })
+            .map(function (it) { return { name: it.name, label: it.label, text: t('sold_out', 'Sold out') }; });
+        State.inventory.forEach(function (it) {
+            if (it.itemcount > 0 && it.itemcount < 5) rows.push({ name: it.itemname, label: it.itemlabel, text: it.itemcount + ' left' });
         });
-        if (lowItems.length === 0) {
-            lowEl.innerHTML = '<div class="empty-state">All items well stocked</div>';
-        } else {
-            var html2 = '';
-            lowItems.forEach(function (it) {
-                html2 += '<div class="low-stock-row">' +
-                    itemImgTag(it.itemname) +
-                    '<span class="low-stock-name">' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '</span>' +
-                    '<span class="low-stock-qty">' + (it.itemcount || 0) + ' left</span>' +
-                    '</div>';
-            });
-            lowEl.innerHTML = html2;
-        }
+        lowEl.innerHTML = rows.length === 0 ? '<div class="empty-state">All items well stocked</div>' :
+            rows.map(function (r) {
+                return '<div class="low-stock-row">' + itemImgTag(r.name) +
+                    '<span class="low-stock-name">' + escapeHtml(niceLabel(r.name, r.label)) + '</span>' +
+                    '<span class="low-stock-qty">' + escapeHtml(r.text) + '</span></div>';
+            }).join('');
 
         // Recent transactions
-        var recentEl = $('#dash-recent-txns');
-        var recent = (State.transactions || []).slice(0, 8);
-        if (recent.length === 0) {
-            recentEl.innerHTML = '<div class="empty-state">No recent transactions</div>';
-        } else {
-            var html3 = '';
-            recent.forEach(function (txn) {
-                var typeClass = 'txn-' + (txn.type || 'sale');
-                var amtClass = txnIsIncoming(txn) ? 'txn-amount-positive' : 'txn-amount-negative';
-                var sign = txnIsIncoming(txn) ? '+' : '-';
-                html3 += '<div class="recent-txn-row">' +
-                    '<span class="txn-type-badge ' + typeClass + '">' + (txn.type || '?') + '</span>' +
+        var recent = (State.recent || []).slice(0, 8);
+        $('#dash-recent-txns').innerHTML = recent.length === 0 ? '<div class="empty-state">No recent transactions</div>' :
+            recent.map(function (txn) {
+                var incoming = txnIsIncoming(txn);
+                return '<div class="recent-txn-row">' +
+                    '<span class="txn-type-badge txn-' + escapeHtml(txn.type || 'sale') + '">' + escapeHtml(txn.type || '?') + '</span>' +
                     '<span class="txn-item-name">' + escapeHtml(txn.itemLabel || '—') + '</span>' +
-                    '<span class="txn-amount ' + amtClass + '">' + sign + fmt(txn.total) + '</span>' +
+                    '<span class="txn-amount ' + (incoming ? 'txn-amount-positive' : 'txn-amount-negative') + '">' + (incoming ? '+' : '-') + fmt(txn.total) + '</span>' +
                     '<span class="txn-time">' + relativeTime(txn.date) + '</span>' +
                     '</div>';
-            });
-            recentEl.innerHTML = html3;
-        }
+            }).join('');
+    }
+
+    function countUnits(items) {
+        return (items || []).reduce(function (n, it) { return n + (it.itemcount || 0); }, 0);
+    }
+    function soldText(item) { return '<span class="top-seller-qty">' + (item.qty || 0) + ' sold</span>'; }
+    function earnedText(item) { return '<span class="top-seller-rev">' + fmt(item.revenue || 0) + '</span>'; }
+
+    /* A numbered list of items with their pictures: best sellers, best earners. */
+    function renderTopList(sel, items, max, figure) {
+        items = items || [];
+        $(sel).innerHTML = items.length === 0 ? '<div class="empty-state">No sales data yet</div>' :
+            items.slice(0, max).map(function (item, idx) {
+                return '<div class="top-seller-row"><span class="top-seller-rank">' + (idx + 1) + '</span>' +
+                    itemImgTag(item.name || item.label) +
+                    '<span class="top-seller-name">' + escapeHtml(niceLabel(item.name, item.label)) + '</span>' + figure(item) + '</div>';
+            }).join('');
     }
 
     /* ========================================================================
@@ -528,79 +796,81 @@
        ======================================================================== */
 
     function renderInventory() {
-        var tbody = $('#inv-tbody');
-        var search = State.invSearch.toLowerCase();
-        var filtered = State.inventory.filter(function (it) {
-            if (!search) return true;
-            return (it.itemname || '').toLowerCase().indexOf(search) !== -1 ||
-                   (it.itemlabel || '').toLowerCase().indexOf(search) !== -1;
+        var canPrice = hasPermission('setPrices'), canTake = hasPermission('removeStock');
+        var filtered = State.inventory.filter(matches(State.invSearch));
+
+        paint($('#inv-tbody'), filtered.length === 0 ?
+            '<tr><td class="empty-cell" colspan="4">No items in stock</td></tr>' :
+            filtered.map(function (it) {
+                var name = it.itemname, count = it.itemcount || 0, stored = it.itemprice || 0;
+
+                var qtyCell = State.isAdmin ? numberBox('shelf-qty', name, count, 'min="0" step="1"') : '' + count;
+
+                var priceCell = fmt(stored);
+                if (canPrice) {
+                    var shown = typed('shelf-price', name, stored);
+                    priceCell = '<div class="price-edit">' + numberBox('shelf-price', name, stored, 'min="0.01" step="0.01"') +
+                        '<button class="btn-inline-save" title="' + escapeHtml(t('unsaved')) + '">Save</button></div>' +
+                        '<div class="price-note">' + priceHint(name, shown, 'sell') + '</div>';
+                }
+
+                var takeCell = canTake ? '<div class="row-actions">' +
+                    numberBox('shelf-take', name, count, 'min="1" step="1" max="' + count + '"') +
+                    '<button class="btn-danger inv-remove-btn">' + (State.inspecting ? 'Seize' : 'Take back') + '</button></div>' : '';
+
+                return '<tr data-row="' + escapeHtml(name) + '">' + itemCell(name, it.itemlabel) +
+                    '<td class="cell-mid">' + qtyCell + '</td><td>' + priceCell + '</td><td class="cell-mid">' + takeCell + '</td></tr>';
+            }).join(''));
+
+        $('#inv-count').textContent = filtered.length + (filtered.length === 1 ? ' item' : ' items') + ' in stock';
+        markChanged();
+    }
+
+    /* The shelf rows whose price (or, for an admin, amount) is not what is saved. */
+    function changedRows() {
+        return State.inventory.filter(function (it) {
+            return differs('shelf-price', it.itemname, it.itemprice) || (State.isAdmin && differs('shelf-qty', it.itemname, it.itemcount));
         });
+    }
 
-        if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td class="empty-cell" colspan="4">No items in stock</td></tr>';
-        } else {
-            var html = '';
-            filtered.forEach(function (it) {
-                var qtyCell;
-                if (State.isAdmin) {
-                    qtyCell = '<div class="inline-edit">' +
-                        '<input type="number" class="input-field inv-qty-input" data-item="' + escapeHtml(it.itemname) + '" value="' + (it.itemcount || 0) + '" min="0" style="width:50px;text-align:center">' +
-                        '</div>';
-                } else {
-                    qtyCell = '' + (it.itemcount || 0);
-                }
+    /* Save appears on a row once there is something to save, and one button for
+       all of them once there are several. */
+    function markChanged() {
+        var changed = changedRows(), names = {};
+        changed.forEach(function (it) { names[it.itemname] = true; });
+        $$('#inv-tbody tr[data-row]').forEach(function (tr) {
+            tr.classList.toggle('is-changed', names[tr.getAttribute('data-row')] === true);
+        });
+        var all = $('#btn-save-all');
+        all.classList.toggle('hidden', changed.length < 2);
+        all.textContent = t('save_all', 'Save all prices (%s)', changed.length);
+    }
 
-                var priceCell;
-                if (hasPermission('setPrices')) {
-                    priceCell = '<div class="inline-edit">' +
-                        '<input type="number" class="input-field inv-price-input" data-item="' + escapeHtml(it.itemname) + '" value="' + (it.itemprice || 0) + '" min="0" step="0.01">' +
-                        '</div>';
-                } else {
-                    priceCell = fmt(it.itemprice || 0);
-                }
-
-                var actionCell = '';
-                var _savePart = hasPermission('setPrices') ? '<button class="btn-inline-save" data-item="' + escapeHtml(it.itemname) + '">Save</button>' : '';
-                var _delPart  = hasPermission('removeStock') ? '<button class="btn-danger inv-remove-btn" data-item="' + escapeHtml(it.itemname) + '" style="padding:5px 8px">' + (State.inspecting ? 'Seize' : 'Del') + '</button>' : '';
-                if (_savePart || _delPart) {
-                    actionCell = '<div style="display:flex;gap:6px;justify-content:center;align-items:center">' + _savePart + _delPart + '</div>';
-                }
-
-                html += '<tr>' +
-                    '<td><div class="item-cell">' + itemImgTag(it.itemname) + '<span>' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '</span></div></td>' +
-                    '<td style="text-align:center">' + qtyCell + '</td>' +
-                    '<td>' + priceCell + '</td>' +
-                    '<td style="text-align:center">' + actionCell + '</td>' +
-                    '</tr>';
-            });
-            tbody.innerHTML = html;
+    function saveShelfRow(name) {
+        var it = findItem(State.inventory, name);
+        if (!it) return;
+        if (differs('shelf-price', name, it.itemprice)) {
+            var price = parseFloat(State.typed['shelf-price|' + name]);
+            if (!(price > 0)) return say(t('price_needed'), false);
+            sendNUI('updateItemPrice', { shopId: State.shopId, itemName: name, price: price });
         }
+        if (State.isAdmin && differs('shelf-qty', name, it.itemcount)) {
+            sendNUI('adminSetQuantity', { shopId: State.shopId, itemName: name, quantity: parseInt(State.typed['shelf-qty|' + name], 10) || 0 });
+        }
+    }
 
-        $('#inv-count').textContent = filtered.length + ' items in stock';
-
-        // Bind inline save buttons (also sets qty for admins)
-        $$('.btn-inline-save').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var itemName = this.getAttribute('data-item');
-                var input = $('input.inv-price-input[data-item="' + itemName + '"]');
-                var newPrice = parseFloat(input.value) || 0;
-                sendNUI('updateItemPrice', { shopId: State.shopId, itemName: itemName, price: newPrice });
-                // Also set qty if admin
-                var qtyInput = $('input.inv-qty-input[data-item="' + itemName + '"]');
-                if (qtyInput) {
-                    var newQty = parseInt(qtyInput.value) || 0;
-                    sendNUI('adminSetQuantity', { shopId: State.shopId, itemName: itemName, quantity: newQty });
-                }
-            });
+    function saveAllPrices() {
+        var rows = [], empty = false;
+        changedRows().forEach(function (it) {
+            if (State.isAdmin && differs('shelf-qty', it.itemname, it.itemcount)) {
+                sendNUI('adminSetQuantity', { shopId: State.shopId, itemName: it.itemname, quantity: parseInt(State.typed['shelf-qty|' + it.itemname], 10) || 0 });
+            }
+            if (!differs('shelf-price', it.itemname, it.itemprice)) return;
+            var price = parseFloat(State.typed['shelf-price|' + it.itemname]);
+            if (price > 0) rows.push({ item: it.itemname, price: price }); else empty = true;
         });
-
-        // Bind remove buttons
-        $$('.inv-remove-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var itemName = this.getAttribute('data-item');
-                sendNUI('removeStockItem', { shopId: State.shopId, itemName: itemName });
-            });
-        });
+        if (empty) return say(t('price_needed'), false);
+        if (rows.length) sendNUI('updateItemPrices', { shopId: State.shopId, rows: rows });
     }
 
     /* ========================================================================
@@ -608,148 +878,89 @@
        ======================================================================== */
 
     function renderBuyListCurrent() {
-        var tbody = $('#buylist-tbody');
-        if (State.buyList.length === 0) {
-            tbody.innerHTML = '<tr><td class="empty-cell" colspan="4">No items on buy list</td></tr>';
-            return;
-        }
-        var html = '';
+        var canEdit = hasPermission('manageBuyList');
+        paint($('#buylist-tbody'), State.buyList.length === 0 ?
+            '<tr><td class="empty-cell" colspan="4">This shop is not buying anything yet</td></tr>' :
+            State.buyList.map(function (bi) {
+                var name = bi.name;
+                var price = fmt(bi.price || 0), amount = '' + (bi.amount || 0), actions = '';
+                if (canEdit) {
+                    price = numberBox('buy-price', name, bi.price || 0, 'min="0.01" step="0.01"') +
+                        '<div class="price-note">' + priceHint(name, typed('buy-price', name, bi.price), 'buy') + '</div>';
+                    amount = numberBox('buy-amount', name, bi.amount || 0, 'min="1" step="1"');
+                    actions = '<div class="row-actions"><button class="btn-inline-save bl-save-btn" title="' + escapeHtml(t('unsaved')) + '">Save</button>' +
+                        '<button class="btn-danger bl-remove-btn">Remove</button></div>';
+                }
+                return '<tr data-row="' + escapeHtml(name) + '"' + (buyChanged(bi) ? ' class="is-changed"' : '') + '>' + itemCell(name, bi.label) +
+                    '<td>' + price + '</td><td class="cell-mid">' + amount + '</td><td class="cell-mid">' + actions + '</td></tr>';
+            }).join(''));
+    }
+
+    function buyChanged(bi) { return differs('buy-price', bi.name, bi.price) || differs('buy-amount', bi.name, bi.amount); }
+
+    function saveBuyRow(name) {
         State.buyList.forEach(function (bi) {
-            var priceCell, amountCell, actionCell;
-            if (hasPermission('manageBuyList')) {
-                priceCell = '<div class="inline-edit">' +
-                    '<input type="number" class="input-field bl-price-input" data-item="' + escapeHtml(bi.name) + '" value="' + (bi.price || 0) + '" min="0.01" step="0.01">' +
-                    '</div>';
-                amountCell = '<div class="inline-edit">' +
-                    '<input type="number" class="input-field bl-amount-input" data-item="' + escapeHtml(bi.name) + '" value="' + (bi.amount || 1) + '" min="1">' +
-                    '</div>';
-                actionCell = '<button class="btn-action bl-save-btn" data-item="' + escapeHtml(bi.name) + '" data-label="' + escapeHtml(bi.label || bi.name) + '" style="margin-right:4px;padding:6px 12px;font-size:12px">Save</button>' +
-                    '<button class="btn-danger bl-remove-btn" data-item="' + escapeHtml(bi.name) + '" data-label="' + escapeHtml(bi.label || bi.name) + '">Remove</button>';
-            } else {
-                priceCell = fmt(bi.price || 0);
-                amountCell = '' + (bi.amount || 1);
-                actionCell = '';
-            }
-            html += '<tr>' +
-                '<td><div class="item-cell">' + itemImgTag(bi.name) + escapeHtml(bi.label || bi.name) + '</div></td>' +
-                '<td>' + priceCell + '</td>' +
-                '<td style="text-align:center">' + amountCell + '</td>' +
-                '<td style="text-align:center">' + actionCell + '</td>' +
-                '</tr>';
-        });
-        tbody.innerHTML = html;
-
-        // Bind save buttons
-        $$('.bl-save-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var itemName = this.getAttribute('data-item');
-                var label = this.getAttribute('data-label');
-                var priceInput = $('input.bl-price-input[data-item="' + itemName + '"]');
-                var amountInput = $('input.bl-amount-input[data-item="' + itemName + '"]');
-                sendNUI('editBuyItem', {
-                    shopId: State.shopId,
-                    item: itemName,
-                    label: label,
-                    price: parseFloat(priceInput.value) || 0,
-                    amount: parseInt(amountInput.value) || 1,
-                });
-            });
-        });
-
-        // Bind remove buttons
-        $$('.bl-remove-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var itemName = this.getAttribute('data-item');
-                var label = this.getAttribute('data-label');
-                sendNUI('removeBuyItem', {
-                    shopId: State.shopId,
-                    item: itemName,
-                    label: label,
-                });
-            });
+            if (bi.name !== name) return;
+            var price = parseFloat(typed('buy-price', name, bi.price)), amount = parseInt(typed('buy-amount', name, bi.amount), 10);
+            if (!(price > 0)) return say(t('price_needed'), false);
+            if (!(amount > 0)) return say(t('amount_needed'), false);
+            sendNUI('editBuyItem', { shopId: State.shopId, item: name, label: bi.label, price: price, amount: amount });
         });
     }
 
+    /* Every item of the server, to pick what the shop buys.  Searching shows
+       all that match; without a search, items that have no picture are left out
+       (leftovers and test items, mostly). */
     function renderBuyListItems() {
         var container = $('#buylist-item-list');
         var search = State.buylistSearch.toLowerCase();
-        var items = State.allItems;
-        var keys = Object.keys(items);
+        var found = State.itemList.filter(function (it) {
+            return !search || lower(it.name).indexOf(search) !== -1 || lower(it.label).indexOf(search) !== -1;
+        }).slice(0, 150);
 
-        // Filter by search
-        if (search) {
-            keys = keys.filter(function (k) {
-                return k.toLowerCase().indexOf(search) !== -1 ||
-                       (items[k].label || '').toLowerCase().indexOf(search) !== -1;
+        container.innerHTML = found.length === 0 ? '<div class="empty-state">No items found</div>' :
+            found.map(function (it) {
+                var on = State.buylistSelected && State.buylistSelected.name === it.name;
+                return '<div class="buylist-item' + (on ? ' selected' : '') + '" data-item="' + escapeHtml(it.name) + '">' +
+                    itemImgTag(it.name) + '<span>' + escapeHtml(it.label) + '</span></div>';
+            }).join('');
+        if (!search) {
+            container.querySelectorAll('img').forEach(function (img) {
+                img.addEventListener('error', function () { this.parentNode.remove(); });
             });
         }
+    }
 
-        // Limit to prevent massive DOM
-        keys = keys.slice(0, 200);
+    function pickBuyItem(name) {
+        var it = State.itemList.filter(function (x) { return x.name === name; })[0];
+        if (!it) return;
+        State.buylistSelected = it;
+        $$('.buylist-item').forEach(function (el) { el.classList.toggle('selected', el.getAttribute('data-item') === name); });
+        $('#buylist-selected-name').textContent = it.label;
+        $('#buylist-add-form').classList.remove('hidden');
 
-        if (keys.length === 0) {
-            container.innerHTML = '<div class="empty-state">No items found</div>';
-            return;
-        }
+        // Already on the list: start from what it says.  Otherwise from the stores.
+        var on = State.buyList.filter(function (b) { return lower(b.name) === lower(name); })[0];
+        var help = storePrice(name), box = $('#buylist-price');
+        var price = on ? on.price : (help && State.priceHelp.fill !== false && help.buy) || '';
+        box.value = cents(price);
+        box.classList.toggle('is-suggested', !on && price !== '');
+        box.title = !on && price !== '' ? t('filled') : '';
+        $('#buylist-amount').value = on ? on.amount : 10;
+        showBuyHint();
+        box.focus();
+        box.select();
+    }
 
-        container.innerHTML = '<div class="empty-state">Loading items...</div>';
+    function showBuyHint() {
+        var sel = State.buylistSelected;
+        $('#buylist-hint').innerHTML = sel ? priceHint(sel.name, $('#buylist-price').value, 'buy') : '';
+    }
 
-        // Check each item for a valid image, only show items that have one
-        var validItems = [];
-        var checked = 0;
-        var total = keys.length;
-
-        keys.forEach(function (k) {
-            var img = new Image();
-            img.onload = function () {
-                var label = items[k].label || items[k] || k;
-                if (typeof label === 'object') label = label.label || k;
-                validItems.push({ key: k, label: label });
-                checked++;
-                if (checked === total) finishRender();
-            };
-            img.onerror = function () {
-                checked++;
-                if (checked === total) finishRender();
-            };
-            img.src = IMG_BASE + encodeURIComponent(k) + '.png';
-        });
-
-        function finishRender() {
-            if (validItems.length === 0) {
-                container.innerHTML = '<div class="empty-state">No items found</div>';
-                return;
-            }
-            // Sort alphabetically by label
-            validItems.sort(function (a, b) { return a.label.localeCompare(b.label); });
-            // Limit display
-            var display = validItems.slice(0, 100);
-            var html = '';
-            display.forEach(function (vi) {
-                html += '<div class="buylist-item" data-item="' + escapeHtml(vi.key) + '" data-label="' + escapeHtml(vi.label) + '">' +
-                    itemImgTag(vi.key) +
-                    '<span>' + escapeHtml(vi.label) + '</span>' +
-                    '</div>';
-            });
-            container.innerHTML = html;
-
-            // Bind click
-            $$('.buylist-item').forEach(function (el) {
-                el.addEventListener('click', function () {
-                    $$('.buylist-item').forEach(function (x) { x.classList.remove('selected'); });
-                    this.classList.add('selected');
-                    State.buylistSelected = {
-                        name: this.getAttribute('data-item'),
-                        label: this.getAttribute('data-label'),
-                    };
-                    $('#buylist-selected-name').textContent = State.buylistSelected.label;
-                    $('#buylist-add-form').classList.remove('hidden');
-                    $('#buylist-price').value = '';
-                    $('#buylist-amount').value = '10';
-                    $('#buylist-price').focus();
-                });
-            });
-        }
+    function clearBuyPick() {
+        State.buylistSelected = null;
+        $('#buylist-add-form').classList.add('hidden');
+        $$('.buylist-item').forEach(function (x) { x.classList.remove('selected'); });
     }
 
     /* ========================================================================
@@ -767,28 +978,28 @@
     function txnIsIncoming(txn) { return INCOMING_TXN[txn.type || 'sale'] === true; }
 
     function renderTransactionHistory() {
-        var tbody = $('#ledger-tbody');
         var txns = State.transactions || [];
+        $('#ledger-tbody').innerHTML = txns.length === 0 ?
+            '<tr><td class="empty-cell" colspan="6">No transactions found</td></tr>' :
+            txns.map(function (txn) {
+                var incoming = txnIsIncoming(txn);
+                return '<tr>' +
+                    '<td>' + formatDate(txn.date) + '</td>' +
+                    '<td><span class="txn-type-badge txn-' + escapeHtml(txn.type || 'sale') + '">' + escapeHtml(txn.type || '?') + '</span></td>' +
+                    '<td><div class="item-cell">' + itemImgTag(txn.itemName) + '<span>' + escapeHtml(txn.itemLabel || '—') + '</span></div></td>' +
+                    '<td class="cell-mid">' + (txn.quantity || '—') + '</td>' +
+                    '<td class="' + (incoming ? 'txn-amount-positive' : 'txn-amount-negative') + '">' + (incoming ? '+' : '-') + fmt(txn.total) + '</td>' +
+                    '<td>' + escapeHtml(txn.charName || '—') + '</td>' +
+                    '</tr>';
+            }).join('') + (txns.length >= TXN_LIMIT ?
+                '<tr><td class="empty-cell txn-more" colspan="6">' + escapeHtml(t('newest', 'Only the newest %s are listed.', TXN_LIMIT)) + '</td></tr>' : '');
+    }
 
-        if (txns.length === 0) {
-            tbody.innerHTML = '<tr><td class="empty-cell" colspan="6">No transactions found</td></tr>';
-            return;
-        }
-
-        var html = '';
-        txns.forEach(function (txn) {
-            var typeClass = 'txn-' + (txn.type || 'sale');
-            html += '<tr>' +
-                '<td>' + formatDate(txn.date) + '</td>' +
-                '<td><span class="txn-type-badge ' + typeClass + '">' + escapeHtml(txn.type || '?') + '</span></td>' +
-                '<td><div class="item-cell">' + itemImgTag(txn.itemLabel) + escapeHtml(txn.itemLabel || '—') + '</div></td>' +
-                '<td style="text-align:center">' + (txn.quantity || '—') + '</td>' +
-                '<td class="' + (txnIsIncoming(txn) ? 'txn-amount-positive' : 'txn-amount-negative') + '">' +
-                    (txnIsIncoming(txn) ? '+' : '-') + fmt(txn.total) + '</td>' +
-                '<td>' + escapeHtml(txn.charName || '—') + '</td>' +
-                '</tr>';
-        });
-        tbody.innerHTML = html;
+    /* The ledger tab's list, as filtered. */
+    var TXN_LIMIT = 200;
+    function askTransactions() {
+        sendNUI('getTransactions', { shopId: State.shopId, limit: TXN_LIMIT,
+            filterType: State.ledgerFilterType, filterRange: State.ledgerFilterRange });
     }
 
     /* ========================================================================
@@ -828,45 +1039,14 @@
                 html += '<div class="chart-bar-wrapper">' +
                     '<span class="chart-bar-value">' + fmt(d.revenue) + '</span>' +
                     '<div class="chart-bar" style="height:' + pct + '%"></div>' +
-                    '<span class="chart-bar-label">' + escapeHtml(d.date || '') + '</span>' +
+                    '<span class="chart-bar-label">' + escapeHtml(chartDay(d.date)) + '</span>' +
                     '</div>';
             });
             chartEl.innerHTML = html;
         }
 
-        // Top sellers (all time)
-        var topEl = $('#analytics-top-sellers');
-        if (State.topSellers.length === 0) {
-            topEl.innerHTML = '<div class="empty-state">No sales data yet</div>';
-        } else {
-            var html2 = '';
-            State.topSellers.slice(0, 10).forEach(function (item, idx) {
-                html2 += '<div class="top-seller-row">' +
-                    '<span class="top-seller-rank">' + (idx + 1) + '</span>' +
-                    itemImgTag(item.label) +
-                    '<span class="top-seller-name">' + escapeHtml(item.label) + '</span>' +
-                    '<span class="top-seller-qty">' + (item.qty || 0) + ' sold</span>' +
-                    '</div>';
-            });
-            topEl.innerHTML = html2;
-        }
-
-        // Top revenue items
-        var revEl = $('#analytics-top-revenue');
-        if ((State.topRevenue || []).length === 0) {
-            revEl.innerHTML = '<div class="empty-state">No sales data yet</div>';
-        } else {
-            var html3 = '';
-            State.topRevenue.slice(0, 10).forEach(function (item, idx) {
-                html3 += '<div class="top-seller-row">' +
-                    '<span class="top-seller-rank">' + (idx + 1) + '</span>' +
-                    itemImgTag(item.label) +
-                    '<span class="top-seller-name">' + escapeHtml(item.label) + '</span>' +
-                    '<span class="top-seller-rev">' + fmt(item.revenue || 0) + '</span>' +
-                    '</div>';
-            });
-            revEl.innerHTML = html3;
-        }
+        renderTopList('#analytics-top-sellers', State.topSellers, 10, soldText);
+        renderTopList('#analytics-top-revenue', State.topRevenue, 10, earnedText);
     }
 
     /* ========================================================================
@@ -874,115 +1054,47 @@
        ======================================================================== */
 
     function renderSoldItems() {
-        var tbody = $('#storage-tbody');
-
-        // Update capacity info
-        var totalSoldQty = 0;
-        State.soldItems.forEach(function (it) { totalSoldQty += (it.itemcount || 0); });
-        var capEl = $('#storage-capacity-info');
-        if (capEl) capEl.textContent = totalSoldQty + ' / ' + State.slots + ' slots used';
-
-        // Update upgrade total display
+        var canTake = hasPermission('removeStock');
+        var canShelve = canTake && !State.inspecting;
+        var here = countUnits(State.soldItems), shelf = countUnits(State.inventory);
+        $('#storage-capacity-info').textContent = here + ' here + ' + shelf + ' on the shelf = ' + (here + shelf) + ' of ' + State.slots + ' slots';
         updateStorageUpgradeTotal();
+        $('#storage-price-th').classList.toggle('hidden', !canShelve);
 
-        if (State.soldItems.length === 0) {
-            tbody.innerHTML = '<tr><td class="empty-cell" colspan="3">No items in storage</td></tr>';
-        } else {
-            var html = '';
-            State.soldItems.forEach(function (it) {
-                var actions = '';
-                if (hasPermission('depositItems') || (State.inspecting && hasPermission('removeStock'))) {
-                    actions = '<div style="display:flex;gap:4px;justify-content:center;align-items:center">' +
-                        '<input type="number" class="input-field storage-take-qty-input" data-item="' + escapeHtml(it.itemname) + '" value="1" min="1" max="' + (it.itemcount || 1) + '" style="width:50px;text-align:center;padding:5px 4px;font-size:12px">' +
-                        '<button class="btn-submit storage-take-btn" data-item="' + escapeHtml(it.itemname) + '" data-label="' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '" style="padding:5px 10px;font-size:11px">Take</button>' +
-                        '<button class="btn-max storage-max-btn" data-item="' + escapeHtml(it.itemname) + '" style="padding:5px 10px;font-size:11px">Max</button>' +
-                        '</div>';
-                }
-                html += '<tr>' +
-                    '<td><div class="item-cell">' + itemImgTag(it.itemname) + '<span>' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '</span></div></td>' +
-                    '<td style="text-align:center">' + (it.itemcount || 0) + '</td>' +
-                    '<td>' + actions + '</td>' +
-                    '</tr>';
-            });
-            tbody.innerHTML = html;
-        }
-        $('#storage-count').textContent = State.soldItems.length + ' items in storage';
-
-        // Bind Take buttons
-        $$('.storage-take-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var itemName = this.getAttribute('data-item');
-                var label = this.getAttribute('data-label');
-                var qtyInput = $('input.storage-take-qty-input[data-item="' + itemName + '"]');
-                var qty = parseInt(qtyInput ? qtyInput.value : 1) || 1;
-                sendNUI('takeFromStorage', { shopId: State.shopId, itemName: itemName, label: label, quantity: qty });
-            });
-        });
-
-        // Bind Max buttons: the server says how many can be taken (what is in
-        // storage, capped by how many more the player can carry, which only
-        // poggy_core knows).  Without an answer, the whole stored amount.
-        $$('.storage-max-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var itemName = this.getAttribute('data-item');
-                var storageQty = 1;
-                State.soldItems.forEach(function (si) {
-                    if (si.itemname === itemName) storageQty = si.itemcount || 1;
-                });
-                sendNUI('storageMaxQty', { itemName: itemName }).then(function (resp) {
-                    var n = (resp && typeof resp.max === 'number') ? resp.max : storageQty;
-                    var qtyInput = $('input.storage-take-qty-input[data-item="' + itemName + '"]');
-                    if (qtyInput) qtyInput.value = Math.max(0, Math.floor(n));
-                });
-            });
-        });
+        paint($('#storage-tbody'), State.soldItems.length === 0 ?
+            '<tr><td class="empty-cell" colspan="4">The storeroom is empty. Goods your shop buys from players come in here.</td></tr>' :
+            State.soldItems.map(function (it) {
+                var name = it.itemname, count = it.itemcount || 0;
+                var ask = canShelve ? askingCell('store-price', name) : null;
+                var actions = canTake ? '<div class="row-actions">' +
+                    numberBox('store-qty', name, count, 'min="1" step="1" max="' + count + '"') +
+                    '<button class="btn-max storage-max-btn">Max</button>' +
+                    (ask && ask.ok ? '<button class="btn-submit storage-shelve-btn">Shelve</button>' : '') +
+                    '<button class="btn-action storage-take-btn">' + (State.inspecting ? 'Seize' : 'Take') + '</button></div>' : '';
+                return '<tr data-row="' + escapeHtml(name) + '">' + itemCell(name, it.itemlabel) +
+                    '<td class="cell-mid">' + count + '</td>' + (canShelve ? '<td>' + ask.html + '</td>' : '') +
+                    '<td class="cell-mid">' + actions + '</td></tr>';
+            }).join(''));
+        $('#storage-count').textContent = State.soldItems.length + (State.soldItems.length === 1 ? ' item' : ' items') + ' in the storeroom';
     }
 
     function renderStoragePersonalInventory() {
-        var tbody = $('#storage-player-inv-tbody');
-        if (!tbody) return;
-        var search = (State.storageInvSearch || '').toLowerCase();
-        var filtered = State.personalItems.filter(function (it) {
-            if (!search) return true;
-            return (it.itemname || '').toLowerCase().indexOf(search) !== -1 ||
-                   (it.itemlabel || '').toLowerCase().indexOf(search) !== -1;
-        });
-
-        if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td class="empty-cell" colspan="4">' +
-                (State.personalItems.length === 0 ? 'Click &ldquo;Refresh&rdquo; to load your inventory' : 'No matching items') +
-                '</td></tr>';
-            return;
-        }
-
-        var html = '';
-        filtered.forEach(function (it) {
-            html += '<tr>' +
-                '<td><div class="item-cell">' + itemImgTag(it.itemname) + '<span>' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '</span></div></td>' +
-                '<td style="text-align:center">' + (it.itemcount || 0) + '</td>' +
-                '<td style="text-align:center"><input type="number" class="input-field storage-add-qty-input" data-item="' + escapeHtml(it.itemname) + '" value="1" min="1" max="' + (it.itemcount || 1) + '" style="width:100%;text-align:center;padding:5px 4px;font-size:12px"></td>' +
-                '<td style="text-align:center"><button class="btn-submit storage-add-btn" data-item="' + escapeHtml(it.itemname) + '" data-label="' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '" style="padding:5px 10px;font-size:11px">Add</button></td>' +
-                '</tr>';
-        });
-        tbody.innerHTML = html;
-
-        $$('.storage-add-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var itemName = this.getAttribute('data-item');
-                var label = this.getAttribute('data-label');
-                var qtyInput = $('input.storage-add-qty-input[data-item="' + itemName + '"]');
-                var qty = parseInt(qtyInput ? qtyInput.value : 1) || 1;
-                sendNUI('addToStorage', { shopId: State.shopId, itemName: itemName, label: label, quantity: qty });
-            });
-        });
+        var filtered = State.personalItems.filter(matches(State.storageInvSearch));
+        paint($('#storage-player-inv-tbody'), filtered.length === 0 ?
+            '<tr><td class="empty-cell" colspan="4">' + (State.personalItems.length === 0 ? 'No items in your inventory' : 'No matching items') + '</td></tr>' :
+            filtered.map(function (it) {
+                var name = it.itemname, count = it.itemcount || 0;
+                return '<tr data-row="' + escapeHtml(name) + '">' + itemCell(name, it.itemlabel) +
+                    '<td class="cell-mid">' + count + '</td>' +
+                    '<td class="cell-mid">' + numberBox('stash-qty', name, count, 'min="1" step="1" max="' + count + '"') + '</td>' +
+                    '<td class="cell-mid"><button class="btn-submit storage-add-btn">Add</button></td></tr>';
+            }).join(''));
     }
 
     function updateStorageUpgradeTotal() {
-        var el = $('#storage-upgrade-amount');
-        var totEl = $('#storage-upgrade-total');
-        if (!el || !totEl) return;
-        var amount = parseInt(el.value) || 0;
-        totEl.textContent = '$' + (amount * State.upgradeCost).toFixed(2);
+        unsure($('#btn-storage-upgrade'));
+        var amount = parseInt($('#storage-upgrade-amount').value, 10) || 0;
+        $('#storage-upgrade-total').textContent = '$' + (amount * State.upgradeCost).toFixed(2);
     }
 
     /* ========================================================================
@@ -990,64 +1102,17 @@
        ======================================================================== */
 
     function renderPersonalInventory() {
-        var tbody = $('#personal-inv-tbody');
-        var search = State.personalInvSearch.toLowerCase();
-        var filtered = State.personalItems.filter(function (it) {
-            if (!search) return true;
-            return (it.itemname || '').toLowerCase().indexOf(search) !== -1 ||
-                   (it.itemlabel || '').toLowerCase().indexOf(search) !== -1;
-        });
-
-        if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td class="empty-cell" colspan="5">' + (State.personalItems.length === 0 ? 'No items in your inventory' : 'No matching items') + '</td></tr>';
-            return;
-        }
-
-        var html = '';
-        filtered.forEach(function (it) {
-            // Check if already in shop stock and get existing price
-            var existingPrice = '';
-            State.inventory.forEach(function (inv) {
-                if (inv.itemname === it.itemname) existingPrice = inv.itemprice || 0;
-            });
-
-            var priceCell;
-            if (hasPermission('setPrices')) {
-                priceCell = '<input type="number" class="input-field personal-price-input" data-item="' + escapeHtml(it.itemname) + '" value="' + existingPrice + '" min="0" step="0.01" placeholder="0.00" style="width:100%">';
-            } else if (existingPrice !== '') {
-                // Employee: show existing price read-only, still pass it via hidden input
-                priceCell = fmt(existingPrice) + '<input type="hidden" class="personal-price-input" data-item="' + escapeHtml(it.itemname) + '" value="' + existingPrice + '">';
-            } else {
-                // Employee: no existing price and can't set one — disable add
-                priceCell = '<span style="color:var(--text-secondary);font-style:italic">N/A</span><input type="hidden" class="personal-price-input" data-item="' + escapeHtml(it.itemname) + '" value="0">';
-            }
-
-            html += '<tr>' +
-                    '<td><div class="item-cell">' + itemImgTag(it.itemname) + '<span>' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '</span></div></td>' +
-                '<td style="text-align:center">' + (it.itemcount || 0) + '</td>' +
-                '<td>' + priceCell + '</td>' +
-                '<td style="text-align:center"><input type="number" class="input-field personal-qty-input" data-item="' + escapeHtml(it.itemname) + '" value="' + (it.itemcount || 1) + '" min="1" max="' + (it.itemcount || 1) + '" style="width:100%;text-align:center"></td>' +
-                '<td style="text-align:center"><button class="btn-submit personal-add-btn" data-item="' + escapeHtml(it.itemname) + '" data-label="' + escapeHtml(niceLabel(it.itemname, it.itemlabel)) + '" style="padding:6px 10px;font-size:11px">Add</button></td>' +
-                '</tr>';
-        });
-        tbody.innerHTML = html;
-
-        // Bind add-to-sell buttons
-        $$('.personal-add-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var itemName = this.getAttribute('data-item');
-                var priceInput = $('input.personal-price-input[data-item="' + itemName + '"]');
-                var qtyInput = $('input.personal-qty-input[data-item="' + itemName + '"]');
-                var price = parseFloat(priceInput.value) || 0;
-                var qty = parseInt(qtyInput.value) || 1;
-                if (price <= 0) {
-                    priceInput.style.borderColor = 'var(--red)';
-                    return;
-                }
-                priceInput.style.borderColor = '';
-                sendNUI('addItemToShop', { shopId: State.shopId, itemName: itemName, quantity: qty, price: price });
-            });
-        });
+        var filtered = State.personalItems.filter(matches(State.personalInvSearch));
+        paint($('#personal-inv-tbody'), filtered.length === 0 ?
+            '<tr><td class="empty-cell" colspan="5">' + (State.personalItems.length === 0 ? 'No items in your inventory' : 'No matching items') + '</td></tr>' :
+            filtered.map(function (it) {
+                var name = it.itemname, count = it.itemcount || 0;
+                var ask = askingCell('bag-price', name);
+                return '<tr data-row="' + escapeHtml(name) + '">' + itemCell(name, it.itemlabel) +
+                    '<td class="cell-mid">' + count + '</td><td>' + ask.html + '</td>' +
+                    '<td class="cell-mid">' + (ask.ok ? numberBox('bag-qty', name, count, 'min="1" step="1" max="' + count + '"') : '') + '</td>' +
+                    '<td class="cell-mid">' + (ask.ok ? '<button class="btn-submit personal-add-btn">Add</button>' : '') + '</td></tr>';
+            }).join(''));
     }
 
     /* ========================================================================
@@ -1055,228 +1120,262 @@
        ======================================================================== */
 
     document.addEventListener('DOMContentLoaded', function () {
+        var root = $('#manager-container');
 
-        // ── Close button ──
-        $('#btn-close').addEventListener('click', function () {
-            sendNUI('close', {});
-            closeUI();
+        // ── Close ──
+        function shut() { sendNUI('close', {}); closeUI(); }
+        $('#btn-close').addEventListener('click', shut);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && State.visible) shut();
         });
 
-        // ── ESC key ──
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && State.visible) {
-                sendNUI('close', {});
-                closeUI();
+        $$('.tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () { switchTab(this.getAttribute('data-tab')); });
+        });
+        $$('#manager-container select').forEach(dressSelect);
+
+        // ── The buttons in the item tables: one listener, as the rows are
+        //    drawn again on every refresh ──
+        root.addEventListener('click', function (e) {
+            var btn = e.target.closest('button');
+            if (!btn) return;
+            var has = function (cls) { return btn.classList.contains(cls); };
+            if (has('price-hint')) return useHint(btn);
+            var tr = btn.closest('tr[data-row]');
+            if (!tr) return;
+            var name = tr.getAttribute('data-row');
+
+            if (has('bl-save-btn')) saveBuyRow(name);
+            else if (has('bl-remove-btn')) sendNUI('removeBuyItem', { shopId: State.shopId, item: name });
+            else if (has('btn-inline-save')) saveShelfRow(name);
+            else if (has('inv-remove-btn')) takeBack(name);
+            else if (has('personal-add-btn')) addToShelf(name);
+            else if (has('storage-add-btn')) addToStoreroom(name);
+            else if (has('storage-take-btn')) takeFromStoreroom(name);
+            else if (has('storage-shelve-btn')) shelveFromStoreroom(name);
+            else if (has('storage-max-btn')) storeroomMax(name);
+        });
+
+        // ── What is typed in them is kept through a refresh ──
+        root.addEventListener('input', function (e) {
+            var box = e.target, keep = box.getAttribute('data-keep');
+            if (!keep) return;
+            var id = box.getAttribute('data-id');
+            State.typed[keep + '|' + id] = box.value;
+            box.classList.remove('is-suggested');
+            box.title = '';
+            var tr = box.closest('tr');
+            var note = /-price$/.test(keep) && tr && tr.querySelector('.price-note');
+            if (note) note.innerHTML = priceHint(id, box.value, keep === 'buy-price' ? 'buy' : 'sell');
+            if (keep.indexOf('shelf-') === 0) markChanged();
+            if (keep.indexOf('buy-') === 0) {
+                State.buyList.forEach(function (bi) { if (bi.name === id) tr.classList.toggle('is-changed', buyChanged(bi)); });
             }
         });
 
-        // ── Tab switching ──
-        $$('.tab-btn').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                switchTab(this.getAttribute('data-tab'));
-            });
+        // ── Enter does what the row's own button does ──
+        root.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            var box = e.target, id = box.getAttribute('data-id');
+            switch (box.getAttribute('data-keep')) {
+                case 'shelf-price': case 'shelf-qty': saveShelfRow(id); break;
+                case 'buy-price': case 'buy-amount': saveBuyRow(id); break;
+                case 'bag-price': case 'bag-qty': addToShelf(id); break;
+                case 'stash-qty': addToStoreroom(id); break;
+                case 'store-price': shelveFromStoreroom(id); break;
+            }
+            if (box.id === 'buylist-price' || box.id === 'buylist-amount') addBuyPick();
+            if (box.id === 'settings-name') saveName();
         });
 
-        // ── Inventory search ──
-        $('#inv-search').addEventListener('input', function () {
-            State.invSearch = this.value;
-            renderInventory();
+        $('#btn-save-all').addEventListener('click', saveAllPrices);
+
+        // ── Searching ──
+        $('#inv-search').addEventListener('input', function () { State.invSearch = this.value; renderInventory(); });
+        $('#personal-inv-search').addEventListener('input', function () { State.personalInvSearch = this.value; renderPersonalInventory(); });
+        $('#storage-inv-search').addEventListener('input', function () { State.storageInvSearch = this.value; renderStoragePersonalInventory(); });
+        $('#buylist-search').addEventListener('input', function () { State.buylistSearch = this.value; renderBuyListItems(); });
+        $('#emp-search').addEventListener('input', function () { State.empSearch = this.value; renderEmployees(); });
+
+        ['#btn-refresh-personal-inv', '#btn-refresh-storage-inv'].forEach(function (sel) {
+            $(sel).addEventListener('click', function () { sendNUI('getPersonalInventory', { shopId: State.shopId }); });
         });
 
-        // ── Personal inventory search ──
-        $('#personal-inv-search').addEventListener('input', function () {
-            State.personalInvSearch = this.value;
-            renderPersonalInventory();
+        // ── Buying: adding something ──
+        $('#buylist-item-list').addEventListener('click', function (e) {
+            var el = e.target.closest('.buylist-item');
+            if (el) pickBuyItem(el.getAttribute('data-item'));
         });
-
-        // ── Refresh personal inventory ──
-        $('#btn-refresh-personal-inv').addEventListener('click', function () {
-            sendNUI('getPersonalInventory', { shopId: State.shopId });
+        $('#buylist-price').addEventListener('input', function () {
+            this.classList.remove('is-suggested');
+            this.title = '';
+            showBuyHint();
         });
+        $('#buylist-clear-selection').addEventListener('click', clearBuyPick);
+        $('#btn-add-buyitem').addEventListener('click', addBuyPick);
 
-        // ── Buy list search ──
-        $('#buylist-search').addEventListener('input', function () {
-            State.buylistSearch = this.value;
-            renderBuyListItems();
-        });
-
-        // ── Buy list add form — clear selection ──
-        $('#buylist-clear-selection').addEventListener('click', function () {
-            State.buylistSelected = null;
-            $('#buylist-add-form').classList.add('hidden');
-            $$('.buylist-item').forEach(function (x) { x.classList.remove('selected'); });
-        });
-
-        // ── Buy list — add item ──
-        $('#btn-add-buyitem').addEventListener('click', function () {
-            if (!State.buylistSelected) return;
-            var price = parseFloat($('#buylist-price').value) || 0;
-            var amount = parseInt($('#buylist-amount').value) || 1;
-            if (price <= 0) return;
-
-            sendNUI('addBuyItem', {
-                shopId: State.shopId,
-                item: State.buylistSelected.name,
-                label: State.buylistSelected.label,
-                price: price,
-                amount: amount,
-            });
-
-            // Clear form
-            State.buylistSelected = null;
-            $('#buylist-add-form').classList.add('hidden');
-            $$('.buylist-item').forEach(function (x) { x.classList.remove('selected'); });
-        });
-
-        // ── Ledger — withdraw ──
-        $('#btn-withdraw').addEventListener('click', function () {
-            var amount = parseFloat($('#ledger-amount').value) || 0;
-            if (amount <= 0) return;
-            sendNUI('withdraw', { shopId: State.shopId, amount: amount });
+        // ── Ledger ──
+        function moveMoney(event) {
+            var amount = parseFloat($('#ledger-amount').value);
+            if (!(amount > 0)) return say(t('amount_needed'), false);
+            sendNUI(event, { shopId: State.shopId, amount: amount });
             $('#ledger-amount').value = '';
-        });
+        }
+        $('#btn-withdraw').addEventListener('click', function () { moveMoney('withdraw'); });
+        $('#btn-deposit').addEventListener('click', function () { moveMoney('deposit'); });
+        $('#btn-ledger-all').addEventListener('click', function () { $('#ledger-amount').value = cents(State.ledger); });
+        $('#ledger-filter-type').addEventListener('change', function () { State.ledgerFilterType = this.value; askTransactions(); });
+        $('#ledger-filter-range').addEventListener('change', function () { State.ledgerFilterRange = this.value; askTransactions(); });
 
-        // ── Ledger — deposit ──
-        $('#btn-deposit').addEventListener('click', function () {
-            var amount = parseFloat($('#ledger-amount').value) || 0;
-            if (amount <= 0) return;
-            sendNUI('deposit', { shopId: State.shopId, amount: amount });
-            $('#ledger-amount').value = '';
-        });
-
-        // ── Ledger filters ──
-        $('#ledger-filter-type').addEventListener('change', function () {
-            State.ledgerFilterType = this.value;
-            sendNUI('getTransactions', {
-                shopId: State.shopId,
-                filterType: State.ledgerFilterType,
-                filterRange: State.ledgerFilterRange,
-            });
-        });
-
-        $('#ledger-filter-range').addEventListener('change', function () {
-            State.ledgerFilterRange = this.value;
-            sendNUI('getTransactions', {
-                shopId: State.shopId,
-                filterType: State.ledgerFilterType,
-                filterRange: State.ledgerFilterRange,
-            });
-        });
-
-        // ── Settings — save name ──
-        $('#btn-save-name').addEventListener('click', function () {
+        // ── Settings ──
+        function saveName() {
             var name = $('#settings-name').value.trim();
             if (!name) return;
+            State.nameSent = true;
             sendNUI('changeName', { shopId: State.shopId, name: name });
-            State.shopName = name;
-            $('#shop-title').textContent = name;
-        });
+        }
+        $('#btn-save-name').addEventListener('click', saveName);
 
-        // ── Settings — blip toggle ──
         $('#settings-blip').addEventListener('change', function () {
-            var val = this.checked ? 1 : 0;
-            State.blip = val;
-            $('#settings-blip-label').textContent = val === 1 ? 'Visible' : 'Hidden';
-            sendNUI('setBlip', { shopId: State.shopId, blip: val });
+            State.blip = this.checked ? 1 : 0;
+            $('#settings-blip-label').textContent = this.checked ? 'Visible' : 'Hidden';
+            sendNUI('setBlip', { shopId: State.shopId, blip: State.blip });
+        });
+        $('#btn-save-blipsprite').addEventListener('click', function () {
+            State.blipSprite = $('#settings-blipsprite').value.trim();
+            sendNUI('setBlipSprite', { shopId: State.shopId, spriteName: State.blipSprite });
+        });
+        $('#btn-save-webhook').addEventListener('click', function () {
+            sendNUI('setWebhook', { shopId: State.shopId, url: $('#settings-webhook').value.trim() });
         });
 
-        // ── Settings — blip sprite ──
-        var btnBlipSprite = $('#btn-save-blipsprite');
-        if (btnBlipSprite) {
-            btnBlipSprite.addEventListener('click', function () {
-                var name = $('#settings-blipsprite').value.trim();
-                if (!name) return;
-                State.blipSprite = name;
-                sendNUI('setBlipSprite', { shopId: State.shopId, spriteName: name });
-            });
+        // More slots: the same on the Settings and the Storeroom tab.
+        function buySlots(btn, box) {
+            var amount = parseInt(box.value, 10);
+            if (!(amount > 0)) return say(t('amount_needed'), false);
+            var go = function () { sendNUI('upgradeSlots', { shopId: State.shopId, amount: amount }); };
+            if (State.upgradeCost > 0) makeSure(btn, go); else go();
         }
-
-        // ── Settings — upgrade slots ──
         $('#settings-upgrade-amount').addEventListener('input', updateUpgradeTotal);
+        $('#btn-upgrade-slots').addEventListener('click', function () { buySlots(this, $('#settings-upgrade-amount')); });
+        $('#storage-upgrade-amount').addEventListener('input', updateStorageUpgradeTotal);
+        $('#btn-storage-upgrade').addEventListener('click', function () { buySlots(this, $('#storage-upgrade-amount')); });
 
-        $('#btn-upgrade-slots').addEventListener('click', function () {
-            var amount = parseInt($('#settings-upgrade-amount').value) || 0;
-            if (amount <= 0) return;
-            sendNUI('upgradeSlots', { shopId: State.shopId, amount: amount });
+        $('#btn-move-shop').addEventListener('click', function () {
+            makeSure(this, function () { closeUI(); sendNUI('relocate', { shopId: State.shopId }); });
         });
 
-        // ── Settings — webhook ──
-        var btnWebhook = $('#btn-save-webhook');
-        if (btnWebhook) {
-            btnWebhook.addEventListener('click', function () {
-                var url = $('#settings-webhook').value.trim();
-                sendNUI('setWebhook', { shopId: State.shopId, url: url });
-            });
-        }
-
-        // ── Storage — open sold items inventory ──
-        // (Button removed; management is now inline on each row)
-
-        // ── Storage — upgrade storage ──
-        var storageUpgradeAmtEl = $('#storage-upgrade-amount');
-        if (storageUpgradeAmtEl) {
-            storageUpgradeAmtEl.addEventListener('input', updateStorageUpgradeTotal);
-        }
-
-        var btnStorageUpgrade = $('#btn-storage-upgrade');
-        if (btnStorageUpgrade) {
-            btnStorageUpgrade.addEventListener('click', function () {
-                var amount = parseInt($('#storage-upgrade-amount').value) || 0;
-                if (amount <= 0) return;
-                sendNUI('upgradeSlots', { shopId: State.shopId, amount: amount });
-            });
-        }
-
-        // ── Storage — refresh personal inventory ──
-        var btnRefreshStorageInv = $('#btn-refresh-storage-inv');
-        if (btnRefreshStorageInv) {
-            btnRefreshStorageInv.addEventListener('click', function () {
-                sendNUI('getPersonalInventory', { shopId: State.shopId });
-            });
-        }
-
-        // ── Storage — search personal inventory ──
-        var storageInvSearchEl = $('#storage-inv-search');
-        if (storageInvSearchEl) {
-            storageInvSearchEl.addEventListener('input', function () {
-                State.storageInvSearch = this.value;
-                renderStoragePersonalInventory();
-            });
-        }
-
-        // ── Employees — refresh ──
-        $('#btn-refresh-emp').addEventListener('click', function () {
-            sendNUI('getEmployees', { shopId: State.shopId });
-        });
-
-        // ── Employees — search online players ──
-        $('#emp-search').addEventListener('input', function () {
-            State.empSearch = this.value;
-            renderEmployees();
-        });
-
-        // ── Employees — clear selection ──
-        $('#emp-clear-selection').addEventListener('click', function () {
-            State.empSelectedPlayer = null;
-            $('#emp-add-form').classList.add('hidden');
-            $$('.emp-player-row').forEach(function (r) { r.classList.remove('selected'); });
-        });
-
-        // ── Employees — hire selected player ──
+        // ── Employees ──
+        $('#btn-refresh-emp').addEventListener('click', function () { sendNUI('getEmployees', { shopId: State.shopId }); });
+        $('#emp-clear-selection').addEventListener('click', clearHire);
         $('#btn-hire-employee').addEventListener('click', function () {
             if (!State.empSelectedPlayer) return;
-            var role = $('#emp-role-select').value || 'employee';
             sendNUI('addEmployee', {
                 shopId: State.shopId,
                 charId: State.empSelectedPlayer.charId,
                 name:   State.empSelectedPlayer.name,
-                role:   role,
+                role:   $('#emp-role-select').value || 'employee',
             });
-            State.empSelectedPlayer = null;
-            $('#emp-add-form').classList.add('hidden');
-            $$('.emp-player-row').forEach(function (r) { r.classList.remove('selected'); });
+            clearHire();
         });
     });
+
+    function clearHire() {
+        State.empSelectedPlayer = null;
+        $('#emp-add-form').classList.add('hidden');
+        $$('.emp-player-row').forEach(function (r) { r.classList.remove('selected'); });
+    }
+
+    /* ========================================================================
+       WHAT THE BUTTONS DO
+       ======================================================================== */
+
+    /* The suggested price, into the box it is written under. */
+    function useHint(btn) {
+        var use = btn.getAttribute('data-use');
+        if (!use) return;
+        var cell = btn.closest('td, .form-group');
+        var box = cell && cell.querySelector('input[type=number]');
+        if (!box) return;
+        box.value = cents(use);
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        box.focus();
+    }
+
+    /* Something was sent for this item: what was typed for it is let go of when
+       its count changes, and kept if the server says no. */
+    function sent(where, name) { State.sent[where + '|' + name] = true; }
+    function settle(where, before, after, boxes) {
+        Object.keys(State.sent).forEach(function (key) {
+            if (key.indexOf(where + '|') !== 0) return;
+            var name = key.slice(where.length + 1), a = findItem(before, name), b = findItem(after, name);
+            if ((a ? a.itemcount : 0) === (b ? b.itemcount : 0)) return;
+            delete State.sent[key];
+            forget.apply(null, [name].concat(boxes));
+        });
+    }
+
+    function addToShelf(name) {
+        var it = findItem(State.personalItems, name);
+        if (!it || !askingCell('bag-price', name).ok) return;
+        var price = askedPrice('bag-price', name), qty = price && askedAmount('bag-qty', name, it.itemcount);
+        if (!qty) return;
+        sent('bag', name);
+        sendNUI('addItemToShop', { shopId: State.shopId, itemName: name, quantity: qty, price: price });
+    }
+
+    function takeBack(name) {
+        var it = findItem(State.inventory, name), qty = it && askedAmount('shelf-take', name, it.itemcount);
+        if (!qty) return;
+        sent('shelf', name);
+        sendNUI('removeStockItem', { shopId: State.shopId, itemName: name, quantity: qty });
+    }
+
+    function addToStoreroom(name) {
+        var it = findItem(State.personalItems, name), qty = it && askedAmount('stash-qty', name, it.itemcount);
+        if (!qty) return;
+        sent('bag', name);
+        sendNUI('addToStorage', { shopId: State.shopId, itemName: name, quantity: qty });
+    }
+
+    function takeFromStoreroom(name) {
+        var it = findItem(State.soldItems, name), qty = it && askedAmount('store-qty', name, it.itemcount);
+        if (!qty) return;
+        sent('store', name);
+        sendNUI('takeFromStorage', { shopId: State.shopId, itemName: name, quantity: qty });
+    }
+
+    function shelveFromStoreroom(name) {
+        var it = findItem(State.soldItems, name);
+        if (!it) return;
+        var price = askedPrice('store-price', name), qty = price && askedAmount('store-qty', name, it.itemcount);
+        if (!qty) return;
+        sent('store', name);
+        sendNUI('shelveFromStorage', { shopId: State.shopId, itemName: name, quantity: qty, price: price });
+    }
+
+    /* Max: how many can be taken (what is there, capped by how many more the
+       player can carry), which only the server knows.  Without an answer, all. */
+    function storeroomMax(name) {
+        var it = findItem(State.soldItems, name);
+        if (!it) return;
+        sendNUI('storageMaxQty', { itemName: name }).then(function (resp) {
+            var n = (resp && typeof resp.max === 'number') ? resp.max : it.itemcount;
+            State.typed['store-qty|' + name] = String(Math.max(0, Math.floor(n)));
+            renderSoldItems();
+        });
+    }
+
+    function addBuyPick() {
+        var pick = State.buylistSelected;
+        if (!pick) return;
+        var price = parseFloat($('#buylist-price').value), amount = parseInt($('#buylist-amount').value, 10);
+        if (!(price > 0)) return say(t('price_needed'), false);
+        if (!(amount > 0)) return say(t('amount_needed'), false);
+        forget(pick.name, 'buy-price', 'buy-amount');
+        sendNUI('addBuyItem', { shopId: State.shopId, item: pick.name, label: pick.label, price: price, amount: amount });
+        clearBuyPick();
+    }
 
     /* ========================================================================
        EMPLOYEE MANAGEMENT — RENDER
@@ -1302,6 +1401,7 @@
             hireClerk.textContent = wt.clerk || '';
             hireClerk.hidden = hireClerk.disabled = !wages;
             if (!wages && $('#emp-role-select').value === 'clerk') $('#emp-role-select').value = 'employee';
+            dressSelect($('#emp-role-select'));
         }
 
         // ── Current employees table ──
@@ -1316,7 +1416,7 @@
                     '<td><span class="emp-role-badge role-' + (emp.role || 'employee') + '">' + capitalize(emp.role || 'employee') + '</span></td>' +
                     '<td><span class="emp-source-badge emp-source-job">Via Job</span></td>' +
                     (wages ? '<td></td>' : '') +
-                    '<td><em style="color:var(--text-secondary);font-size:11px">Managed via job</em></td>' +
+                    '<td class="cell-mid"><em style="color:var(--text-secondary);font-size:11px">Managed via job</em></td>' +
                     '</tr>';
             });
             // Direct employees (editable)
@@ -1329,36 +1429,41 @@
                     gradeNote = ' <span style="color:var(--text-secondary);font-size:11px">' +
                         escapeHtml(sj.text.grade.replace('%s', emp.grade)) + '</span>';
                 }
+                var role = typed('emp-role', cid, emp.role);
                 html += '<tr>' +
                     '<td>' + escapeHtml(emp.name || ('ID: ' + cid)) + '</td>' +
                     '<td>' +
-                        '<select class="input-field emp-role-change" data-char="' + cid + '" style="padding:4px 6px;font-size:12px">' +
-                            '<option value="employee"' + (emp.role === 'employee' ? ' selected' : '') + '>Employee</option>' +
-                            '<option value="manager"' + (emp.role === 'manager'  ? ' selected' : '') + '>Manager</option>' +
-                            ((wages || emp.role === 'clerk') ? '<option value="clerk"' + (emp.role === 'clerk' ? ' selected' : '') + '>' + escapeHtml(wt.clerk || 'Clerk') + '</option>' : '') +
+                        '<select class="input-field emp-role-change" data-char="' + cid + '">' +
+                            '<option value="employee"' + (role === 'employee' ? ' selected' : '') + '>Employee</option>' +
+                            '<option value="manager"' + (role === 'manager'  ? ' selected' : '') + '>Manager</option>' +
+                            ((wages || role === 'clerk') ? '<option value="clerk"' + (role === 'clerk' ? ' selected' : '') + '>' + escapeHtml(wt.clerk || 'Clerk') + '</option>' : '') +
                         '</select>' + gradeNote +
                     '</td>' +
                     '<td><span class="emp-source-badge emp-source-direct">Direct</span></td>' +
                     (wages ?
                         '<td>' +
                             '<div class="emp-pay">' +
-                                '<input type="number" min="0" step="0.01" class="input-field emp-wage" data-char="' + cid + '"' +
-                                    ' value="' + (emp.wage > 0 ? emp.wage : '') + '"' +
+                                '<input type="number" min="0" step="0.01" class="input-field emp-wage" data-char="' + cid + '" data-keep="emp-wage" data-id="' + cid + '"' +
+                                    ' value="' + typed('emp-wage', cid, emp.wage > 0 ? emp.wage : '') + '"' +
                                     ' placeholder="' + escapeHtml(wt.wage) + '" title="' + escapeHtml(wt.wageTip) + '">' +
-                                '<input type="number" min="0" step="0.01" class="input-field emp-daily" data-char="' + cid + '"' +
-                                    ' value="' + (emp.dailyMax > 0 ? emp.dailyMax : '') + '"' +
+                                '<input type="number" min="0" step="0.01" class="input-field emp-daily" data-char="' + cid + '" data-keep="emp-daily" data-id="' + cid + '"' +
+                                    ' value="' + typed('emp-daily', cid, emp.dailyMax > 0 ? emp.dailyMax : '') + '"' +
                                     ' placeholder="' + escapeHtml(wt.daily) + '" title="' + escapeHtml(wt.dailyTip) + '">' +
                             '</div>' +
                             '<div class="emp-pay-note">' + escapeHtml(emp.payNote || '') + '</div>' +
                         '</td>' : '') +
-                    '<td style="display:flex;gap:6px">' +
-                        '<button class="btn-submit emp-save-role-btn" data-char="' + cid + '" style="padding:5px 10px;font-size:11px">Save</button>' +
-                        '<button class="btn-outline emp-remove-btn" data-char="' + cid + '" style="padding:5px 10px;font-size:11px;color:var(--red);border-color:var(--red)">Remove</button>' +
-                    '</td>' +
+                    '<td><div class="row-actions">' +
+                        '<button class="btn-submit emp-save-role-btn" data-char="' + cid + '">Save</button>' +
+                        '<button class="btn-danger emp-remove-btn" data-char="' + cid + '">Remove</button>' +
+                    '</div></td>' +
                     '</tr>';
             });
         }
-        tbody.innerHTML = html;
+        paint(tbody, html);
+        $$('.emp-role-change').forEach(function (sel) {
+            dressSelect(sel);
+            sel.addEventListener('change', function () { State.typed['emp-role|' + this.getAttribute('data-char')] = this.value; });
+        });
 
         // Bind save-role buttons.  The character id stays text: RSG and QBR
         // ids are citizenids such as 'ABC12345', which parseInt turned into NaN.
@@ -1377,6 +1482,7 @@
                     $$('.emp-daily').forEach(function (i) { if (i.getAttribute('data-char') === charId) dailyVal = i.value; });
                     sendNUI('setEmployeePay', { shopId: State.shopId, charId: charId, wage: wageVal, dailyMax: dailyVal });
                 }
+                forget(charId, 'emp-role', 'emp-wage', 'emp-daily');
             });
         });
 
@@ -1384,7 +1490,7 @@
         $$('.emp-remove-btn').forEach(function (btn) {
             btn.addEventListener('click', function () {
                 var charId = this.getAttribute('data-char');
-                sendNUI('removeEmployee', { shopId: State.shopId, charId: charId });
+                makeSure(this, function () { sendNUI('removeEmployee', { shopId: State.shopId, charId: charId }); });
             });
         });
 
@@ -1422,7 +1528,7 @@
                     charId: this.getAttribute('data-char'),
                     name:   this.getAttribute('data-name'),
                 };
-                $('#emp-selected-name').textContent = escapeHtml(State.empSelectedPlayer.name);
+                $('#emp-selected-name').textContent = State.empSelectedPlayer.name;
                 $('#emp-add-form').classList.remove('hidden');
             });
         });
@@ -1458,9 +1564,9 @@
     }
 
     function updateUpgradeTotal() {
-        var amount = parseInt($('#settings-upgrade-amount').value) || 0;
-        var total = (amount * State.upgradeCost).toFixed(2);
-        $('#settings-upgrade-total').textContent = '$' + total;
+        unsure($('#btn-upgrade-slots'));
+        var amount = parseInt($('#settings-upgrade-amount').value, 10) || 0;
+        $('#settings-upgrade-total').textContent = '$' + (amount * State.upgradeCost).toFixed(2);
     }
 
     /* ========================================================================

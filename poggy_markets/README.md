@@ -16,8 +16,12 @@ Runs on **VORP**, **RSG** and **QBR** through poggy_core.
 
 **Stores that belong to players.** Buy a storefront from the config list, or
 found one anywhere with a deed item. Set prices per item, choose what the shop
-buys from the public, hide back-stock from customers, upgrade storage, rename
+buys from the public, keep back-stock in the storeroom, upgrade storage, rename
 it, move it, and put it on the map or keep it off.
+
+**Help with prices.** Beside every price the owner sees what the NPC stores ask
+or pay for the same goods, and a new item's price starts filled in from that.
+It warns when a price would lose the shop money, and never changes one itself.
 
 **A dashboard worth opening.** Today's takings, the week's, best sellers by
 volume and by revenue, low-stock warnings, and a full transaction history with
@@ -47,7 +51,7 @@ buyers. See [Optional modules](#optional-modules).
 
 | | |
 |---|---|
-| **poggy_core** | 0.17.0 or newer. Install it first. 0.18.0 or newer adds the in-game settings editor. |
+| **poggy_core** | 0.27.0 or newer. Install it first. |
 | **oxmysql** | For shops, sales and prices. |
 | **Framework** | VORP, RSG or QBR. |
 
@@ -116,7 +120,7 @@ store in `config/stores.lua` a `shopId` pointing at its `playershops` row.
 (`admin`, `superadmin`, `god`, `owner` by default). `/pmadmin` also opens for
 anyone granted the ACE in `Config.Admin.ace` (`poggy_markets.admin`).
 
-The eight commands in `Config.Admin.commands` can be renamed, or removed by
+The nine commands in `Config.Admin.commands` can be renamed, or removed by
 setting them to `false`. `/pmdiag`, `/pmshops`, `/pmreload`, `/pmmanage` and
 `/openstore` have fixed names.
 
@@ -125,8 +129,7 @@ setting them to `false`. `/pmdiag`, `/pmshops`, `/pmreload`, `/pmmanage` and
 ## Configuration
 
 **Every setting can be changed in game.** Type `/poggy`, open
-**Poggy Markets**, change what you need, save, and restart the script. The
-editor needs poggy_core 0.18.0 or newer. You can still edit the files by hand.
+**Poggy Markets**, change what you need, save, and restart the script. You can still edit the files by hand.
 
 **Live data in /poggy.** Four tables edit the script's own data directly
 and apply at once, with no restart. Every change is checked by the script,
@@ -462,6 +465,26 @@ core's shared jobs (an unknown name is refused); on VORP jobs are free text.
 
 ## Managing shops
 
+**Price help** (`Config.PriceHelp`, 1.19.0). In the manager's **Stock**,
+**Buying** and **Storeroom** tabs each price has a line under it: what the NPC
+stores ask or pay for that item. Clicking it puts the suggested price in the box.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `enabled` | `true` | `false` shows no store prices and suggests nothing. |
+| `fillIn` | `true` | A price box with no price yet starts with the suggestion. `false`: only the line underneath. |
+| `shelfPercent` | `100` | Suggested shelf price, as a percentage of the cheapest NPC store. |
+| `abovePayout` | `25` | For goods the stores only buy: this many percent above what they pay. |
+| `buyPercent` | `100` | Suggested price to pay customers, as a percentage of what the best store pays. |
+| `buyShare` | `50` | For goods the stores only sell: this percentage of what they ask. |
+
+A box starts with the price on the shelf, else what the shop last sold the item
+for, else the suggestion. A shelf suggestion is never below what a store pays,
+and a buying suggestion never above what a store asks. The figures come from
+your catalog, times the treasury index and any rate another script set, without
+the ups and downs of dynamic pricing. Left out: storefronts a player owns,
+job-locked stores, and hidden or free entries.
+
 **Owners hand shops over.** In the manager's **Settings** tab the owner picks a
 player standing near them, types the shop's name to confirm, and the other
 player gets an Accept / Decline box. Stock, ledger and staff go with the shop.
@@ -484,7 +507,9 @@ A shop that cannot pay is repossessed: it leaves the map and the owner loses
 access.
 
 **Nothing is deleted.** Stock, ledger and staff list all survive, and
-`/pmunreposhop` puts it back. `Config.Tax.enabled = false` switches the whole
+`/pmunreposhop` puts it back. A storefront marked `purchasable` goes back up
+for sale, and whoever buys it gets the stock, ledger and staff still in it.
+`Config.Tax.enabled = false` switches the whole
 thing off.
 
 ### Sales tax
@@ -550,6 +575,8 @@ exports.poggy_markets:GetResaleLoops()  -- items one NPC store sells for less th
 exports.poggy_markets:GetPriceLists()   -- { [list] = { sell = how many items, buy = how many } }
 -- Every item's price at the NPC stores right now (1.18.0): the least one asks, the most one pays.
 exports.poggy_markets:GetStorePrices()  -- { [item] = { label, type, sell = 2.80, buy = 1.10 } }
+-- What a player's shop might ask and pay for an item (1.19.0), by Config.PriceHelp.
+exports.poggy_markets:GetSuggestedPrice(item)  -- { sell, buy, ask, pay }, or nil when no store trades in it
 
 -- Run what is sold inside a player's shop, while poggy_markets keeps the shop:
 -- its sale, job, staff, till and taxes (1.16.0). The storefront is an entry in

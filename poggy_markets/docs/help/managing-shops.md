@@ -4,6 +4,35 @@ Shops change hands in three ways: an owner hands theirs over, an admin moves
 it with `/pmadmin`, or an admin moves it here in **Player shops**. All three
 keep the shop's stock, ledger and staff.
 
+## Pricing goods
+
+In the manager's **Stock** tab, your bag is on the right and the shelf on the
+left. Under each price stands what the town's stores ask or pay for the same
+goods.
+
+- A price box starts with the price already on the shelf, else what the shop
+  last sold the item for, else the suggested price. A suggestion has a dashed
+  edge until you change it or use it.
+- Click the line under a price to put the suggested price in the box.
+- A yellow line is a warning: customers could buy it from you and sell it to a
+  store for more, or you would pay more than a store asks.
+- Nothing is changed by itself. **Save** appears on a row once its price is
+  different, and **Save all prices** once several are.
+
+The suggestion is the cheapest store's price. For goods the stores only buy,
+it is what they pay plus a quarter. Change that, stop the boxes from starting
+filled in, or switch it off under **Price help** (Player shops tab). The
+figures are the stores' normal prices, without the ups and downs of dynamic
+pricing. Storefronts a player owns and stores only some jobs may use are left
+out.
+
+## The storeroom
+
+What customers sell to the shop lands in the **Storeroom**. **Shelve** puts it
+on the shelf at the price beside it, **Take** puts it in your bag. Goods you do
+not want to sell yet can be kept there. The shelf and the storeroom share the
+shop's slots.
+
 ## Owners handing a shop over
 
 In the shop's manager, **Settings** tab, the owner sees **Hand Over Shop**.
@@ -41,7 +70,7 @@ to owned, no-owner or repossessed shops. Click a shop to:
 | **Route to shop** | Sets a GPS route to it. |
 | **Open manager** | Opens its manager as the owner would see it. |
 | **Transfer** | Search every character, online or not, by name or character id, pick one, and type the shop ID to confirm. The job and shop limits do not apply here. |
-| **Repossess / Restore** | Hides the shop from its owner and staff, or brings it back. Nothing is deleted. Repossess asks for a second click. |
+| **Repossess / Restore** | Hides the shop from its owner and staff, or brings it back. Nothing is deleted. A purchasable storefront goes back up for sale, with its stock, ledger and staff. Repossess asks for a second click. |
 | **Ledger** | Shows the balance. Change it and say why; the difference shows in the shop's ledger as an admin adjustment. |
 | **Shop job** | The job the owner and staff are given. Empty = none, `reset` = the job in config. |
 | **Staff** | Removes someone from the shop's staff. |

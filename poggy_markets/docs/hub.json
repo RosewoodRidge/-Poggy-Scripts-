@@ -724,7 +724,7 @@
     },
     "Config.Tax": {
       "label": "Tax and repossession",
-      "tooltip": "A shop that cannot pay its tax on collection day is repossessed: hidden from the map and locked, but nothing is deleted.",
+      "tooltip": "A shop that cannot pay its tax on collection day is repossessed: its owner and staff are locked out, but nothing is deleted. A purchasable storefront goes back up for sale, and the buyer gets the stock, ledger and staff in it.",
       "tab": "shops"
     },
     "Config.Tax.enabled": {
@@ -846,6 +846,63 @@
       "tooltip": "On = sales to ghost buyers are taxed like any other.",
       "tab": "shops",
       "group": "Sales tax"
+    },
+    "Config.PriceHelp": {
+      "label": "Price help",
+      "tooltip": "Shows shop owners what the NPC stores ask and pay for the same goods where they type a price, and fills in a suggestion.",
+      "tab": "shops"
+    },
+    "Config.PriceHelp.enabled": {
+      "label": "Price help on",
+      "tooltip": "On = the shop manager shows what the NPC stores ask and pay for each item. Off = no store prices and no suggestions.",
+      "tab": "shops",
+      "group": "Price help"
+    },
+    "Config.PriceHelp.fillIn": {
+      "label": "Fill the price in",
+      "tooltip": "On = a price box with no price yet starts filled in with the suggestion. A price that is already set is never changed. Off = the store prices are shown, and the owner types the price.",
+      "tab": "shops",
+      "group": "Price help"
+    },
+    "Config.PriceHelp.shelfPercent": {
+      "label": "Suggested shelf price",
+      "tooltip": "A percentage of what the cheapest NPC store asks. 100 = the same price, 90 = a little cheaper than the stores.",
+      "tab": "shops",
+      "group": "Price help",
+      "min": 1,
+      "max": 500,
+      "step": 5,
+      "unit": "%"
+    },
+    "Config.PriceHelp.abovePayout": {
+      "label": "Above what stores pay",
+      "tooltip": "For goods the NPC stores only buy, never sell: how much more than their payout the suggested shelf price is.",
+      "tab": "shops",
+      "group": "Price help",
+      "min": 0,
+      "max": 500,
+      "step": 5,
+      "unit": "%"
+    },
+    "Config.PriceHelp.buyPercent": {
+      "label": "Suggested price to pay customers",
+      "tooltip": "A percentage of what the best NPC store pays. Never more than the stores ask.",
+      "tab": "shops",
+      "group": "Price help",
+      "min": 1,
+      "max": 500,
+      "step": 5,
+      "unit": "%"
+    },
+    "Config.PriceHelp.buyShare": {
+      "label": "When stores only sell it",
+      "tooltip": "For goods the NPC stores sell but never buy: the suggested price to pay customers, as a percentage of what the stores charge.",
+      "tab": "shops",
+      "group": "Price help",
+      "min": 1,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
     },
     "Config.Roles": {
       "label": "Shop staff roles",

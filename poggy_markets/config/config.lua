@@ -139,8 +139,9 @@ Config.PlayerShops = {
 -- ---------------------------------------------------------------------------
 --  Taxes and repossession
 --  A shop that cannot pay its tax on collection day is flagged as repossessed:
---  it disappears from the map and the owner loses access until an admin
---  restores it.  Nothing is deleted.
+--  the owner and staff lose access until an admin restores it.  Nothing is
+--  deleted.  A storefront marked `purchasable` goes back up for sale instead of
+--  just closing, and whoever buys it gets the stock, ledger and staff in it.
 -- ---------------------------------------------------------------------------
 Config.Tax = {
     -- Set false to switch taxes and repossession off completely.
@@ -334,6 +335,20 @@ Config.Admin = {
 --  Config.PlayerShops.maxPerPlayer shops.  Admins can transfer any shop to
 --  anyone with /pmadmin.
 -- ---------------------------------------------------------------------------
+Config.Transfers = {
+    -- false = only admins can move a shop to a new owner.
+    enabled = true,
+
+    -- How close (metres) the other player must be.
+    distance = 10.0,
+
+    -- Seconds the other player has to accept.
+    offerSeconds = 60,
+}
+
+-- ---------------------------------------------------------------------------
+--  Inspections by the law
+-- ---------------------------------------------------------------------------
 Config.Inspection = {
     -- OFF by default.  On, the law can look into any player shop's books: a
     -- character with one of these jobs sees an "Inspect the books" button on
@@ -355,17 +370,40 @@ Config.Inspection = {
 }
 
 -- ---------------------------------------------------------------------------
---  Inspection: see Config.Inspection above.
+--  Price help
+--  ---------------------------------------------------------------------------
+--  Shows shop owners what the NPC stores ask and pay for the same goods, right
+--  where they type a price, and starts the price box off with a figure worked
+--  out from it.  It is only ever a suggestion: owners charge what they like,
+--  and a price that is already set is never changed.
+--
+--  The figures are the stores' normal prices from your catalog, without the
+--  ups and downs of dynamic pricing.  Storefronts a player owns and stores
+--  only some jobs may use are left out.
 -- ---------------------------------------------------------------------------
-Config.Transfers = {
-    -- false = only admins can move a shop to a new owner.
+Config.PriceHelp = {
+    -- false = no store prices and no suggestions in the shop manager.
     enabled = true,
 
-    -- How close (metres) the other player must be.
-    distance = 10.0,
+    -- true  = a price box with no price yet starts filled in.
+    -- false = the store prices are shown, and the owner types the price.
+    fillIn = true,
 
-    -- Seconds the other player has to accept.
-    offerSeconds = 60,
+    -- The suggested shelf price, as a percentage of the cheapest NPC store.
+    -- 100 = the same price, 90 = a little cheaper than the stores.
+    shelfPercent = 100,
+
+    -- For goods the NPC stores only buy, never sell: how many percent above
+    -- what they pay the suggested shelf price is.
+    abovePayout = 25,
+
+    -- The suggested price to pay customers, as a percentage of what the best
+    -- NPC store pays.
+    buyPercent = 100,
+
+    -- For goods the NPC stores only sell, never buy: the suggested price to
+    -- pay customers, as a percentage of what the stores charge.
+    buyShare = 50,
 }
 
 -- ---------------------------------------------------------------------------

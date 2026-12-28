@@ -600,7 +600,7 @@ select.input-field option {
 .txn-amount { font-weight: 600; width: 80px; text-align: right; }
 .txn-amount-positive { color: var(--green); }
 .txn-amount-negative { color: var(--red); }
-.txn-time { color: var(--text-muted); font-size: 11px; width: 80px; text-align: right; }
+.txn-time { color: var(--text-muted); font-size: 11px; width: 100px; text-align: right; white-space: nowrap; }
 
 /* ============================================================================
    INVENTORY TAB
@@ -641,10 +641,12 @@ select.input-field option {
     overflow-y: auto;
 }
 
-.col-inv-item    { width: 32%; }
-.col-inv-qty     { width: 10%; text-align: center; }
-.col-inv-price   { width: 20%; padding-left: 12px; }
-.col-inv-actions { width: 26%; text-align: center; }\n\n/* Inline edit within table */
+.col-inv-item    { width: 33%; }
+.col-inv-qty     { width: 12%; text-align: center; }
+.col-inv-price   { width: 28%; }
+.col-inv-actions { width: 27%; text-align: center; }
+
+/* Inline edit within table */
 .inline-edit {
     display: inline-flex;
     align-items: center;
@@ -708,9 +710,9 @@ select.input-field option {
     overflow-y: auto;
 }
 
-.col-bl-item    { width: 40%; }
-.col-bl-price   { width: 20%; }
-.col-bl-amount  { width: 15%; text-align: center; }
+.col-bl-item    { width: 36%; }
+.col-bl-price   { width: 23%; }
+.col-bl-amount  { width: 16%; text-align: center; }
 .col-bl-actions { width: 25%; text-align: center; }
 
 .buylist-add-panel {
@@ -1265,14 +1267,15 @@ select.input-field option {
     flex: 1;
 }
 
-.col-storage-item    { width: 42%; }
-.col-storage-qty     { width: 12%; text-align: center; }
-.col-storage-actions { width: 46%; text-align: center; }
+.col-storage-item    { width: 31%; }
+.col-storage-qty     { width: 9%; text-align: center; }
+.col-storage-price   { width: 24%; }
+.col-storage-actions { width: 36%; text-align: center; }
 
 /* Wider columns for the personal inventory panel */
-.col-personal-price   { width: 20%; }
-.col-personal-qty     { width: 18%; text-align: center; }
-.col-personal-actions { width: 18%; text-align: center; }
+.col-personal-price   { width: 26%; }
+.col-personal-qty     { width: 15%; text-align: center; }
+.col-personal-actions { width: 15%; text-align: center; }
 
 /* ============================================================================
    SCROLLBARS
@@ -1938,6 +1941,116 @@ select.input-field option {
 #manager-container.is-inspecting #wage-strip { display: none !important; }
 
 #manager-container.is-inspecting .storage-current { border-right: 0; }
+
+/* ============================================================================
+   WORKING THE MANAGER'S TABLES (1.19.0)
+   ============================================================================ */
+
+#manager-container .listings-table th { white-space: nowrap; }
+#manager-container .item-cell > span { overflow: hidden; text-overflow: ellipsis; }
+#manager-container .cell-mid { text-align: center; }
+/* Headings stand over what they head. */
+#manager-container th.col-inv-qty, #manager-container th.col-inv-actions,
+#manager-container th.col-personal-qty, #manager-container th.col-personal-actions,
+#manager-container th.col-bl-amount, #manager-container th.col-bl-actions,
+#manager-container th.col-storage-qty, #manager-container th.col-storage-actions,
+#manager-container th.col-txn-qty { text-align: center; }
+#manager-container .cell-mid > .btn-submit { padding: 6px 13px; font-size: 12px; letter-spacing: 0; }
+/* Two tables side by side: every bit of width counts. */
+#tab-inventory .listings-table th, #tab-inventory .listings-table td,
+#tab-storage .listings-table th, #tab-storage .listings-table td { padding-left: 9px; padding-right: 9px; }
+#tab-inventory .listings-table td, #tab-storage .listings-table td, #tab-buylist .listings-table td { padding-top: 9px; padding-bottom: 9px; }
+
+/* A number to type in a row.  The little arrows only take room. */
+.num-box { width: 78px; padding: 5px 7px; font-size: 13px; }
+.cell-mid > .num-box, .row-actions .num-box { width: 58px; text-align: center; }
+.num-box::-webkit-inner-spin-button { display: none; }
+
+/* A price filled in for the owner, until they touch it. */
+#manager-container .input-field.is-suggested { border-style: dashed; border-color: var(--accent); color: var(--accent); font-style: italic; }
+
+.price-edit, .row-actions { display: flex; gap: 6px; align-items: center; }
+.row-actions { justify-content: center; }
+.row-actions button { padding: 5px 9px; font-size: 11px; letter-spacing: 0; white-space: nowrap; }
+
+@media (max-width: 1500px) {
+    .row-actions { flex-wrap: wrap; gap: 4px; }
+    .row-actions .num-box { width: 48px; }
+}
+
+/* Save, only while there is something to save. */
+#manager-container tr[data-row] .btn-inline-save { display: none; }
+#manager-container tr[data-row].is-changed .btn-inline-save { display: inline-block; }
+
+/* What the stores ask or pay, under the price. */
+.price-note { line-height: 1.25; margin-top: 3px; }
+.price-note:empty { display: none; }
+.price-hint {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 11px;
+    line-height: 1.25;
+    text-align: left;
+    color: var(--text-secondary);
+    cursor: default;
+}
+.price-hint[data-use] { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+.price-hint[data-use]:hover { color: var(--accent); }
+.price-hint.is-warn { color: var(--orange); }
+
+#btn-save-all { margin-right: auto; padding: 5px 14px; font-size: 12px; }
+#btn-ledger-all { padding: 10px 14px; }
+.txn-more { padding: 14px; }
+#manager-container .is-sure { border-color: var(--orange); color: var(--orange); }
+
+/* \25C4  value  \25BA, in place of a drop-down list. */
+.switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-secondary);
+    border-radius: var(--radius-sm);
+    max-width: 100%;
+}
+.switcher-btn {
+    background: none;
+    border: 0;
+    padding: 6px 8px;
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+.switcher-btn:hover { color: var(--accent); }
+.switcher-text { min-width: 66px; text-align: center; font-size: 12px; color: var(--text-primary); white-space: nowrap; }
+.ledger-filters .switcher-text { min-width: 112px; }
+.form-group .switcher { display: flex; }
+.form-group .switcher-text { flex: 1; }
+
+/* What just happened, or why not. */
+.mgr-says {
+    position: absolute;
+    left: 50%;
+    bottom: 18px;
+    transform: translate(-50%, 12px);
+    max-width: 70%;
+    padding: 10px 18px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--red-border);
+    border-left: 3px solid var(--red);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s, transform 0.15s;
+    z-index: 20;
+}
+.mgr-says.is-good { border-color: var(--green-border); border-left-color: var(--green); }
+.mgr-says.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* A discount from another script (1.10.0): the old price struck, the new one, and why. */
 .cust-price-was { opacity: .55; margin-right: .25em; }

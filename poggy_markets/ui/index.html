@@ -32,9 +32,9 @@
         <!-- Tab Bar -->
         <div class="tab-bar">
             <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
-            <button class="tab-btn" data-tab="inventory">Inventory</button>
-            <button class="tab-btn" data-tab="buylist">Buy List</button>
-            <button class="tab-btn" data-tab="storage">Sold Items</button>
+            <button class="tab-btn" data-tab="inventory">Stock</button>
+            <button class="tab-btn" data-tab="buylist">Buying</button>
+            <button class="tab-btn" data-tab="storage">Storeroom</button>
             <button class="tab-btn" data-tab="ledger">Ledger</button>
             <button class="tab-btn" data-tab="analytics">Analytics</button>
             <button class="tab-btn" data-tab="settings">Settings</button>
@@ -65,7 +65,7 @@
                         <div class="stat-value" id="dash-today-items">0</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-label">Stock Items</div>
+                        <div class="stat-label">On the Shelf</div>
                         <div class="stat-value" id="dash-stock-count">0</div>
                     </div>
                     <div class="stat-card">
@@ -85,7 +85,7 @@
 
                     <!-- Low Stock Alerts -->
                     <div class="dash-panel">
-                        <h3 class="panel-title">Low Stock Alerts</h3>
+                        <h3 class="panel-title">To Restock</h3>
                         <div class="dash-panel-body" id="dash-low-stock">
                             <div class="empty-state">All items well stocked</div>
                         </div>
@@ -110,8 +110,8 @@
                 <!-- Shop Stock (left) -->
                 <div class="inv-panel">
                     <div class="inv-toolbar">
-                        <h3 class="panel-title" style="margin:0;white-space:nowrap;">Shop Stock</h3>
-                        <input type="text" id="inv-search" class="input-field" placeholder="Search shop inventory...">
+                        <h3 class="panel-title" style="margin:0;white-space:nowrap;">On the Shelf</h3>
+                        <input type="text" id="inv-search" class="input-field" placeholder="Search the shelf...">
                     </div>
                     <div class="inv-table-wrapper">
                         <table class="listings-table">
@@ -119,7 +119,7 @@
                                 <tr>
                                     <th class="col-inv-item">Item</th>
                                     <th class="col-inv-qty">Qty</th>
-                                    <th class="col-inv-price">Price</th>
+                                    <th class="col-inv-price">Price each</th>
                                     <th class="col-inv-actions">Actions</th>
                                 </tr>
                             </thead>
@@ -129,6 +129,7 @@
                         </table>
                     </div>
                     <div class="pagination">
+                        <button id="btn-save-all" class="btn-submit hidden"></button>
                         <span id="inv-count" class="listings-count">0 items in stock</span>
                     </div>
                 </div>
@@ -146,13 +147,13 @@
                                 <tr>
                                     <th class="col-inv-item">Item</th>
                                     <th class="col-inv-qty">Have</th>
-                                    <th class="col-personal-price">Price</th>
+                                    <th class="col-personal-price">Price each</th>
                                     <th class="col-personal-qty">Qty</th>
                                     <th class="col-personal-actions">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="personal-inv-tbody">
-                                <tr><td class="empty-cell" colspan="5">Click "Refresh" to load your inventory</td></tr>
+                                <!-- Populated by JS -->
                             </tbody>
                         </table>
                     </div>
@@ -167,14 +168,14 @@
             <div class="buylist-layout">
                 <!-- Current Buy List -->
                 <div class="buylist-current">
-                    <h3 class="panel-title">Current Buy List</h3>
+                    <h3 class="panel-title">What Your Shop Buys</h3>
                     <div class="buylist-table-wrapper">
                         <table class="listings-table">
                             <thead>
                                 <tr>
                                     <th class="col-bl-item">Item</th>
-                                    <th class="col-bl-price">Buy Price</th>
-                                    <th class="col-bl-amount">Max Qty</th>
+                                    <th class="col-bl-price">You pay each</th>
+                                    <th class="col-bl-amount">Still wanted</th>
                                     <th class="col-bl-actions">Actions</th>
                                 </tr>
                             </thead>
@@ -187,7 +188,7 @@
 
                 <!-- Add Item Panel -->
                 <div class="buylist-add-panel">
-                    <h3 class="panel-title">Add Item to Buy List</h3>
+                    <h3 class="panel-title">Buy Something Else</h3>
                     <div class="buylist-search-wrapper">
                         <input type="text" id="buylist-search" class="input-field" placeholder="Search all items...">
                     </div>
@@ -201,15 +202,16 @@
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Buy Price ($)</label>
+                                <label>You pay each ($)</label>
                                 <input type="number" id="buylist-price" class="input-field" min="0.01" step="0.01" value="">
+                                <div id="buylist-hint" class="price-note"></div>
                             </div>
                             <div class="form-group">
-                                <label>Max Quantity</label>
+                                <label>How many</label>
                                 <input type="number" id="buylist-amount" class="input-field" min="1" value="10">
                             </div>
                         </div>
-                        <button id="btn-add-buyitem" class="btn-submit">ADD TO BUY LIST</button>
+                        <button id="btn-add-buyitem" class="btn-submit">START BUYING</button>
                     </div>
                 </div>
             </div>
@@ -232,6 +234,7 @@
                             <input type="number" id="ledger-amount" class="input-field" min="0.01" step="0.01" placeholder="0.00">
                         </div>
                         <div class="ledger-btns">
+                            <button id="btn-ledger-all" class="btn-max" title="The whole balance">All</button>
                             <button id="btn-withdraw" class="btn-action">Withdraw</button>
                             <button id="btn-deposit" class="btn-submit">Deposit</button>
                         </div>
@@ -258,7 +261,7 @@
                                 <option value="today">Today</option>
                                 <option value="week">This Week</option>
                                 <option value="month">This Month</option>
-                                <option value="all">All Time</option>
+                                <option value="all" selected>All Time</option>
                             </select>
                         </div>
                     </div>
@@ -329,14 +332,14 @@
                         <h4 class="settings-card-title">Shop Name</h4>
                         <p class="settings-card-desc">Change your shop's display name</p>
                         <div class="settings-input-row">
-                            <input type="text" id="settings-name" class="input-field" maxlength="50" placeholder="Shop name...">
+                            <input type="text" id="settings-name" class="input-field" maxlength="40" placeholder="Shop name...">
                             <button id="btn-save-name" class="btn-action">Save</button>
                         </div>
                     </div>
 
                     <!-- Blip Visibility -->
                     <div class="settings-card">
-                        <h4 class="settings-card-title">Map Blip</h4>
+                        <h4 class="settings-card-title">Map Marker</h4>
                         <p class="settings-card-desc">Show or hide your shop on the map</p>
                         <div class="settings-toggle-row">
                             <label class="toggle-switch">
@@ -349,10 +352,10 @@
 
                     <!-- Blip Icon / Sprite -->
                     <div class="settings-card">
-                        <h4 class="settings-card-title">Blip Icon</h4>
+                        <h4 class="settings-card-title">Map Marker Icon</h4>
                         <p class="settings-card-desc">
-                            Enter a blip name to change your shop's map icon.<br>
-                            <a href="https://redlookup.com/blips/?p=1" target="_blank" style="color:var(--accent-primary);text-decoration:underline;">Browse available blip names here</a><br>
+                            Type an icon's name to change your shop's icon on the map. Empty = the usual one.<br>
+                            <a href="https://redlookup.com/blips/?p=1" target="_blank" style="color:var(--accent-primary);text-decoration:underline;">Browse the icon names here</a><br>
                             <span style="opacity:0.8;">Example: <code style="background:var(--bg-tertiary);padding:1px 5px;border-radius:3px;">blip_ambient_bounty_hunter_higher</code></span>
                         </p>
                         <div class="settings-input-row">
@@ -376,8 +379,17 @@
                         <h4 class="settings-card-title">Discord Webhook</h4>
                         <p class="settings-card-desc">Receive Discord notifications for shop activity</p>
                         <div class="settings-input-row">
-                            <input type="text" id="settings-webhook" class="input-field" placeholder="https://discord.com/api/webhooks/...">
+                            <input type="text" id="settings-webhook" class="input-field" maxlength="300" placeholder="https://discord.com/api/webhooks/...">
                             <button id="btn-save-webhook" class="btn-action">Save</button>
+                        </div>
+                    </div>
+
+                    <!-- Move the shop: only one a player founded, not a storefront -->
+                    <div class="settings-card hidden" id="settings-move-card">
+                        <h4 class="settings-card-title">Move Shop</h4>
+                        <p class="settings-card-desc">This window closes, you walk to the new spot and confirm there. Cost: <span id="settings-move-cost"></span></p>
+                        <div class="settings-input-row">
+                            <button id="btn-move-shop" class="btn-action">Pick a new spot</button>
                         </div>
                     </div>
 
@@ -413,7 +425,7 @@
                 <!-- Left: Current sold items -->
                 <div class="storage-current">
                     <div class="inv-toolbar">
-                        <h3 class="panel-title" style="margin:0;white-space:nowrap;">Sold Items Storage</h3>
+                        <h3 class="panel-title" style="margin:0;white-space:nowrap;">Storeroom</h3>
                         <span id="storage-capacity-info" class="storage-capacity"></span>
                         <input type="number" id="storage-upgrade-amount" class="input-field" min="1" value="10" placeholder="Slots..." style="width:70px;flex:0 0 auto">
                         <button id="btn-storage-upgrade" class="btn-action" style="white-space:nowrap">Upgrade (<span id="storage-upgrade-total">$0.00</span>)</button>
@@ -424,6 +436,7 @@
                                 <tr>
                                     <th class="col-storage-item">Item</th>
                                     <th class="col-storage-qty">Qty</th>
+                                    <th class="col-storage-price" id="storage-price-th">Shelf price each</th>
                                     <th class="col-storage-actions">Actions</th>
                                 </tr>
                             </thead>
@@ -433,14 +446,14 @@
                         </table>
                     </div>
                     <div class="pagination">
-                        <span id="storage-count" class="listings-count">0 items in storage</span>
+                        <span id="storage-count" class="listings-count">0 items in the storeroom</span>
                     </div>
                 </div>
 
                 <!-- Right: Add from personal inventory -->
                 <div class="storage-add-panel">
                     <div class="inv-toolbar">
-                        <h3 class="panel-title" style="margin:0;white-space:nowrap;">Add from Inventory</h3>
+                        <h3 class="panel-title" style="margin:0;white-space:nowrap;">Your Inventory</h3>
                         <button id="btn-refresh-storage-inv" class="btn-action" style="white-space:nowrap">Refresh</button>
                     </div>
                     <div class="buylist-search-wrapper">
@@ -457,7 +470,7 @@
                                 </tr>
                             </thead>
                             <tbody id="storage-player-inv-tbody">
-                                <tr><td class="empty-cell" colspan="4">Click &ldquo;Refresh&rdquo; to load your inventory</td></tr>
+                                <!-- Populated by JS -->
                             </tbody>
                         </table>
                     </div>
@@ -480,7 +493,7 @@
                     <div class="inv-toolbar" style="margin-bottom:10px">
                         <h3 class="panel-title" style="margin:0">Current Employees</h3>
                     </div>
-                    <p class="emp-hint">Job-based employees (via the job system) are shown read-only. Directly hired employees can have their role changed or be removed here.</p>
+                    <p class="emp-hint">Anyone who works here through their job is listed too, but can only be changed through that job.</p>
                     <div class="inv-table-wrapper">
                         <table class="listings-table">
                             <thead>
@@ -532,6 +545,8 @@
             </div>
         </div>
 
+        <!-- What just happened, or why not.  Over the page, so nothing moves. -->
+        <div id="mgr-says" class="mgr-says" role="status"></div>
     </div><!-- /manager-container -->
 
     <!-- ================================================================ -->
