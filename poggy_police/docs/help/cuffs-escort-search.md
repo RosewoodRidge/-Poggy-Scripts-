@@ -11,12 +11,16 @@ its key (**F10** at first; each player can change it in **Settings → Key
 Bindings**), with `/police`, from Poggy Menu (**Police → The Lawman's Belt**),
 or with the prompt on a person: stand beside them and hold the **right mouse
 button** to focus on them, then press the key shown. Just standing near someone
-shows nothing. The Belt has four parts:
+shows nothing, and somebody who is tied up has no Interact prompt, so the
+game's own untie prompt is free: use the key or `/police` for them. Off duty
+the Belt opens too, so you can go on duty there. The Belt has four parts:
 
 - **Duty:** on or off duty, your status (◄ ► to change it), your call-sign, and
   your time this shift, pay this shift and hours this week.
 - **In front of you:** the name and state of the person nearest you (the
-  server picks them), and a button for each thing below. A button you cannot
+  server picks them; a fellow lawman on duty comes last, however near they
+  stand), with a small pink circle on the ground under them that only you see
+  (**Beside a person → Circle under the person**), and a button for each thing below. A button you cannot
   use is greyed; one line under the buttons says why (point at a greyed button
   for its own reason).
 - **At the office:** the evidence locker, giving property back and the armoury,
@@ -33,6 +37,8 @@ The buttons for the person in front of you:
 - **Cuff / Uncuff.** A lawman cuffs anyone. A civilian holding cuffs can only
   cuff someone with their hands up, hogtied or down (turn off *Civilians need
   hands up* to allow anyone).
+- **Untie.** Shows when they are tied up with a rope. It takes the rope off;
+  cuffs stay on. The game's own untie prompt works too.
 - **Leg Irons.** They shuffle and cannot run. Everyone nearby sees a shackle
   on each ankle with a short chain between them, and hears the chain drag
   while the prisoner walks (it stops when they stand still).

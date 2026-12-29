@@ -175,6 +175,13 @@ CreateThread(function()
     -- the URL its icons live under. Collected from the recipes rather than the
     -- whole item registry, so this stays small however big the database is.
     Poggy('callback.register', {
+        name = 'poggy_crafting:book',
+        fn   = function(src, near)
+            return PC.Workshop('Book', src, type(near) == 'string' and near or nil)
+        end,
+    })
+
+    Poggy('callback.register', {
         name = 'poggy_crafting:items',
         fn   = function()
             itemCache = itemCache or buildItemCache()

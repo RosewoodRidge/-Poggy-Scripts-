@@ -65,8 +65,8 @@ Config.Spooni = {
 
     -- Speed limits, as in config/config_speedzones.lua
     SpeedZones = {
-        blackwater = { center = vector3(-886.2, -1262.0, 42.4), radius = 200.0, speedLimit = 25.0, fine = 8, description = "Blackwater" },
-        manzanita = { center = vector3(-1952.0, -1604.0, 115.2), radius = 160.0, speedLimit = 25.0, fine = 5, description = "Manzanita Post" },
+        blackwater = { center = vector3(-886.2, -1262.0, 42.4), radius = 200.0, speedLimit = 30.0, fine = 8, description = "Blackwater" },
+        manzanita = { center = vector3(-1952.0, -1604.0, 115.2), radius = 160.0, speedLimit = 30.0, fine = 5, description = "Manzanita Post" },
     },
 
     -- The junctions, as in config/config_junctions.lua: where the rails part, and the two rails a little further

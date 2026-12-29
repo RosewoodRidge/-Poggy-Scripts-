@@ -287,6 +287,7 @@ Config.Police.Interact = {
     Prompt = true,                       -- a prompt when someone who may cuff focuses (right mouse button) on the person beside them
     PromptKey = "INPUT_INTERACT_OPTION1",
     Distance = 2.5,
+    Circle = true,                       -- a small pink circle under the person the buttons will act on (only the lawman sees it)
     Radial = true,                       -- civilians: Poggy Menu's wheel when it runs, else a list
     AddToMainMenu = true,                -- the Belt in Poggy Menu's Police menu (and hands up on the wheel)
     -- Off by default: the Belt does all of these. A name brings one back,

@@ -55,6 +55,12 @@ function PC.OpenUI(location)
     local inventory = ask('poggy_crafting:inventory') or {}
     local job       = ask('poggy_crafting:job')
 
+    -- Poggy Workshop's machines, when this player uses them: which recipes
+    -- they see, and where each is made. nil is the screen as it always was.
+    PC.near = PC.Workshop('Near')
+    PC.book = ask('poggy_crafting:book', PC.near)
+    if type(PC.book) ~= 'table' then PC.book = nil end
+
     -- Which recipes the server has hidden for want of an item icon. Asked for
     -- once per session; the answer only changes when the resource restarts.
     if not hiddenFetched then
@@ -83,6 +89,7 @@ function PC.OpenUI(location)
         categories  = categoriesFor(location),
         location    = location,
         job         = job,
+        book        = PC.book,
         crafttime   = Config.CraftTime,
         style       = Config.Styles,
         language    = PC.Locale,
@@ -145,6 +152,17 @@ RegisterNUICallback('craft', function(data, cb)
     if quantity < 1 then
         Poggy('notify.styled', { style = 'tip', text = T('invalid_amount'), duration = 4000 })
         return cb('invalid')
+    end
+
+    -- Standing at the machine that makes it: over to Poggy Workshop.
+    local entry = PC.book and PC.near and PC.book[tostring(data.category) .. '|' .. tostring(data.recipe)]
+    if entry and entry.here then
+        local near = PC.near
+        cb('ok')
+        PC.CloseUI()
+        Wait(250)
+        PC.Workshop('Make', near, entry.id, quantity)
+        return
     end
 
     TriggerServerEvent('poggy_crafting:craft',

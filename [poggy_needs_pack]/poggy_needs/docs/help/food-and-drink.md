@@ -23,3 +23,7 @@ upset the stomach: they only wear down the inner circle of health.
 
 Every item is a row under **Food & drink** in /poggy, or in `config/goods.lua`. To add one, copy a row and give it
 the name of an item that is in your items table. To leave an item to another script, take its row out.
+
+## As an animal
+
+A player in an animal's body has no hands. The animal puts its head down and eats or drinks the way its kind does, and takes the whole thing in one go.

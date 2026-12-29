@@ -111,6 +111,17 @@ Text = {
     free_recall         = "Another conductor needs this line. Bring your train in: it goes back to the yard in %s.",
     free_wait           = "%s has a free train out and has been called in. The line is yours in %s: ask again then.",
 
+    -- coal
+    coal_group          = "Coal car",
+    coal_prompt         = "Load coal",
+    coal_low            = "Coal is low: %d left, about %d min. Load more on top of the coal car behind the engine.",
+    coal_empty          = "The fire is out. The engine only crawls until there is coal in the coal car.",
+    coal_loaded         = "You loaded %d coal. The train has %d of %d.",
+    coal_mate           = "%s loaded %d coal. The train has %d of %d.",
+    coal_full           = "The coal car is full.",
+    coal_none           = "You have no coal with you.",
+    coal_back           = "%d coal you had left on the train is back in your bags.",
+    coal_back_full      = "Your bags are too full for the %d coal you had left on the train.",
     -- water
     water_low           = "Water is at %d%%.",
     water_empty         = "The tank is dry. The engine only crawls until it has water.",
@@ -222,7 +233,8 @@ Text.ui = {
     cruise_off = "Cruise off", cruise_on = "Cruise %d", cruise_ease = "Slowing",
     move_title = "Move the dashboard", move_how = "Drag it anywhere on the screen. It stays there next time.", move_reset = "Back to its corner", move_done = "Done",
     record = "Your record", rank = "Rank", next_rank = "Next rank", top_rank = "This is the top rank.", trains = "Trains", achievements = "Achievements", promoted = "Promoted",
-    achievement = "Achievement", first_round = "First full round", train_open = "New train", bonus = "Bonuses", water = "Water", w_empty = "Empty", w_fill = "Filling",
+    achievement = "Achievement", first_round = "First full round", train_open = "New train", bonus = "Bonuses", coal = "Coal", coal_car = "Coal car", coal_bags = "In your bags", coal_lasts = "Lasts about %s of driving", coal_out = "The fire is out", coal_all = "As much as fits", coal_load = "Shovel in %s", coal_none = "You have no coal with you.", coal_full = "The coal car is full.",
+    water = "Water", w_empty = "Empty", w_fill = "Filling",
     water_paid = "Water bought", towards = "Towards", free = "Free run", nearest = "Next station", called_in = "Called in", away_short = "Get back", none_yet = "None yet", opened = "Open", rank_pay = "Bonus", full_rounds = "Full rounds", clean_rounds = "Without a fine", miles = "Miles", towers = "Water towers",
     crew = "Second conductor", crew_ask = "Ask", crew_none = "No other conductor without a train is near you.", crew_asked = "Waiting for %s to answer.",
     crew_how = "Two on one train take turns driving. Together you earn %s more than one alone, in equal parts.", crew_how_none = "Two on one train take turns driving and share the pay.",

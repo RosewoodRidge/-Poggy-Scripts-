@@ -80,13 +80,28 @@ The plate beside the dial shows the limit. It turns amber for one coming up and 
 control (**Up**) takes the speed you are doing. **Shift** and **Ctrl** then go to the next 5 mph mark (23 becomes 25 or 20). It slows down for
 limits by itself.
 
-Towns have a limit, and so do tight bends: 15, 20 or 25 mph. The plate shows a bend's limit well before you reach it,
-and it ends a little after the bend. Going too fast for more than a few seconds costs a fine.
+Towns have a limit, and so do tight bends: 20, 25 or 30 mph. The plate shows a bend's limit long before you reach it,
+and it ends a little after the bend. Bends near each other share one limit.
+
+When a limit begins you have a few seconds to get down to it, and nobody is fined while the train is slowing down.
+Staying too fast after that costs a fine.
 
 ## Water
 
 The glass on the dashboard shows the tank. A water tower with a blue circle fills it for nothing. A station fills
 what is missing for a small price. A dry engine crawls.
+
+## Coal
+
+Only if this server uses it (`Config.Coal`). The firebox beside the dashboard shows the fire and how much coal the train
+has. One coal lasts about two minutes of driving; nothing burns while the train stands.
+
+To load more, bring coal and climb onto the coal car behind the engine. **R** opens a small window: choose how many and
+shovel them in. On an engine without a coal car it is done at the cab. Both conductors of a train can load, also while the
+other one drives.
+
+A train comes out with a little coal in it. When it runs low you are told. With the fire out the engine crawls, but it is
+never stranded. Coal of yours that is left at the end of a run goes back into your bags.
 
 ## The map
 

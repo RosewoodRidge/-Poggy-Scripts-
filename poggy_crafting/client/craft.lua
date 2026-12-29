@@ -53,7 +53,6 @@ RegisterNetEvent('poggy_crafting:play', function(animation, duration)
     SetTimeout(duration, function()
         PC.StopAnimation(animation)
         SendNUIMessage({ type = 'progressEnd' })
-        Poggy('notify.styled', { style = 'right', text = T('finished_crafting'), duration = 4000 })
 
         if PC.uiOpen then SetNuiFocus(true, true) end
         PC.crafting = false

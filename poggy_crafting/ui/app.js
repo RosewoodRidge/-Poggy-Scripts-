@@ -283,6 +283,7 @@ const app = createApp({
             recipeSource: null,
             pageSize: 60,
             shown: 60,
+            bookSeen: false,            // Poggy Workshop's book was opened before
             producedBy: {},             // item name -> true when some recipe makes it
             categoryColorMap: {},
 
@@ -433,12 +434,13 @@ const app = createApp({
 
             // "Only Accessible" — hide locked recipes
             if (this.filterAccessible) {
-                list = list.filter(r => !r._locked);
+                list = list.filter(r => !r._locked && (!r._where || r._always));
             }
 
             // Sort: unlocked first, then alphabetical
             list = [...list].sort((a, b) => {
                 if (!!a._locked !== !!b._locked) return a._locked ? 1 : -1;
+                if (!a._where !== !b._where) return a._where ? 1 : -1;
                 return (a.Text || "").localeCompare(b.Text || "");
             });
 
@@ -614,6 +616,8 @@ const app = createApp({
         // that they lack a job they have.
         getRecipeJobLabel(recipe) {
             if (!recipe) return "";
+            if (recipe._why) return recipe._why;
+            if (recipe._where) return this.language.ui_craft_at ? this.t("ui_craft_at", recipe._where) : recipe._where;
             const why = this.whyLocked(recipe);
             if (why.reason === "still") return this.t("ui_made_at_still");
             if (why.reason === "place") {
@@ -843,6 +847,7 @@ const app = createApp({
         /* ·· Craft dialog ·································· */
 
         startCraft(recipe) {
+            if (recipe._locked || recipe._where) return;
             if (this.getMaxCraftable(recipe) < 1) return;
             this.craftItem = recipe;
             this.craftQty = 1;
@@ -1356,6 +1361,7 @@ const app = createApp({
                 language    = {},
                 location    = {},
                 job         = null,
+                book        = null,
                 itemLabels  = {},
                 itemLimits  = {},
                 inventory   = {},
@@ -1395,6 +1401,42 @@ const app = createApp({
                 if (accessible) accessibleRecipes.push(recipe);
             });
 
+            // Poggy Workshop's book: only this player's own recipes, each with
+            // the place it is made. _where is empty when it can be made here.
+            const inBook = book && !Array.isArray(book);
+            // Only adds this player's own recipes: everything else stays exactly as it was.
+            const added = !!(inBook && book.added === true);
+            // Away from the benches nearly everything is made somewhere else, so
+            // the book starts with "Only accessible" off. After that it is the player's.
+            if (inBook && !added && !this.bookSeen) { this.bookSeen = true; this.filterAccessible = false; }
+            let shown = craftables, cats = categories;
+            craftables.forEach(r => { r._where = ""; r._why = ""; });
+            if (inBook) {
+                // Recipes only this player has come whole, inside the book.
+                Object.values(book).forEach(entry => {
+                    if (!entry || !entry.recipe) return;
+                    const own = Object.assign({ Desc: "", Job: 0, Location: 0, Type: "item", TakeItems: true, _locked: false, _always: added }, entry.recipe);
+                    Object.assign(itemLabels, own.labels || {});
+                    shown = shown.concat(own);
+                    if (!cats.some(c => c.ident === own.Category)) cats = cats.concat({ ident: own.Category, text: own.Category, Job: 0, Location: 0 });
+                });
+                const mine = list => list === 0 || list === null || list === undefined || (Array.isArray(list) && list.includes(job));
+                shown = shown.filter(r => {
+                    const cat = cats.find(c => c.ident === r.Category);
+                    const entry = book[r.Category + "|" + r.Text];
+                    if (added && !entry) return true;
+                    if (!cat || entry === false) return false;
+                    if (!entry) return mine(cat.Job) && mine(r.Job);       // still made the old way
+                    r._locked = false;
+                    r._where = entry.here || entry.hand ? "" : entry.where || "?";
+                    r._why = entry.why || "";       // not a matter of where: what they still have to learn
+                    return true;
+                });
+                const used = new Set(shown.map(r => r.Category));
+                if (!added) cats = cats.filter(c => used.has(c.ident));
+                accessibleRecipes.splice(0, accessibleRecipes.length, ...shown.filter(r => !r._locked));
+            }
+
             // Build category colour map
             const colorMap = {};
             const palette = [
@@ -1402,7 +1444,7 @@ const app = createApp({
                 "#ffd6b4", "#b4ffd6", "#b4fff7", "#e6e6e6",
                 "#f7e6b4", "#e6b4f7", "#f7b4e6", "#b4f7e6"
             ];
-            categories.forEach((cat, idx) => {
+            cats.forEach((cat, idx) => {
                 const color = palette[idx % 12];
                 colorMap[cat.ident] = color;
                 if (cat.text && cat.text !== cat.ident) {
@@ -1414,23 +1456,23 @@ const app = createApp({
             this.job = job;
             this.language = language;
             this.location = location;
-            this.categories = categories
+            this.categories = cats
                 .map(cat => ({
                     ...cat,
                     text: cat.text || cat.ident,
-                    _accessible: accessibleIdents.has(cat.ident)
+                    _accessible: (!!inBook && !added) || accessibleIdents.has(cat.ident) || (added && !categories.some(c => c.ident === cat.ident))
                 }))
                 .sort((a, b) => {
                     if (a._accessible !== b._accessible) return a._accessible ? -1 : 1;
                     return (a.text || "").localeCompare(b.text || "");
                 });
             const producedBy = {};
-            craftables.forEach(r => (r.Reward || []).forEach(rw => { if (rw.name) producedBy[rw.name] = true; }));
+            shown.forEach(r => (r.Reward || []).forEach(rw => { if (rw.name) producedBy[rw.name] = true; }));
             this.producedBy = producedBy;
             this.shown = this.pageSize;
 
             this.allCraftables = accessibleRecipes;
-            this.allCraftablesUnfiltered = craftables;
+            this.allCraftablesUnfiltered = shown;
             this.categoryColorMap = colorMap;
             this.itemLabels = itemLabels;
             this.itemLimits = itemLimits;

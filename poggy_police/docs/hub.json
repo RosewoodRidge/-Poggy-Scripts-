@@ -365,7 +365,7 @@
     {
       "command": "/police",
       "configPath": "Config.Police.Belt.Command",
-      "who": "Lawmen (officers of a law office)",
+      "who": "Lawmen, on duty or off; a civilian holding cuffs gets a short list instead",
       "description": "Opens the Lawman's Belt: duty, the person in front of you, the office and the Ledger, in one screen. Its key (F10 at first) does the same; each player can change it in Settings > Key Bindings.",
       "usage": "/police",
       "examples": [
@@ -3410,6 +3410,12 @@
       "max": 10,
       "step": 0.5,
       "unit": "metres"
+    },
+    "Config.Police.Interact.Circle": {
+      "label": "Circle under the person",
+      "tooltip": "A small pink circle on the ground under the person the buttons will act on, while a player focuses on them and while the Belt is open. Only that player sees it.",
+      "tab": "restraint",
+      "group": "Beside a person"
     },
     "Config.Police.Interact.Radial": {
       "label": "Use Poggy Menu's wheel",

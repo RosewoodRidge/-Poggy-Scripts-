@@ -1794,6 +1794,36 @@
       "step": 1,
       "unit": "$"
     },
+    "Config.GhostBuyer.fairPricePercent": {
+      "label": "Fair price",
+      "tooltip": "Ghost buyers buy as usual up to this percentage of what the NPC stores ask for the same item. 110 = a tenth above the store price. Above it, more and more of them walk away.",
+      "tab": "economy",
+      "group": "Ghost buyers",
+      "min": 1,
+      "max": 1000,
+      "step": 5,
+      "unit": "%"
+    },
+    "Config.GhostBuyer.maxPricePercent": {
+      "label": "Highest price",
+      "tooltip": "At this percentage of the NPC store price and above, ghost buyers never buy. Stops a shop asking $25 for a $0.24 water. 0 = never compare with the stores.",
+      "tab": "economy",
+      "group": "Ghost buyers",
+      "min": 0,
+      "max": 1000,
+      "step": 5,
+      "unit": "%"
+    },
+    "Config.GhostBuyer.maxPriceNoStore": {
+      "label": "Highest price without a store price",
+      "tooltip": "For goods no NPC store sells or buys, such as crafted ones: ghost buyers skip them above this price. 0 = only the most expensive item limit counts.",
+      "tab": "economy",
+      "group": "Ghost buyers",
+      "min": 0,
+      "max": 100000,
+      "step": 1,
+      "unit": "$"
+    },
     "Config.GhostBuyer.payTo": {
       "label": "Pay into",
       "tooltip": "Ledger = income goes to the shop and the owner must visit to withdraw it. Cash = paid straight to the owner while online (ledger when offline).",

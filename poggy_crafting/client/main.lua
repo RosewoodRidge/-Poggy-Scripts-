@@ -23,6 +23,16 @@ local function distance(a, b)
     return #(vector3(a.x, a.y, a.z) - b)
 end
 
+--- Fires, forges and benches that Poggy Workshop looks after for this player
+--- have its prompt, not ours as well. Asked again every five seconds.
+local taken, takenAt = {}, -1e9
+local function notOurs(id)
+    if not id then return false end
+    if GetGameTimer() - takenAt > 5000 then taken, takenAt = {}, GetGameTimer() end
+    if taken[id] == nil then taken[id] = PC.Workshop('Takes', id) == true end
+    return taken[id]
+end
+
 --- Does this player have the job a Job field asks for? The prompt uses the
 --- cached answer; the server checks again before anything is taken.
 local function jobAllows(list)
@@ -118,6 +128,7 @@ CreateThread(function()
                 if Config.CraftingPropsEnabled and jobAllows(Config.CampfireJobLock) then
                     for _, entry in ipairs(Config.CraftingProps) do
                         local props = type(entry.prop) == 'table' and entry.prop or { entry.prop }
+                        if notOurs(entry.title:lower()) then props = {} end
                         for _, model in ipairs(props) do
                             if DoesObjectOfTypeExistAtCoords(coords.x, coords.y, coords.z,
                                 Config.Distances.campfire, joaat(model), false) then
@@ -132,7 +143,7 @@ CreateThread(function()
                 -- Fixed benches. A bench in range wins over a prop, because it
                 -- is the more specific thing to be standing at.
                 for _, loc in ipairs(Config.Locations) do
-                    if jobAllows(loc.Job) and distance(loc, coords) < Config.Distances.locations then
+                    if jobAllows(loc.Job) and distance(loc, coords) < Config.Distances.locations and not notOurs(loc.id) then
                         target = loc
                         break
                     end

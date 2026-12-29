@@ -1,5 +1,5 @@
 -- A conductor's career: ranks, what each one opens, bonuses and achievements. And the water a train
--- needs. Everything is counted by the server, per character.
+-- needs, and its coal. Everything is counted by the server, per character.
 --
 -- `needs`, for ranks and for trains (Config.TrainModelOptions):
 --   rounds = 10              full rounds in all
@@ -83,4 +83,20 @@ Config.Water = {
         { id = "valentine",   name = "Valentine",        at = vector3(-154.0, 640.6, 112.2) },
         { id = "armadillo",   name = "Armadillo",        at = vector3(-3749.3, -2619.7, -14.0) },
     },
+}
+
+-- Coal. Off: the engine never needs any, and the dashboard is as it always was. On: the engine burns coal while it
+-- rolls, and a conductor has to bring it. They stand on top of the coal car behind the engine, where a prompt opens a
+-- small window to put it in. A firebox beside the dashboard shows the fire and how much is left.
+-- With the settings here a round of the Heartlands or Lemoyne takes about 7, a middling one 10 to 14, the longest 17 to 23.
+Config.Coal = {
+    Enabled = false,
+    Item = "coal",             -- the item, as your inventory spells it
+    Minutes = 2.0,             -- how long one lasts. Only while the train moves: nothing burns at a stop
+    Holds = 25,                -- how many the coal car takes
+    StartWith = 5,             -- how many are in it when a train comes out
+    Low = 4,                   -- how many are left when the conductor is warned
+    EmptySpeed = 4.5,          -- metres a second with none left (about 10 mph): slow, never stranded
+    Shovel = true,             -- the conductor shovels for a moment, if the train stands still
+    Key = 0xE30CD707,          -- R
 }

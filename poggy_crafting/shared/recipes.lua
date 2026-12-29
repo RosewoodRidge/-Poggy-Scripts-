@@ -10,6 +10,19 @@
 PoggyCrafting = PoggyCrafting or {}
 local PC = PoggyCrafting
 
+--- Poggy Workshop, when a server runs it, makes most recipes at machines of
+--- its own. It then says who gets the book (their own trade's recipes, and
+--- where each is made). Without it nothing here changes. A call that fails or
+--- finds nothing gives nil, which always means "as before".
+function PC.Workshop(name, ...)
+    if GetResourceState('poggy_workshop') ~= 'started' then return nil end
+    local args = table.pack(...)
+    local ok, a, b = pcall(function()
+        return exports.poggy_workshop[name](exports.poggy_workshop, table.unpack(args, 1, args.n))
+    end)
+    if ok then return a, b end
+end
+
 --- Translate. Missing keys come back as the key itself, which is ugly on
 --- screen but tells you which line of translations.lua to add.
 function PC.T(key, ...)

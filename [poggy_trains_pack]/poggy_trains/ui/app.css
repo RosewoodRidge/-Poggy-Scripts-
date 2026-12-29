@@ -287,6 +287,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
     --ink-enamel: 20, 17, 15;
     --ink-water: 40, 104, 148;
     --ink-shine: 132, 192, 222;
+    --ink-fire-1: 92, 14, 4;
+    --ink-fire-2: 196, 44, 8;
+    --ink-fire-3: 250, 118, 18;
+    --ink-fire-4: 255, 196, 72;
+    --ink-fire-5: 255, 244, 196;
 }
 html { font-size: 1.4815vh; }   /* 16px on a 1080 screen */
 
@@ -723,3 +728,55 @@ body.is-away .bigmap { opacity: 0; }
 @keyframes ask-left { to { transform: scaleX(0); } }
 body.is-away .ask { opacity: 0; }
 .is-wide .d-strip .is-crew ~ div { flex: none; margin-left: 1em; }
+
+/* ================================================================
+   Coal (Config.Coal): a firebox hung beside the board (img/firebox.webp, its opening cut out), with the coal
+   (img/coalbed.webp) and the live fire (coal.js) behind it. The board itself stays as it is.
+   ================================================================ */
+.firebox { position: absolute; top: 0; width: 10.4em; height: 13.02em; font-family: var(--pg-font-body); font-variant-numeric: tabular-nums; }
+.hud.has-coal { padding-right: 10.7em; }
+.hud.has-coal .firebox { right: 0; }
+.hud.has-coal.fire-left { padding-right: 0; padding-left: 10.7em; }
+.hud.has-coal.fire-left .firebox { right: auto; left: 0; }
+/* two brass pins hold it to the board */
+.firebox::before {
+    content: ''; position: absolute; z-index: -1; top: 1.9em; height: 9.2em; width: 1.4em; left: -.85em;
+    background: linear-gradient(180deg, rgb(var(--ink-brass)), rgb(var(--ink-face))) top / 100% .5em no-repeat, linear-gradient(180deg, rgb(var(--ink-brass)), rgb(var(--ink-face))) bottom / 100% .5em no-repeat;
+}
+.fire-left .firebox::before { left: auto; right: -.85em; }
+.firebox::after {
+    content: ''; position: absolute; inset: 0; background: url(img/firebox.webp) center / 100% 100% no-repeat;
+    filter: drop-shadow(0 .4em .6em rgba(var(--pg-shade-rgb), .6)); will-change: transform;
+}
+.fb-in { position: absolute; left: 25.2%; top: 17.6%; width: 49.8%; height: 51.6%; overflow: hidden; background: rgb(var(--ink-enamel)); }
+.fb-in::before, #embers { content: ''; position: absolute; left: -6%; right: -6%; bottom: -1%; height: 46%; background: url(img/coalbed.webp) bottom / 100% 100% no-repeat; }
+.fb-in::before { filter: grayscale(1) brightness(.32); }      /* the coal without its fire */
+#fire { position: absolute; inset: 0; width: 100%; height: 100%; }
+#glow { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse 85% 60% at 50% 92%, rgba(var(--ink-fire-3), .42), rgba(var(--ink-fire-2), .16) 55%, transparent 82%); }
+.fb-plate {
+    position: absolute; z-index: 1; left: 13%; top: 82.4%; width: 74%; height: 9.7%; display: flex; align-items: center; justify-content: center; gap: .35em;
+    color: rgb(var(--ink-sign)); font-size: 1em; line-height: 1; white-space: nowrap;
+}
+.fb-plate span { font-size: .72em; opacity: .75; margin-right: .2em; }
+.fb-plate b { font-size: 1.2em; font-weight: 700; }
+.fb-plate i { font-style: normal; font-size: .85em; opacity: .75; }
+.firebox.is-low .fb-plate b { color: rgb(var(--ink-warm)); }
+.firebox.is-out .fb-plate b { color: rgb(var(--ink-alert)); animation: over 700ms ease-in-out infinite alternate; }
+.card .is-short, .card .is-short b { color: var(--pg-danger); }
+
+/* loading it */
+.load { position: fixed; left: 50%; bottom: 16vh; transform: translateX(-50%); width: 25rem; max-width: 92vw; padding: 1rem 1.2rem 1.1rem; }
+.ld-row { display: grid; grid-template-columns: 4.6rem 1fr auto; align-items: center; gap: .9rem; }
+.ld-side b { display: block; font-weight: 600; font-size: 1.02rem; color: var(--pg-text); overflow-wrap: anywhere; }
+.ld-side span { font-size: .85rem; color: var(--pg-text-muted); } .ld-side span b { display: inline; font-size: inherit; color: var(--pg-text-soft); font-variant-numeric: tabular-nums; }
+.ld-how { display: grid; grid-template-columns: 2.2rem 3.2rem 2.2rem; align-items: center; text-align: center; }
+.ld-how b { font-size: 1.5rem; font-weight: 600; color: var(--pg-text); font-variant-numeric: tabular-nums; }
+.ld-how button { height: 2.2rem; padding: 0; background: var(--pg-btn-bg); border: 1px solid var(--pg-btn-border); color: var(--pg-accent); cursor: pointer; line-height: 1; }
+.ld-how button:hover { background: var(--pg-btn-bg-hover); border-color: var(--pg-accent-soft); }
+.ld-how.is-off { opacity: .4; pointer-events: none; }
+.ld-train { display: flex; justify-content: space-between; align-items: baseline; margin: 1rem 0 .35rem; font-size: .92rem; color: var(--pg-text-soft); }
+.ld-train b { font-size: 1.05rem; font-weight: 600; color: var(--pg-text); font-variant-numeric: tabular-nums; } .ld-train i { font-style: normal; color: var(--pg-success); }
+.ld-bar { position: relative; height: 10px; } .ld-bar u { position: absolute; top: 0; height: 100%; background: var(--pg-success); opacity: .7; }
+.load p { margin: .55rem 0 .9rem; font-size: .88rem; color: var(--pg-text-soft); }
+.ld-acts { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+body.is-away .load { opacity: 0; }

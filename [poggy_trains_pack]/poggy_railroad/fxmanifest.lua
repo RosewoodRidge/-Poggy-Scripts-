@@ -7,7 +7,7 @@ this_is_a_map 'yes'
 poggy_id 'poggy_railroad'
 author 'Poggy'
 description 'Poggy Railroad – new railroad lines, bridges and junctions, Tumbleweed Station and the Colter platform'
-version '1.2.0'
+version '1.2.1'
 
 -- Every place has a folder of its own under stream/: delete the folder and restart the server, and the place is gone.
 -- stream/shared is needed by all of them. README.md says what is in each.

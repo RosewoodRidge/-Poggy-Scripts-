@@ -299,13 +299,21 @@ RegisterNetEvent('poggy_crafting:craft', function(recipeName, quantity, location
     local okJob, job = Poggy('job.get', { src = src })
     local jobName = okJob and job and job.name or nil
 
+    -- Poggy Workshop's machines: a recipe of theirs is not made here, except
+    -- the few made in the hands wherever the player is.
+    local made, at = PC.Workshop('Made', src, recipe.Category .. '|' .. recipe.Text)
+    if made == 'no' then return PC.Notify(src, T('not_job'), 'error') end
+    if made == 'at' then return PC.Notify(src, T('not_here_at', at), 'error') end
+    local inHands = made == 'hand'
+
     locationId = checkedLocation(src, locationId, jobName, recipe)
+    if inHands and locationId == false then locationId = nil end
     if locationId == false then
         return PC.Notify(src, T('not_here'), 'error')
     end
 
     local allowed, needsJobSkillcheck = PC.CanCraft(recipe, jobName, locationId)
-    if not allowed then
+    if not allowed and not inHands then
         -- Name the check that failed. A missing place and a missing job are
         -- different problems, and the player can only fix one of them.
         local why, detail = PC.WhyLocked(recipe, jobName, locationId)
@@ -364,6 +372,7 @@ RegisterNetEvent('poggy_crafting:craft', function(recipeName, quantity, location
     end
 
     local reps, profile = PC.SkillcheckFor(recipe, needsJobSkillcheck, quantity)
+    if inHands then reps = 0 end
 
     if reps > 0 then
         pendingSeq = pendingSeq + 1

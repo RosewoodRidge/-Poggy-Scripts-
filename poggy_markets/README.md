@@ -325,6 +325,11 @@ customers who now and then buy a few items: stock goes down, the ledger goes up.
 The defaults are stingy on purpose: a few dollars a day. Price caps, stock
 minimums and a per-sale ceiling stop anyone farming one absurdly priced item.
 
+They also compare with the NPC stores (1.20.0): as usual up to `fairPricePercent`
+(110) of the store price, fewer and fewer above it, nobody from `maxPricePercent`
+(150). Goods the stores only buy are measured by that payout plus a quarter. Goods
+no store trades in are skipped above `maxPriceNoStore` ($5, 0 = no such limit). Real customers are not affected.
+
 Settings: `config/ghostbuyer.lua`.
 
 ---

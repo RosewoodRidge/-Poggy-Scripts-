@@ -59,6 +59,23 @@ Config.GhostBuyer = {
     minItemStock      = 3,
     maxRevenuePerSale = 50.0,
 
+    -- What the NPC stores ask for the same goods decides what a ghost buyer is
+    -- willing to pay.  Both are percentages of the store price:
+    --
+    --   fairPricePercent  up to this they buy as usual (110 = a tenth dearer)
+    --   maxPricePercent   at this and above nobody buys (0 = never compare)
+    --
+    -- In between, the dearer it is, the more of them walk away.  Goods no store
+    -- sells are measured by what the stores pay for them, plus a quarter.  Goods
+    -- no store trades in have nothing to be measured by, so they get a limit of
+    -- their own:
+    --
+    --   maxPriceNoStore   dearer than this and nobody buys them (0 = no limit
+    --                     but maxItemPrice)
+    fairPricePercent  = 110,
+    maxPricePercent   = 150,
+    maxPriceNoStore   = 5.0,
+
     -- ── PAYMENT ────────────────────────────────────────────────────────────
     -- "ledger" keeps ghost income on the same path as real income, which is
     -- what you want: the owner still has to visit and withdraw.

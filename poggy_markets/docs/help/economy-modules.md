@@ -106,5 +106,9 @@ The defaults are stingy on purpose: a few dollars a day.
 
 - **Most expensive item bought** and **Most per sale** stop an owner pricing
   one item at $999,999 and printing money.
+- They know what the NPC stores ask. Up to **Fair price** (110% of the store
+  price) they buy as usual, above it more and more walk away, and at
+  **Highest price** (150%) nobody buys. Goods no store trades in are
+  skipped above **Highest price without a store price** ($5).
 - **Pay into: Shop ledger** keeps ghost income on the same path as real income.
 - **Tell the owner** is off, so the customers feel real.

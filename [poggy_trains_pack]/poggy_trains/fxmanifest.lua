@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_trains'
 author 'Poggy'
 description 'Poggy Trains - a conductor job with ranks, trains players can ride, and the Saint Denis tram'
-version '1.24.0'
+version '1.26.0'
 poggy_core_min '0.28.0'
 
 dependencies {
@@ -40,6 +40,7 @@ client_scripts {
     'client/cl_stations.lua',
     'client/cl_conductor.lua',
     'client/cl_crew.lua',
+    'client/cl_coal.lua',
     'client/cl_spawn.lua',
     'client/cl_cameras.lua',
     'client/cl_tram.lua',
@@ -58,6 +59,7 @@ server_scripts {
     'server/sv_bends.lua',
     'server/sv_map.lua',
     'server/sv_career.lua',
+    'server/sv_coal.lua',
     'server/sv_job.lua',
     'server/sv_crew.lua',
     'server/sv_spawn.lua',
@@ -72,9 +74,13 @@ files {
     'ui/app.css',
     'ui/app.js',
     'ui/map.js',
+    'ui/coal.js',
     'ui/img/dash.webp',
     'ui/img/dash_small.webp',
     'ui/img/handle.png',
+    'ui/img/firebox.webp',
+    'ui/img/coalbed.webp',
+    'ui/img/coal.png',
     'ui/img/banner.jpg',
     'ui/sounds/countdown.mp3',
     'ui/sounds/ding.mp3',

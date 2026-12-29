@@ -131,6 +131,18 @@ And with Spooni's Railroad as well:
 - If one leaves, loses the job or drops out of the game, the other keeps the train.
 - `Config.Crew.Enabled = false` switches it off.
 
+## Coal
+
+Off from the start: `Config.Coal.Enabled = true` in `config/config_career.lua` switches it on. Then the engine burns coal while it rolls, and the conductors have to bring it.
+
+- They stand on top of the coal car behind the engine, press R, and choose how much to put in. On an engine without a coal car (Industry, and the Gunslinger train in the west) it is done at the cab. Only the conductors of that train see the prompt.
+- A firebox beside the dashboard shows a live fire and the count, like 13 / 25. Without coal the dashboard is as it always was.
+- One coal lasts two minutes of driving (`Minutes`). A round of the Lemoyne or Heartlands takes about 7, a middling route 10 to 14, the longest 17 to 23. The coal car holds 25 (`Holds`), and a train comes out with 5 (`StartWith`).
+- With none left the train crawls, but it is never stranded.
+- Coal the conductors brought and did not burn goes back into their bags at the end of the run.
+- `Config.Coal.Item` is the item, `coal` from the start. If your inventory has no such item, trains run without coal and the server console says so. Where players get it is up to you.
+- `ui/img/coal.png` is a picture for the item. The loading window shows your inventory's own picture, so coal looks the same as in the bags, and ours if it has none. To use ours in the bags too, copy it into your inventory's item pictures under the item's name (VORP: `vorp_inventory/html/img/items/coal.png`).
+
 ## Ranks
 
 | Rank | Needs (full rounds, each way round at least once) | Opens | Fare | Bonus |
@@ -153,7 +165,7 @@ In `/poggy`, or by hand:
 | File | What is in it |
 |---|---|
 | `config/config.lua` | the job, the trains, the dashboard, the circles, the routes |
-| `config/config_career.lua` | ranks, bonuses, achievements, free trains, water |
+| `config/config_career.lua` | ranks, bonuses, achievements, free trains, water, coal |
 | `config/config_speedzones.lua` | speed limits in towns and tight bends, and fines |
 | `config/config_stations.lua` | stations and where their conductors stand |
 | `config/config_autotrains.lua` | the automatic trains, their passengers and the tram |
@@ -175,5 +187,6 @@ In `/poggy`, or by hand:
 ## When something is wrong
 
 - **No train comes.** Another script may delete trains, or the server runs with entity lockdown. `/traincheck` in F8 says where each automatic train is.
+- **An automatic train drives a few seconds, stops, and drives again.** Before 1.25.1 this happened when a player pushed the conductor out. Update, or go 300 metres away from the train: it comes back as a new one.
 - **"Your record could not be read."** The database did not answer. The run still pays, and nothing is written over.
 - **A train takes the wrong rails.** Staff can record the route: `/trainrecord`, then drive one whole round.
