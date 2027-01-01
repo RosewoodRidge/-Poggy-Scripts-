@@ -941,6 +941,7 @@
                             <option value="owned">Owned</option>
                             <option value="unowned">No owner</option>
                             <option value="repo">Repossessed</option>
+                            <option value="leave">On leave</option>
                         </select>
                         <button id="admin-btn-refresh" class="btn-action" style="white-space:nowrap">Refresh</button>
                     </div>
@@ -1010,6 +1011,17 @@
                                 <span id="admin-ledger-diff" class="emp-hint admin-ledger-diff"></span>
                                 <button id="admin-btn-ledger" class="btn-action">Save</button>
                             </div>
+                        </div>
+
+                        <div class="settings-card" id="admin-leave-card">
+                            <h4 class="settings-card-title">Owner&rsquo;s Leave</h4>
+                            <p class="settings-card-desc" id="admin-leave-desc"></p>
+                            <div class="settings-input-row">
+                                <input type="number" id="admin-leave-days" class="input-field" min="1" max="365" step="1" placeholder="Days from today">
+                                <button id="admin-btn-leave" class="btn-action">Give leave</button>
+                                <button id="admin-btn-leave-end" class="btn-danger">End leave</button>
+                            </div>
+                            <p class="emp-hint" id="admin-leave-date"></p>
                         </div>
 
                         <div class="settings-card" id="admin-job-card">

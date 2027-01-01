@@ -29,6 +29,7 @@
 
     var map = window.TrainMap(esc);      // map.js
     var coal = window.TrainCoal(esc, fill, post);      // coal.js
+    var level = window.TrainBalance(esc, sound, money);  // balance.js
 
     // ── where the run stands ─────────────────────────────────────────
     function status() {
@@ -37,7 +38,7 @@
         if (r.recall != null) return { k: 'recall', word: T.called_in, left: r.recall - s, of: 300, tone: 'is-hot' };
         if (r.free) return { k: 'free', word: T.free, left: 0, of: 1, tone: 'is-good' };
         if (r.paused) return { k: 'paused', word: T.paused, left: r.pauseLeft - s, of: r.pauseMax, tone: r.pauseLeft - s < 60 ? 'is-hot' : 'is-warn' };
-        if (r.phase === 'station' && r.dwell - s > 0) return { k: 'boarding', word: T.boarding, left: r.dwell - s, of: 60, tone: '' };
+        if (r.phase === 'station' && r.dwell - s > 0) return { k: 'boarding', word: r.cargo ? T.unloading : T.boarding, left: r.dwell - s, of: r.cargo ? Math.max(480, r.dwell) : 60, tone: '' };
         if (r.leg == null) return { k: 'ready', word: T.ready, left: 0, of: 1, tone: 'is-good' };
         var left = r.leg - s;
         return { k: 'leg', word: r.phase === 'station' ? T.ready : T.time_left, left: left, of: r.legTotal || left, tone: left < 120 ? 'is-hot' : r.phase === 'station' ? 'is-good' : '' };
@@ -226,6 +227,19 @@
     }
     function askGone() { clearTimeout(askTimer); $('ask').classList.add('hidden'); }
 
+    // ── at a car of the freight train ────────────────────────────────
+    var robTimer;
+    function rob(d) {
+        robOver();
+        var end = Date.now() + d.seconds * 1000;
+        $('rob').innerHTML = '<h2>' + esc(T['robbing_' + d.what]) + '</h2><b id="rob-n"></b><div class="ask-left"><i style="animation-duration:' + Number(d.seconds) + 's"></i></div>';
+        $('rob').classList.remove('hidden');
+        function count() { set($('rob-n'), 'textContent', Math.max(0, Math.ceil((end - Date.now()) / 1000))); }
+        count();
+        robTimer = setInterval(count, 200);
+    }
+    function robOver() { clearInterval(robTimer); $('rob').classList.add('hidden'); }
+
     // ── the display ──────────────────────────────────────────────────
     function hud() {
         var on = !!run && run.phase !== 'making';
@@ -235,11 +249,12 @@
         var here = run.phase === 'station' && run.at ? stops.filter(function (s) { return s.id === run.at; })[0] : null;
 
         var facts1 = [], atStop = here && st.k !== 'leg';
-        var name = run.free ? run.towards || run.route : atStop ? here.name : next.name, over = run.free ? (run.towards ? T.nearest : T.run) : atStop ? T.at : T.next;
+        var name = run.free ? run.towards || run.route : atStop ? here.name : next.name, over = run.free ? (run.towards ? T.nearest : T.run) : atStop ? T.at : run.cargo ? T.deliver : T.next;
         if (run.free) facts1.push(esc(T.free));
+        else if (run.cargo) facts1.push(run.cargo.open ? esc(T.delivered) + ' <b>' + run.cargo.done + '</b> / ' + run.cargo.total : atStop ? esc(T.deliver) + ' <b>' + esc(next.name) + '</b>' : '<b>' + run.cargo.total + '</b> ' + esc(run.cargo.label));
         else if (atStop) facts1.push(esc(T.next) + ' <b>' + esc(next.name) + '</b>');
         else facts1.push(esc(T.stop) + ' <b>' + run.next + '</b> / ' + stops.length);
-        if (run.dist != null) {
+        if (run.dist != null && !(run.cargo && run.cargo.open)) {
             facts1.push('<b>' + dist(run.dist) + '</b>');
             if (!here) facts1.push(mins(run.dist / (drive.speed > 8 ? drive.speed / 2.237 : 11)));
         }
@@ -307,7 +322,7 @@
             set($('c-plate'), 'textContent', look.board === 'tall' ? j ? dist(j.dist) : left ? T.left : T.right : (left ? T.left : T.right) + (j ? ' · ' + dist(j.dist) : ''));
 
             set($('strip'), 'innerHTML', (run.mate ? '<div class="is-crew"><b>' + esc(run.mate.near ? atControls() : mateLine()) + '</b></div>' : '') + (run.rank && !run.mate ? '<div><b>' + esc(run.rank) + '</b></div>' : '')
-                + (run.free ? '' : '<div><span>' + esc(T.passengers) + '</span><b>' + run.aboard + '</b></div>')
+                + (run.free ? '' : run.cargo ? '<div><span>' + esc(T.on_train) + '</span><b>' + (run.cargo.total - run.cargo.done) + '</b></div>' : '<div><span>' + esc(T.passengers) + '</span><b>' + run.aboard + '</b></div>')
                 + (run.mate ? '' : '<div><span>' + esc(T.cars) + '</span><b>' + run.cars + '</b></div>')
                 + '<div class="is-paid"><span>' + esc(T.earned) + '</span><b>' + money(run.earned) + '</b></div>'
                 + (run.unpaid > 0 ? '<div><span>' + esc(T.next_fares) + '</span><b>' + money(run.unpaid) + '</b></div>' : '')
@@ -354,18 +369,41 @@
         for (var i = 0; r && i < r.ways.length; i++) if (!r.ways[i].shut) return i;
         return 0;
     }
+    // passengers, or goods with the freight train
+    function freight() { return !!(pick.cargo && screen && screen.cargo); }
+    function jobsNow() { return (pick.cargo === 'long' ? screen.cargo.hauls : screen.cargo.jobs) || []; }
+    function kinds() {
+        if (!screen.cargo) return '';
+        return '<div class="pick"><span class="pg-label">' + esc(T.kind) + '</span><div class="kinds">' + [['', T.passenger_work], ['cargo', T.cargo_work]].concat(screen.cargo.hauls ? [['long', T.haul_work]] : []).map(function (k) {
+            return '<button data-kind="' + k[0] + '" class="' + (k[0] === (pick.cargo || '') ? 'is-on' : '') + '">' + esc(k[1]) + '</button>';
+        }).join('') + '</div></div>';
+    }
+    function cargoTab() {
+        var d = screen, c = d.cargo, t = c.train, all = jobsNow(), j = all[pick.job], ask = d.busy && d.busyFree, head = switcher('none', T.train, t.label, t.desc, 1, t.lock) + kinds();
+        if (!j) return '<div class="cols"><div>' + head + '</div><div><p class="pg-text">' + esc(T.no_cargo) + '</p></div></div>';
+        var shut = j.lock || t.lock || j.shut;
+        return '<div class="cols"><div>' + head
+            + switcher('job', T.deliver, j.name, '', all.length, j.lock) + '</div><div><span class="pg-label">' + esc(T.goods) + '</span>'
+            + facts([[T.distance, dist(j.metres)], [T.goods, j.least === j.most ? j.most : fill(T.goods_range, j.least, j.most)], [T.each_piece, money(j.each)], [T.up_to, money(j.each * j.most), 'is-paid']])
+            + '<p class="note">' + esc(fill(j.long ? T.haul_info : T.cargo_info, fill(T.min, c.minutes))) + '</p></div></div>'
+            + (j.lock ? lockNote(j.name, j.lock) : '') + (t.lock ? lockNote(t.label, t.lock) : '')
+            + (j.shut ? '<div class="lockbox">' + LOCK + '<div>' + esc(j.shut) + '</div></div>' : '')
+            + (d.busy ? '<p class="note"><span class="pg-loss">' + esc(ask ? fill(T.busy_free, d.busy, fill(T.min, d.busyFree)) : d.busy) + '</span></p>' : d.others ? '<p class="note">' + esc(fill(T.others, d.others)) + '</p>' : '')
+            + '<div class="acts"><button class="pg-btn pg-btn--primary" data-act="start"' + (shut || d.busy && !ask ? ' disabled' : '') + '>' + esc(ask && !shut ? T.ask_line : T.start) + '</button></div>';
+    }
     function takeTab() {
         var d = screen;
         if (!d.allowed) return '<p class="pg-text">' + esc(T.no_job) + '</p>';
         if (!d.routes || !d.routes.length) return '<p class="pg-text">' + esc(T.no_route) + '</p>';
+        if (freight()) return cargoTab();
         var r = d.routes[pick.route], w = r.ways[pick.way], t = d.trains[pick.train];
         var shut = r.lock || t.lock || w.shut, ask = d.busy && d.busyFree && !r.free;
         var list = r.free ? [] : [[T.stops, w.stops.length], [T.fare, fill(T.fare_each, Number(d.fare).toFixed(2))]];
         if (w.metres && !r.free) list.splice(1, 0, [T.round, dist(w.metres)]);
         return '<div class="cols"><div>'
+            + switcher('train', T.train, t.label, t.desc, d.trains.length, t.lock) + kinds()
             + switcher('route', T.route, r.label, '', d.routes.length, r.lock)
             + switcher('way', r.free ? T.towards : T.first, w.stops[1], '', r.ways.length)
-            + switcher('train', T.train, t.label, t.desc, d.trains.length, t.lock)
             + facts(list) + '</div><div><span class="pg-label">' + esc(T.stops) + '</span><ul class="line">'
             + w.stops.map(function (s, i) { return '<li class="' + (i ? '' : 'is-here') + '">' + esc(s) + '</li>'; }).join('') + '</ul></div></div>'
             + (r['with'] ? '<div class="lockbox"><div><b>' + esc(r.label) + '</b> ' + esc(r['with']) + '</div></div>' : '')
@@ -375,16 +413,25 @@
             + (d.busy ? ' <span class="pg-loss">' + esc(ask ? fill(T.busy_free, d.busy, fill(T.min, d.busyFree)) : d.busy) + '</span>' : d.others ? ' ' + esc(fill(T.others, d.others)) : '') + '</p>'
             + '<div class="acts"><button class="pg-btn pg-btn--primary" data-act="start"' + (shut || d.busy && !ask ? ' disabled' : '') + '>' + esc(ask && !shut ? T.ask_line : T.start) + '</button></div>';
     }
+    // the whole round, or on cargo work the way from where the goods came from to where they go
+    function sheetStops(r) {
+        if (!r.cargo) return r.stops;
+        if (r.cargo.long) return [r.stops[r.cargo.from - 1], r.stops[r.next - 1]];   // nothing in between
+        var list = [], n = r.stops.length, i = r.cargo.from - 1;
+        for (var k = 0; k <= n; k++, i = (i + 1) % n) { list.push(r.stops[i]); if (i === r.next - 1) break; }
+        return list;
+    }
     function runTab() {
         var r = run || screen.run, st = status();
         return '<div class="status"><span class="pg-pill ' + ({ 'is-hot': 'pg-pill--danger', 'is-warn': 'pg-pill--warning', 'is-good': 'pg-pill--success' }[st.tone] || 'pg-pill--info') + '">' + esc(st.word) + '</span>'
             + '<b id="r-clock">' + (timeless(st) ? '' : clock(st.left)) + '</b></div>'
-            + '<div class="cols"><div>' + (r.free ? '<p class="pg-text">' + esc(fill(T.free_info, fill(T.min, Math.round((r.awayMax || 0) / 60)))) + '</p>' : '') + '<ul class="line' + (r.free ? ' hidden' : '') + '">' + r.stops.map(function (s, i) {
+            + '<div class="cols"><div>' + (r.free ? '<p class="pg-text">' + esc(fill(T.free_info, fill(T.min, Math.round((r.awayMax || 0) / 60)))) + '</p>' : '') + '<ul class="line' + (r.free ? ' hidden' : '') + '">' + sheetStops(r).map(function (s) {
+                var i = r.stops.indexOf(s);
                 var here = r.at === s.id, next = i === r.next - 1;
-                return '<li class="' + (here ? 'is-here' : next ? 'is-now' : '') + '">' + esc(s.name) + (here ? '<i>' + esc(T.at) + '</i>' : next ? '<i>' + (r.dist != null ? dist(r.dist) : esc(T.next)) + '</i>' : '') + '</li>';
+                return '<li class="' + (here ? 'is-here' : next ? 'is-now' : '') + '">' + esc(s.name) + (here ? '<i>' + esc(T.at) + '</i>' : next ? '<i>' + (r.dist != null && !(r.cargo && r.cargo.open) ? dist(r.dist) : esc(T.next)) + '</i>' : '') + '</li>';
             }).join('') + '</ul></div><div>'
-            + facts([[T.train, r.train], [T.cars, r.cars]].concat(r.water != null ? [[T.water, r.water + '%', r.water <= 25 ? 'is-fine' : '']] : [], r.coal ? [[T.coal, r.coal.left + ' / ' + r.coal.holds, r.coal.low ? 'is-fine' : '']] : [], r.free ? [] : [[T.passengers, r.aboard], [T.carried, r.carried], [T.unpaid, money(r.unpaid)], [T.earned, money(r.earned), 'is-paid']], r.bonus > 0 ? [[T.bonus, money(r.bonus)]] : [], r.watered > 0 ? [[T.water_paid, money(r.watered)]] : [],
-                [[T.fines, money(r.fined), r.fined > 0 ? 'is-fine' : '']], r.free ? [] : [[T.stops, r.done], [T.rounds, r.rounds]], [[T.shift, shift(r.shift)]], r.free ? [] : [[T.waiting_left, clock(r.paused ? st.left : r.pauseLeft)]]))
+            + facts([[T.train, r.train], [T.cars, r.cars]].concat(r.water != null ? [[T.water, r.water + '%', r.water <= 25 ? 'is-fine' : '']] : [], r.coal ? [[T.coal, r.coal.left + ' / ' + r.coal.holds, r.coal.low ? 'is-fine' : '']] : [], r.free ? [] : (r.cargo ? [[T.goods, r.cargo.total + ' ' + r.cargo.label], [T.each_piece, money(r.cargo.each)], [T.delivered, r.carried]].concat(r.cargo.box ? [[T.strongbox, fill(T.strongbox_on, r.cargo.box)]] : []) : [[T.passengers, r.aboard], [T.carried, r.carried], [T.unpaid, money(r.unpaid)]]).concat([[T.earned, money(r.earned), 'is-paid']]), r.bonus > 0 ? [[T.bonus, money(r.bonus)]] : [], r.watered > 0 ? [[T.water_paid, money(r.watered)]] : [],
+                [[T.fines, money(r.fined), r.fined > 0 ? 'is-fine' : '']], r.free ? [] : [[T.stops, r.done]].concat(r.cargo ? [] : [[T.rounds, r.rounds]]), [[T.shift, shift(r.shift)]], r.free ? [] : [[T.waiting_left, clock(r.paused ? st.left : r.pauseLeft)]]))
             + '</div></div><hr class="pg-rule"><span class="pg-label">' + esc(T.keys) + '</span><div class="keylist">' + keyRow() + '</div>'
             + crewBox()
             + (r.part > 0 ? '<p class="note">' + esc(fill(r.mate ? T.crew_part : T.finish_part, money(r.part))) + '</p>' : '')
@@ -419,6 +466,14 @@
     var looks = {}, rails = null, asked = {};
     function chart() {
         if (!map.on() || run || !screen.station || !screen.allowed || !screen.routes || !screen.routes.length) return map.plan(null);
+        if (freight()) {
+            var j = jobsNow()[pick.job], key = j && (j.long ? screen.station.id + '>' + j.to + '|' : '') + j.route + '|' + j.dir;
+            if (!j) return map.plan(null);
+            if (!looks[key] && !asked[key]) { asked[key] = true; post('look', { station: screen.station.id, route: j.route, dir: j.dir, rails: !rails, to: j.long ? j.to : undefined }); }
+            // the same rails, with only the two places that matter
+            var L = rails && looks[key], ends = L && Object.assign({}, L, { stops: L.stops.map(function (s) { return Object.assign({}, s, { n: s.id === screen.station.id ? 1 : s.id === j.to ? 2 : undefined }); }) });
+            return map.plan({ key: 'cargo|' + j.to + '|' + key, name: j.name, text: dist(j.metres), here: screen.station.id, data: ends });
+        }
         var r = screen.routes[pick.route], w = r.ways[pick.way], id = (r.free ? 'free@' + screen.station.id : r.id) + '|' + w.dir;
         if (!looks[id] && !asked[id]) { asked[id] = true; post('look', { station: screen.station.id, route: r.id, dir: w.dir, rails: !rails }); }
         map.plan({ key: id, name: r.label, text: w.metres && !r.free ? dist(w.metres) : '', here: screen.station.id, free: r.free, data: rails && looks[id] });
@@ -445,14 +500,16 @@
         if (!b) return;
         var act = b.dataset.act;
         if (b.dataset.tab) { tab = b.dataset.tab; sure = false; draw(); }
+        else if (b.dataset.kind !== undefined) { if (b.dataset.kind !== pick.cargo) { pick.cargo = b.dataset.kind; pick.job = 0; draw(); } }
         else if (b.dataset.pick) {
-            var k = b.dataset.pick, n = k === 'route' ? screen.routes.length : k === 'way' ? screen.routes[pick.route].ways.length : screen.trains.length;
+            var k = b.dataset.pick, n = k === 'job' ? jobsNow().length : k === 'route' ? screen.routes.length : k === 'way' ? screen.routes[pick.route].ways.length : screen.trains.length;
             pick[k] = (pick[k] + Number(b.dataset.by) + n) % n;
             if (k === 'route') pick.way = openWay(screen.routes[pick.route]);
             draw();
         }
         else if (b.dataset.ask) { b.disabled = true; post('crew_ask', { id: Number(b.dataset.ask) }); }
         else if (act === 'close') post('close');
+        else if (act === 'start' && freight()) { var j = jobsNow()[pick.job]; post('start', { station: screen.station.id, route: j.route, dir: j.dir, train: screen.cargo.train.id, to: j.to, long: j.long }); }
         else if (act === 'start') post('start', { station: screen.station.id, route: screen.routes[pick.route].id, dir: screen.routes[pick.route].ways[pick.way].dir, train: screen.trains[pick.train].id });
         else if (act === 'pause' && run) post('pause', { on: !run.paused });
         else if (act === 'finish') {
@@ -519,7 +576,7 @@
     var sumTimer;
     function summary(s) {
         $('sum').innerHTML = '<h2 class="pg-title">' + esc(s.title) + '</h2><div class="pg-label">' + esc(s.route) + '</div><hr class="pg-rule">'
-            + facts((s.free ? [] : [[T.stops, s.done], [T.rounds, s.rounds], [T.carried, s.carried]]).concat([[T.shift, shift(s.shift)], [T.earned, money(s.earned)]], s.part > 0 ? [[T.part, money(s.part)]] : [], s.bonus > 0 ? [[T.bonus, money(s.bonus)]] : [], s.watered > 0 ? [[T.water_paid, money(s.watered)]] : [],
+            + facts((s.free ? [] : s.cargo ? [[T.stops, s.done], [T.delivered, s.carried]] : [[T.stops, s.done], [T.rounds, s.rounds], [T.carried, s.carried]]).concat([[T.shift, shift(s.shift)], [T.earned, money(s.earned)]], s.part > 0 ? [[T.part, money(s.part)]] : [], s.bonus > 0 ? [[T.bonus, money(s.bonus)]] : [], s.watered > 0 ? [[T.water_paid, money(s.watered)]] : [],
                 [[T.fines, money(s.fined), s.fined > 0 ? 'is-fine' : ''], [T.sum_net, money(s.earned - s.fined - (s.watered || 0)), 'is-paid']]));
         $('sum').classList.remove('hidden');
         clearTimeout(sumTimer);
@@ -551,7 +608,7 @@
             var D = d.display || {}, corner = /^(top|bottom)-(left|right)$/.test(D.Place) ? D.Place : 'top-right';
             $('hud').classList.add('at-' + corner);
             first = { board: String(D.Board).toLowerCase() === 'wide' ? 'wide' : 'tall', size: Number(D.Size) || 1, keys: D.Keys !== false, map: !d.map || d.map.Small !== false };
-            map.init(T, d.map); coal.init(T);
+            map.init(T, d.map); coal.init(T); level.init(T);
             moveKey = /^[a-z]$/i.test(D.MoveKey) ? D.MoveKey.toUpperCase() : 'K';
             camKey = d.cam ? /^[a-z]$/i.test(d.cam) ? d.cam.toUpperCase() : 'C' : null;
             volume = D.Volume >= 0 && D.Volume <= 1 ? Number(D.Volume) : .75;
@@ -565,11 +622,12 @@
         film: function (d) { document.body.classList.toggle('is-film', !!d.on); },
         away: function (d) { document.body.classList.toggle('is-away', !!d.away); hud(); },
         run: function (d) {
-            if (!d) { drive = {}; $('s-name')._textContent = ''; map.off(); coal.show(null, false); }
+            if (!d) { drive = {}; $('s-name')._textContent = ''; map.off(); coal.show(null, false); level.off(); }
             run = d || null; runAt = Date.now();
             hud();
             place(); roll();
             if (d) coal.fresh(d.coal);
+            level.marks(d && d.cargo ? d.cargo.marks : null);
             if (screen) draw();
         },
         drive: function (d) {
@@ -584,7 +642,7 @@
         now: function (d) { goal = d; nowAt = Date.now(); if (d.jump) eye.w = d.w; },
         move: function (d) { setMoving(!!d.on); },
         screen: function (d) {
-            screen = d; sure = false; asked = {}; pick = { route: 0, way: openWay(d.routes && d.routes[0]), train: 0 };
+            screen = d; sure = false; asked = {}; pick = { route: 0, way: openWay(d.routes && d.routes[0]), train: 0, job: 0, cargo: '' };
             if (d.run) { run = d.run; runAt = Date.now(); }
             tab = d.run ? 'run' : 'take';
             draw();
@@ -594,7 +652,7 @@
             screen.crew = d;
             draw();
         },
-        ask: ask, ask_gone: askGone, coal: coal.open,
+        ask: ask, ask_gone: askGone, rob: rob, rob_over: robOver, coal: coal.open, balance: level.show, lean: level.lean, lean_tap: level.tap, balance_end: level.end,
         close: function () { coal.close(); screen = null; map.plan(null); $('win').classList.add('hidden'); },
         summary: summary, say: say, cheer: cheer, sound: function (d) { sound(d.name); }, horn: horn
     };

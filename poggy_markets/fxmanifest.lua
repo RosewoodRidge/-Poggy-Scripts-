@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_markets'
 author 'Poggy'
 description 'Player-owned stores, dynamic pricing and a commodities exchange for RedM.'
-version '1.20.1'
+version '1.26.0'
 poggy_core_min '0.27.0'
 
 dependencies {
@@ -55,6 +55,7 @@ server_scripts {
     'server/hub.lua',
     'server/shopadmin.lua',
     'server/partner.lua',
+    'server/abandoned.lua',
 }
 
 -- The screen is shown by poggy_core (0.27.0), not as a page of this script's own:

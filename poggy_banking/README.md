@@ -59,8 +59,10 @@ the items inside are where players left them.
   starts the grace period. A banner on the bank screen says how many days are
   left and names what will be taken, with a button to pay now. They are also
   told when they log in.
-- **Cash as collateral.** Put up $10,000 of your own balance and borrow up to
-  $10,000. The cash stays yours but the bank holds it until the loan is paid.
+- **Cash as collateral.** Put up part of your own balance beside something you
+  own. The cash stays yours but the bank locks it until the loan is paid, so it
+  never adds to what you gain. The application shows the real gain before
+  signing, and a loan no larger than the cash locked for it is refused.
 - **Opening hours.** A branch can close at night. The clerk goes home and the
   prompt says closed.
 
@@ -396,6 +398,10 @@ local pledged, loanId = exports.poggy_banking:IsPledged("horses", horseId)
 local ok, why = exports.poggy_banking:JobCredit("newspaper", 25, "Advertising rent")
 local ok, why = exports.poggy_banking:JobDebit("newspaper", 25, "Paper bought")   -- why = 'no_funds' when short
 local has     = exports.poggy_banking:JobAccount("newspaper")
+
+-- A skill or perk: 5% off the rate of this character's new loans. 0 takes it away.
+-- Forgotten when the bank restarts.
+exports.poggy_banking:SetRateDiscount(charId, 5)
 ```
 
 - `money.get` / `add` / `remove` / `set` with `currency = 'bank'` reach the

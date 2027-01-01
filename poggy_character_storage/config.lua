@@ -14,7 +14,7 @@ Config.StorageUpgradePrice = 1.5
 Config.StorageUpgradePriceMultiplier = 0.1
 
 -- Amount to increase storage by
-Config.StorageUpgradeSlots = 25
+Config.StorageUpgradeSlots = 100
 
 -- Maximum number of storages a player can own
 Config.MaxStorages = 2
@@ -35,7 +35,7 @@ Config.MemberJobGrades = {1}
 -- Grade 0 (and any grade not listed above) = "basic" access: just opens storage items.
 
 -- Default storage capacity (items)
-Config.DefaultCapacity = 200
+Config.DefaultCapacity = 5000
 
 -- Storage expiration settings
 Config.EnableStorageExpiration = true -- Whether to enable automatic deletion of unused storages
@@ -321,7 +321,6 @@ Config.Translations = {
         -- Notifications
         ["storage_created"] = "Storage created for $%d",
         ["storage_moved"] = "Storage #%d moved successfully",
-        ["storage_upgraded"] = "Storage capacity upgraded for $%d",
         ["not_enough_money"] = "You don't have enough money",
         ["max_storages_reached"] = "You've reached the maximum number of storages (%d)",
         ["player_added"] = "Player added to storage access list",
@@ -411,6 +410,7 @@ Config.Translations = {
         ["confirm_upgrade"] = "Upgrade by %d slots for $%d",
         ["upgrade_confirmation"] = "Confirm Upgrade",
         ["upgrade_confirm_desc"] = "This will increase your storage capacity",
+        ["upgrade_holds"] = "Holds %d items",
         ["enter_job_name"] = "Enter Job Name (e.g., police)",
         ["enter_job_grades"] = "Enter Allowed Grades (e.g., 0,1,2 or all)",
         ["enter_job_rule"] = "Enter Job & Grades (e.g., police 0,1,2 or police all)",
@@ -499,7 +499,6 @@ Config.Translations = {
         -- Notifications
         ["storage_created"] = "Almacenamiento creado por $%d",
         ["storage_moved"] = "Almacenamiento #%d movido con éxito",
-        ["storage_upgraded"] = "Capacidad de almacenamiento mejorada por $%d",
         ["not_enough_money"] = "No tienes suficiente dinero",
         ["max_storages_reached"] = "Has alcanzado el número máximo de almacenes (%d)",
         ["player_added"] = "Jugador añadido a la lista de acceso",
@@ -588,6 +587,7 @@ Config.Translations = {
         ["confirm_upgrade"] = "Mejorar en %d espacios por $%d",
         ["upgrade_confirmation"] = "Confirmar Mejora",
         ["upgrade_confirm_desc"] = "Esto aumentará la capacidad de tu almacenamiento",
+        ["upgrade_holds"] = "Capacidad: %d objetos",
         ["enter_job_name"] = "Introducir Nombre del Trabajo (ej: police)",
         ["enter_job_grades"] = "Introducir Grados Permitidos (ej: 0,1,2 o all)",
         ["enter_job_rule"] = "Introducir Trabajo y Grados (ej: police 0,1,2 o police all)",
@@ -675,7 +675,6 @@ Config.Translations = {
         -- Notifications
         ["storage_created"] = "Lager erstellt für $%d",
         ["storage_moved"] = "Lager #%d erfolgreich verschoben",
-        ["storage_upgraded"] = "Lagerkapazität für $%d erweitert",
         ["not_enough_money"] = "Du hast nicht genug Geld",
         ["max_storages_reached"] = "Du hast die maximale Anzahl an Lagern erreicht (%d)",
         ["player_added"] = "Person zur Lagerzugriffsliste hinzugefügt",
@@ -765,6 +764,7 @@ Config.Translations = {
         ["confirm_upgrade"] = "Erweiterung um %d Plätze für $%d",
         ["upgrade_confirmation"] = "Erweiterung bestätigen",
         ["upgrade_confirm_desc"] = "Dies wird deine Lagerkapazität erhöhen",
+        ["upgrade_holds"] = "Platz für %d Gegenstände",
         ["enter_job_name"] = "Jobnamen eingeben (z. B. police)",
         ["enter_job_grades"] = "Erlaubte Ränge eingeben (z. B. 0,1,2 oder all)",
         ["enter_job_rule"] = "Job & Ränge eingeben (z. B. police 0,1,2 oder police all)",

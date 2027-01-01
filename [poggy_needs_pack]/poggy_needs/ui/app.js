@@ -80,7 +80,11 @@
         t: {}
     };
     var PARTS = ['food', 'water', 'rep', 'clean', 'calm', 'health', 'stamina', 'voice'];
-    var PREFS = { look: null, map: 'auto', size: 100, x: 0, y: 0, show: true, hide: [], csize: 100, cdist: 0, thick: 100, sat: 100 };
+    var PREFS = { look: null, map: 'auto', size: 100, x: 0, y: 0, show: true, hide: [], csize: 100, cdist: 0, thick: 100, sat: 100, tcore: 100, tgold: 100, thorse: 100, thcore: 100, tvoice: 100 };
+    // each line's and band's own thickness, in percent of its usual one: thinnest, thickest, one step
+    var THICK = { tcore: [50, 300, 25], tgold: [50, 300, 25], thorse: [60, 200, 10], thcore: [50, 300, 25], tvoice: [60, 200, 10] };
+    function inThick(k, v) { var r = THICK[k]; v = Number(v); return Math.max(r[0], Math.min(r[1], v > 0 ? v : 100)); }
+    function thickOf(k) { return inThick(k, PREFS[k]) / 100; }
     function shown(id) { return (PREFS.hide || []).indexOf(id) < 0; }
     var S = {
         v: { food: 90, water: 85, rep: 60, clean: 80, calm: 88 },
@@ -296,7 +300,9 @@
     var VIS = {}, lastNow = null;
     function drawHUD(g, now) {
         var dt = lastNow == null ? 0 : Math.max(0, Math.min(.1, now - lastNow)); lastNow = now;
-        var L = LW(g.r), u = L.u, hair = L.hair, rule = L.rule, mark = L.mark, air = L.air, tk = Math.max(.6, Math.min(1.6, (PREFS.thick || 100) / 100)), t = 16 * u * tk;
+        var L = LW(g.r), u = L.u, hair = L.hair, rule = L.rule, mark = L.mark, air = L.air, tk = Math.max(.6, Math.min(1.6, (PREFS.thick || 100) / 100)), t0 = 16 * u * tk;
+        // a thicker core line makes the ring itself wider, so the parts and their names keep their room
+        var t = t0 + 1.4 * u * (thickOf('tcore') - 1);
         var L3 = lk(), words = L3.words, plain = !L3.colours, always = L3.always;
         var R0 = g.r + 2 * u, R1 = R0 + t, Rb = R0 + t / 2;
         var gap = clearGap(g, R0, R1 + 4 * u, 3 * mark);
@@ -308,7 +314,7 @@
         var sh = sheenPos(now);
         var sheenAt = function (deg) { return sh ? sh.amp * Math.exp(-Math.pow(((deg - nz0) / (nz1 - nz0) - sh.pos) / sh.w, 2)) : 0; };
 
-        var gIn = R0 + rule + air, gW = 1.4 * u, rG = gIn + gW / 2;
+        var gIn = R0 + rule + air, gW = 1.4 * u * thickOf('tcore'), rG = gIn + gW / 2;
         var f0 = gIn + gW + air, f1 = R1 - rule - air, Rc = (f0 + f1) / 2, fsz = 11 * u * tk, cap = .7 * fsz;
 
         // only the parts the player shows; the rest close up to fill the arc
@@ -343,14 +349,20 @@
         var ic = 8.6 * u * Math.max(.6, Math.min(1.6, (PREFS.csize || 100) / 100));
         // one gap for everything outside the ring (Circle distance moves it): ring to
         // circles, ring to the horse and voice bands, horse band to the circles beyond it
-        var G = 1.8 * u + (PREFS.cdist || 0) * u, BW = Math.max(.78 * t, 1.15 * ic);
+        // (a thicker gold line runs in that gap, so the gap grows with it)
+        var tG = thickOf('tgold'), G = 1.8 * u + (PREFS.cdist || 0) * u + 2.4 * rule * Math.max(0, tG - 1), BW = Math.max(.78 * t0, 1.15 * ic);
+        // the voice band, and the horse's: a thicker horse core line widens its band as it does the ring
+        var vW = BW * thickOf('tvoice'), hB = .78 * BW, hc = hB * Math.min(1, thickOf('thorse')) * thickOf('thcore');
+        var hMore = .24 * (hc - hB * Math.min(1, thickOf('thorse'))), hT = hB * thickOf('thorse'), hW = hT + hMore;
+        // the small heart, bolt and microphone at the ends grow only a little with a thick band
+        var vC = Math.min(vW, 1.3 * BW), hC = Math.min(hW, 1.3 * hB);
         var dR = R1 + G + ic;
         // the voice band sits on top: circles keep clear of it (and of its mic cap)
         var voiceUp = !!(S.voice && S.voice.on && shown('voice'));
         // how far either side of north a circle must keep: past the band's end, past its
         // mic cap (.6 of the band wide, just beyond the end), then the circle and one gap
-        var vRc = R1 + G + BW / 2;
-        var vxAt = function (d) { return 22.5 + toDeg(1.2 * BW, vRc) + toDeg(.6 * BW + 1.15 * ic + G, (vRc + d) / 2); };
+        var vRc = R1 + G + vW / 2;
+        var vxAt = function (d) { return 22.5 + toDeg(1.2 * vC, vRc) + toDeg(.6 * vC + 1.15 * ic + G, (vRc + d) / 2); };
         var vClear = voiceUp ? vxAt(dR) : 0;
         var glow = '';
 
@@ -422,7 +434,7 @@
                 if (emptyW > .02) s += '<path d="' + arc(g, rG, c0, c1) + '" fill="none" stroke="' + C.bad + '" stroke-opacity="' + (.85 * emptyW).toFixed(2) + '" stroke-width="' + f2(gW) + '" stroke-dasharray="' + f2(1.6 * u) + ' ' + f2(2.4 * u) + '"/>';
                 if (ghC > cf + .3) s += '<path d="' + arc(g, rG, cf, ghC) + '" fill="none" stroke="' + C.paper + '" stroke-opacity=".38" stroke-width="' + f2(gW) + '"/>';
                 if (dc.core > .4) {
-                    s += '<path d="' + arc(g, rG, c0, cf) + '" fill="none" stroke="' + coreCol + '" stroke-width="' + f2(gW * (1 + 1.2 * gw) + .5 * u * qc.e) + '"/>';
+                    s += '<path d="' + arc(g, rG, c0, cf) + '" fill="none" stroke="' + coreCol + '" stroke-width="' + f2(gW + 1.68 * u * gw + .5 * u * qc.e) + '"/>';
                     if (gw > 0 && sh) {
                         var pos = nz0 + (nz1 - nz0) * sh.pos, w0 = sh.w * (nz1 - nz0);
                         [[2.6, .25], [1.5, .45], [.6, .9]].forEach(function (wo) {
@@ -433,12 +445,12 @@
                 }
                 if (gold) {
                     var intro = easeOut((now - (T.goldStart[id] != null ? T.goldStart[id] : -99)) / .8), frac = Math.min(1, c.gold / Math.max(1, c.goldMax)) * intro;
-                    var e = c0 + (c1 - c0) * frac, rT = R1 + 2.6 * u, dash = frac < .25 ? 'stroke-dasharray="' + f2(2.4 * u) + ' ' + f2(2.2 * u) + '"' : '';
+                    var e = c0 + (c1 - c0) * frac, gL = 2.4 * rule * tG, rT = R1 + 2.6 * u + (gL - 2.4 * rule) / 2, dash = frac < .25 ? 'stroke-dasharray="' + f2(2.4 * u) + ' ' + f2(2.2 * u) + '"' : '';
                     if (frac > .005) {
                         var bp = pt(g, rT, e), gc = mix(C.paper, metal(c0 + 30), gw);
-                        s += '<path d="' + arc(g, rT, c0, e) + '" fill="none" stroke="' + C.ink + '" stroke-width="' + f2(2.4 * rule + 2 * hair) + '" stroke-opacity=".8" stroke-linecap="round"/>' +
-                            '<path d="' + arc(g, rT, c0, e) + '" fill="none" stroke="' + gc + '" stroke-width="' + f2(2.4 * rule) + '" ' + dash + '/>' +
-                            '<circle cx="' + f2(bp[0]) + '" cy="' + f2(bp[1]) + '" r="' + f2(1.5 * mark) + '" fill="' + gc + '" stroke="' + C.ink + '" stroke-width="' + f2(hair) + '"/>';
+                        s += '<path d="' + arc(g, rT, c0, e) + '" fill="none" stroke="' + C.ink + '" stroke-width="' + f2(gL + 2 * hair) + '" stroke-opacity=".8" stroke-linecap="round"/>' +
+                            '<path d="' + arc(g, rT, c0, e) + '" fill="none" stroke="' + gc + '" stroke-width="' + f2(gL) + '" ' + dash + '/>' +
+                            '<circle cx="' + f2(bp[0]) + '" cy="' + f2(bp[1]) + '" r="' + f2(Math.max(1.5 * mark, .5 * gL + .8 * rule)) + '" fill="' + gc + '" stroke="' + C.ink + '" stroke-width="' + f2(hair) + '"/>';
                     }
                 }
                 coreLow = gold ? 100 : dc.core;
@@ -463,7 +475,7 @@
             if (vis > .01) {
                 var urg = badW(id, worst), lowNow = worst < lowAt(id);
                 // with the horse's band up, the player's own heart and bolt sit just outside it
-                var dQ = (VIS.horse > .01 && (q.id === 'health' || q.id === 'stamina')) ? dR + (.78 * BW + G) * easeOut(VIS.horse) : dR;
+                var dQ = (VIS.horse > .01 && (q.id === 'health' || q.id === 'stamina')) ? dR + (hW + G) * easeOut(VIS.horse) : dR;
                 var lo = q.a0, hi = q.a1;
                 if (vClear) {
                     var vx = vxAt(dQ);
@@ -504,26 +516,32 @@
         if (Math.abs(VIS.horse - hw) < .01) VIS.horse = hw;
         var horse = '';
         if (VIS.horse > .01 && S.horse && S.horse.health) {
-            var hW = .78 * BW, hR = R1 + G + hW / 2, hIn = hR - hW / 2, hOut = hR + hW / 2;
+            var hR = R1 + G + hW / 2, hIn = hR - hW / 2, hOut = hR + hW / 2;
             // a third of a circle, shortened so its end caps stay clear of the voice band
             var hcc = (nz0 + nz1) / 2, hgap = toDeg(2.2 * mark, dR);
-            var half = voiceUp ? Math.min(60, 90 - 22.5 - toDeg(1.15 * BW + G + 1.3 * hW, hR)) : 60;
+            var half = voiceUp ? Math.min(60, 90 - 22.5 - toDeg(1.15 * vC + G + 1.3 * hC, hR)) : 60;
             var hv = VIS.horse, grow = easeOut(hv), hspan = half * (.35 + .65 * grow);
             var tie = function (deg) {
                 var a = pt(g, R1 + .2 * u, deg), b = pt(g, hIn, deg);
                 return '<path d="M' + f2(a[0]) + ' ' + f2(a[1]) + 'L' + f2(b[0]) + ' ' + f2(b[1]) + '" stroke="' + C.paper + '" stroke-opacity=".55" stroke-width="' + f2(1.4 * hair) + '" stroke-linecap="round"/>';
             };
+            // the horse's level: how much of the band this horse has (100: all of it)
+            var hreach = S.horse.reach != null ? Math.max(10, Math.min(100, S.horse.reach)) : 100;
+            VIS.reach = VIS.reach != null && hv > .05 ? VIS.reach + (hreach - VIS.reach) * Math.min(1, dt * 3) : hreach;
+            if (Math.abs(VIS.reach - hreach) < .1) VIS.reach = hreach;
+            var hk = VIS.reach / 100;
             horse += '<g opacity="' + hv.toFixed(2) + '">';
             horse += tie(hcc - hspan + 1.5) + tie(hcc) + tie(hcc + hspan - 1.5);
             [['health', hcc - hgap / 2, hcc - hspan, -1], ['stamina', hcc + hgap / 2, hcc + hspan, 1]].forEach(function (pr) {
                 var id = pr[0], from = pr[1], to = pr[2], dir = pr[3];
                 var v = S.horse[id] || { ring: 0, core: 0 };
                 var ring = Math.max(0, Math.min(100, v.ring)), coreV = Math.max(0, Math.min(100, v.core));
-                var lo = Math.min(ring, coreV) < lowAt(id);
                 var gRing = !!v.goldRing, gCore = !!v.goldCore;
                 var anyGold = gRing || gCore;
+                // only the part that is low warns: the band for the outer value, the line for the core
+                var lo = ring < lowAt(id), coreLo = coreV < lowAt(id) && !gCore;
                 var col = anyGold ? C.gold : plain ? C.accent : satOf(C[id]);
-                if (lo && !anyGold) col = mix(col, C.bad, badW(id, Math.min(ring, coreV)));
+                if (lo && !anyGold) col = mix(col, C.bad, badW(id, ring));
                 var aLo = Math.min(from, to), aHi = Math.max(from, to);
                 var at = function (k) { return from + (to - from) * k; };
                 var breathH = .5 + .5 * Math.sin(now * 2 * Math.PI / 2.6);
@@ -536,21 +554,30 @@
                 horse += '<path d="' + arc(g, hIn - .3 * hair, aLo, aHi) + '" fill="none" stroke="' + C.paper + '" stroke-opacity=".5" stroke-width="' + f2(hair) + '"/>';
                 // the outer value fills the band from the middle outwards
                 var pulse = lo && !anyGold ? .75 + .25 * bump((now % 2.4) / 2.4) : 1;
-                var e = at(ring / 100), fw = ring > .5 ? wedge(Math.min(from, e), Math.max(from, e), hIn, hOut) : '';
+                var e = at(hk * ring / 100), fw = ring > .5 ? wedge(Math.min(from, e), Math.max(from, e), hIn, hOut) : '';
                 if (fw) horse += '<path d="' + fw + '" fill="' + col + '" fill-opacity="' + pulse.toFixed(2) + '"/>';
                 // the core: a fine line along the inner edge, gold while a core is gold
-                if (coreV > .5 || gCore) {
-                    var ce = at(gCore ? 1 : coreV / 100);
-                    horse += '<path d="' + arc(g, hIn + .12 * hW, Math.min(from, ce), Math.max(from, ce)) + '" fill="none" stroke="' + (gCore ? C.goldHi : mix(col, C.ink, .45)) + '" stroke-width="' + f2(.16 * hW) + '"/>';
+                if (coreLo) {
+                    // low: a brighter, thicker line that swells, in a dark groove as long as a full core
+                    var cw = .24 * hc, cR = hIn + cw / 2, full = at(hk), cl = at(hk * coreV / 100);
+                    var swell = (.72 + .28 * bump((now % 2.4) / 2.4)).toFixed(2), empty = coreV <= .5;
+                    horse += '<path d="' + arc(g, cR, Math.min(from, full), Math.max(from, full)) + '" fill="none" stroke="' + C.ink + '" stroke-opacity=".85" stroke-width="' + f2(cw) + '"/>';
+                    horse += '<path class="hcorelow" d="' + arc(g, cR, Math.min(from, empty ? full : cl), Math.max(from, empty ? full : cl)) + '" fill="none" stroke="' + mix(C.paper, C.bad, badW(id, coreV)) + '" stroke-opacity="' + swell + '" stroke-width="' + f2(.62 * cw) + '"' +
+                        (empty ? ' stroke-dasharray="' + f2(1.6 * u) + ' ' + f2(2.4 * u) + '"' : '') + '/>';
+                } else {
+                    var ce = at(hk * (gCore ? 1 : coreV / 100));
+                    horse += '<path d="' + arc(g, hIn + .04 * hB + .08 * hc, Math.min(from, ce), Math.max(from, ce)) + '" fill="none" stroke="' + (gCore ? C.goldHi : mix(col, C.ink, .45)) + '" stroke-width="' + f2(.16 * hc) + '"/>';
                 }
                 // HORSE HEALTH / HORSE STAMINA along the band, inverted under the fill
                 if (words) {
                     var hm = (((aLo + aHi) / 2 % 360) + 360) % 360, hdown = hm > 95 && hm < 245;
-                    var hfs = .66 * hW, Rt = hdown ? hR + .36 * hfs : hR - .36 * hfs;
-                    var hpid = 'htp_' + id, hlen = (aHi - aLo - 2 * toDeg(.8 * hW, Rt)) * Math.PI / 180 * Rt;
+                    // clear of the level's mark: the words sit in the longer part
+                    var wa = at(hk < .5 ? hk : 0), wb2 = at(hk < .5 ? 1 : hk), wLo = Math.min(wa, wb2), wHi = Math.max(wa, wb2);
+                    var hfs = (coreLo ? .6 : .66) * hT, hRw = hR + hMore / 2 + (coreLo ? .13 * hT : 0), Rt = hdown ? hRw + .36 * hfs : hRw - .36 * hfs;   // off a low core's groove
+                    var hpid = 'htp_' + id, hlen = (wHi - wLo - 2 * toDeg((hk < .995 ? .35 : .8) * hW, Rt)) * Math.PI / 180 * Rt;
                     var hname = tr('horse_' + id, id === 'health' ? 'HORSE HEALTH' : 'HORSE STAMINA');
                     var hnat = (.6 * hname.length) * hfs * (1 + TRACK), hfit = hnat > hlen * .94;
-                    var htp = hdown ? 'M' + P(Rt, aHi) + 'A' + f2(Rt) + ' ' + f2(Rt) + ' 0 0 0 ' + P(Rt, aLo) : 'M' + P(Rt, aLo) + 'A' + f2(Rt) + ' ' + f2(Rt) + ' 0 0 1 ' + P(Rt, aHi);
+                    var htp = hdown ? 'M' + P(Rt, wHi) + 'A' + f2(Rt) + ' ' + f2(Rt) + ' 0 0 0 ' + P(Rt, wLo) : 'M' + P(Rt, wLo) + 'A' + f2(Rt) + ' ' + f2(Rt) + ' 0 0 1 ' + P(Rt, wHi);
                     var hword = function (fill, extra) {
                         return '<text font-family="' + FONT + '" font-size="' + f2(hfs) + '" letter-spacing="' + f2(TRACK * hfs) + '" fill="' + fill + '" ' + (extra || '') + '>' +
                             '<textPath href="#' + hpid + '" startOffset="50%" text-anchor="middle" ' + (hfit ? 'textLength="' + f2(hlen * .94) + '" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(hname) + '</textPath></text>';
@@ -558,8 +585,14 @@
                     horse += '<path id="' + hpid + '" d="' + htp + '" fill="none"/>' + hword(col);
                     if (fw) horse += '<clipPath id="hfc_' + id + '"><path d="' + fw + '"/></clipPath>' + hword(C.ink, 'clip-path="url(#hfc_' + id + ')"');
                 }
+                // not fully trained: a white mark where this horse's bar ends
+                if (hk < .995) {
+                    var mk = at(hk), mw = toDeg(.09 * hW, hR);
+                    horse += '<path class="hreach" d="' + wedge(mk - 2 * mw, mk + 2 * mw, hIn, hOut) + '" fill="' + C.ink + '"/>' +
+                        '<path d="' + wedge(mk - mw, mk + mw, hIn, hOut) + '" fill="' + C.paper + '"/>';
+                }
                 // its sign at the far end: a small heart or bolt in a dark cap
-                var cap = pt(g, hR, to + dir * toDeg(.55 * hW, hR)), cr = .62 * hW;
+                var cap = pt(g, hR, to + dir * toDeg(.55 * hC, hR)), cr = .62 * hC;
                 horse += '<circle cx="' + f2(cap[0]) + '" cy="' + f2(cap[1]) + '" r="' + f2(cr) + '" fill="' + C.ink + '" stroke="' + col + '" stroke-width="' + f2(1.2 * hair) + '"/>';
                 horse += '<g transform="translate(' + f2(cap[0]) + ' ' + f2(cap[1]) + ') scale(' + (cr * .72 / 11.6).toFixed(3) + ')">' + glyph(id, 100, C.paper, C.ink) + '</g>';
             });
@@ -572,7 +605,7 @@
         var vt = S.voice && S.voice.on && S.voice.talk ? 1 : 0;
         VIS.talk = (VIS.talk != null ? VIS.talk : vt) + (vt - (VIS.talk != null ? VIS.talk : vt)) * Math.min(1, dt * 10);
         if (S.voice && S.voice.on && shown('voice')) {
-            var vW = BW, vR = R1 + G + vW / 2, vIn = vR - vW / 2, vOut = vR + vW / 2;
+            var vR = R1 + G + vW / 2, vIn = vR - vW / 2, vOut = vR + vW / 2;
             var v0 = -22.5, v1 = 22.5, n = Math.max(1, S.voice.n || 3), idx = Math.max(1, Math.min(n, S.voice.idx || 2));
             var tk2 = VIS.talk, base = plain ? C.accent : C.paper;
             var vcol = mix(base, C.talk, tk2);
@@ -609,11 +642,11 @@
                 if (fills) voice += '<clipPath id="vfc"><path d="' + fills + '"/></clipPath>' + vword(C.ink, 'clip-path="url(#vfc)"');
             }
             // the microphone in a small cap at the left end
-            var vcap = pt(g, vR, v0 - toDeg(.6 * vW, vR)), vcr = .6 * vW;
+            var vcap = pt(g, vR, v0 - toDeg(.6 * vC, vR)), vcr = .6 * vC;
             voice += '<circle cx="' + f2(vcap[0]) + '" cy="' + f2(vcap[1]) + '" r="' + f2(vcr) + '" fill="' + C.ink + '" stroke="' + vcol + '" stroke-width="' + f2(1.2 * hair) + '"/>';
             voice += '<g transform="translate(' + f2(vcap[0]) + ' ' + f2(vcap[1]) + ') scale(' + (vcr * .72 / 11.6).toFixed(3) + ')">' + glyph('mic', 100, mix(C.paper, C.talk, tk2), C.ink) + '</g>';
             if (S.voice.radio) {
-                var rcap = pt(g, vR, v1 + toDeg(.6 * vW, vR));
+                var rcap = pt(g, vR, v1 + toDeg(.6 * vC, vR));
                 voice += '<circle cx="' + f2(rcap[0]) + '" cy="' + f2(rcap[1]) + '" r="' + f2(vcr * .55) + '" fill="' + C.talk + '"/>';
             }
         }
@@ -645,11 +678,17 @@
         svg.setAttribute('viewBox', '0 0 ' + f2(W) + ' 1080');
         dirty = true;
     }
+    var SAMPLE = { thorse: 0, tgold: 0 };          // until when each sample shows
+    function goldOf(c) { return c.gold > 0 ? c : { ring: c.ring, core: c.core, goldRing: c.goldRing, gold: 20, goldMax: 30 }; }
     function render(now) {
         var g = mapGeo();
         lastGeo = g;
         drawDefs(g);
-        ringEl.innerHTML = drawHUD(g, now);
+        // the settings screen: a line being set that is not on the ring just now is shown as a sample
+        var h0 = S.horse, c0 = S.cores, open = !setEl.classList.contains('hidden');
+        if (open && now < SAMPLE.thorse && !(h0 && h0.on)) S.horse = { on: true, health: { ring: 85, core: 70 }, stamina: { ring: 90, core: 40 } };
+        if (open && now < SAMPLE.tgold) S.cores = { health: goldOf(c0.health), stamina: goldOf(c0.stamina) };
+        try { ringEl.innerHTML = drawHUD(g, now); } finally { S.horse = h0; S.cores = c0; }
         placeToast(g);
     }
 
@@ -671,7 +710,8 @@
             NEEDS.forEach(function (id) { busy = ease1(D.v, id, S.v[id], 'n_' + id, id, now, dt) || busy; });
             var recent = Object.keys(T).some(function (o) { return Object.keys(T[o]).some(function (k) { return now - T[o][k] < 3; }); });
             var urgent = Object.keys(prevLvl).some(function (k) { return prevLvl[k] !== 'ok'; }) || !!S.temp.side;
-            if (busy || dirty || recent || urgent || lk().always || (S.horse && S.horse.on) || (S.voice && (S.voice.talk || VIS.talk > .01)) || window.__clock != null) { render(now); dirty = false; }
+            var sample = now < Math.max(SAMPLE.thorse, SAMPLE.tgold) + 1;
+            if (busy || dirty || sample || recent || urgent || lk().always || (S.horse && S.horse.on) || (S.voice && (S.voice.talk || VIS.talk > .01)) || window.__clock != null) { render(now); dirty = false; }
         }
         requestAnimationFrame(frame);
     }
@@ -716,7 +756,7 @@
         var d = ev.data || {};
         switch (d.action) {
             case 'config':
-                ['look', 'lookLocked', 'healthStamina', 'low', 'urgent', 'partLow', 'partUrgent', 'scale', 'offsetX', 'offsetY', 'ultrawide', 'keepClear', 'radius', 'map', 'names', 't']
+                ['look', 'lookLocked', 'healthStamina', 'low', 'urgent', 'partLow', 'partUrgent', 'scale', 'offsetX', 'offsetY', 'ultrawide', 'keepClear', 'radius', 'map', 'names', 'defaults', 't']
                     .forEach(function (k) { if (d[k] !== undefined && d[k] !== null) CFG[k] = d[k]; });
                 if (!Array.isArray(CFG.keepClear)) CFG.keepClear = [];
                 applyWords();
@@ -779,6 +819,7 @@
         PREFS.cdist = Math.max(-6, Math.min(20, Number(p.cdist) || 0));
         PREFS.thick = Math.max(60, Math.min(160, Number(p.thick) || 100));
         PREFS.sat = Math.max(0, Math.min(150, p.sat == null || isNaN(Number(p.sat)) ? 100 : Number(p.sat)));
+        Object.keys(THICK).forEach(function (k) { PREFS[k] = inThick(k, p[k]); });
         setAway();
         drawSettings();
         dirty = true;
@@ -800,6 +841,7 @@
             sat: PREFS.sat + '%',
             god: STAFF.god ? tr('god_on', 'Locked full') : tr('on_off', 'Off')
         };
+        Object.keys(THICK).forEach(function (k) { val[k] = PREFS[k] + '%'; });
         setEl.querySelectorAll('.part').forEach(function (b) { b.classList.toggle('is-off', !shown(b.getAttribute('data-part'))); });
         setEl.querySelectorAll('.switch').forEach(function (sw) {
             var key = sw.getAttribute('data-key');
@@ -829,6 +871,14 @@
         else if (key === 'cdist') PREFS.cdist = Math.max(-6, Math.min(20, PREFS.cdist + dir));
         else if (key === 'thick') PREFS.thick = Math.max(60, Math.min(160, PREFS.thick + 10 * dir));
         else if (key === 'sat') PREFS.sat = Math.max(0, Math.min(150, PREFS.sat + 10 * dir));
+        else if (THICK[key]) {
+            PREFS[key] = inThick(key, PREFS[key] + THICK[key][2] * dir);
+            var clock = window.__clock != null ? window.__clock : performance.now() / 1000;
+            if (key === 'tgold') {
+                if (!(SAMPLE.tgold > clock)) ['health', 'stamina'].forEach(function (id) { if (!(S.cores[id].gold > 0)) T.goldStart[id] = clock; });
+                SAMPLE.tgold = clock + 6;
+            } else if (key === 'thorse' || key === 'thcore') SAMPLE.thorse = clock + 6;
+        }
         setAway(); drawSettings(); dirty = true;
         post('prefs', PREFS);
     }
@@ -856,8 +906,8 @@
     document.getElementById('set-x').addEventListener('click', close);
     document.getElementById('set-close').addEventListener('click', close);
     document.getElementById('set-reset').addEventListener('click', function () {
-        PREFS.look = null; PREFS.map = 'auto'; PREFS.size = 100; PREFS.x = 0; PREFS.y = 0; PREFS.show = true; PREFS.hide = []; PREFS.csize = 100; PREFS.cdist = 0; PREFS.thick = 100; PREFS.sat = 100;
-        setAway(); drawSettings(); dirty = true; post('prefs', PREFS);
+        setPrefs(CFG.defaults || {});          // what the server gives a new player
+        post('prefs', PREFS);
     });
     window.addEventListener('keydown', function (e) {
         if (setEl.classList.contains('hidden')) return;

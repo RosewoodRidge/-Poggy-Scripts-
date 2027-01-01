@@ -141,6 +141,26 @@
       "max": 1,
       "step": 0.05
     },
+    "Config.Skip.LongTrips": {
+      "label": "Shorten long trips from",
+      "tooltip": "A skipped ride that would take longer than this is shortened, the longer the more. 0 never shortens one.",
+      "tab": "trip",
+      "group": "Paid extras",
+      "min": 0,
+      "max": 900,
+      "step": 10,
+      "unit": "seconds"
+    },
+    "Config.Skip.Longest": {
+      "label": "Skipping takes at most",
+      "tooltip": "No skipped ride takes longer than this. 0 is no limit.",
+      "tab": "trip",
+      "group": "Paid extras",
+      "min": 0,
+      "max": 3600,
+      "step": 30,
+      "unit": "seconds"
+    },
     "Config.Skip.Volume": {
       "label": "Music on the map",
       "tooltip": "How loud the music on the travelling map is. 0 is none.",

@@ -31,6 +31,9 @@ Config.Skip = {
     Fare    = 2.0,
     Instant = false,            -- true: none of that. A black screen, and they are there at once
     Time    = 0.5,              -- how long it takes, times what the rest of the way takes at the coach's full `speed`
+    LongTrips = 150,            -- seconds. What takes longer than this is shortened, the longer the more: 5 minutes become a little
+                                -- over 4, 12 become about 6 and a half. 0: never shortened
+    Longest = 480,              -- seconds. No skipped ride takes longer than this. 0: no limit
     Views   = true,             -- false: only the map, never the coach on the road
     Paper   = true,             -- the map as old paper and dark ink, like Poggy Police's Ledger. false: the server's Poggy theme
     Music   = { "trail1.mp3", "trail2.mp3", "trail3.mp3" },        -- in ui/, played in any order. {}: none

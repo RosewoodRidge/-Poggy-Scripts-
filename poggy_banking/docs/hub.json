@@ -975,7 +975,7 @@
     },
     "Config.Collateral.cash.enabled": {
       "label": "Allowed",
-      "tooltip": "A borrower may put up cash from their account at that branch. It is held by the bank: they can see it but not spend it. It comes back when the loan is paid; on default the bank keeps what is owed and returns the rest."
+      "tooltip": "A borrower may put up cash from their account at that branch. It is held by the bank: they can see it but not spend it. It comes back when the loan is paid; on default the bank keeps what is owed and returns the rest. It never adds to what a borrower gains, and a loan no larger than the cash locked for it is refused."
     },
     "Config.Collateral.cash.percent": {
       "label": "Share of held cash lent",
@@ -1194,6 +1194,7 @@
     },
     "PB.Locale.loan_written_off": {},
     "PB.Locale.loan_over_collateral": {},
+    "PB.Locale.loan_no_gain": {},
     "PB.Locale.collateral_gone": {},
     "PB.Locale.collateral_pledged": {},
     "PB.Locale.collateral_no_value": {},

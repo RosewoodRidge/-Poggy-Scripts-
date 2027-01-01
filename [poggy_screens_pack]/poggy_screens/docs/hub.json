@@ -31,7 +31,7 @@
       "command": "/screen",
       "configPath": "Config.Command",
       "who": "Everyone",
-      "description": "Opens the screens panel: place a new screen, edit the one beside you, find, bring or remove your screens, pay rent, open the gallery and put a picture or video on a new screen, set your own sound, and (those who may) upload a picture. The words after it are shortcuts for the same things. Who may place, change and schedule is set under Permissions; the server checks it on every action.",
+      "description": "Opens the screens panel: place a new screen, edit the one beside you, find, bring or remove your screens, pay rent, end the rental of a space you run, open the gallery and put a picture or video on a new screen, set your own sound, and (those who may) upload a picture. The words after it are shortcuts for the same things. Who may place, change and schedule is set under Permissions; the server checks it on every action.",
       "usage": "/screen [help | edit | new | place [s|m|l] [glow|lit] | say <words> | add text <words> | add picture <pack/name> [seconds] | add video <pack/name> [times] | clear | time <seconds> | lamp | range <metres> | size <s|m|l> | kind <glow|lit> | move | remove | media | info | rt <number|off> | sound <0-100|on|off> | show list | show add <pack/name> daily <HH:MM ...> | show add <pack/name> every <minutes> | show remove <number> | pack]",
       "examples": [
         "/screen",
@@ -656,7 +656,7 @@
     },
     "Config.Rent.Currency": {
       "label": "Paid in",
-      "tooltip": "The money rent is paid in: money (cash), or another currency your framework has, such as gold.",
+      "tooltip": "The money rent is paid in: cash (money means the same), or another currency your framework has, such as gold.",
       "tab": "rent",
       "group": "Prices"
     },

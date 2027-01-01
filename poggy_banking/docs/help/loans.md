@@ -62,6 +62,13 @@ a default lowers it. A better score means a lower rate and more lent against
 the same property, inside the range you gave each collateral type. Collateral
 must still cover the whole loan.
 
+**Cash put up is locked at once.** The bank takes it out of the player's
+account as it pays the loan in, so it never adds to what they gain. Borrow
+$1,000 with $900 of cash put up and the player has $100 more to spend. The
+terms and the contract say so before they sign, and a loan no larger than the
+cash locked for it is refused. If players find this confusing, switch **Cash
+as collateral** off.
+
 ## 4. When a payment is missed
 
 - The bank retries every few minutes.

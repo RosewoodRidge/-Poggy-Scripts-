@@ -51,14 +51,29 @@
         <div class="m-view" id="p-view"><div id="p-layer" class="m-layer"></div></div>
         <div class="b-key" id="p-key"></div>
     </div>
+    <div id="balance" class="balance hidden">
+        <div class="bl-body"></div>
+        <svg class="bl-draw" viewBox="-70 -62 140 89">
+            <g id="bl-face"></g>
+            <g id="bl-needle"><path class="b-shade" d="M-.9 0L-.35 -44.5L.9 -44.5L1.4 0Z"></path><path class="b-hand" d="M-1 0L-.3 -45L.3 -45L1 0Z"></path>
+                <g id="bl-crate"><path class="b-rest" d="M-9 .2H9V1.7H-9Z"></path><image href="img/crate.webp" x="-8.4" y="-14.95" width="16.8" height="15.6"></image></g></g>
+        </svg>
+        <div class="bl-hub"></div>
+        <kbd id="bl-q" class="bl-key">Q</kbd><kbd id="bl-e" class="bl-key">E</kbd>
+        <div class="bl-plate"><span id="bl-word"></span><div id="bl-studs"></div></div>
+        <canvas id="bl-sparks"></canvas>
+        <div id="bl-stamp" class="bl-stamp"></div>
+    </div>
     <div id="cheer" class="cheer pg-panel hidden"></div>
     <div id="ask" class="ask pg-panel hidden"></div>
+    <div id="rob" class="ask rob pg-panel hidden"></div>
     <div id="sum" class="sum pg-panel hidden"></div>
     <div id="win" class="win pg-panel hidden"></div>
     <div id="load" class="load pg-panel hidden"></div>
     <div id="says" class="says"></div>
     <script src="map.js"></script>
     <script src="coal.js"></script>
+    <script src="balance.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

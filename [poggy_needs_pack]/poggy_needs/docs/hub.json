@@ -105,6 +105,84 @@
       "tab": "ring",
       "group": "How it looks to begin with"
     },
+    "Config.Hud.Defaults.Thick": {
+      "label": "Ring thickness",
+      "tooltip": "How thick the ring itself is. For new players; everyone can change it with /needs.",
+      "tab": "ring",
+      "group": "How it looks to begin with",
+      "min": 60,
+      "max": 160,
+      "step": 10,
+      "unit": "percent"
+    },
+    "Config.Hud.Defaults.CoreThick": {
+      "label": "Core line thickness",
+      "tooltip": "The thin core line of health and stamina. For new players; everyone can change it with /needs.",
+      "tab": "ring",
+      "group": "How it looks to begin with",
+      "min": 50,
+      "max": 300,
+      "step": 25,
+      "unit": "percent"
+    },
+    "Config.Hud.Defaults.GoldThick": {
+      "label": "Gold time left thickness",
+      "tooltip": "The gold line that runs down while health or stamina is gold. For new players; everyone can change it with /needs.",
+      "tab": "ring",
+      "group": "How it looks to begin with",
+      "min": 50,
+      "max": 300,
+      "step": 25,
+      "unit": "percent"
+    },
+    "Config.Hud.Defaults.HorseThick": {
+      "label": "Horse bar thickness",
+      "tooltip": "The horse's health and stamina, while riding. For new players; everyone can change it with /needs.",
+      "tab": "ring",
+      "group": "How it looks to begin with",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "unit": "percent"
+    },
+    "Config.Hud.Defaults.HorseCoreThick": {
+      "label": "Horse core line thickness",
+      "tooltip": "The thin core line on the horse's bars. For new players; everyone can change it with /needs.",
+      "tab": "ring",
+      "group": "How it looks to begin with",
+      "min": 50,
+      "max": 300,
+      "step": 25,
+      "unit": "percent"
+    },
+    "Config.Hud.Defaults.VoiceThick": {
+      "label": "Voice bar thickness",
+      "tooltip": "The voice bar on top of the ring. For new players; everyone can change it with /needs.",
+      "tab": "ring",
+      "group": "How it looks to begin with",
+      "min": 60,
+      "max": 200,
+      "step": 10,
+      "unit": "percent"
+    },
+    "Config.Hud.Defaults.X": {
+      "label": "Left / right",
+      "tooltip": "How far right the ring starts; minus is left. For new players; everyone can change it with /needs.",
+      "tab": "ring",
+      "group": "How it looks to begin with",
+      "min": -200,
+      "max": 200,
+      "step": 2
+    },
+    "Config.Hud.Defaults.Y": {
+      "label": "Up / down",
+      "tooltip": "How far down the ring starts; minus is up. For new players; everyone can change it with /needs.",
+      "tab": "ring",
+      "group": "How it looks to begin with",
+      "min": -200,
+      "max": 200,
+      "step": 2
+    },
     "Config.Hud.Defaults.Hide": {
       "label": "Parts left off",
       "tooltip": "Parts a new player does not see until they switch them on: food, water, rep, clean, calm, health, stamina.",
@@ -137,6 +215,22 @@
       "tooltip": "The horse's health and stamina beside the ring, instead of the game's horse icons.",
       "tab": "ring",
       "group": "Health and stamina"
+    },
+    "Config.Hud.HorseLevel": {
+      "label": "Show the horse's level",
+      "tooltip": "A white mark shows how far this horse's health and stamina reach. Needs a stables script that raises the horse's bonding level.",
+      "tab": "ring",
+      "group": "Health and stamina"
+    },
+    "Config.Hud.HorseLevelStep": {
+      "label": "Shorter for each level missing",
+      "tooltip": "How much shorter the horse's bars are for each level below 4.",
+      "tab": "ring",
+      "group": "Health and stamina",
+      "min": 5,
+      "max": 20,
+      "step": 1,
+      "unit": "percent"
     },
     "Config.Hud.VoiceOnRing": {
       "label": "Voice range",

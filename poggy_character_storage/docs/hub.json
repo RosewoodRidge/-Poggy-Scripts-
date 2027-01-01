@@ -193,7 +193,7 @@
     },
     "Config.DefaultCapacity": {
       "label": "Starting capacity",
-      "tooltip": "Capacity of a new player storage. Existing storages keep theirs. It is also the baseline for counting upgrades, so raising it later makes existing storages' next upgrade cheaper.",
+      "tooltip": "Capacity of a new player storage. Existing storages keep theirs. It is also the baseline for counting upgrades, so raising it later makes existing storages' next upgrade cheaper. The help page has the SQL that raises existing storages.",
       "tab": "general",
       "group": "Player storages",
       "min": 1,

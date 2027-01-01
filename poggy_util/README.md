@@ -124,6 +124,7 @@ The hub has two guides: *Writing your /help guide* and *Setting up armor protect
 Client:
 
 ```lua
+exports.poggy_util:SetJamFactor(0.85)          -- this player's guns jam 15% less often; 1.0 is back to normal
 exports.poggy_util:ArmorIsWearing()            -- wearing armor
 exports.poggy_util:ArmorGetShots()             -- shots left
 exports.poggy_util:ArmorIsBroken()             -- no shots left

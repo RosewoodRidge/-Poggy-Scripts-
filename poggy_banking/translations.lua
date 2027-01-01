@@ -77,6 +77,7 @@ PB.Locale = {
     loan_not_found       = "No such loan.",
     loan_no_funds        = "The bank cannot fund that loan at present.",
     loan_over_collateral = "What you have put up covers a loan of %s at most.",
+    loan_no_gain         = "You would borrow %s and the bank would lock %s of your own money, so you would gain nothing. Put up something you own instead.",
     commission_paid      = "Commission of %s paid to your account.",
     no_permission        = "You are not permitted to do that.",
 

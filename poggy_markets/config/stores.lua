@@ -170,9 +170,15 @@ Config.StoreTypes = {
 --                          of these jobs may buy it (the job they wear, or
 --                          any job on their poggy_multijob list).  Left out,
 --                          anyone with the money may.  Admins always may.
+--             onlyItems    { "oil" } -- the only goods its owner may stock or
+--                          buy.  Left out = anything.
 --             job          the shop's job: given to its owner and staff
 --                          (only applies when Config.ShopJobs.enabled;
 --                          an admin can override it with /pmshopjob)
+--             jobLabels    { owner = "Oil Tycoon", manager = "Field Boss",
+--                          employee = "Roughneck" } -- what the three ranks
+--                          of that job are called.  Left out, or one of them
+--                          left out = the shop's name and the rank.
 --
 --             shopId       the row in `playershops` this storefront owns.
 --                          Set it if you already have rows for your shops --

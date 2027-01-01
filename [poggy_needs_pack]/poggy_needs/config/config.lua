@@ -79,6 +79,13 @@ Config.Hud = {
     -- game's own horse icons.
     HorseOnRing        = true,
     HorseLingerSeconds = 6,
+    -- The horse's level on its two horseshoes: a white mark shows how far this
+    -- horse's health and stamina reach, and a horse of the highest level (4) has
+    -- the whole length. Only for stables that raise the game's own bonding level
+    -- as a horse is trained; with others every horse would look untrained.
+    -- HorseLevelStep: how much shorter for each level missing, in percent.
+    HorseLevel         = false,
+    HorseLevelStep     = 15,
     -- Your voice range (pma-voice) as a small band on top of the ring that turns
     -- green while you speak. VoiceModes: how many ranges pma-voice has (3 by
     -- default: whisper, normal, shouting). pma-voice's own mic display can then
@@ -98,8 +105,12 @@ Config.Hud = {
     LookCircles = true,
     -- The rest of /needs for a player who never chose (they can change it, and
     -- Reset brings these back). Thick and Sat in percent, CircleDistance in steps,
-    -- Hide: parts left off the ring.
-    Defaults = { Thick = 150, Sat = 80, CircleSize = 160, CircleDistance = 4, Hide = {} },
+    -- Hide: parts left off the ring. The other thicknesses are each in percent of
+    -- its usual one: CoreThick (the core line of HEALTH and STAMINA), GoldThick
+    -- (the gold line that runs down), HorseThick, HorseCoreThick, VoiceThick.
+    -- X and Y: how far right and down it starts, in pixels (Left / right, Up / down).
+    Defaults = { Thick = 140, Sat = 80, CircleSize = 160, CircleDistance = 4, Hide = { "calm" },
+        CoreThick = 275, GoldThick = 275, HorseThick = 100, HorseCoreThick = 250, VoiceThick = 100, X = 0, Y = -2 },
     -- true: every player sees the look above and cannot change it.
     LockLook = false,
 

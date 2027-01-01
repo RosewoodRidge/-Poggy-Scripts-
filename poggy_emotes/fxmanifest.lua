@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_emotes'
 author 'Poggy'
 description 'A searchable emote menu with 360+ animations, shared emotes for two, favourites, recents, a live preview, and a Nearby tab for the chairs, bars and props around you.'
-version '1.5.1'
+version '1.6.0'
 poggy_core_min '0.27.0'
 
 dependencies {

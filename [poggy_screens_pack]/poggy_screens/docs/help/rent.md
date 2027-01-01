@@ -23,6 +23,19 @@ Switch on **Spaces to rent**.
 4. The player picks the days and pays. The space is theirs for that time: the editor opens with only the **Slides** tab, so they choose what it shows but cannot move it or change its look.
 5. When the time is up the space is **empty** again, for the next player, and its own sign comes back. The renter can add days before then from **/screen**, or give the space up.
 
+### Ending a rental
+
+A renter can keep adding days for as long as they like. When you want the space back:
+
+1. Open **/screen** and press **Rental** beside the space, or stand at it, press **Edit screen** and look on the **Screen** tab.
+2. Press **End rental**. Choose how many **more days they may pay for**: 0 means it comes down when the days they have paid for are up. Press **End rental** again.
+
+The renter keeps every day they paid for and is told it is closing. When it ends, the space's own sign comes back and the space is **closed**: nobody can rent it until you press **Open for rent**. Changed your mind before then? Press **Let them keep renting**.
+
+An empty space can be closed too, with **Close to renters**. To take a renter's screen down at once, remove the space, or change its slides in the editor.
+
+Admins, staff who may change any screen, and members of the job the space belongs to can do this.
+
 ### Your own picture on empty spaces
 
 The quickest way is to put the picture on the space itself, as a slide, while it is empty: that space then shows it whenever nobody rents it. To give every empty space of one shape the same picture without touching each one, use the Rent tab instead. A banner and a poster are not the same shape, so there is one picture for each shape; a shape with no picture keeps the words.

@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_mining'
 author 'Poggy'
 description 'Poggy Mining: pickaxe tiers, mines, forges, smelting and repairs'
-version '1.6.0'
+version '1.8.1'
 poggy_core_min '0.29.0'
 
 dependencies {
@@ -21,6 +21,7 @@ shared_scripts {
     'config/recipes.lua',
     'translations.lua',
     'shared/rules.lua',
+    'shared/lessons.lua',
 }
 
 client_scripts {
@@ -56,6 +57,7 @@ files {
     'ui/app.css',
     'ui/map.jpg',
     'ui/sounds/*.mp3',
+    'ui/sounds/*.ogg',
     'docs/icon.png',
 }
 

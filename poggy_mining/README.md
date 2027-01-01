@@ -120,7 +120,10 @@ Highlights:
 - **`Config.Forge.HoldsItems`**: how many things one store at a forge holds, everything in it
   counted together (5000).
 - **`Config.Forge.LicenceJobs` / `LicenceItem`**: who may forge tools and repair. Both
-  empty means everyone.
+  empty means everyone. `jobs = { ... }` on one recipe in `config/recipes.lua` keeps just that
+  recipe to those jobs.
+- **`Config.Forge.Props`**: off places no forge, anvil or bellows; the listed forges keep their prompt.
+- **`store`** on a forge in `Config.Forges`: keeps players' stores when you move the forge.
 - **`Config.Forge.AnyWorldForge`**: let players use the blacksmith forges already on the map.
 - **`Config.Journal`**: the mining journal, on or off, and its item (`mining_journal`). No shop
   sells it until you add it to one.
@@ -128,7 +131,8 @@ Highlights:
   puts the panel on the left; `Marks` sets what cracks, veins and weak points do.
 - **`Config.SkillCheck`**: how often skill checks come and what a hit gives. Each pickaxe's
   `check` sets how hard its checks are, and `vein` how much more it gets from veins.
-- **`Config.Sound`**: the panel's sounds on or off, and their volume.
+- **`Config.Sound`**: the panel's sounds on or off, their volume, and `Voice`: an old miner who explains the work when a
+  player asks ("Show me how" at a rock, the forge and in the journal).
 - **`Config.Workshop`**: the anvil, bellows and coal pile placed beside each forge.
 - **`Config.Repair`**: the anvil: dents, cooling and reheating times, tempering.
   `Minigame = false` repairs at once on paying.
@@ -162,3 +166,13 @@ Tables are created on start. To manage the database yourself, set
   by this one (poggy_core prints one yellow line naming both). Run one mining script.
 - Forge storages are tied to the forge's position. Moving a forge gives it a new, empty
   storage; the old one keeps its contents in the database.
+
+## For other scripts
+
+A skill or perk script can give one player a chance of one more ore from a strike:
+
+```lua
+exports.poggy_mining:SetOreBonus(src, 5)   -- 5 in 100. 0 takes it away
+```
+
+Server side only. It is forgotten when the player leaves or Poggy Mining restarts, so set it again then.

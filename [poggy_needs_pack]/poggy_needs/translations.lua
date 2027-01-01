@@ -65,6 +65,13 @@ Translations = {
         -- the settings screen (/needs)
         ["set_title"]     = "Needs",
         ["set_thick"]     = "Ring thickness",
+        ["set_tcore"]     = "Core lines",
+        ["set_tgold"]     = "Gold time left",
+        ["set_thorse"]    = "Horse bars",
+        ["set_thcore"]    = "Horse core lines",
+        ["set_tvoice"]    = "Voice bar",
+        ["set_thickness"] = "Thickness",
+        ["set_look"]      = "Look and place",
         ["set_sat"]       = "Colour strength",
         ["set_csize"]     = "Circle size",
         ["set_cdist"]     = "Circle distance",

@@ -310,6 +310,23 @@ its name in `Config.Language`.
 
 ---
 
+## For other scripts
+
+Client exports, for a hotbar or a menu of your own:
+
+| Export | What it gives |
+|---|---|
+| `GetEmotes()` | `{ categories = { { key, label } }, emotes = { { name, label, category, favourite, shared, once } } }`: what this player sees in the menu, in its order. Empty while they have an animal's body. |
+| `GetEmoteState()` | `{ playing, revision }`. `playing` is the name of the emote that is going, or nil. Ask as often as you like, and call `GetEmotes` again only when `revision` is another one. |
+| `PlayEmote(name)` | The same as `/e name`, messages included. A shared emote opens its window. True when it started. |
+| `StopEmote()` | The same as `/ec`, without a message. |
+
+```lua
+exports.poggy_emotes:PlayEmote('wave')
+```
+
+---
+
 ## Upgrading from another emote script
 
 If you ran **js_emotes**, your players' favourites come across on the first

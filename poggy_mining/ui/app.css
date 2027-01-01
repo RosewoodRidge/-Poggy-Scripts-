@@ -1240,6 +1240,12 @@ to { opacity: 1;
 }
 .fg-own { opacity: .8;
 }
+.fg-ask { margin-right: 18px; padding: 6px 16px; font: 600 18px/1.2 var(--pg-font-body); color: var(--pg-text); background: var(--pg-surface-strong); border: 1px solid var(--pg-border-strong); border-radius: var(--pg-radius-sm); cursor: pointer;
+}
+.fg-ask:hover { border-color: var(--pg-accent);
+}
+.fg-told { position: absolute; left: 1088px; top: 96px; width: 808px; box-sizing: border-box; margin: 0; padding: 14px 20px; z-index: 40; font: italic 20px/1.4 var(--pg-font-body); color: var(--pg-text); background: var(--pg-panel-solid); border: 1px solid var(--pg-border-strong); border-radius: var(--pg-radius-sm);
+}
 .zone { position: absolute; box-sizing: border-box;
 }
 .z-store { left: 24px; top: 96px; width: 440px; height: 804px; padding: 18px 16px 14px; display: flex; flex-direction: column;
@@ -1926,6 +1932,12 @@ to { background-position: 70px 0;
 }
 }
 
+.jr-ask { display: flex; align-items: center; gap: .5rem; min-height: 2.6rem; margin-bottom: .4rem;
+}
+.jr-ask .pg-btn { flex: none;
+}
+.jr-ask span { font: italic 1rem/1.35 var(--pg-font-body); color: var(--pg-text);
+}
 .jr-found { font-family: var(--pg-font-body); font-size: .9rem; color: var(--pg-text-soft); margin-right: .6rem;
 }
 .jr-side { width: 14.5rem; flex: none; display: flex; flex-direction: column;
@@ -2024,6 +2036,8 @@ to { background-position: 70px 0;
 .mn-say-enter-from { opacity: 0; transform: translateY(10px);
 }
 .mn-say-leave-to { opacity: 0; transform: translateY(-6px);
+}
+.mn-told { font-style: italic; line-height: 1.4; border-left-color: var(--pg-accent);
 }
 
 /* the card */

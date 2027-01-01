@@ -82,6 +82,20 @@ ALTER TABLE `playershops` ADD COLUMN `resale`      DOUBLE      NOT NULL DEFAULT 
 -- store with no shopId was bought ('' for every other shop).
 ALTER TABLE `playershops` ADD COLUMN `storekey`    VARCHAR(100) NOT NULL DEFAULT '';
 
+-- 1.24.0, abandoned shops (Config.Abandoned), in seconds since 1970, 0 = not
+-- noted: since when the shelves are bare, when the owner was last here (only
+-- where the framework keeps no last login), and when staff last gave the shop
+-- back.  `taken_why` is why it was taken, until its owner has been told.
+ALTER TABLE `playershops` ADD COLUMN `empty_since` BIGINT      NOT NULL DEFAULT 0;
+ALTER TABLE `playershops` ADD COLUMN `owner_seen`  BIGINT      NOT NULL DEFAULT 0;
+ALTER TABLE `playershops` ADD COLUMN `kept_since`  BIGINT      NOT NULL DEFAULT 0;
+ALTER TABLE `playershops` ADD COLUMN `taken_why`   VARCHAR(16) NOT NULL DEFAULT '';
+
+-- 1.26.0, leave: until when staff gave the owner time off (seconds since
+-- 1970), and which character got it, so it never passes to a new owner.
+ALTER TABLE `playershops` ADD COLUMN `leave_until` BIGINT      NOT NULL DEFAULT 0;
+ALTER TABLE `playershops` ADD COLUMN `leave_for`   VARCHAR(64) NOT NULL DEFAULT '';
+
 -- Empty JSON columns break decoding, so give any NULL or blank ones a value.
 UPDATE `playershops` SET `items`     = '[]' WHERE `items`     IS NULL OR `items`     = '';
 UPDATE `playershops` SET `weapons`   = '[]' WHERE `weapons`   IS NULL OR `weapons`   = '';

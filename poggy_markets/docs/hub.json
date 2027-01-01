@@ -86,6 +86,16 @@
       ]
     },
     {
+      "command": "/pmabandoned",
+      "configPath": "Config.Admin.commands.abandoned",
+      "who": "Admins",
+      "description": "Lists every owned shop in the server console with how many days its owner has been away and its shelves empty, and marks the ones that are due to be taken. Takes nothing. Also works from the console.",
+      "usage": "/pmabandoned",
+      "examples": [
+        "/pmabandoned"
+      ]
+    },
+    {
       "command": "/pmshopjob",
       "configPath": "Config.Admin.commands.shopJob",
       "who": "Admins, console",
@@ -138,7 +148,7 @@
       "command": "/pmadmin",
       "configPath": "Config.Admin.commands.shopAdmin",
       "who": "Admins",
-      "description": "Opens the shop admin panel in game: every shop in one table, searchable by shop ID, name, owner or job, and filterable by owned, no owner or repossessed. Pick a shop to set a GPS route to it, open its manager, transfer it to a new owner (search every character, online or not, by name or id, then type the shop ID to confirm), repossess or restore it, set its ledger balance with a reason, remove staff or set its job. For staff who cannot use /poggy; everything is logged with who did it.",
+      "description": "Opens the shop admin panel in game: every shop in one table, searchable by shop ID, name, owner or job, and filterable by owned, no owner, repossessed or on leave. Pick a shop to set a GPS route to it, open its manager, transfer it to a new owner (search every character, online or not, by name or id, then type the shop ID to confirm), repossess or restore it, give its owner leave so it is not taken while they are away, set its ledger balance with a reason, remove staff or set its job. For staff who cannot use /poggy; everything is logged with who did it.",
       "usage": "/pmadmin",
       "examples": [
         "/pmadmin"
@@ -716,6 +726,12 @@
       "group": "Player-owned shops",
       "advanced": true
     },
+    "Config.PlayerShops.tillGoesWithShop": {
+      "label": "Buyer gets the till",
+      "tooltip": "When a repossessed or unowned storefront is bought. On = the buyer also gets the money left in its ledger. Off = that money is gone. An owner who buys their own shop back keeps it either way. Stock and staff stay with the shop.",
+      "tab": "shops",
+      "group": "Player-owned shops"
+    },
     "Config.PlayerShops.allowOwnerWebhooks": {
       "label": "Owner webhooks",
       "tooltip": "On = owners may set their own Discord webhook for their shop's logs. Only discord.com webhook URLs are accepted.",
@@ -724,7 +740,7 @@
     },
     "Config.Tax": {
       "label": "Tax and repossession",
-      "tooltip": "A shop that cannot pay its tax on collection day is repossessed: its owner and staff are locked out, but nothing is deleted. A purchasable storefront goes back up for sale, and the buyer gets the stock, ledger and staff in it.",
+      "tooltip": "A shop that cannot pay its tax on collection day is repossessed: its owner and staff are locked out, but nothing is deleted. A purchasable storefront goes back up for sale, and the buyer gets the stock and staff in it, and the ledger unless Buyer gets the till is off.",
       "tab": "shops"
     },
     "Config.Tax.enabled": {
@@ -819,6 +835,63 @@
       "min": 0,
       "max": 59,
       "step": 1
+    },
+    "Config.Abandoned": {
+      "label": "Abandoned shops",
+      "tooltip": "Shops nobody looks after are repossessed by themselves, like one that cannot pay its tax: nothing is deleted, staff can restore them, and a purchasable storefront goes back up for sale. A shop put up against a bank loan is left alone.",
+      "tab": "shops"
+    },
+    "Config.Abandoned.enabled": {
+      "label": "Take abandoned shops",
+      "tooltip": "Off = no shop is taken for being empty or for an absent owner. Run /pmabandoned first to see which shops would go.",
+      "tab": "shops",
+      "group": "Abandoned shops"
+    },
+    "Config.Abandoned.ownerAwayDays": {
+      "label": "Owner away",
+      "tooltip": "A shop is taken when its owner has not logged in at all, with any character, for this many days, stocked or not. 0 = never for this reason.",
+      "tab": "shops",
+      "group": "Abandoned shops",
+      "min": 0,
+      "max": 365,
+      "step": 1,
+      "unit": "days"
+    },
+    "Config.Abandoned.characterAwayDays": {
+      "label": "Owner on another character",
+      "tooltip": "A shop is taken when its owner has played, but not on the character that owns the shop, for this many days. 0 = never for this reason.",
+      "tab": "shops",
+      "group": "Abandoned shops",
+      "min": 0,
+      "max": 365,
+      "step": 1,
+      "unit": "days"
+    },
+    "Config.Abandoned.emptyDays": {
+      "label": "Shelves empty",
+      "tooltip": "A shop is taken when nothing has been on its shelves for this many days, even if its owner plays every day. Counting starts when the shop is first seen empty. 0 = never for this reason.",
+      "tab": "shops",
+      "group": "Abandoned shops",
+      "min": 0,
+      "max": 365,
+      "step": 1,
+      "unit": "days"
+    },
+    "Config.Abandoned.warnDays": {
+      "label": "Warn the owner",
+      "tooltip": "From this many days before an empty shop is taken, its owner is told each time they log in. 0 = no warning.",
+      "tab": "shops",
+      "group": "Abandoned shops",
+      "min": 0,
+      "max": 365,
+      "step": 1,
+      "unit": "days"
+    },
+    "Config.Abandoned.neverTake": {
+      "label": "Never take these shops",
+      "tooltip": "Shop IDs these rules leave alone, e.g. 12, 40. /pmshops lists the IDs.",
+      "tab": "shops",
+      "group": "Abandoned shops"
     },
     "Config.SalesTax": {
       "label": "Sales tax",
@@ -1362,6 +1435,13 @@
     "Config.Admin.commands.unrepoShop": {
       "label": "Restore command",
       "tooltip": "Restores a repossessed shop. Name without the slash; false removes the command.",
+      "tab": "access",
+      "group": "Admin command names",
+      "advanced": true
+    },
+    "Config.Admin.commands.abandoned": {
+      "label": "Abandoned shops command",
+      "tooltip": "Lists in the server console how long every owned shop has been empty and its owner away. Name without the slash; false removes the command.",
       "tab": "access",
       "group": "Admin command names",
       "advanced": true
@@ -1994,6 +2074,25 @@
         },
         "purchaseJobs[]": {
           "picker": "job"
+        },
+        "onlyItems": {
+          "label": "Trades only in",
+          "tooltip": "The only goods this shop's owner may stock or buy. Empty or left out = anything."
+        },
+        "onlyItems[]": {
+          "picker": "item"
+        },
+        "jobLabels.owner": {
+          "label": "Job name: owner",
+          "tooltip": "What the owner is called in this shop's job. Empty = the shop's name and the rank."
+        },
+        "jobLabels.manager": {
+          "label": "Job name: manager",
+          "tooltip": "What a manager is called in this shop's job."
+        },
+        "jobLabels.employee": {
+          "label": "Job name: employee",
+          "tooltip": "What an employee is called in this shop's job."
         },
         "price": {
           "label": "Sale price",

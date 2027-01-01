@@ -178,6 +178,12 @@
       "tab": "general",
       "group": "Sound"
     },
+    "Config.Sound.Voice": {
+      "label": "Spoken lessons",
+      "tooltip": "An old miner explains digging, the forge, the anvil and the journal, only when a player asks. His words show on the screen too.",
+      "tab": "general",
+      "group": "Sound"
+    },
     "Config.Sound.Volume": {
       "label": "Volume",
       "tooltip": "0 is silent, 1 is full.",
@@ -336,6 +342,12 @@
       "max": 6,
       "step": 0.5,
       "unit": "m"
+    },
+    "Config.Forge.Props": {
+      "label": "Put forges down",
+      "tooltip": "Off: no forge, anvil or bellows is placed. Your forges still work, with only the prompt.",
+      "tab": "forge",
+      "group": "Forges"
     },
     "Config.Forge.PrivateStorage": {
       "label": "Private forge storage",
@@ -955,6 +967,15 @@
           "label": "Needs a licence",
           "tooltip": "Only players allowed under 'Who may forge tools' can make it."
         },
+        "jobs": {
+          "label": "Only for these jobs",
+          "tooltip": "Only players with one of these jobs can make it, in place of the licence. Empty: everyone.",
+          "picker": "job"
+        },
+        "trade": {
+          "label": "Who that is, in words",
+          "tooltip": "For the line others see. 'a blacksmith' gives: Only a blacksmith can make this."
+        },
         "output.item": {
           "label": "Makes",
           "picker": "item"
@@ -1018,7 +1039,7 @@
         },
         "coords": {
           "label": "Position",
-          "tooltip": "Where the forge is. Moving it gives it a new, empty storage; the old one keeps its contents.",
+          "tooltip": "Where the forge is. Moving it gives it a new, empty storage, unless you fill in 'Keeps the store of'.",
           "picker": "coords"
         },
         "heading": {
@@ -1031,6 +1052,14 @@
         },
         "blip": {
           "label": "Show on the map"
+        },
+        "store": {
+          "label": "Keeps the store of",
+          "tooltip": "After moving a forge: forge_x_y_z of its old place, each rounded to a whole number, like forge_-862_-1399_43. Players then keep what is in it."
+        },
+        "extras": {
+          "label": "Beside this forge",
+          "tooltip": "What stands beside this one forge, in place of the usual bellows and coal. Set it in config/config.lua."
         },
         "workshop": {
           "label": "Workshop",

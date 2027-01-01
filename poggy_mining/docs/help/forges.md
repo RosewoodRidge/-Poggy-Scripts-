@@ -36,7 +36,25 @@ order at its normal speed.
 
 Each recipe has a page (bars or tools), what it makes, its ingredients and its time per
 batch. Several batches run one after another. **Needs a licence** keeps a recipe to the
-jobs or the item under **Who may forge tools**.
+jobs or the item under **Who may forge tools**. **Only for these jobs** keeps one recipe to
+the jobs you list, such as the best pickaxes to blacksmiths. Others still see it, with a
+padlock that says who makes it. Repairs do not change.
+
+## With Poggy Workshop
+
+Where Poggy Workshop runs, bars and tools are made there: the forge's prompt opens it, and **Store and
+repairs** beside it opens this script's screen for what is stored, what is still in the fire, and repairs.
+
+## Only the prompts
+
+Turn **Put forges down** off when your map has its own smithies: no forge, anvil or bellows is
+placed, and the listed forges still work where they are. Repairs are hammered on the spot.
+
+## Moving a forge
+
+A store belongs to the place its forge stands. After moving a forge, fill in **Keeps the store
+of** with the old place, or players start with an empty store there: `forge_x_y_z`, each number
+rounded, like `forge_-862_-1399_43`.
 
 ## Repairs
 

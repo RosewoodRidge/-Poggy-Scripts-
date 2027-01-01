@@ -1,5 +1,10 @@
 /* Built by tools/ui-vue from redm/poggy_screens/ui-src. Edit the source there, not this file. */
 
+.ps-rental { flex-shrink: 0;
+}
+.ps-home .ps-rental .pg-btn { padding: .3rem .8rem; font-size: .8rem;
+}
+
 /* a symbol among the letters: it can be clicked and selected like one */
 .ps-symw { display: inline-block; cursor: pointer; border-radius: 2px; line-height: 1;
 }

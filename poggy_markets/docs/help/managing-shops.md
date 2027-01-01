@@ -70,13 +70,37 @@ to owned, no-owner or repossessed shops. Click a shop to:
 | **Route to shop** | Sets a GPS route to it. |
 | **Open manager** | Opens its manager as the owner would see it. |
 | **Transfer** | Search every character, online or not, by name or character id, pick one, and type the shop ID to confirm. The job and shop limits do not apply here. |
-| **Repossess / Restore** | Hides the shop from its owner and staff, or brings it back. Nothing is deleted. A purchasable storefront goes back up for sale, with its stock, ledger and staff. Repossess asks for a second click. |
+| **Repossess / Restore** | Hides the shop from its owner and staff, or brings it back. Nothing is deleted. A purchasable storefront goes back up for sale, with its stock and staff, and its ledger unless **Buyer gets the till** is off. Repossess asks for a second click. |
 | **Ledger** | Shows the balance. Change it and say why; the difference shows in the shop's ledger as an admin adjustment. |
 | **Shop job** | The job the owner and staff are given. Empty = none, `reset` = the job in config. |
 | **Staff** | Removes someone from the shop's staff. |
 
 Every change is written to the server console and the admin webhook with
 who made it.
+
+## Abandoned shops
+
+**Player shops** -> **Abandoned shops**. Off until you switch it on.
+
+A shop is repossessed by itself when its owner has not logged in with any
+character for 21 days, when they still play but not on the character that owns
+it for 30 days, or when its shelves have been empty for 14 days even though the owner still plays.
+Nothing is deleted: restore it from `/pmadmin` and its days start over. A
+purchasable storefront goes back up for sale.
+
+- Run `/pmabandoned` first. It lists every owned shop in the server console and
+  marks the ones that would go.
+- Owners of an empty shop are warned at login during the last 7 days.
+- **Never take these shops** keeps chosen shops out of it.
+- A shop put up against a bank loan is left to the bank.
+
+### An owner who goes away for a while
+
+Give an owner leave: pick the shop in `/pmadmin` (or `/poggy`, Player shops) and
+enter a number of days, 1 to 365, from today. Until then neither rule takes it.
+Empty days count again from the end of the leave; an owner who has been away too
+long by then loses the shop at the next check. A new number replaces the old one,
+**End leave** stops it, and it does not pass to a new owner. Tax is still due.
 
 ## Shop wages
 

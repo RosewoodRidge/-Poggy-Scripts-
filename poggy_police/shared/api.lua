@@ -66,6 +66,25 @@
 --      jobs, blip, blipTime, waypoint, crime, npcLaw, notifySuspect }
 --      The same as a server event: TriggerEvent('poggy_police:policeAlert', data)
 --
+--  exports.poggy_police:PlayerCall(src, call) -> true, { sent, callId } | false, reason
+--      A call for help like /calldoctor, for a command of your own, to the
+--      players YOU name instead of to a job. They get the usual card, marker and
+--      route; the caller gets the usual card back. It never reaches the law and
+--      is never in the Ledger.
+--      call = {
+--          id      = "preacher",                  -- your name for this kind of call
+--          title   = "Preacher needed",           -- the card's title
+--          message = "Somebody asks for a preacher {place}.",   -- {place} {town} {time}
+--          players = { 3, 12 },                   -- server ids; the caller is left out
+--          text    = "what the caller typed",     -- optional, shown in quotes, 120 letters
+--          sent    = "Word is on its way.",       -- the caller's card
+--          nobody  = "Nobody is about.",          -- the same when players is empty
+--          command = "callpreacher",              -- for "Wait 90 s before using /..."
+--          cooldown = 120, seconds = 120,         -- between calls; how long the marker stays
+--          blip = "blip_ambient_law", waypoint = true, priority = 1, sound = "alert",
+--      }
+--      reason: "no_player" | "bad_data" | "rate" | "cooldown" | "busy" | "witnesses_off"
+--
 --  A script that still calls exports.poggy_witnesses:<name> needs one change:
 --  poggy_witnesses -> poggy_police (the names and arguments are the same).
 --

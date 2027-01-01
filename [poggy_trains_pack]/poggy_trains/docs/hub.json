@@ -53,6 +53,16 @@
       ]
     },
     {
+      "command": "/cargoplace",
+      "who": "Staff",
+      "description": "Sets where the goods of the nearest station are carried to: the place you stand on, facing the way you face. reset puts it back to the settings.",
+      "usage": "/cargoplace [reset]",
+      "examples": [
+        "/cargoplace",
+        "/cargoplace reset"
+      ]
+    },
+    {
       "command": "/spawntrain",
       "who": "Staff",
       "description": "Puts a standard train on the nearest rail and starts a free run with it: you can drive it at once, there are no stops and no clock. It faces the way you look. Add N, S, E or W, or L or R as you look, to choose. Again: a new train takes its place. turn turns yours round where it stands, off takes it away. Like every free train it needs the line to itself.",
@@ -150,6 +160,16 @@
       "id": "coal",
       "label": "Coal",
       "icon": "box"
+    },
+    {
+      "id": "cargo",
+      "label": "Cargo",
+      "icon": "box"
+    },
+    {
+      "id": "robbery",
+      "label": "Robberies",
+      "icon": "shield"
     },
     {
       "id": "speed",
@@ -724,6 +744,292 @@
       "tooltip": "They shovel for a moment after loading, if the train stands still.",
       "tab": "coal",
       "group": "Coal"
+    },
+    "Config.Cargo.Enabled": {
+      "label": "Cargo work",
+      "tooltip": "The freight train takes goods from station to station. Off: it drives passenger routes like the others. Restart the script after changing any of these.",
+      "tab": "cargo",
+      "group": "Cargo"
+    },
+    "Config.Cargo.PerPiece": {
+      "label": "Pay for each piece",
+      "tooltip": "Paid when it is put down at the drop-off.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "min": 0,
+      "max": 100,
+      "step": 0.05,
+      "unit": "$"
+    },
+    "Config.Cargo.PerMile": {
+      "label": "And for every mile",
+      "tooltip": "Added to each piece for every mile it was taken.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "min": 0,
+      "max": 100,
+      "step": 0.05,
+      "unit": "$"
+    },
+    "Config.Cargo.Pieces": {
+      "label": "Pieces in one delivery",
+      "tooltip": "At least and at most. The flat car takes 6.",
+      "tab": "cargo",
+      "group": "Cargo"
+    },
+    "Config.Cargo.MaxMiles": {
+      "label": "Farthest delivery",
+      "tooltip": "No delivery goes further. A station with nothing nearer offers its nearest.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "min": 1,
+      "max": 50,
+      "step": 0.5,
+      "unit": "miles"
+    },
+    "Config.Cargo.UnloadMinutes": {
+      "label": "Time to unload",
+      "tooltip": "What is still on the train then is not paid, and the next delivery begins. With another train on the line it is 5 minutes at the most.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "min": 1,
+      "max": 60,
+      "step": 1,
+      "unit": "minutes"
+    },
+    "Config.Cargo.ShowOnTrain": {
+      "label": "Goods on the train all the way",
+      "tooltip": "Off: they are only on the car while it stands at the station.",
+      "tab": "cargo",
+      "group": "Cargo"
+    },
+    "Config.Cargo.Solid": {
+      "label": "Solid cargo",
+      "tooltip": "Nobody walks through the crates and barrels. Switch it off if they push players about on a moving train.",
+      "tab": "cargo",
+      "group": "Cargo"
+    },
+    "Config.Cargo.LeaveReach": {
+      "label": "How near to put down",
+      "tooltip": "Metres from the drop-off.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "min": 2,
+      "max": 15,
+      "step": 0.5,
+      "unit": "m",
+      "advanced": true
+    },
+    "Config.Cargo.Balance.Enabled": {
+      "label": "Keep goods level",
+      "tooltip": "A meter shows how the goods lean in the conductor's arms; Q and E pull them level. Off: they are only carried. Restart the script after changing any of these.",
+      "tab": "cargo",
+      "group": "Keeping it level"
+    },
+    "Config.Cargo.Balance.Strength": {
+      "label": "How restless they are",
+      "tooltip": "1 is normal, 0.7 easy, 1.3 hard. Heavy goods always lean more than light ones.",
+      "tab": "cargo",
+      "group": "Keeping it level",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "Config.Cargo.Balance.Excellent": {
+      "label": "Extra for excellent",
+      "tooltip": "A share of the piece's pay: 0.10 is a tenth more.",
+      "tab": "cargo",
+      "group": "Keeping it level",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "Config.Cargo.Balance.Perfect": {
+      "label": "Extra for perfect",
+      "tooltip": "A share of the piece's pay: 0.25 is a quarter more.",
+      "tab": "cargo",
+      "group": "Keeping it level",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "Config.Cargo.Balance.WholeLoad": {
+      "label": "Extra for a perfect load",
+      "tooltip": "A share of the whole delivery's pay, on top, when every piece was perfect.",
+      "tab": "cargo",
+      "group": "Keeping it level",
+      "min": 0,
+      "max": 2,
+      "step": 0.05
+    },
+    "Config.Cargo.Balance.Dropped": {
+      "label": "Less for a dropped one",
+      "tooltip": "A share of the piece's pay that is taken off. A piece dropped twice is broken and pays nothing.",
+      "tab": "cargo",
+      "group": "Keeping it level",
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    },
+    "Config.Cargo.LongHaul.Enabled": {
+      "label": "Long hauls",
+      "tooltip": "Goods that go straight through to a station far away. After each delivery the next is drawn at random. Restart the script after changing any of these.",
+      "tab": "cargo",
+      "group": "Long hauls"
+    },
+    "Config.Cargo.LongHaul.Stations": {
+      "label": "Stations away",
+      "tooltip": "At least so many. Where nothing is that far, the farthest there is.",
+      "tab": "cargo",
+      "group": "Long hauls",
+      "min": 1,
+      "max": 10,
+      "step": 1
+    },
+    "Config.Cargo.LongHaul.PerPiece": {
+      "label": "Pay for a piece",
+      "tooltip": "Dollars, for each piece carried to the drop-off.",
+      "tab": "cargo",
+      "group": "Long hauls",
+      "min": 0,
+      "max": 50,
+      "step": 0.05,
+      "unit": "$"
+    },
+    "Config.Cargo.LongHaul.PerMile": {
+      "label": "And for each mile",
+      "tooltip": "For each piece, for every mile it was taken.",
+      "tab": "cargo",
+      "group": "Long hauls",
+      "min": 0,
+      "max": 20,
+      "step": 0.05,
+      "unit": "$"
+    },
+    "Config.Cargo.BlipColour": {
+      "label": "Colour on the map",
+      "tooltip": "One of the game's blip colours, BLIP_MODIFIER_MP_COLOR_1 to _32. Empty: like the other trains.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "advanced": true
+    },
+    "Config.Cargo.Train": {
+      "label": "Freight train",
+      "tooltip": "The train's number, as in the list of trains.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "advanced": true
+    },
+    "Config.Cargo.Car": {
+      "label": "Car the goods stand on",
+      "tooltip": "The first car of this model behind the engine.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "advanced": true
+    },
+    "Config.Cargo.Key": {
+      "label": "Key",
+      "tooltip": "Pick up and put down.",
+      "tab": "cargo",
+      "group": "Cargo",
+      "advanced": true
+    },
+    "Config.Cargo.DropOffs": {
+      "label": "What the goods are carried to",
+      "tooltip": "Props of the game. One of them stands at the drop-off.",
+      "tab": "cargo",
+      "group": "Cargo"
+    },
+    "Config.Robbery.Enabled": {
+      "label": "Robberies",
+      "tooltip": "A freight train that stands still away from the stations can be robbed. Restart the script after changing any of these.",
+      "tab": "robbery",
+      "group": "Robberies"
+    },
+    "Config.Robbery.MinLaw": {
+      "label": "Lawmen on duty",
+      "tooltip": "With fewer, no car can be searched. 0: always.",
+      "tab": "robbery",
+      "group": "Robberies",
+      "min": 0,
+      "max": 20,
+      "step": 1
+    },
+    "Config.Robbery.SearchSeconds": {
+      "label": "Time to search a car",
+      "tooltip": "Seconds, at least and at most. Drawn anew for each car.",
+      "tab": "robbery",
+      "group": "Robberies"
+    },
+    "Config.Robbery.AlertSeconds": {
+      "label": "The law is told after",
+      "tooltip": "Seconds into the first search. Once for each train.",
+      "tab": "robbery",
+      "group": "Robberies",
+      "min": 0,
+      "max": 120,
+      "step": 1,
+      "unit": "seconds"
+    },
+    "Config.Robbery.WaitMinutes": {
+      "label": "Wait between robberies",
+      "tooltip": "Until the same conductor's train is worth robbing again, and until the same robber may rob another.",
+      "tab": "robbery",
+      "group": "Robberies",
+      "min": 0,
+      "max": 1440,
+      "step": 5,
+      "unit": "minutes"
+    },
+    "Config.Robbery.Strongbox.money": {
+      "label": "Money in the strongbox",
+      "tooltip": "Dollars, at least and at most.",
+      "tab": "robbery",
+      "group": "Strongbox"
+    },
+    "Config.Robbery.Strongbox.keySeconds": {
+      "label": "Opening it with the key",
+      "tooltip": "How long the lid takes with the key in it.",
+      "tab": "robbery",
+      "group": "Strongbox",
+      "min": 3,
+      "max": 120,
+      "step": 1,
+      "unit": "seconds"
+    },
+    "Config.Robbery.Strongbox.forceSeconds": {
+      "label": "Forcing it",
+      "tooltip": "Without the key.",
+      "tab": "robbery",
+      "group": "Strongbox",
+      "min": 3,
+      "max": 600,
+      "step": 1,
+      "unit": "seconds"
+    },
+    "Config.Robbery.Strongbox.forcedKeeps": {
+      "label": "What is left when forced",
+      "tooltip": "Percent of the money.",
+      "tab": "robbery",
+      "group": "Strongbox",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%"
+    },
+    "Config.Robbery.Key": {
+      "label": "Key to search",
+      "tooltip": "Search, open, stop.",
+      "tab": "robbery",
+      "group": "Robberies",
+      "advanced": true
+    },
+    "Config.Robbery.KeyKey": {
+      "label": "Key to hand over the strongbox key",
+      "tooltip": "Held by a conductor.",
+      "tab": "robbery",
+      "group": "Robberies",
+      "advanced": true
     },
     "Config.SpeedZones.enabled": {
       "label": "Speed limits",
@@ -1933,6 +2239,34 @@
     }
   },
   "lists": {
+    "Config.Cargo.Goods": {
+      "label": "Goods",
+      "itemLabel": "goods",
+      "tab": "cargo",
+      "kind": "list",
+      "titleField": "label",
+      "subtitleField": "model",
+      "columns": [
+        {
+          "field": "label",
+          "label": "Name"
+        },
+        {
+          "field": "model",
+          "label": "Prop"
+        }
+      ],
+      "fields": {
+        "label": {
+          "label": "Name",
+          "tooltip": "As the conductor reads it, in the plural: crates, sacks."
+        },
+        "model": {
+          "label": "Prop",
+          "tooltip": "Any prop of the game a person can carry."
+        }
+      }
+    },
     "Config.TrainModelOptions": {
       "label": "Trains to choose from",
       "itemLabel": "train",
@@ -2080,6 +2414,19 @@
         "npcPosition": {
           "label": "Station conductor stands",
           "picker": "coords"
+        },
+        "npcFloor": {
+          "label": "Height is the floor",
+          "tooltip": "On: he stands exactly at that height. Off: the game sets him down on the ground."
+        },
+        "talkPosition": {
+          "label": "Players talk to him from",
+          "tooltip": "Only for a conductor behind a counter: the spot in front of it. Empty: anywhere within 3 metres of him.",
+          "picker": "coords"
+        },
+        "talkDistance": {
+          "label": "How near to that spot",
+          "tooltip": "In metres. 3 when empty."
         },
         "trainType": {
           "label": "Line",

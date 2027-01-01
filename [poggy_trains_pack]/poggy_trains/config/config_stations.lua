@@ -1,6 +1,10 @@
 -- The stations.
 --   npcPosition    where the station conductor stands (x, y, z, heading); nil = nobody there. The
 --                  height need not be exact: he is set down on the ground.
+--   npcFloor       optional. true: the height above is the floor itself, and he stands exactly there
+--   talkPosition   optional, for a conductor behind a counter: where a player stands to talk to him
+--                  (x, y, z). Without it: within 3 metres of him.
+--   talkDistance   optional: how near to that spot, in metres (3.0)
 --   stopPositions  the two ends of the platform's stretch of track. A train going one way stops with
 --                  its engine at the far end, so its carriages stand along the platform.
 --   PassengerCount how many people board a conductor's train here (from, to)

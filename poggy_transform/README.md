@@ -219,6 +219,27 @@ exports.poggy_transform:PlayEmote('howl')   -- true when the animal has that emo
 exports.poggy_transform:StopEmote()
 ```
 
+A script that changes the player's body itself can use the same machinery:
+
+```lua
+TriggerEvent('poggy_transform:client:doCustomTransform', model, likeId, size, body)
+-- likeId   the card in Config.Animals whose attacks the model borrows (nil: it cannot attack)
+-- size     nil, or a size to hold it at
+-- body     only for a beast on two legs, a model with a person's skeleton:
+{
+    id = 'my_beast', label = 'My beast', noFade = true,
+    scale = 1.3, outfit = 0,                         -- outfit: the game's own number of a look
+    walk = { base = 'murfree', style = 'normal' },
+    attackAnim = { dict = '...', names = { '...', '...' } },     -- one of them each time
+    attacks = { pounce = { dict = '...', name = '...' }, ground = { ... }, taunt = { ... } },
+    emotes = { { cmd = 'howl', label = 'Howl', anim = { dict = '...', name = '...' } } },
+}
+```
+
+How hard it hits, and how far, is always the borrowed card's. It holds no weapons, and the
+game's own punching, aiming and mounting keys are off. Set the player state key
+`poggyBeastHeld` (not replicated) to a `GetGameTimer()` time to keep its attacks still until then.
+
 `menu` says whether the player may open the `/transform` menu: an admin, or
 somebody with at least one transformation open to their job. The server answers
 that, so it turns `true` a moment after the first call. `playing` is the emote that

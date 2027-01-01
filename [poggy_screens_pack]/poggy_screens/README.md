@@ -233,6 +233,7 @@ Off until you switch it on in `/poggy` → Poggy Screens → **Rent** (`Config.R
 
 **A job that sells advertising** (`Config.Rent.SpaceJobs`, for example `{ job = "newspaper", rank = 0, collect = 2 }`). Members of `rank` or above put up spaces for the job and run them: move them, change their look and price, remove them, and change what a renter put on one. They cannot touch other screens. The rent players pay for the job's spaces is kept as the job's takings, shown at the top of `/screen`; members of rank `collect` or above press **Collect** and receive it. Admins can give any space to a job, or to nobody, with **The rent goes to** in the editor; rent for a space that belongs to nobody leaves the game. With **Poggy Banking 3.1.0** or newer, a job that has a job account there (`Config.JobAccounts`) is paid straight into it instead, and its members take the money out at any bank counter (`Config.Rent.PayToBank`, on by default).
 
+- Whoever runs a space can end its rental from `/screen` (**Rental**) or the editor's Screen tab: it comes down when the paid days are up, or after a few more days they allow, and stays closed until they open it again.
 - Rent is paid in `Config.Rent.Currency` (cash by default) and is not given back.
 - `MinDays` and `MaxDays` are the fewest and most days; `DayHours` is how long a day lasts in real hours.
 - A rented screen that changes size keeps the worth of what was paid: the time left gets shorter or longer.

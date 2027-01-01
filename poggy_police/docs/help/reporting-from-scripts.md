@@ -46,6 +46,21 @@ bcc-doorlocks and others show when they run), say which argument is the player
 and which values must match. Events raised by a player's game can be faked, but
 only against the player who fakes them.
 
+## A call command of your own
+
+For a command like `/calldoctor` that should reach people by something other than
+their job, name the players yourself:
+
+```lua
+exports.poggy_police:PlayerCall(src, {
+    id = 'preacher', command = 'callpreacher', title = 'Preacher needed',
+    message = 'Somebody asks for a preacher {place}.', players = { 3, 12 },
+})
+```
+
+They get the usual card, marker and route, and the caller hears back. It never
+reaches the law and is never in the Ledger. Every field is in `shared/api.lua`.
+
 ## What you get back
 
 `Report` answers `true, incident` or `false, reason`: `unknown_event`,

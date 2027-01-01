@@ -11,8 +11,11 @@ screen with the pickaxe and how worn it is. Walk up to a rock and the panel show
   ring moves on to the nearest mark when one breaks, and they stop when the rock is worked
   out. Click again, or walk away, to stop early. You can change mark while working.
 - Each strike cracks the mark, a piece of the stone breaks off, and what you found rises
-  from the mark, with the sound of the pick and the stone. Every message the script gives
-  shows on the panel too.
+  from the mark, with the sound of the pick and the stone. The panel
+  speaks up only when it has to: why a strike was refused, or that a pickaxe broke.
+- New to it? Press **H** ("Show me how") at a rock and an old miner explains, out loud and in
+  words. After a dozen rocks that prompt goes away; he is still in the mining journal, and
+  another tells about the forge and the anvil at the forge.
 
 ## Skill checks
 

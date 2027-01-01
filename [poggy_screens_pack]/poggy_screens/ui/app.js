@@ -1,13 +1,13 @@
 /* Built by tools/ui-vue from redm/poggy_screens/ui-src. Edit the source there, not this file. */
 (function(ui, vue) {
   "use strict";
-  const _hoisted_1$6 = { class: "ps-stepper" };
-  const _hoisted_2$6 = {
+  const _hoisted_1$7 = { class: "ps-stepper" };
+  const _hoisted_2$7 = {
     key: 0,
     class: "pg-label ps-stepper-label"
   };
-  const _hoisted_3$6 = { class: "pg-switch-value pg-num" };
-  const _sfc_main$7 = {
+  const _hoisted_3$7 = { class: "pg-switch-value pg-num" };
+  const _sfc_main$8 = {
     __name: "Stepper",
     props: {
       label: { type: String, default: "" },
@@ -20,10 +20,10 @@
         emit("step", n * (e && e.shiftKey ? 5 : 1));
       }
       return (_ctx, _cache) => {
-        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$6, [
+        return vue.openBlock(), vue.createElementBlock("div", _hoisted_1$7, [
           __props.label ? (vue.openBlock(), vue.createElementBlock(
             "span",
-            _hoisted_2$6,
+            _hoisted_2$7,
             vue.toDisplayString(__props.label),
             1
             /* TEXT */
@@ -51,7 +51,7 @@
               ),
               vue.createElementVNode(
                 "span",
-                _hoisted_3$6,
+                _hoisted_3$7,
                 vue.toDisplayString(__props.shown),
                 1
                 /* TEXT */
@@ -75,6 +75,194 @@
             /* NEED_HYDRATION */
           )
         ]);
+      };
+    }
+  };
+  const _hoisted_1$6 = { class: "pg-label" };
+  const _hoisted_2$6 = { class: "pg-text" };
+  const _hoisted_3$6 = { class: "pg-text" };
+  const _hoisted_4$5 = { class: "pg-text ps-hint" };
+  const _hoisted_5$5 = { class: "pg-line ps-wrap" };
+  const _hoisted_6$5 = {
+    key: 0,
+    class: "pg-text"
+  };
+  const _hoisted_7$5 = { class: "pg-line" };
+  const _hoisted_8$5 = {
+    key: 2,
+    class: "pg-line"
+  };
+  const _sfc_main$7 = {
+    __name: "RentalBox",
+    props: { id: { type: Number, required: true }, info: { type: Object, required: true }, t: { type: Function, required: true } },
+    setup(__props) {
+      const props = __props;
+      const choosing = vue.ref(false);
+      const days = vue.ref(0);
+      const inDays = (n) => n < 1 ? props.t("ui_rent_under_day") : Math.floor(n * 10 + 0.01) / 10 + " " + props.t("ui_rent_days");
+      const words = vue.computed(() => {
+        const i = props.info;
+        if (!i.rented) return props.t(i.closing ? "ui_rental_closed" : "ui_rental_empty");
+        return props.t("ui_rental_by") + " " + i.renter + " · " + inDays(i.left) + " " + props.t("ui_rent_left_short");
+      });
+      const ending = (n, latest) => props.t("ui_rental_ends") + " " + inDays(n) + (latest ? " " + props.t("ui_rental_at_most") : "") + ".";
+      const box = vue.ref(null);
+      const show = () => vue.nextTick(() => {
+        if (box.value) box.value.scrollIntoView({ block: "nearest" });
+      });
+      vue.onMounted(show);
+      vue.watch(choosing, show);
+      function step(n) {
+        days.value = Math.max(0, Math.min(props.info.most, days.value + n));
+      }
+      function start() {
+        if (props.info.rented) {
+          days.value = 0;
+          choosing.value = true;
+        } else end();
+      }
+      function end() {
+        ui.post("rental_set", { id: props.id, days: days.value });
+        choosing.value = false;
+      }
+      function reopen() {
+        ui.post("rental_set", { id: props.id, open: true });
+      }
+      vue.watch(() => [props.id, props.info.closing, props.info.rented], () => {
+        choosing.value = false;
+        days.value = 0;
+      });
+      return (_ctx, _cache) => {
+        const _component_PgButton = vue.resolveComponent("PgButton");
+        return vue.openBlock(), vue.createElementBlock(
+          "div",
+          {
+            ref_key: "box",
+            ref: box,
+            class: "pg-box pg-stack ps-rental"
+          },
+          [
+            vue.createElementVNode(
+              "span",
+              _hoisted_1$6,
+              vue.toDisplayString(__props.t("ui_rental")),
+              1
+              /* TEXT */
+            ),
+            vue.createElementVNode(
+              "div",
+              _hoisted_2$6,
+              vue.toDisplayString(words.value),
+              1
+              /* TEXT */
+            ),
+            choosing.value ? (vue.openBlock(), vue.createElementBlock(
+              vue.Fragment,
+              { key: 0 },
+              [
+                vue.createVNode(_sfc_main$8, {
+                  id: "ps-rental-days",
+                  label: __props.t("ui_rental_days"),
+                  shown: days.value,
+                  onStep: step
+                }, null, 8, ["label", "shown"]),
+                vue.createElementVNode(
+                  "div",
+                  _hoisted_3$6,
+                  vue.toDisplayString(ending(__props.info.left + days.value, days.value > 0)),
+                  1
+                  /* TEXT */
+                ),
+                vue.createElementVNode(
+                  "div",
+                  _hoisted_4$5,
+                  vue.toDisplayString(__props.t("ui_rental_note")),
+                  1
+                  /* TEXT */
+                ),
+                vue.createElementVNode("div", _hoisted_5$5, [
+                  vue.createVNode(_component_PgButton, {
+                    id: "ps-rental-yes",
+                    variant: "danger",
+                    onClick: end
+                  }, {
+                    default: vue.withCtx(() => [
+                      vue.createTextVNode(
+                        vue.toDisplayString(__props.t("ui_rental_stop")),
+                        1
+                        /* TEXT */
+                      )
+                    ]),
+                    _: 1
+                    /* STABLE */
+                  }),
+                  vue.createVNode(_component_PgButton, {
+                    onClick: _cache[0] || (_cache[0] = ($event) => choosing.value = false)
+                  }, {
+                    default: vue.withCtx(() => [
+                      vue.createTextVNode(
+                        vue.toDisplayString(__props.t("ui_cancel")),
+                        1
+                        /* TEXT */
+                      )
+                    ]),
+                    _: 1
+                    /* STABLE */
+                  })
+                ])
+              ],
+              64
+              /* STABLE_FRAGMENT */
+            )) : __props.info.closing ? (vue.openBlock(), vue.createElementBlock(
+              vue.Fragment,
+              { key: 1 },
+              [
+                __props.info.rented ? (vue.openBlock(), vue.createElementBlock(
+                  "div",
+                  _hoisted_6$5,
+                  vue.toDisplayString(ending(__props.info.ends, __props.info.ends > __props.info.left + 0.05)),
+                  1
+                  /* TEXT */
+                )) : vue.createCommentVNode("v-if", true),
+                vue.createElementVNode("div", _hoisted_7$5, [
+                  vue.createVNode(_component_PgButton, {
+                    id: "ps-rental-open",
+                    onClick: reopen
+                  }, {
+                    default: vue.withCtx(() => [
+                      vue.createTextVNode(
+                        vue.toDisplayString(__props.t(__props.info.rented ? "ui_rental_keep" : "ui_rental_open")),
+                        1
+                        /* TEXT */
+                      )
+                    ]),
+                    _: 1
+                    /* STABLE */
+                  })
+                ])
+              ],
+              64
+              /* STABLE_FRAGMENT */
+            )) : (vue.openBlock(), vue.createElementBlock("div", _hoisted_8$5, [
+              vue.createVNode(_component_PgButton, {
+                id: "ps-rental-stop",
+                onClick: start
+              }, {
+                default: vue.withCtx(() => [
+                  vue.createTextVNode(
+                    vue.toDisplayString(__props.t(__props.info.rented ? "ui_rental_stop" : "ui_rental_close")),
+                    1
+                    /* TEXT */
+                  )
+                ]),
+                _: 1
+                /* STABLE */
+              })
+            ]))
+          ],
+          512
+          /* NEED_PATCH */
+        );
       };
     }
   };
@@ -865,7 +1053,7 @@
     key: 6,
     class: "pg-text ps-hint"
   };
-  const _hoisted_17$3 = { class: "pg-num" };
+  const _hoisted_17$4 = { class: "pg-num" };
   const _hoisted_18$2 = { class: "pg-label" };
   const _hoisted_19$2 = { class: "pg-num" };
   const _hoisted_20$2 = { class: "pg-scroll ps-list" };
@@ -1259,7 +1447,7 @@
                 ),
                 vue.createElementVNode(
                   "span",
-                  _hoisted_17$3,
+                  _hoisted_17$4,
                   vue.toDisplayString(limits.mine) + " / " + vue.toDisplayString(limits.maxMine),
                   1
                   /* TEXT */
@@ -1412,7 +1600,7 @@
   const _hoisted_14$3 = ["title", "onClick"];
   const _hoisted_15$3 = ["data-key"];
   const _hoisted_16$3 = { class: "ps-gal-name" };
-  const _hoisted_17$2 = { class: "ps-gal-sub" };
+  const _hoisted_17$3 = { class: "ps-gal-sub" };
   const _hoisted_18$1 = { class: "ps-gal-solid ps-gal-foot" };
   const _hoisted_19$1 = { class: "pg-line" };
   const _hoisted_20$1 = ["disabled"];
@@ -1663,7 +1851,7 @@
                         ),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_17$2,
+                          _hoisted_17$3,
                           vue.toDisplayString(sub(m)),
                           1
                           /* TEXT */
@@ -1869,7 +2057,7 @@
   const _hoisted_14$2 = { class: "pg-num" };
   const _hoisted_15$2 = { class: "pg-num" };
   const _hoisted_16$2 = { class: "pg-text ps-hint" };
-  const _hoisted_17$1 = { class: "pg-actions" };
+  const _hoisted_17$2 = { class: "pg-actions" };
   const _sfc_main$2 = {
     __name: "Home",
     setup(__props) {
@@ -1878,6 +2066,7 @@
       const tab = vue.ref("screens");
       const gallery = vue.ref(false);
       const removing = vue.ref(null);
+      const rental = vue.ref(null);
       const s = vue.ref({
         here: false,
         mine: [],
@@ -1906,9 +2095,9 @@
       }
       function rentWords(r) {
         if (r.rent === "due") return " · " + t("ui_rent_due");
-        if (r.rent === "vacant") return " · " + t("ui_rent_vacant");
+        if (r.rent === "vacant") return " · " + t(r.closing ? "ui_rental_closed_short" : "ui_rent_vacant");
         if (r.rent !== "paid") return "";
-        return " · " + (r.left < 1 ? t("ui_rent_under_day") : Math.floor(r.left * 10) / 10 + " " + t("ui_rent_days")) + " " + t("ui_rent_left_short");
+        return " · " + (r.left < 1 ? t("ui_rent_under_day") : Math.floor(r.left * 10) / 10 + " " + t("ui_rent_days")) + " " + t("ui_rent_left_short") + (r.closing ? " · " + t("ui_rental_last") : "");
       }
       function close() {
         if (!open.value) return;
@@ -1939,6 +2128,7 @@
           if (msg.state) s.value = msg.state;
           tab.value = "screens";
           removing.value = null;
+          rental.value = null;
           gallery.value = false;
           open.value = true;
         },
@@ -2131,124 +2321,13 @@
                           vue.Fragment,
                           null,
                           vue.renderList(s.value.mine, (r) => {
-                            return vue.openBlock(), vue.createBlock(_component_PgRow, {
-                              key: r.id,
-                              title: r.title,
-                              sub: rowSub(r),
-                              current: r.here
-                            }, {
-                              actions: vue.withCtx(() => [
-                                r.near ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
-                                  key: 0,
-                                  variant: "quiet",
-                                  onClick: ($event) => act("home_edit", { id: r.id })
-                                }, {
-                                  default: vue.withCtx(() => [
-                                    vue.createTextVNode(
-                                      vue.toDisplayString(t("ui_home_edit")),
-                                      1
-                                      /* TEXT */
-                                    )
-                                  ]),
-                                  _: 2
-                                  /* DYNAMIC */
-                                }, 1032, ["onClick"])) : (vue.openBlock(), vue.createBlock(_component_PgButton, {
-                                  key: 1,
-                                  variant: "quiet",
-                                  onClick: ($event) => act("home_route", { id: r.id })
-                                }, {
-                                  default: vue.withCtx(() => [
-                                    vue.createTextVNode(
-                                      vue.toDisplayString(t("ui_home_route")),
-                                      1
-                                      /* TEXT */
-                                    )
-                                  ]),
-                                  _: 2
-                                  /* DYNAMIC */
-                                }, 1032, ["onClick"])),
-                                r.canPay ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
-                                  key: 2,
-                                  variant: "quiet",
-                                  onClick: ($event) => act("home_rent", { id: r.id })
-                                }, {
-                                  default: vue.withCtx(() => [
-                                    vue.createTextVNode(
-                                      vue.toDisplayString(t("ui_rent_add_days")),
-                                      1
-                                      /* TEXT */
-                                    )
-                                  ]),
-                                  _: 2
-                                  /* DYNAMIC */
-                                }, 1032, ["onClick"])) : vue.createCommentVNode("v-if", true),
-                                !r.near && !r.space ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
-                                  key: 3,
-                                  variant: "quiet",
-                                  onClick: ($event) => act("home_bring", { id: r.id })
-                                }, {
-                                  default: vue.withCtx(() => [
-                                    vue.createTextVNode(
-                                      vue.toDisplayString(t("ui_home_bring")),
-                                      1
-                                      /* TEXT */
-                                    )
-                                  ]),
-                                  _: 2
-                                  /* DYNAMIC */
-                                }, 1032, ["onClick"])) : vue.createCommentVNode("v-if", true),
-                                vue.createVNode(_component_PgButton, {
-                                  variant: "quiet danger",
-                                  onClick: ($event) => remove(r)
-                                }, {
-                                  default: vue.withCtx(() => [
-                                    vue.createTextVNode(
-                                      vue.toDisplayString(removing.value === r.id ? t("ui_remove_sure") : t(r.space && !r.staff ? "ui_rent_give_up" : "ui_remove")),
-                                      1
-                                      /* TEXT */
-                                    )
-                                  ]),
-                                  _: 2
-                                  /* DYNAMIC */
-                                }, 1032, ["onClick"])
-                              ]),
-                              _: 2
-                              /* DYNAMIC */
-                            }, 1032, ["title", "sub", "current"]);
-                          }),
-                          128
-                          /* KEYED_FRAGMENT */
-                        )),
-                        !s.value.mine.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 0 }, {
-                          default: vue.withCtx(() => [
-                            vue.createTextVNode(
-                              vue.toDisplayString(t("ui_home_none_mine")),
-                              1
-                              /* TEXT */
-                            )
-                          ]),
-                          _: 1
-                          /* STABLE */
-                        })) : vue.createCommentVNode("v-if", true)
-                      ]),
-                      s.value.others.length ? (vue.openBlock(), vue.createElementBlock(
-                        vue.Fragment,
-                        { key: 2 },
-                        [
-                          vue.createElementVNode(
-                            "span",
-                            _hoisted_9$2,
-                            vue.toDisplayString(t("ui_home_others")),
-                            1
-                            /* TEXT */
-                          ),
-                          vue.createElementVNode("div", _hoisted_10$2, [
-                            (vue.openBlock(true), vue.createElementBlock(
+                            return vue.openBlock(), vue.createElementBlock(
                               vue.Fragment,
-                              null,
-                              vue.renderList(s.value.others, (r) => {
-                                return vue.openBlock(), vue.createBlock(_component_PgRow, {
-                                  key: r.id,
+                              {
+                                key: r.id
+                              },
+                              [
+                                vue.createVNode(_component_PgRow, {
                                   title: r.title,
                                   sub: rowSub(r),
                                   current: r.here
@@ -2283,13 +2362,58 @@
                                       _: 2
                                       /* DYNAMIC */
                                     }, 1032, ["onClick"])),
+                                    r.canPay ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                                      key: 2,
+                                      variant: "quiet",
+                                      onClick: ($event) => act("home_rent", { id: r.id })
+                                    }, {
+                                      default: vue.withCtx(() => [
+                                        vue.createTextVNode(
+                                          vue.toDisplayString(t("ui_rent_add_days")),
+                                          1
+                                          /* TEXT */
+                                        )
+                                      ]),
+                                      _: 2
+                                      /* DYNAMIC */
+                                    }, 1032, ["onClick"])) : vue.createCommentVNode("v-if", true),
+                                    !r.near && !r.space ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                                      key: 3,
+                                      variant: "quiet",
+                                      onClick: ($event) => act("home_bring", { id: r.id })
+                                    }, {
+                                      default: vue.withCtx(() => [
+                                        vue.createTextVNode(
+                                          vue.toDisplayString(t("ui_home_bring")),
+                                          1
+                                          /* TEXT */
+                                        )
+                                      ]),
+                                      _: 2
+                                      /* DYNAMIC */
+                                    }, 1032, ["onClick"])) : vue.createCommentVNode("v-if", true),
+                                    r.rental ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                                      key: 4,
+                                      variant: "quiet",
+                                      onClick: ($event) => rental.value = rental.value === r.id ? null : r.id
+                                    }, {
+                                      default: vue.withCtx(() => [
+                                        vue.createTextVNode(
+                                          vue.toDisplayString(t("ui_rental")),
+                                          1
+                                          /* TEXT */
+                                        )
+                                      ]),
+                                      _: 2
+                                      /* DYNAMIC */
+                                    }, 1032, ["onClick"])) : vue.createCommentVNode("v-if", true),
                                     vue.createVNode(_component_PgButton, {
                                       variant: "quiet danger",
                                       onClick: ($event) => remove(r)
                                     }, {
                                       default: vue.withCtx(() => [
                                         vue.createTextVNode(
-                                          vue.toDisplayString(removing.value === r.id ? t("ui_remove_sure") : t("ui_remove")),
+                                          vue.toDisplayString(removing.value === r.id ? t("ui_remove_sure") : t(r.space && !r.staff ? "ui_rent_give_up" : "ui_remove")),
                                           1
                                           /* TEXT */
                                         )
@@ -2300,7 +2424,133 @@
                                   ]),
                                   _: 2
                                   /* DYNAMIC */
-                                }, 1032, ["title", "sub", "current"]);
+                                }, 1032, ["title", "sub", "current"]),
+                                rental.value === r.id && r.rental ? (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+                                  key: 0,
+                                  id: r.id,
+                                  info: r.rental,
+                                  t
+                                }, null, 8, ["id", "info"])) : vue.createCommentVNode("v-if", true)
+                              ],
+                              64
+                              /* STABLE_FRAGMENT */
+                            );
+                          }),
+                          128
+                          /* KEYED_FRAGMENT */
+                        )),
+                        !s.value.mine.length ? (vue.openBlock(), vue.createBlock(_component_PgEmpty, { key: 0 }, {
+                          default: vue.withCtx(() => [
+                            vue.createTextVNode(
+                              vue.toDisplayString(t("ui_home_none_mine")),
+                              1
+                              /* TEXT */
+                            )
+                          ]),
+                          _: 1
+                          /* STABLE */
+                        })) : vue.createCommentVNode("v-if", true)
+                      ]),
+                      s.value.others.length ? (vue.openBlock(), vue.createElementBlock(
+                        vue.Fragment,
+                        { key: 2 },
+                        [
+                          vue.createElementVNode(
+                            "span",
+                            _hoisted_9$2,
+                            vue.toDisplayString(t("ui_home_others")),
+                            1
+                            /* TEXT */
+                          ),
+                          vue.createElementVNode("div", _hoisted_10$2, [
+                            (vue.openBlock(true), vue.createElementBlock(
+                              vue.Fragment,
+                              null,
+                              vue.renderList(s.value.others, (r) => {
+                                return vue.openBlock(), vue.createElementBlock(
+                                  vue.Fragment,
+                                  {
+                                    key: r.id
+                                  },
+                                  [
+                                    vue.createVNode(_component_PgRow, {
+                                      title: r.title,
+                                      sub: rowSub(r),
+                                      current: r.here
+                                    }, {
+                                      actions: vue.withCtx(() => [
+                                        r.near ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                                          key: 0,
+                                          variant: "quiet",
+                                          onClick: ($event) => act("home_edit", { id: r.id })
+                                        }, {
+                                          default: vue.withCtx(() => [
+                                            vue.createTextVNode(
+                                              vue.toDisplayString(t("ui_home_edit")),
+                                              1
+                                              /* TEXT */
+                                            )
+                                          ]),
+                                          _: 2
+                                          /* DYNAMIC */
+                                        }, 1032, ["onClick"])) : (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                                          key: 1,
+                                          variant: "quiet",
+                                          onClick: ($event) => act("home_route", { id: r.id })
+                                        }, {
+                                          default: vue.withCtx(() => [
+                                            vue.createTextVNode(
+                                              vue.toDisplayString(t("ui_home_route")),
+                                              1
+                                              /* TEXT */
+                                            )
+                                          ]),
+                                          _: 2
+                                          /* DYNAMIC */
+                                        }, 1032, ["onClick"])),
+                                        r.rental ? (vue.openBlock(), vue.createBlock(_component_PgButton, {
+                                          key: 2,
+                                          variant: "quiet",
+                                          onClick: ($event) => rental.value = rental.value === r.id ? null : r.id
+                                        }, {
+                                          default: vue.withCtx(() => [
+                                            vue.createTextVNode(
+                                              vue.toDisplayString(t("ui_rental")),
+                                              1
+                                              /* TEXT */
+                                            )
+                                          ]),
+                                          _: 2
+                                          /* DYNAMIC */
+                                        }, 1032, ["onClick"])) : vue.createCommentVNode("v-if", true),
+                                        vue.createVNode(_component_PgButton, {
+                                          variant: "quiet danger",
+                                          onClick: ($event) => remove(r)
+                                        }, {
+                                          default: vue.withCtx(() => [
+                                            vue.createTextVNode(
+                                              vue.toDisplayString(removing.value === r.id ? t("ui_remove_sure") : t("ui_remove")),
+                                              1
+                                              /* TEXT */
+                                            )
+                                          ]),
+                                          _: 2
+                                          /* DYNAMIC */
+                                        }, 1032, ["onClick"])
+                                      ]),
+                                      _: 2
+                                      /* DYNAMIC */
+                                    }, 1032, ["title", "sub", "current"]),
+                                    rental.value === r.id && r.rental ? (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+                                      key: 0,
+                                      id: r.id,
+                                      info: r.rental,
+                                      t
+                                    }, null, 8, ["id", "info"])) : vue.createCommentVNode("v-if", true)
+                                  ],
+                                  64
+                                  /* STABLE_FRAGMENT */
+                                );
                               }),
                               128
                               /* KEYED_FRAGMENT */
@@ -2318,7 +2568,7 @@
                     { key: 1 },
                     [
                       vue.createCommentVNode(" ── Settings ────────────────────────────────────────────── "),
-                      s.value.soundOn ? (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+                      s.value.soundOn ? (vue.openBlock(), vue.createBlock(_sfc_main$8, {
                         key: 0,
                         id: "ps-home-volume",
                         label: t("ui_home_volume"),
@@ -2389,7 +2639,7 @@
                     64
                     /* STABLE_FRAGMENT */
                   )),
-                  vue.createElementVNode("div", _hoisted_17$1, [
+                  vue.createElementVNode("div", _hoisted_17$2, [
                     vue.createVNode(_component_PgButton, {
                       id: "ps-home-close",
                       onClick: close
@@ -2419,7 +2669,10 @@
   };
   const _hoisted_1$1 = { class: "pg-stack" };
   const _hoisted_2$1 = { class: "pg-text" };
-  const _hoisted_3$1 = { class: "pg-text ps-hint" };
+  const _hoisted_3$1 = {
+    key: 0,
+    class: "pg-text ps-hint"
+  };
   const _hoisted_4$1 = { class: "pg-box pg-stack" };
   const _hoisted_5$1 = { class: "pg-line" };
   const _hoisted_6$1 = { class: "pg-label pg-grow" };
@@ -2434,25 +2687,29 @@
   const _hoisted_12$1 = { class: "pg-label pg-grow" };
   const _hoisted_13$1 = { class: "pg-num" };
   const _hoisted_14$1 = {
-    key: 0,
-    class: "pg-text ps-hint"
-  };
-  const _hoisted_15$1 = {
     key: 1,
     class: "pg-text ps-hint"
   };
-  const _hoisted_16$1 = { class: "pg-actions ps-wrap" };
+  const _hoisted_15$1 = {
+    key: 2,
+    class: "pg-text ps-hint"
+  };
+  const _hoisted_16$1 = {
+    key: 3,
+    class: "pg-text ps-hint"
+  };
+  const _hoisted_17$1 = { class: "pg-actions ps-wrap" };
   const _sfc_main$1 = {
     __name: "Rent",
     setup(__props) {
       const open = vue.ref(false);
       const text = vue.ref({});
       const busy = vue.ref(false);
-      const r = vue.reactive({ id: null, mode: "rent", title: "", size: "m", price: 0, min: 1, max: 30, left: 0, hours: 24 });
+      const r = vue.reactive({ id: null, mode: "rent", title: "", size: "m", price: 0, min: 1, max: 30, left: 0, hours: 24, room: null });
       const days = vue.ref(1);
       const t = (key) => text.value[key] || key;
       const money = (n) => t("ui_rent_money").replace("%s", String(n));
-      const most = vue.computed(() => Math.max(0, Math.floor(r.max - r.left + 1e-4)));
+      const most = vue.computed(() => Math.max(0, Math.min(r.room === null ? Infinity : r.room, Math.floor(r.max - r.left + 1e-4))));
       const total = vue.computed(() => r.price * days.value);
       const leftWords = vue.computed(() => r.left <= 0 ? t("ui_rent_due") : r.left < 1 ? t("ui_rent_under_day") : Math.floor(r.left * 10) / 10 + " " + t("ui_rent_days"));
       function step(n) {
@@ -2483,7 +2740,9 @@
             min: Number(msg.min) || 1,
             max: Number(msg.max) || 30,
             left: Math.max(0, Number(msg.left) || 0),
-            hours: Number(msg.hours) || 24
+            hours: Number(msg.hours) || 24,
+            room: typeof msg.room === "number" ? msg.room : null
+            // a space that is closing: days that may still be added
           });
           days.value = Math.min(r.min, most.value);
           busy.value = false;
@@ -2515,13 +2774,13 @@
                 1
                 /* TEXT */
               ),
-              vue.createElementVNode(
+              r.room === null ? (vue.openBlock(), vue.createElementBlock(
                 "div",
                 _hoisted_3$1,
                 vue.toDisplayString(t(r.mode === "rent" ? "ui_rent_intro" : "ui_rent_intro_more")),
                 1
                 /* TEXT */
-              ),
+              )) : vue.createCommentVNode("v-if", true),
               vue.createElementVNode("div", _hoisted_4$1, [
                 vue.createElementVNode("div", _hoisted_5$1, [
                   vue.createElementVNode(
@@ -2555,7 +2814,7 @@
                     /* TEXT */
                   )
                 ])) : vue.createCommentVNode("v-if", true),
-                vue.createVNode(_sfc_main$7, {
+                vue.createVNode(_sfc_main$8, {
                   id: "ps-rent-days",
                   label: t("ui_rent_days_label"),
                   shown: days.value,
@@ -2585,14 +2844,20 @@
                 1
                 /* TEXT */
               )) : vue.createCommentVNode("v-if", true),
-              most.value < 1 ? (vue.openBlock(), vue.createElementBlock(
+              r.room !== null ? (vue.openBlock(), vue.createElementBlock(
                 "div",
                 _hoisted_15$1,
+                vue.toDisplayString(r.room < 1 ? t("ui_rent_no_more") : t("ui_rent_last_days") + " " + r.room),
+                1
+                /* TEXT */
+              )) : most.value < 1 ? (vue.openBlock(), vue.createElementBlock(
+                "div",
+                _hoisted_16$1,
                 vue.toDisplayString(t("ui_rent_at_most")),
                 1
                 /* TEXT */
               )) : vue.createCommentVNode("v-if", true),
-              vue.createElementVNode("div", _hoisted_16$1, [
+              vue.createElementVNode("div", _hoisted_17$1, [
                 vue.createVNode(_component_PgButton, {
                   id: "ps-rent-close",
                   onClick: close
@@ -2873,6 +3138,7 @@
       const lock = vue.ref(false);
       const days = vue.ref(1);
       const space = vue.reactive({ on: false, price: 0, job: "" });
+      const rental = vue.ref(null);
       const jobOptions = vue.computed(() => rent.jobs.map((j) => ({ value: j, label: j || t("ui_rent_job_none") })));
       const money = (n) => t("ui_rent_money").replace("%s", String(n));
       const paying = vue.computed(() => rent.pay && isNew.value && !space.on);
@@ -3245,6 +3511,7 @@
           lock.value = !!msg.lock;
           days.value = rent.min;
           space.on = !!d.space;
+          rental.value = d.rental || null;
           space.price = Number(d.price) || 0;
           space.job = rent.jobs.includes(String(d.job || "")) ? String(d.job || "") : rent.jobs[0] || "";
           shows.value = [];
@@ -3279,6 +3546,10 @@
         },
         audio(msg) {
           playList(msg.list);
+        },
+        // whoever runs this space ended its rental, or opened it again, and the server says so
+        rental(msg) {
+          if (open.value && msg.id === draft.id) rental.value = msg.rental || null;
         }
       });
       async function save() {
@@ -3778,12 +4049,12 @@
                           "onUpdate:modelValue": _cache[14] || (_cache[14] = ($event) => setOn(slide.value, "fit", $event === "whole" ? "whole" : null))
                         }, null, 8, ["model-value", "options"])
                       ])) : vue.createCommentVNode("v-if", true),
-                      slide.value.type !== "video" ? (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+                      slide.value.type !== "video" ? (vue.openBlock(), vue.createBlock(_sfc_main$8, {
                         key: 2,
                         label: t("ui_seconds"),
                         shown: slide.value.dur,
                         onStep: stepSeconds
-                      }, null, 8, ["label", "shown"])) : (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+                      }, null, 8, ["label", "shown"])) : (vue.openBlock(), vue.createBlock(_sfc_main$8, {
                         key: 3,
                         label: t("ui_times_played"),
                         shown: slide.value.loops || 1,
@@ -3912,7 +4183,7 @@
                           "onUpdate:modelValue": setLight
                         }, null, 8, ["model-value", "options"])
                       ]),
-                      vue.createVNode(_sfc_main$7, {
+                      vue.createVNode(_sfc_main$8, {
                         class: "pg-grow",
                         label: t("ui_range_m"),
                         shown: draft.range,
@@ -4056,7 +4327,7 @@
                               options: yesNo.value
                             }, null, 8, ["modelValue", "options"])
                           ]),
-                          space.on ? (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+                          space.on ? (vue.openBlock(), vue.createBlock(_sfc_main$8, {
                             key: 0,
                             id: "ps-space-price",
                             class: "pg-grow",
@@ -4092,7 +4363,13 @@
                           vue.toDisplayString(t(space.on ? "ui_rent_space_hint" : "ui_rent_space_off_note")),
                           1
                           /* TEXT */
-                        )
+                        ),
+                        space.on && rental.value ? (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+                          key: 2,
+                          id: draft.id,
+                          info: rental.value,
+                          t
+                        }, null, 8, ["id", "info"])) : vue.createCommentVNode("v-if", true)
                       ],
                       64
                       /* STABLE_FRAGMENT */
@@ -4217,13 +4494,13 @@
                                 "onUpdate:modelValue": _cache[29] || (_cache[29] = ($event) => show.times = $event),
                                 label: t("ui_show_times"),
                                 placeholder: "18:00, 21:30"
-                              }, null, 8, ["modelValue", "label"])) : (vue.openBlock(), vue.createBlock(_sfc_main$7, {
+                              }, null, 8, ["modelValue", "label"])) : (vue.openBlock(), vue.createBlock(_sfc_main$8, {
                                 key: 1,
                                 label: t("ui_show_minutes"),
                                 shown: show.every,
                                 onStep: _cache[30] || (_cache[30] = ($event) => show.every = Math.max(limits.minEvery, Math.min(1440, show.every + $event * 5)))
                               }, null, 8, ["label", "shown"])),
-                              vue.createVNode(_sfc_main$7, {
+                              vue.createVNode(_sfc_main$8, {
                                 label: t("ui_show_notice"),
                                 shown: show.announce,
                                 onStep: _cache[31] || (_cache[31] = ($event) => show.announce = Math.max(0, Math.min(30, show.announce + $event)))
@@ -4258,7 +4535,7 @@
                 )),
                 vue.createCommentVNode(" rent on a new screen: how many days are paid for when it is placed "),
                 paying.value ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_80, [
-                  vue.createVNode(_sfc_main$7, {
+                  vue.createVNode(_sfc_main$8, {
                     id: "ps-days",
                     class: "pg-grow",
                     label: t("ui_rent_days_label"),

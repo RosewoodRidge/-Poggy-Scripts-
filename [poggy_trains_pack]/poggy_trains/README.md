@@ -65,6 +65,7 @@ A small map above the dashboard follows the train; **J** opens the whole route i
 - A free train, and a route whose switches are only partly recorded, still need the line to themselves.
 - `/traintest` (staff) puts a pretend train in front of yours to try the signals alone.
 - `/traincam` (anyone on a train) shows the next camera, the same as **C**. `/traincam rails`, or another name, shows that one, `/traincam off` goes back.
+- `/cargoplace` (staff) sets where the goods of the nearest station are carried to: the place you stand on, facing the way you face. `/cargoplace reset` puts it back.
 - `/spawntrain` (staff) puts a standard train on the nearest rail and starts a free run with it. It faces the way you look, or N, S, E, W, L, R, F or B if you add one. `/spawntrain turn` turns yours round, `/spawntrain off` takes it away.
 
 ## Spooni's Railroad
@@ -143,6 +144,33 @@ Off from the start: `Config.Coal.Enabled = true` in `config/config_career.lua` s
 - `Config.Coal.Item` is the item, `coal` from the start. If your inventory has no such item, trains run without coal and the server console says so. Where players get it is up to you.
 - `ui/img/coal.png` is a picture for the item. The loading window shows your inventory's own picture, so coal looks the same as in the bags, and ours if it has none. To use ours in the bags too, copy it into your inventory's item pictures under the item's name (VORP: `vorp_inventory/html/img/items/coal.png`).
 
+## Cargo
+
+The Appleseed is the freight train. In the station conductor's window, **Passenger / Cargo / Long haul** below the train switches between the kinds of work.
+
+- A delivery goes to one station. Its goods stand on the first flat car the whole way. The switches set themselves, past any station in between.
+- There, the conductor picks each piece up at the side of the car (E), carries it to the drop-off and puts it down (E). Each piece pays `PerPiece` plus `PerMile` for every mile, at once.
+- Carrying is a game of balance (`Balance`): a meter shows how the goods lean, and taps of Q and E pull them level. `Excellent` and `Perfect` add to the pay of a piece, `WholeLoad` to a whole delivery of perfect ones. A piece that is dropped is picked up again and pays less (`Dropped`); dropped twice it is broken and pays nothing. `Strength` makes it easier or harder, `wobble` in a line of `Goods` does so for one kind. `Enabled = false` switches it off.
+- The next delivery follows by itself, without end. After `UnloadMinutes` what is still on the train is not paid. With another train on the line that is 5 minutes at the most.
+- A long haul (`LongHaul`) goes at least `Stations` stations away, counted along the rails, and has its own `PerPiece` and `PerMile`. `MaxMiles` does not count for it. The conductor picks the first; after each delivery the next is drawn at random. From a station with nothing that far away it goes to the farthest there is.
+- `BlipColour` is the colour of a freight train on the map.
+- `Goods` is what there is to deliver and `DropOffs` what it is carried to: any props of the game. `Places` is where the drop-off stands at each station. In game, staff stand on a better place and type `/cargoplace`; it is kept in `config/cargo_places.json`, which updates never touch.
+- `Extras` is what else fills the flat cars, only to look at: a mix of crates, barrels, bales, trunks and lumber, different on every train. An empty list leaves the cars bare.
+- The freight train has to be earned like the others (8 full rounds, `needs` in `Config.TrainModelOptions`).
+- `Solid = false` lets players walk through the cargo again.
+- `Config.Cargo.Enabled = false` switches it off. The Appleseed then drives passenger routes.
+
+## Robberies
+
+`Config.Robbery`, off until you switch it on. A freight train that stands still away from the stations has three flat cars to search (E), 20 to 45 seconds each. Conductors of that train and the law on duty cannot.
+
+- `MinLaw` lawmen must be on duty (2). They are counted by Poggy Police or Poggy Witnesses, and without either by poggy_core's law jobs.
+- `AlertSeconds` into the first search the law is told where the train is, once for each train. It goes out as an alert of Poggy Police or Poggy Witnesses, to another law script through poggy_core's `law.report` (event `train_robbery`), or as a plain message.
+- `Strongbox`: one on every train worth robbing, on one of the three cars. The conductors know which and hold the key; hold G beside somebody to hand it over. Forced, it takes `forceSeconds` and keeps `forcedKeeps` percent.
+- `Cars`: the money and items of each car. An item your inventory does not have is left out, with a line in the console.
+- `WaitMinutes` (120) before the same conductor's train is worth robbing again, and before the same character may rob another. It is kept through a restart.
+- The goods to deliver and the conductors' pay are never touched. Their clocks stand still, for 10 minutes at the most.
+
 ## Ranks
 
 | Rank | Needs (full rounds, each way round at least once) | Opens | Fare | Bonus |
@@ -164,7 +192,7 @@ In `/poggy`, or by hand:
 
 | File | What is in it |
 |---|---|
-| `config/config.lua` | the job, the trains, the dashboard, the circles, the routes |
+| `config/config.lua` | the job, the trains, cargo work, the dashboard, the circles, the routes |
 | `config/config_career.lua` | ranks, bonuses, achievements, free trains, water, coal |
 | `config/config_speedzones.lua` | speed limits in towns and tight bends, and fines |
 | `config/config_stations.lua` | stations and where their conductors stand |
@@ -182,7 +210,7 @@ In `/poggy`, or by hand:
 - The server decides everything about money, stops, speed and time.
 - `exports.poggy_trains:PlayTrainAnnouncement(kind, stationId, entity)` (client) speaks a station's line: `kind` is `"arrival"` or `"next"`.
 - `exports.poggy_trains:SetPayRate(rate)` (server) moves the fares and the pay for a full round: 1.0 is normal, 1.05 is 5% more, from 0.5 to 2.0. Bonuses paid once stay as set. A run that is out keeps its fare. Normal again when the script that asked stops.
-- `AddEventHandler("poggy_trains:paid", function(p) end)` (server) hears every payment to a conductor: `p.src`, `p.charId`, `p.amount`, `p.route` and `p.kind` (`"fares"`, `"bonus"`, `"part"` for a trip that ended between two stops, `"owed"` for one paid when they came back).
+- `AddEventHandler("poggy_trains:paid", function(p) end)` (server) hears every payment to a conductor: `p.src`, `p.charId`, `p.amount`, `p.route` and `p.kind` (`"fares"`, `"bonus"`, `"cargo"` for goods delivered, `"part"` for a trip that ended between two stops, `"owed"` for one paid when they came back).
 
 ## When something is wrong
 

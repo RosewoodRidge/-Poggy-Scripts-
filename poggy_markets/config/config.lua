@@ -132,6 +132,12 @@ Config.PlayerShops = {
     -- Config.BlipSprites.  false = the shop's own icon.
     saleBlipSprite = false,
 
+    -- When a repossessed or unowned storefront is bought: true = the buyer also
+    -- gets the money left in its till.  false = that money is gone, so an old
+    -- shop with a full till is not worth more than it costs.  An owner who buys
+    -- their own shop back keeps it either way.  Stock and staff always stay.
+    tillGoesWithShop = true,
+
     -- Let owners set their own Discord webhook for shop logs.
     allowOwnerWebhooks = true,
 }
@@ -158,6 +164,40 @@ Config.Tax = {
 
     -- Weekly: collect on these days of the month, at this time.
     weekly  = { days = { 3, 10, 17, 24 }, hour = 6, minute = 10 },
+}
+
+-- ---------------------------------------------------------------------------
+--  Abandoned shops
+--  ---------------------------------------------------------------------------
+--  OFF by default.  When on, a shop nobody looks after is repossessed by
+--  itself, the same way as one that cannot pay its tax: nothing is deleted,
+--  staff can restore it, and a storefront marked `purchasable` goes back up
+--  for sale.  Checked once an hour.  A shop put up against a bank loan is
+--  left to the bank.  /pmabandoned lists how every owned shop stands; run it
+--  before switching this on to see which ones would go.
+-- ---------------------------------------------------------------------------
+Config.Abandoned = {
+    enabled = false,
+
+    -- Taken when its owner has not logged in at all, with any character, for
+    -- this many days, stocked or not.  0 = never for this reason.
+    ownerAwayDays = 21,
+
+    -- Taken when its owner has played, but not on the character that owns the
+    -- shop, for this many days.  0 = never for this reason.
+    characterAwayDays = 30,
+
+    -- Taken when nothing has been on its shelves for this many days, even if
+    -- the owner plays every day.  Counting starts when it is first seen empty.
+    -- 0 = never for this reason.
+    emptyDays = 14,
+
+    -- From this many days before an empty shop is taken, its owner is told
+    -- each time they log in.  0 = no warning.
+    warnDays = 7,
+
+    -- Shop IDs that are never taken by these rules, e.g. { 12, 40 }.
+    neverTake = {},
 }
 
 -- ---------------------------------------------------------------------------
@@ -298,6 +338,8 @@ Config.Admin = {
         moveShop   = "pmmoveshop",   -- /pmmoveshop <shopId> <x> <y> <z>
         repoShop   = "pmreposhop",   -- /pmreposhop <shopId>         hide from players
         unrepoShop = "pmunreposhop", -- /pmunreposhop <shopId>       restore
+        abandoned  = "pmabandoned",  -- /pmabandoned                 days every owned shop has been
+                                     --   empty and its owner away (Config.Abandoned)
         storeHere  = "pmhere",       -- /pmhere <type> <name...>     print a ready-to-paste
                                      --   store block for wherever you are standing.
                                      --   This is how you add stores; you never have to

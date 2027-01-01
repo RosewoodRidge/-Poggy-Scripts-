@@ -33,11 +33,11 @@ you already have are left exactly as they are.
 ## The ring
 
 FOOD, WATER, STANDING, CLEAN and CALM on the left of the minimap, HEALTH and STAMINA on the right. While riding, the
-horse's health and stamina show beside it. A small picture beside a part means it is low, and a red rim means it is
+horse's health and stamina show beside it (`Config.Hud.HorseLevel` marks how far an untrained horse's reach). A small picture beside a part means it is low, and a red rim means it is
 urgent. The colours follow your Poggy theme (`/poggy`, Poggy Core, Theme).
 
-Each player sets their own ring with **/needs**: words, colours, pictures, which parts show, thickness, size and
-place. **/shud** hides it. `Config.Hud` sets what a new player starts with, and `LockLook` gives everyone the same.
+Each player sets their own ring with **/needs**: words, colours, pictures, which parts show, how thick each line
+and bar is, size and place. **/shud** hides it. `Config.Hud` sets what a new player starts with, and `LockLook` gives everyone the same.
 
 ## Commands
 

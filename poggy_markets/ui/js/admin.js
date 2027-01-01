@@ -64,6 +64,7 @@
     function statusOf(s) {
         if (s.repo) return 'Repossessed';
         if (!s.ownerId) return 'No owner';
+        if (s.leave) return 'On leave';
         return 'Open';
     }
 
@@ -74,6 +75,7 @@
             if (filter === 'owned' && (!s.ownerId || s.repo)) return false;
             if (filter === 'unowned' && s.ownerId) return false;
             if (filter === 'repo' && !s.repo) return false;
+            if (filter === 'leave' && (!s.leave || s.repo)) return false;
             if (!q) return true;
             return String(s.id) === q ||
                 (s.name || '').toLowerCase().indexOf(q) !== -1 ||
@@ -158,6 +160,22 @@
         el.classList.toggle('admin-message-bad', d < 0);
     }
 
+    /* ── Leave: the shop is not taken until a date ──────────────────────── */
+
+    function dateText(ms) {
+        return new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function leaveDays() {
+        var v = Number($('#admin-leave-days').value);
+        return v >= 1 && v <= 365 && Math.floor(v) === v ? v : 0;
+    }
+
+    function updateLeaveDate() {
+        var days = leaveDays();
+        $('#admin-leave-date').textContent = days ? 'Until ' + dateText(Date.now() + days * 86400000) : '';
+    }
+
     function renderDetail() {
         var s = Admin.picked != null ? shopById(Admin.picked) : null;
         if (!s) {
@@ -182,6 +200,11 @@
         var balEl = $('#admin-ledger-balance');
         if (document.activeElement !== balEl) balEl.value = (parseFloat(s.ledger) || 0).toFixed(2);
         updateLedgerDiff();
+        $('#admin-leave-card').classList.toggle('hidden', !Admin.leaveOn || !s.ownerId || s.repo);
+        $('#admin-leave-desc').textContent = s.leave
+            ? 'On leave until ' + dateText(s.leave * 1000) + '. A new number of days replaces it.'
+            : 'The shop is not taken for an absent owner or empty shelves until the leave ends. Unpaid tax still takes it.';
+        $('#admin-btn-leave-end').classList.toggle('hidden', !s.leave);
         $('#admin-job').value = s.job || '';
         $('#admin-job-desc').textContent = Admin.jobsOn
             ? 'The job the owner and staff are given. Empty = no job, "reset" = the job in config.'
@@ -212,6 +235,8 @@
         resetTransfer();
         $('#admin-ledger-balance').value = '';
         $('#admin-ledger-reason').value = '';
+        $('#admin-leave-days').value = '';
+        updateLeaveDate();
         showMessage(null);
         renderTable();
         renderDetail();
@@ -249,6 +274,7 @@
     function applyData(data) {
         Admin.shops = (data && data.shops) || [];
         Admin.jobsOn = !!(data && data.jobsOn);
+        Admin.leaveOn = !!(data && data.leaveOn);
     }
 
     function closeAdmin(tellGame) {
@@ -323,6 +349,16 @@
             $('#admin-ledger-reason').value = '';
             $('#admin-ledger-balance').blur();
         });
+
+        $('#admin-leave-days').addEventListener('input', updateLeaveDate);
+        $('#admin-btn-leave').addEventListener('click', function () {
+            var days = leaveDays();
+            if (!days) return showMessage('Enter a whole number of days, from 1 to 365.', false);
+            act('leave', { days: days });
+            $('#admin-leave-days').value = '';
+            updateLeaveDate();
+        });
+        $('#admin-btn-leave-end').addEventListener('click', function () { act('leave', { days: 0 }); });
 
         $('#admin-btn-job').addEventListener('click', function () {
             act('setJob', { job: $('#admin-job').value.trim() });

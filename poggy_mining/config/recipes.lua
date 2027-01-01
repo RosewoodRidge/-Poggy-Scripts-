@@ -14,6 +14,11 @@
                   another, and carry on while the player is away.
       licence     true: only players allowed by Config.Forge.LicenceJobs /
                   LicenceItem may make it
+      jobs        only players with one of these jobs may make it, e.g.
+                  { "blacksmith" }. It takes the place of the licence. Leave it
+                  out: everyone (or whoever has the licence).
+      trade       who that is, in words, for the line players see when they may
+                  not: trade = "a blacksmith" gives "Only a blacksmith can make this."
 
     Labels come from your items table, so they are never written here.
 ]]

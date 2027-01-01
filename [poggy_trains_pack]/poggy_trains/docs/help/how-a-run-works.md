@@ -103,6 +103,55 @@ other one drives.
 A train comes out with a little coal in it. When it runs low you are told. With the fire out the engine crawls, but it is
 never stranded. Coal of yours that is left at the end of a run goes back into your bags.
 
+## Cargo
+
+Pick **Cargo** below the train in the station conductor's window. The freight train takes goods to another station, and
+no passengers. Choose where to: the window shows how far it is and what each piece pays.
+
+1. The goods stand on the flat car from the start. Drive to the station on the sign. The switches set themselves, and you
+   drive past the stations in between.
+2. Stop inside the circle. Walk to the side of the first flat car and press **E** to pick up a piece. The goods stand along its
+   sides; everything else on the train is only along for the ride.
+3. Carry it to the drop-off, marked with a circle on the ground, and press **E** to put it down. Each piece is paid at once. With
+   your hands full you can only walk.
+4. With the last one delivered, the next goods are on the car. Climb in and drive on, or end the run.
+
+There are 8 minutes to unload, 5 with another train on the line. What is still on the train then is not paid, and the next
+delivery begins. Two conductors on one train can both carry and share the pay.
+
+### Keep it level
+
+While you carry something, a meter shows how it leans. Tap **Q** when it leans to the right and **E** when it leans to the
+left: the key to press lights up. Sharp turns and steps make it sway more, standing still steadies it, and heavy goods are
+harder than light ones. At the drop-off it settles by itself.
+
+- **Excellent** pays a tenth more, **Perfect** a quarter more. A whole load of perfect pieces pays another tenth on top.
+- Let it tip all the way and you drop it. Pick it up again with **E**; it pays a quarter less.
+- Dropped a second time, it is broken and pays nothing. You never lose money you already have.
+
+### Long hauls
+
+Pick **Long haul** instead of Cargo. The goods go straight through to a station at least three stations away, on one line from
+here to there, and each piece pays more. You choose the first one. After each delivery the next is drawn at random.
+
+On the map a freight train is blue.
+
+### Robberies
+
+Only on a server that switched them on. A freight train that stands still away from the stations can be robbed.
+
+- **Robbers:** stand at a flat car and press **E** to search it. That takes 20 to 45 seconds. Stay where you are: walking
+  off, getting hurt or the train moving ends it. After 10 seconds the law knows where the train is.
+- **The strongbox** is on one of the three cars. The key opens it at once. Without the key it takes a minute, and half the
+  money is ruined.
+- **Conductors:** you are told which car it is on when you set out, and it is on your run sheet. You hold the key. With a
+  robber beside you, hold **G** to hand it over. Or stall, or lie about the car. Your pay and your goods are safe, and
+  your time stands still.
+- There has to be enough law on duty. After a robbery the same conductor's train has nothing for robbers for two hours, and
+  the same robber has to lie low as long.
+
+Staff: stand on a better place for a station's drop-off and type `/cargoplace`. `/cargoplace reset` puts it back.
+
 ## The map
 
 At the station conductor, the map beside the window shows the route you picked. The arrows are the way the train goes.

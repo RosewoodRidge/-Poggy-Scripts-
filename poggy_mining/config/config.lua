@@ -196,6 +196,7 @@ Config.SkillCheck = {
 Config.Sound = {
     Enabled = true,
     Volume = 0.6,
+    Voice = true,       -- an old miner explains the work when a player asks him (never by himself)
 }
 
 -- ============================================================================
@@ -281,6 +282,11 @@ Config.Animation = {
 Config.Forge = {
     -- How close a player must be to a forge to use it, in metres.
     Radius = 2.0,
+
+    -- Off: the script puts no forge, anvil or anything beside it down. The forges
+    -- below still work, with only the prompt. (A forge already in the world,
+    -- prop = "", keeps the anvil you gave it.)
+    Props = true,
 
     -- Each player has their own storage at each forge, so nobody can take
     -- another player's ore. Off: everyone at a forge shares one storage.
@@ -414,6 +420,10 @@ Config.Repair = {
 --   heading which way the forge model faces
 --   prop    a model to place there, or "" to use a forge already in the world
 --   blip    show it on the map
+--   store   only after moving a forge: the name of its old store, so players
+--           keep what is in it. The name is forge_x_y_z of the old place, each
+--           rounded to the nearest whole number: "forge_-862_-1399_43".
+--   extras  what stands beside this forge, in place of Config.Workshop.Extras
 --   workshop  false: no anvil and the rest beside it (Config.Workshop)
 --   anvil   where this forge's anvil stands, from the forge (x right, y in
 --           front, z up), instead of the place in Config.Workshop. Also gives

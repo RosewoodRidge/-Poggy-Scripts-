@@ -147,6 +147,183 @@ Config.TrainModelOptions = {
     { label = "Holiday",         hash = 0x124A1F89, line = "both", desc = "Dressed for Christmas", needs = { rounds = 3 } },
 }
 
+-- Cargo work. In the station conductor's window a conductor chooses Passenger or Cargo. Cargo has a train of its own,
+-- the freight train below: it takes goods from one station to another, the conductor carries them from the flat car to
+-- the drop-off by hand, and the next delivery follows by itself, for as long as they like. The way there and the
+-- switches come from the routes further down.
+Config.Cargo = {
+    Enabled = true,          -- false = no cargo work. The freight train then drives passenger routes like the others
+    Train = 0x8EAC625C,      -- the freight train: a hash from Config.TrainModelOptions. While cargo is on, it does nothing else
+    Car = "privateflatcar01x", -- the car the goods stand on: the first one of this model behind the engine
+
+    Pieces = { 3, 6 },       -- goods in one delivery, at least and at most (6 is the most the car takes)
+    PerPiece = 0.75,         -- dollars for each piece carried to the drop-off
+    PerMile = 0.25,          -- and for each piece, for every mile it was taken
+    MaxMiles = 9.0,          -- no delivery goes further than this. A station with nothing nearer offers its nearest
+    UnloadMinutes = 8,       -- minutes to carry everything over. What is still on the train then is not paid
+    BlipColour = "BLIP_MODIFIER_MP_COLOR_21", -- a freight train on the map is blue. "" = like the other trains
+
+    -- The other kind of cargo work: straight through to a station far away, on one line from here to there. The
+    -- conductor picks the first; after each delivery the next is drawn at random
+    LongHaul = {
+        Enabled = true,
+        Stations = 3,        -- how many stations away at least. Where nothing is that far: the farthest there is
+        PerPiece = 2.20,     -- dollars for each piece carried to the drop-off
+        PerMile = 1.15,      -- and for each piece, for every mile it was taken
+    },
+
+    -- Carrying is a game of balance: the goods lean, and a tap of Q or E pulls them level again. Who walks calmly and does
+    -- nothing mostly gets there with normal pay. What is dropped is picked up again and pays less; dropped twice it is
+    -- broken and pays nothing. Nobody ever loses money they already have
+    Balance = {
+        Enabled = true,      -- false = goods are only carried, as before
+        Strength = 1.0,      -- how restless they are: 0.7 is easy, 1.3 is hard
+        Excellent = 0.10,    -- added to the pay of a piece carried well: 0.10 is a tenth
+        Perfect = 0.25,      -- and of one carried perfectly
+        WholeLoad = 0.10,    -- on top, for the pay of the whole delivery, when every piece was perfect
+        Dropped = 0.25,      -- taken off the pay of a piece that was dropped once
+    },
+
+    LeaveReach = 5.0,        -- metres from the drop-off at which a piece can be put down
+
+    Solid = true,            -- the cargo is solid: nobody walks through it. false if it ever pushes players about on a moving train
+    ShowOnTrain = true,      -- true: the goods stand on the car the whole way. false: only while it stands at the station
+    Key = 0xCEFD9220,        -- E: pick up, put down
+
+    -- What there is to deliver. Each delivery is one kind, chosen at random. Any of the game's props: what is
+    -- broader than a person can hold looks wrong. label: what the conductor reads. wobble: how restless it is in the arms,
+    -- 1.0 is a crate (leave it out for our own guess)
+    Goods = {
+        { model = "p_basketapple01x",  label = "baskets of apples" },
+        { model = "p_basketorange01x", label = "baskets of oranges" },
+        { model = "p_crate01x_var02",  label = "crates" },
+        { model = "p_milkcan03x",      label = "milk cans" },
+        { model = "p_oildrum03x",      label = "oil drums" },
+        { model = "p_sack_01x",        label = "sacks" },
+        { model = "p_chair12x",        label = "chairs" },
+    },
+
+    -- What else is on the flat cars, only to look at: up to 14 of these kinds, mixed anew for every train. stack: how many
+    -- may stand on top of each other. tall: how high such a box looks, in metres, if a stack of your own has gaps in it (the
+    -- game reports some boxes higher than they are). Leave the list empty for bare cars
+    Extras = {
+        { model = "p_crate02x" },
+        { model = "p_crate17x" },
+        { model = "p_crate012x" },
+        { model = "p_cratebrand02x" },
+        { model = "p_cratecanvase01x" },
+        { model = "p_cratecover04x" },
+        { model = "p_cratecover06x" },
+        { model = "p_cratecover09x" },
+        { model = "p_static_cratesack01" },
+        { model = "p_crate01x", stack = 2 },
+        { model = "p_crate05x", stack = 2 },
+        { model = "p_crate06x", stack = 2 },
+        { model = "p_crate15x", stack = 2 },
+        { model = "p_cratebrand01x", stack = 2 },
+        { model = "p_whiskeycrate01x", stack = 2 },
+        { model = "p_cottonbale_03a", stack = 2 },
+        { model = "p_haybale03x", stack = 2 },
+        { model = "p_barrel02x" },
+        { model = "p_barrel03x" },
+        { model = "p_barrel04x" },
+        { model = "p_barrel06x" },
+        { model = "p_barrel11x" },
+        { model = "p_barrel_cor01x" },
+        { model = "p_barrelsalt01x" },
+        { model = "p_barrelapples01x" },
+        { model = "p_barrelpotatoes01x" },
+        { model = "p_group_barrel06x" },
+        { model = "p_floursackstack02x" },
+        { model = "p_floursack05x" },
+        { model = "p_trunk01x" },
+        { model = "p_trunk02x" },
+        { model = "p_trunkset01x" },
+        { model = "p_lumber13x_stack_01a" },
+    },
+
+    -- What they are carried to. One of these stands at the drop-off while a delivery is on its way there
+    DropOffs = {
+        "p_barrel08x",
+        "p_group_n_grocery_crate19x",
+        "p_postaltrolley01x",
+        "mp009_p_mp_veh_mailservice01x",
+    },
+
+    -- Where that is, at each station: x, y, the height of the floor, and the way it faces. A station that is not here
+    -- gets no deliveries. In game, staff can stand on a better place and type /cargoplace
+    Places = {
+        saint_denis = vector4(2692.35, -1457.83, 44.80, 25.0),
+        emerald     = vector4(1524.97, 436.74, 89.68, 85.0),
+        valentine   = vector4(-174.11, 626.73, 113.03, 50.2),
+        riggs       = vector4(-1096.35, -577.93, 81.20, 326.4),
+        wallace     = vector4(-1301.69, 409.16, 94.38, 58.8),
+        flatneck    = vector4(-337.00, -356.18, 87.02, 206.9),
+        annesburg   = vector4(2949.98, 1286.32, 42.70, 63.4),
+        bacchus     = vector4(574.12, 1685.62, 186.78, 141.4),
+        rhodes      = vector4(1230.30, -1307.28, 74.91, 320.7),
+        macfarlanes = vector4(-2493.22, -2425.96, 59.60, 290.8),
+        armadillo   = vector4(-3744.78, -2604.64, -14.24, 267.7),
+        benedict    = vector4(-5230.90, -3461.42, -22.42, 269.4),
+        blackwater  = vector4(-882.05, -1238.51, 43.15, 269.8),     -- Spooni's Railroad
+        manzanita   = vector4(-1945.67, -1599.50, 115.70, 275.6),
+        tumbleweed  = vector4(-5574.53, -2855.57, -2.87, 245.9),    -- Poggy Railroad
+        colter      = vector4(-1377.61, 2322.81, 306.25, 182.5),
+    },
+}
+
+-- Robbing the freight train. Only a train on cargo work that stands still away from the stations. Anybody but its
+-- conductors and the law on duty can search its three flat cars. The goods to deliver and the conductor's pay are never
+-- touched. Off from the start: it needs players who are the law.
+Config.Robbery = {
+    Enabled = false,
+    MinLaw = 2,                    -- lawmen on duty, or no car can be searched. 0 = always
+    SearchSeconds = { 20, 45 },    -- how long a car takes, at least and at most: drawn anew each time
+    AlertSeconds = 10,             -- into the first search, the law is told where the train is. Once for each train
+    WaitMinutes = 120,             -- until the same conductor's next train is worth robbing, and until the same robber may rob another
+
+    -- One stands on one of the three cars. Only the conductors know which, and they hold the key
+    Strongbox = {
+        money = { 15, 30 },        -- dollars in it
+        keySeconds = 5,            -- opening it with the key
+        forceSeconds = 60,         -- and without
+        forcedKeeps = 50,          -- percent of the money that is left when it was forced
+    },
+
+    -- What is on each car. money: dollars. items: each one is rolled for by itself; chance: percent. An item your
+    -- inventory does not have is left out
+    Cars = {
+        {   -- the first: freight
+            money = { 1, 3 },
+            items = {
+                { item = "apple", count = { 3, 8 }, chance = 60 },
+                { item = "bandage", count = { 1, 3 }, chance = 40 },
+                { item = "cigar", count = { 2, 5 }, chance = 40 },
+                { item = "ammorevolvernormal", count = { 4, 10 }, chance = 50 },
+            },
+        },
+        {   -- the second: crates and barrels
+            money = { 1, 3 },
+            items = {
+                { item = "gunoil", count = { 2, 5 }, chance = 60 },
+                { item = "moonshine", count = { 1, 2 }, chance = 40 },
+                { item = "golden_nugget", count = { 2, 5 }, chance = 50 },
+            },
+        },
+        {   -- the third: passengers' trunks
+            money = { 3, 6 },
+            items = {
+                { item = "pocket_watch_silver", count = 1, chance = 35 },
+                { item = "goldring", count = 1, chance = 30 },
+                { item = "pearl", count = { 1, 2 }, chance = 30 },
+            },
+        },
+    },
+
+    Key = 0xCEFD9220,              -- E: search, open, stop
+    KeyKey = 0x760A9C6F,           -- G, held: a conductor hands over the key
+}
+
 Config.WhistleDistance = 500.0   -- metres the ghost train's whistle carries to other players, fainter the further away
 
 -- The conductor standing at each station (where: npcPosition in config/config_stations.lua)

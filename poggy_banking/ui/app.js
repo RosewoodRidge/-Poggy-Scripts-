@@ -241,7 +241,7 @@
     g.connect(a.destination);
     n.start(t);
   }
-  const APPLY_NOTE = "Put up something you own, or cash, and borrow against it on the spot.";
+  const APPLY_NOTE = "Put up something you own and borrow against it on the spot.";
   const _hoisted_1$j = ["data-lien"];
   const _hoisted_2$i = { class: "pg-num" };
   const _hoisted_3$i = { key: 0 };
@@ -1997,55 +1997,73 @@
   };
   const _hoisted_47$2 = { class: "bk-costrow" };
   const _hoisted_48$2 = { class: "pg-num" };
-  const _hoisted_49$2 = { class: "bk-costrow" };
-  const _hoisted_50$2 = { class: "pg-muted pg-num" };
-  const _hoisted_51$2 = { class: "pg-num" };
-  const _hoisted_52$2 = { class: "bk-costrow is-total" };
-  const _hoisted_53$2 = { class: "pg-num" };
-  const _hoisted_54$2 = { class: "bk-costrow" };
-  const _hoisted_55$2 = { class: "pg-num" };
-  const _hoisted_56$2 = {
-    key: 0,
+  const _hoisted_49$2 = {
+    class: "bk-costrow",
+    "data-locked": ""
+  };
+  const _hoisted_50$2 = { class: "pg-num" };
+  const _hoisted_51$2 = {
+    class: "bk-costrow is-total",
+    "data-gain": ""
+  };
+  const _hoisted_52$2 = { class: "bk-costrow" };
+  const _hoisted_53$2 = { class: "pg-muted pg-num" };
+  const _hoisted_54$2 = { class: "pg-num" };
+  const _hoisted_55$2 = { class: "bk-costrow is-total" };
+  const _hoisted_56$2 = { class: "pg-num" };
+  const _hoisted_57$2 = { class: "bk-costrow" };
+  const _hoisted_58$2 = { class: "pg-num" };
+  const _hoisted_59$2 = {
+    key: 1,
     class: "bk-costrow"
   };
-  const _hoisted_57$2 = { class: "pg-num" };
-  const _hoisted_58$2 = {
+  const _hoisted_60$2 = { class: "pg-num" };
+  const _hoisted_61$2 = {
     key: 0,
     class: "bk-deed-wrap",
     "data-la": "3"
   };
-  const _hoisted_59$2 = { class: "bk-deed-top" };
-  const _hoisted_60$2 = { class: "bk-deed-title" };
-  const _hoisted_61$2 = { class: "bk-deed-name" };
-  const _hoisted_62$2 = { class: "bk-fig" };
-  const _hoisted_63$1 = { class: "bk-fig" };
-  const _hoisted_64$1 = { class: "bk-fig" };
+  const _hoisted_62$2 = { class: "bk-deed-top" };
+  const _hoisted_63$1 = { class: "bk-deed-title" };
+  const _hoisted_64$1 = { class: "bk-deed-name" };
   const _hoisted_65$1 = { class: "bk-fig" };
   const _hoisted_66$1 = { class: "bk-fig" };
   const _hoisted_67$1 = { class: "bk-fig" };
-  const _hoisted_68$1 = { class: "bk-deed-list" };
-  const _hoisted_69$1 = { class: "bk-deed-small" };
+  const _hoisted_68$1 = { class: "bk-fig" };
+  const _hoisted_69$1 = { class: "bk-fig" };
   const _hoisted_70$1 = { class: "bk-fig" };
-  const _hoisted_71$1 = {
+  const _hoisted_71$1 = { class: "bk-deed-list" };
+  const _hoisted_72$1 = { class: "bk-deed-small" };
+  const _hoisted_73$1 = { class: "bk-fig" };
+  const _hoisted_74$1 = {
     key: 0,
     class: "bk-deed-row"
   };
-  const _hoisted_72$1 = { class: "bk-fig" };
-  const _hoisted_73$1 = { class: "bk-deed-warn" };
-  const _hoisted_74$1 = { class: "bk-deed-bank" };
-  const _hoisted_75$1 = { class: "bk-deed-bottom" };
-  const _hoisted_76$1 = { class: "bk-deed-sig" };
-  const _hoisted_77 = { class: "bk-deed-hint" };
-  const _hoisted_78 = { class: "bk-seal-hint" };
-  const _hoisted_79 = { class: "bk-seal-mark" };
-  const _hoisted_80 = { class: "bk-seal-ring" };
-  const _hoisted_81 = { class: "bk-la-foot" };
-  const _hoisted_82 = {
+  const _hoisted_75$1 = { class: "bk-fig" };
+  const _hoisted_76$1 = {
+    key: 0,
+    "data-deed-gain": ""
+  };
+  const _hoisted_77 = { class: "bk-fig" };
+  const _hoisted_78 = { class: "bk-fig" };
+  const _hoisted_79 = { class: "bk-fig" };
+  const _hoisted_80 = { class: "bk-deed-warn" };
+  const _hoisted_81 = { class: "bk-deed-bank" };
+  const _hoisted_82 = { class: "bk-deed-bottom" };
+  const _hoisted_83 = { class: "bk-deed-sig" };
+  const _hoisted_84 = { class: "bk-deed-hint" };
+  const _hoisted_85 = { class: "bk-seal-hint" };
+  const _hoisted_86 = { class: "bk-seal-mark" };
+  const _hoisted_87 = { class: "bk-seal-ring" };
+  const _hoisted_88 = { class: "bk-la-foot" };
+  const _hoisted_89 = {
     class: "bk-tally",
     "data-tally": ""
   };
-  const _hoisted_83 = { class: "pg-num" };
-  const _hoisted_84 = { class: "pg-line" };
+  const _hoisted_90 = { class: "pg-num" };
+  const _hoisted_91 = { class: "pg-num" };
+  const _hoisted_92 = { class: "pg-line" };
+  const NO_GAIN = "You would gain nothing from this loan.";
   const _sfc_main$b = {
     __name: "LoanApp",
     setup(__props) {
@@ -2132,6 +2150,8 @@
       const amt = vue.computed(() => Math.round((Number(amount.value) || 0) * 100) / 100);
       const price = vue.computed(() => cost(amt.value, o.ratePct, Number(terms.value) || 0, o.interest));
       const over = vue.computed(() => amt.value > limit.value);
+      const gainOf = (a) => Math.max(0, Math.round((a - cash.value) * 100) / 100);
+      const gain = vue.computed(() => gainOf(amt.value));
       const sliderStep = vue.computed(() => limit.value > 2e3 ? 50 : limit.value > 200 ? 10 : 1);
       const risk = vue.computed(() => {
         const c = o.credit || {}, pos = c.enabled ? Number(c.pos) || 0 : 0;
@@ -2148,6 +2168,8 @@
       const warnKind = vue.computed(() => chosen.value.length && cash.value > 0 ? "both" : chosen.value.length ? "things" : cash.value > 0 ? "cash" : "none");
       function go(n) {
         step.value = n;
+        note.on = false;
+        note.text = "";
         if (n === 3) {
           signed.value = false;
           pending.value = false;
@@ -2156,12 +2178,14 @@
       function next() {
         if (step.value === 1) {
           if (limit.value <= 0) return say("Put something up first: the bank lends only against what it can hold.");
+          if (cash.value > 0 && gainOf(limit.value) <= 0) return say(NO_GAIN);
           if (!(amt.value > 0) || amt.value > limit.value) amount.value = Math.floor(limit.value);
           return go(2);
         }
         if (step.value === 2) {
           if (!(amt.value > 0)) return say("Enter how much you need.");
           if (over.value) return say("That is more than what you have put up covers.");
+          if (cash.value > 0 && gain.value <= 0) return say(NO_GAIN);
           return go(3);
         }
       }
@@ -2552,7 +2576,7 @@
                       ])
                     ]),
                     vue.createElementVNode("p", _hoisted_26$5, [
-                      _cache[30] || (_cache[30] = vue.createTextVNode("Set money aside as your surety. It stays yours, but the bank holds it out of reach until the loan is paid. The bank lends ")),
+                      _cache[30] || (_cache[30] = vue.createTextVNode("Set money aside as your surety. It stays yours, but the bank locks it away until the loan is paid, so it does not add to what you gain. The bank lends ")),
                       vue.createElementVNode(
                         "span",
                         _hoisted_27$5,
@@ -2795,12 +2819,54 @@
                               /* TEXT */
                             )
                           ]),
-                          vue.createElementVNode("div", _hoisted_49$2, [
+                          cash.value > 0 ? (vue.openBlock(), vue.createElementBlock(
+                            vue.Fragment,
+                            { key: 0 },
+                            [
+                              vue.createElementVNode("div", _hoisted_49$2, [
+                                _cache[40] || (_cache[40] = vue.createElementVNode(
+                                  "span",
+                                  null,
+                                  "The bank locks of your own money",
+                                  -1
+                                  /* HOISTED */
+                                )),
+                                vue.createElementVNode(
+                                  "b",
+                                  _hoisted_50$2,
+                                  vue.toDisplayString(vue.unref(money)(cash.value)),
+                                  1
+                                  /* TEXT */
+                                )
+                              ]),
+                              vue.createElementVNode("div", _hoisted_51$2, [
+                                _cache[41] || (_cache[41] = vue.createElementVNode(
+                                  "span",
+                                  null,
+                                  "You gain",
+                                  -1
+                                  /* HOISTED */
+                                )),
+                                vue.createElementVNode(
+                                  "b",
+                                  {
+                                    class: vue.normalizeClass(["pg-num", { "pg-loss": gain.value <= 0 }])
+                                  },
+                                  vue.toDisplayString(vue.unref(money)(gain.value)),
+                                  3
+                                  /* TEXT, CLASS */
+                                )
+                              ])
+                            ],
+                            64
+                            /* STABLE_FRAGMENT */
+                          )) : vue.createCommentVNode("v-if", true),
+                          vue.createElementVNode("div", _hoisted_52$2, [
                             vue.createElementVNode("span", null, [
-                              _cache[40] || (_cache[40] = vue.createTextVNode("Interest ")),
+                              _cache[42] || (_cache[42] = vue.createTextVNode("Interest ")),
                               vue.createElementVNode(
                                 "i",
-                                _hoisted_50$2,
+                                _hoisted_53$2,
                                 vue.toDisplayString(vue.unref(o).ratePct) + "% " + vue.toDisplayString(vue.unref(o).interest === "flat" ? "once" : "of what is owed, each payment"),
                                 1
                                 /* TEXT */
@@ -2808,14 +2874,14 @@
                             ]),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_51$2,
+                              _hoisted_54$2,
                               vue.toDisplayString(vue.unref(money)(price.value.total - amt.value)),
                               1
                               /* TEXT */
                             )
                           ]),
-                          vue.createElementVNode("div", _hoisted_52$2, [
-                            _cache[41] || (_cache[41] = vue.createElementVNode(
+                          vue.createElementVNode("div", _hoisted_55$2, [
+                            _cache[43] || (_cache[43] = vue.createElementVNode(
                               "span",
                               null,
                               "You pay back",
@@ -2824,13 +2890,13 @@
                             )),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_53$2,
+                              _hoisted_56$2,
                               vue.toDisplayString(vue.unref(money)(price.value.total)),
                               1
                               /* TEXT */
                             )
                           ]),
-                          vue.createElementVNode("div", _hoisted_54$2, [
+                          vue.createElementVNode("div", _hoisted_57$2, [
                             vue.createElementVNode(
                               "span",
                               null,
@@ -2840,14 +2906,14 @@
                             ),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_55$2,
+                              _hoisted_58$2,
                               vue.toDisplayString(vue.unref(money)(price.value.first)),
                               1
                               /* TEXT */
                             )
                           ]),
-                          !price.value.even ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_56$2, [
-                            _cache[42] || (_cache[42] = vue.createElementVNode(
+                          !price.value.even ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_59$2, [
+                            _cache[44] || (_cache[44] = vue.createElementVNode(
                               "span",
                               null,
                               "Last payment",
@@ -2856,7 +2922,7 @@
                             )),
                             vue.createElementVNode(
                               "b",
-                              _hoisted_57$2,
+                              _hoisted_60$2,
                               vue.toDisplayString(vue.unref(money)(price.value.last)),
                               1
                               /* TEXT */
@@ -2868,14 +2934,14 @@
                               class: vue.normalizeClass(["bk-risk", "is-" + risk.value.k])
                             },
                             [
-                              _cache[43] || (_cache[43] = vue.createElementVNode(
+                              _cache[45] || (_cache[45] = vue.createElementVNode(
                                 "span",
                                 null,
                                 "Risk to the bank",
                                 -1
                                 /* HOISTED */
                               )),
-                              _cache[44] || (_cache[44] = vue.createElementVNode(
+                              _cache[46] || (_cache[46] = vue.createElementVNode(
                                 "span",
                                 { class: "bk-risk-bar" },
                                 [
@@ -2910,15 +2976,15 @@
                 [vue.vShow, step.value === 2]
               ]),
               vue.createCommentVNode(" 3: a printed bank form of the period, on old paper in every theme "),
-              step.value === 3 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_58$2, [
+              step.value === 3 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_61$2, [
                 vue.createElementVNode(
                   "div",
                   {
                     class: vue.normalizeClass(["bk-deed", { "is-signed": signed.value, "is-stamped": pending.value }])
                   },
                   [
-                    vue.createElementVNode("div", _hoisted_59$2, [
-                      _cache[45] || (_cache[45] = vue.createElementVNode(
+                    vue.createElementVNode("div", _hoisted_62$2, [
+                      _cache[47] || (_cache[47] = vue.createElementVNode(
                         "span",
                         { class: "bk-deed-kicker" },
                         "Promissory Note",
@@ -2927,19 +2993,19 @@
                       )),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_60$2,
+                        _hoisted_63$1,
                         vue.toDisplayString(vue.unref(bank)),
                         1
                         /* TEXT */
                       ),
-                      _cache[46] || (_cache[46] = vue.createElementVNode(
+                      _cache[48] || (_cache[48] = vue.createElementVNode(
                         "span",
                         { class: "bk-deed-sub" },
                         "Loan Office",
                         -1
                         /* HOISTED */
                       )),
-                      _cache[47] || (_cache[47] = vue.createElementVNode(
+                      _cache[49] || (_cache[49] = vue.createElementVNode(
                         "span",
                         { class: "bk-deed-rule" },
                         null,
@@ -2955,7 +3021,7 @@
                       ),
                       vue.createElementVNode(
                         "b",
-                        _hoisted_61$2,
+                        _hoisted_64$1,
                         vue.toDisplayString(vue.unref(holder) || "the undersigned"),
                         1
                         /* TEXT */
@@ -2967,7 +3033,7 @@
                       ),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_62$2,
+                        _hoisted_65$1,
                         vue.toDisplayString(vue.unref(money)(amt.value)),
                         1
                         /* TEXT */
@@ -2985,7 +3051,7 @@
                         64
                         /* STABLE_FRAGMENT */
                       )) : vue.createCommentVNode("v-if", true),
-                      _cache[48] || (_cache[48] = vue.createTextVNode("."))
+                      _cache[50] || (_cache[50] = vue.createTextVNode("."))
                     ]),
                     vue.createElementVNode("p", null, [
                       vue.createTextVNode(
@@ -2997,10 +3063,10 @@
                         vue.Fragment,
                         { key: 0 },
                         [
-                          _cache[49] || (_cache[49] = vue.createTextVNode("payments of ")),
+                          _cache[51] || (_cache[51] = vue.createTextVNode("payments of ")),
                           vue.createElementVNode(
                             "span",
-                            _hoisted_63$1,
+                            _hoisted_66$1,
                             vue.toDisplayString(vue.unref(money)(deedCost.value.first)),
                             1
                             /* TEXT */
@@ -3012,18 +3078,18 @@
                         vue.Fragment,
                         { key: 1 },
                         [
-                          _cache[50] || (_cache[50] = vue.createTextVNode("payments, the first of ")),
+                          _cache[52] || (_cache[52] = vue.createTextVNode("payments, the first of ")),
                           vue.createElementVNode(
                             "span",
-                            _hoisted_64$1,
+                            _hoisted_67$1,
                             vue.toDisplayString(vue.unref(money)(deedCost.value.first)),
                             1
                             /* TEXT */
                           ),
-                          _cache[51] || (_cache[51] = vue.createTextVNode(" and the last of ")),
+                          _cache[53] || (_cache[53] = vue.createTextVNode(" and the last of ")),
                           vue.createElementVNode(
                             "span",
-                            _hoisted_65$1,
+                            _hoisted_68$1,
                             vue.toDisplayString(vue.unref(money)(deedCost.value.last)),
                             1
                             /* TEXT */
@@ -3032,10 +3098,10 @@
                         64
                         /* STABLE_FRAGMENT */
                       )),
-                      _cache[52] || (_cache[52] = vue.createTextVNode(", with interest at ")),
+                      _cache[54] || (_cache[54] = vue.createTextVNode(", with interest at ")),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_66$1,
+                        _hoisted_69$1,
                         vue.toDisplayString(vue.unref(o).ratePct) + "%",
                         1
                         /* TEXT */
@@ -3047,25 +3113,25 @@
                       ),
                       vue.createElementVNode(
                         "span",
-                        _hoisted_67$1,
+                        _hoisted_70$1,
                         vue.toDisplayString(vue.unref(money)(deedCost.value.total)),
                         1
                         /* TEXT */
                       ),
-                      _cache[53] || (_cache[53] = vue.createTextVNode(" in all. Each payment shall be drawn from my account at this bank on its day."))
+                      _cache[55] || (_cache[55] = vue.createTextVNode(" in all. Each payment shall be drawn from my account at this bank on its day."))
                     ]),
                     warnKind.value !== "none" ? (vue.openBlock(), vue.createElementBlock(
                       vue.Fragment,
                       { key: 0 },
                       [
-                        _cache[56] || (_cache[56] = vue.createElementVNode(
+                        _cache[63] || (_cache[63] = vue.createElementVNode(
                           "p",
                           null,
                           "As surety for this debt I put up the following, at the value the bank sets upon each:",
                           -1
                           /* HOISTED */
                         )),
-                        vue.createElementVNode("div", _hoisted_68$1, [
+                        vue.createElementVNode("div", _hoisted_71$1, [
                           (vue.openBlock(true), vue.createElementBlock(
                             vue.Fragment,
                             null,
@@ -3081,7 +3147,7 @@
                                   1
                                   /* TEXT */
                                 ),
-                                vue.createElementVNode("span", _hoisted_69$1, [
+                                vue.createElementVNode("span", _hoisted_72$1, [
                                   vue.createTextVNode(
                                     vue.toDisplayString(it.label),
                                     1
@@ -3103,7 +3169,7 @@
                                 ]),
                                 vue.createElementVNode(
                                   "span",
-                                  _hoisted_70$1,
+                                  _hoisted_73$1,
                                   vue.toDisplayString(vue.unref(money)(it.value)),
                                   1
                                   /* TEXT */
@@ -3113,15 +3179,15 @@
                             128
                             /* KEYED_FRAGMENT */
                           )),
-                          cash.value > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_71$1, [
-                            _cache[54] || (_cache[54] = vue.createElementVNode(
+                          cash.value > 0 ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_74$1, [
+                            _cache[56] || (_cache[56] = vue.createElementVNode(
                               "b",
                               null,
                               "Cash",
                               -1
                               /* HOISTED */
                             )),
-                            _cache[55] || (_cache[55] = vue.createElementVNode(
+                            _cache[57] || (_cache[57] = vue.createElementVNode(
                               "span",
                               { class: "bk-deed-small" },
                               "held by the bank until the debt is cleared",
@@ -3130,19 +3196,49 @@
                             )),
                             vue.createElementVNode(
                               "span",
-                              _hoisted_72$1,
+                              _hoisted_75$1,
                               vue.toDisplayString(vue.unref(money)(cash.value)),
                               1
                               /* TEXT */
                             )
                           ])) : vue.createCommentVNode("v-if", true)
-                        ])
+                        ]),
+                        cash.value > 0 ? (vue.openBlock(), vue.createElementBlock("p", _hoisted_76$1, [
+                          _cache[59] || (_cache[59] = vue.createTextVNode("The bank locks ")),
+                          vue.createElementVNode(
+                            "span",
+                            _hoisted_77,
+                            vue.toDisplayString(vue.unref(money)(cash.value)),
+                            1
+                            /* TEXT */
+                          ),
+                          _cache[60] || (_cache[60] = vue.createTextVNode(" of my own money until the debt is cleared. I borrow ")),
+                          vue.createElementVNode(
+                            "span",
+                            _hoisted_78,
+                            vue.toDisplayString(vue.unref(money)(amt.value)),
+                            1
+                            /* TEXT */
+                          ),
+                          _cache[61] || (_cache[61] = vue.createTextVNode(", so ")),
+                          vue.createElementVNode("b", null, [
+                            _cache[58] || (_cache[58] = vue.createTextVNode("I gain ")),
+                            vue.createElementVNode(
+                              "span",
+                              _hoisted_79,
+                              vue.toDisplayString(vue.unref(money)(gain.value)),
+                              1
+                              /* TEXT */
+                            )
+                          ]),
+                          _cache[62] || (_cache[62] = vue.createTextVNode(" today."))
+                        ])) : vue.createCommentVNode("v-if", true)
                       ],
                       64
                       /* STABLE_FRAGMENT */
                     )) : vue.createCommentVNode("v-if", true),
-                    vue.createElementVNode("div", _hoisted_73$1, [
-                      _cache[66] || (_cache[66] = vue.createElementVNode(
+                    vue.createElementVNode("div", _hoisted_80, [
+                      _cache[73] || (_cache[73] = vue.createElementVNode(
                         "span",
                         { class: "bk-deed-warn-head" },
                         "Take notice",
@@ -3156,25 +3252,25 @@
                       ),
                       vue.createElementVNode(
                         "b",
-                        _hoisted_74$1,
+                        _hoisted_81,
                         vue.toDisplayString(vue.unref(bank)),
                         1
                         /* TEXT */
                       ),
-                      _cache[67] || (_cache[67] = vue.createTextVNode(vue.toDisplayString(" ") + " ")),
+                      _cache[74] || (_cache[74] = vue.createTextVNode(vue.toDisplayString(" ") + " ")),
                       warnKind.value === "both" ? (vue.openBlock(), vue.createElementBlock(
                         vue.Fragment,
                         { key: 0 },
                         [
-                          _cache[57] || (_cache[57] = vue.createTextVNode("shall ")),
-                          _cache[58] || (_cache[58] = vue.createElementVNode(
+                          _cache[64] || (_cache[64] = vue.createTextVNode("shall ")),
+                          _cache[65] || (_cache[65] = vue.createElementVNode(
                             "u",
                             null,
                             "repossess the property named above",
                             -1
                             /* HOISTED */
                           )),
-                          _cache[59] || (_cache[59] = vue.createTextVNode(", which shall be mine no longer, and shall keep from the cash it holds whatever then remains owing."))
+                          _cache[66] || (_cache[66] = vue.createTextVNode(", which shall be mine no longer, and shall keep from the cash it holds whatever then remains owing."))
                         ],
                         64
                         /* STABLE_FRAGMENT */
@@ -3182,15 +3278,15 @@
                         vue.Fragment,
                         { key: 1 },
                         [
-                          _cache[60] || (_cache[60] = vue.createTextVNode("shall ")),
-                          _cache[61] || (_cache[61] = vue.createElementVNode(
+                          _cache[67] || (_cache[67] = vue.createTextVNode("shall ")),
+                          _cache[68] || (_cache[68] = vue.createElementVNode(
                             "u",
                             null,
                             "repossess the property named above",
                             -1
                             /* HOISTED */
                           )),
-                          _cache[62] || (_cache[62] = vue.createTextVNode(", and it shall be mine no longer."))
+                          _cache[69] || (_cache[69] = vue.createTextVNode(", and it shall be mine no longer."))
                         ],
                         64
                         /* STABLE_FRAGMENT */
@@ -3198,15 +3294,15 @@
                         vue.Fragment,
                         { key: 2 },
                         [
-                          _cache[63] || (_cache[63] = vue.createTextVNode("shall ")),
-                          _cache[64] || (_cache[64] = vue.createElementVNode(
+                          _cache[70] || (_cache[70] = vue.createTextVNode("shall ")),
+                          _cache[71] || (_cache[71] = vue.createElementVNode(
                             "u",
                             null,
                             "keep from the cash it holds",
                             -1
                             /* HOISTED */
                           )),
-                          _cache[65] || (_cache[65] = vue.createTextVNode(" whatever then remains owing, and return to me only what is left."))
+                          _cache[72] || (_cache[72] = vue.createTextVNode(" whatever then remains owing, and return to me only what is left."))
                         ],
                         64
                         /* STABLE_FRAGMENT */
@@ -3220,7 +3316,7 @@
                         /* STABLE_FRAGMENT */
                       ))
                     ]),
-                    vue.createElementVNode("div", _hoisted_75$1, [
+                    vue.createElementVNode("div", _hoisted_82, [
                       vue.createElementVNode("button", {
                         type: "button",
                         class: "bk-deed-sign",
@@ -3229,12 +3325,12 @@
                       }, [
                         vue.createElementVNode(
                           "span",
-                          _hoisted_76$1,
+                          _hoisted_83,
                           vue.toDisplayString(signed.value ? vue.unref(holder) || "X" : ""),
                           1
                           /* TEXT */
                         ),
-                        _cache[68] || (_cache[68] = vue.createElementVNode(
+                        _cache[75] || (_cache[75] = vue.createElementVNode(
                           "span",
                           { class: "bk-deed-line" },
                           null,
@@ -3243,7 +3339,7 @@
                         )),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_77,
+                          _hoisted_84,
                           vue.toDisplayString(signed.value ? "Signed" : "Sign here"),
                           1
                           /* TEXT */
@@ -3255,20 +3351,20 @@
                         "data-act": "la-stamp",
                         onClick: stamp
                       }, [
-                        vue.createElementVNode("span", _hoisted_78, [
+                        vue.createElementVNode("span", _hoisted_85, [
                           signed.value ? (vue.openBlock(), vue.createElementBlock(
                             vue.Fragment,
                             { key: 0 },
                             [
-                              _cache[69] || (_cache[69] = vue.createTextVNode("Press the seal")),
-                              _cache[70] || (_cache[70] = vue.createElementVNode(
+                              _cache[76] || (_cache[76] = vue.createTextVNode("Press the seal")),
+                              _cache[77] || (_cache[77] = vue.createElementVNode(
                                 "br",
                                 null,
                                 null,
                                 -1
                                 /* HOISTED */
                               )),
-                              _cache[71] || (_cache[71] = vue.createTextVNode("to take the loan"))
+                              _cache[78] || (_cache[78] = vue.createTextVNode("to take the loan"))
                             ],
                             64
                             /* STABLE_FRAGMENT */
@@ -3276,36 +3372,36 @@
                             vue.Fragment,
                             { key: 1 },
                             [
-                              _cache[72] || (_cache[72] = vue.createTextVNode("Sign first,")),
-                              _cache[73] || (_cache[73] = vue.createElementVNode(
+                              _cache[79] || (_cache[79] = vue.createTextVNode("Sign first,")),
+                              _cache[80] || (_cache[80] = vue.createElementVNode(
                                 "br",
                                 null,
                                 null,
                                 -1
                                 /* HOISTED */
                               )),
-                              _cache[74] || (_cache[74] = vue.createTextVNode("then press the seal"))
+                              _cache[81] || (_cache[81] = vue.createTextVNode("then press the seal"))
                             ],
                             64
                             /* STABLE_FRAGMENT */
                           ))
                         ]),
-                        vue.createElementVNode("span", _hoisted_79, [
+                        vue.createElementVNode("span", _hoisted_86, [
                           vue.createElementVNode(
                             "span",
-                            _hoisted_80,
+                            _hoisted_87,
                             vue.toDisplayString(vue.unref(bank)),
                             1
                             /* TEXT */
                           ),
-                          _cache[75] || (_cache[75] = vue.createElementVNode(
+                          _cache[82] || (_cache[82] = vue.createElementVNode(
                             "b",
                             null,
                             "GRANTED",
                             -1
                             /* HOISTED */
                           )),
-                          _cache[76] || (_cache[76] = vue.createElementVNode(
+                          _cache[83] || (_cache[83] = vue.createElementVNode(
                             "span",
                             { class: "bk-seal-ring" },
                             "Loan Office",
@@ -3321,29 +3417,29 @@
                 )
               ])) : vue.createCommentVNode("v-if", true)
             ]),
-            vue.createElementVNode("footer", _hoisted_81, [
-              vue.createElementVNode("div", _hoisted_82, [
+            vue.createElementVNode("footer", _hoisted_88, [
+              vue.createElementVNode("div", _hoisted_89, [
                 step.value === 3 ? (vue.openBlock(), vue.createElementBlock(
                   vue.Fragment,
                   { key: 0 },
                   [
-                    _cache[77] || (_cache[77] = vue.createTextVNode("Read the note, then ")),
-                    _cache[78] || (_cache[78] = vue.createElementVNode(
+                    _cache[84] || (_cache[84] = vue.createTextVNode("Read the note, then ")),
+                    _cache[85] || (_cache[85] = vue.createElementVNode(
                       "b",
                       null,
                       "sign it",
                       -1
                       /* HOISTED */
                     )),
-                    _cache[79] || (_cache[79] = vue.createTextVNode(" and ")),
-                    _cache[80] || (_cache[80] = vue.createElementVNode(
+                    _cache[86] || (_cache[86] = vue.createTextVNode(" and ")),
+                    _cache[87] || (_cache[87] = vue.createElementVNode(
                       "b",
                       null,
                       "press the seal",
                       -1
                       /* HOISTED */
                     )),
-                    _cache[81] || (_cache[81] = vue.createTextVNode(" at the bottom."))
+                    _cache[88] || (_cache[88] = vue.createTextVNode(" at the bottom."))
                   ],
                   64
                   /* STABLE_FRAGMENT */
@@ -3351,7 +3447,7 @@
                   vue.Fragment,
                   { key: 1 },
                   [
-                    _cache[82] || (_cache[82] = vue.createTextVNode("Put up: ")),
+                    _cache[90] || (_cache[90] = vue.createTextVNode("Put up: ")),
                     vue.createElementVNode(
                       "b",
                       null,
@@ -3359,14 +3455,30 @@
                       1
                       /* TEXT */
                     ),
-                    _cache[83] || (_cache[83] = vue.createTextVNode(" · you can borrow up to ")),
+                    _cache[91] || (_cache[91] = vue.createTextVNode(" · you can borrow up to ")),
                     vue.createElementVNode(
                       "b",
-                      _hoisted_83,
+                      _hoisted_90,
                       vue.toDisplayString(vue.unref(money)(limit.value)),
                       1
                       /* TEXT */
-                    )
+                    ),
+                    cash.value > 0 ? (vue.openBlock(), vue.createElementBlock(
+                      vue.Fragment,
+                      { key: 0 },
+                      [
+                        _cache[89] || (_cache[89] = vue.createTextVNode(" and gain up to ")),
+                        vue.createElementVNode(
+                          "b",
+                          _hoisted_91,
+                          vue.toDisplayString(vue.unref(money)(gainOf(limit.value))),
+                          1
+                          /* TEXT */
+                        )
+                      ],
+                      64
+                      /* STABLE_FRAGMENT */
+                    )) : vue.createCommentVNode("v-if", true)
                   ],
                   64
                   /* STABLE_FRAGMENT */
@@ -3390,7 +3502,7 @@
                 3
                 /* TEXT, CLASS */
               ),
-              vue.createElementVNode("div", _hoisted_84, [
+              vue.createElementVNode("div", _hoisted_92, [
                 vue.createVNode(_component_PgButton, {
                   "data-act": "la-back",
                   onClick: back
@@ -3537,7 +3649,7 @@
       const preview = vue.computed(() => {
         const a = Number(form.amount) || 0, n = Number(terms.value) || 0;
         if (!(a > 0)) return "";
-        return costText(cost(a, Number(form.rate) || 0, n, cfg.value.interest), n, cfg.value.graceDays) + (picked.value.total > 0 ? ` Collateral covers ${money(picked.value.total)}.` : " Nothing put up.");
+        return costText(cost(a, Number(form.rate) || 0, n, cfg.value.interest), n, cfg.value.graceDays) + (picked.value.total > 0 ? ` Collateral covers ${money(picked.value.total)}.` : " Nothing put up.") + (picked.value.cash > 0 ? ` ${money(picked.value.cash)} of their own money is locked, so they gain ${money(Math.max(0, a - picked.value.cash))}.` : "");
       });
       function issue() {
         if (!borrower.value) return;

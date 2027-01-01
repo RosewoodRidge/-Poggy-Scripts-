@@ -153,7 +153,35 @@
   }
   function setVolume(v) {
     volume = Math.max(0, Math.min(1, Number(v) || 0));
+    if (volume <= 0) quiet();
     if (volume <= 0) crackleStop();
+  }
+  const telling = vue.reactive({ id: "", words: "" });
+  let teller = null;
+  function quiet() {
+    if (teller) teller.pause();
+    teller = null;
+    telling.id = "";
+    telling.words = "";
+  }
+  function tell(id, words) {
+    const same = telling.id === id;
+    quiet();
+    if (same || volume <= 0 || !id) return;
+    const a = new Audio(`https://cfx-nui-${home}/ui/sounds/tell_${id}.ogg`);
+    a.volume = Math.min(1, volume * 1.4);
+    teller = a;
+    telling.id = id;
+    telling.words = words || "";
+    a.addEventListener("ended", () => {
+      if (teller === a) quiet();
+    });
+    a.addEventListener("error", () => {
+      if (teller === a) quiet();
+    });
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {
+    });
   }
   function crackle(level) {
     const lv = Math.max(0, Math.min(1, Number(level) || 0));
@@ -200,6 +228,16 @@
     /** Ore coming out. */
     clink() {
       clinkTone();
+    },
+    /** Coins on a counter: something bought. */
+    buy() {
+      ring(1900, 0, 0.18, 0.07);
+      ring(2350, 0.07, 0.22, 0.06);
+      ring(1650, 0.15, 0.2, 0.05);
+    },
+    /** A pencil on paper: a rock marked in the journal. */
+    mark() {
+      for (const at of [0, 0.13, 0.3]) hiss({ at, dur: 0.1, type: "bandpass", freq: 3200, q: 1.2, gain: 0.05, attack: 0.02 });
     },
     /** A gem coming out: the skill check's "great" chime (its own recording). */
     gem() {
@@ -298,15 +336,15 @@
   const _hoisted_18$5 = ["width"];
   const _hoisted_19$5 = ["transform"];
   const _hoisted_20$5 = ["transform"];
-  const _hoisted_21$4 = {
+  const _hoisted_21$5 = {
     key: 1,
     class: "an-say pg-text is-bonus"
   };
   const _hoisted_22$4 = { class: "mn-row an-dents" };
   const _hoisted_23$4 = { class: "pg-text mn-dim mn-row-label" };
   const _hoisted_24$4 = { class: "an-pips" };
-  const _hoisted_25$2 = { class: "pg-num an-count" };
-  const _hoisted_26$2 = { class: "mn-row" };
+  const _hoisted_25$3 = { class: "pg-num an-count" };
+  const _hoisted_26$3 = { class: "mn-row" };
   const _hoisted_27$2 = { class: "pg-text mn-dim mn-row-label" };
   const _hoisted_28$2 = { class: "an-heat" };
   const _hoisted_29$2 = { class: "mn-track an-heat-track" };
@@ -326,7 +364,7 @@
   const _hoisted_40$2 = { class: "an-keys mn-small" };
   const _hoisted_41$2 = { class: "an-keyline" };
   const _hoisted_42$2 = { class: "an-key pg-num" };
-  const _hoisted_43 = { class: "an-keyline" };
+  const _hoisted_43$1 = { class: "an-keyline" };
   const _hoisted_44 = { class: "an-key pg-num" };
   const _hoisted_45 = { class: "an-keyline" };
   const _hoisted_46 = { class: "an-key pg-num" };
@@ -1214,7 +1252,7 @@
                     /* TEXT, CLASS */
                   )) : bonus.value && !finished.value ? (vue.openBlock(), vue.createElementBlock(
                     "div",
-                    _hoisted_21$4,
+                    _hoisted_21$5,
                     vue.toDisplayString(strings.value.next),
                     1
                     /* TEXT */
@@ -1253,13 +1291,13 @@
                 ]),
                 vue.createElementVNode(
                   "span",
-                  _hoisted_25$2,
+                  _hoisted_25$3,
                   vue.toDisplayString(fill(strings.value.dentsLeft, view.value.left)),
                   1
                   /* TEXT */
                 )
               ]),
-              vue.createElementVNode("div", _hoisted_26$2, [
+              vue.createElementVNode("div", _hoisted_26$3, [
                 vue.createElementVNode(
                   "span",
                   _hoisted_27$2,
@@ -1409,7 +1447,7 @@
                     /* TEXT */
                   )
                 ]),
-                vue.createElementVNode("div", _hoisted_43, [
+                vue.createElementVNode("div", _hoisted_43$1, [
                   vue.createElementVNode(
                     "span",
                     _hoisted_44,
@@ -6255,8 +6293,9 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
     pickaxe_steel: "steel",
     pickaxe_blacksteel: "blacksteel"
   };
-  const metalOf = (item) => METAL[item] || "iron";
-  const tierOf = (item) => TIERS.includes(item) ? item : "pickaxe_iron";
+  const isPick = (item) => String(item).startsWith("pickaxe_");
+  const metalOf = (item) => METAL[item] || (isPick(item) ? "blacksteel" : "iron");
+  const tierOf = (item) => TIERS.includes(item) ? item : isPick(item) ? "pickaxe_blacksteel" : "pickaxe_iron";
   const hasDrawing = (item) => !!ICONS[item];
   const missing = /* @__PURE__ */ new Set();
   function drawingOf(item, family) {
@@ -6355,7 +6394,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
     "data-zone": "bags"
   };
   const _hoisted_20$4 = ["data-key", "data-item", "data-tip"];
-  const _hoisted_21$3 = ["innerHTML"];
+  const _hoisted_21$4 = ["innerHTML"];
   const _hoisted_22$3 = {
     key: 1,
     class: "it-n pg-num"
@@ -6576,7 +6615,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                   vue.createElementVNode("span", {
                     class: "it-g ic",
                     innerHTML: vue.unref(F).ico("bags:" + keyOf(e), e.item, e.family)
-                  }, null, 8, _hoisted_21$3),
+                  }, null, 8, _hoisted_21$4),
                   e.family === "tool" ? (vue.openBlock(), vue.createElementBlock(
                     "i",
                     {
@@ -7451,12 +7490,12 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
     viewBox: "0 0 160 140",
     style: { "left": "0", "top": "0", "width": "160px", "height": "140px" }
   };
-  const _hoisted_21$2 = ["innerHTML"];
+  const _hoisted_21$3 = ["innerHTML"];
   const _hoisted_22$2 = { class: "c-empty-t" };
   const _hoisted_23$2 = ["data-tip", "onClick", "onKeydown"];
   const _hoisted_24$2 = { class: "mk-pic" };
-  const _hoisted_25$1 = ["innerHTML"];
-  const _hoisted_26$1 = { class: "mk-body" };
+  const _hoisted_25$2 = ["innerHTML"];
+  const _hoisted_26$2 = { class: "mk-body" };
   const _hoisted_27$1 = { class: "mk-name" };
   const _hoisted_28$1 = { class: "pg-num" };
   const _hoisted_29$1 = { class: "mk-chips is-side" };
@@ -7494,9 +7533,9 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       const ui2 = F.ui;
       const v = vue.computed(() => F.view.value || {});
       const licensed = vue.computed(() => !!v.value.licensed);
-      const locked = (r) => !!r.licence && !licensed.value;
+      const locked = (r) => !!r.locked;
       const most = F.most;
-      const TABS = ["bars", "tools", "repair"];
+      const TABS = vue.computed(() => v.value.moved ? ["repair"] : ["bars", "tools", "repair"]);
       const recipes = vue.computed(() => (v.value.recipes || []).filter((r) => r.category === ui2.tab));
       const open = vue.computed(() => ui2.tab === "repair" ? null : recipes.value.find((r) => r.id === ui2.sel[ui2.tab] && !locked(r)) || null);
       const topOf = (r) => Math.max(1, most(r));
@@ -7543,7 +7582,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       function clickRecipe(r) {
         if (locked(r)) {
           rattle(r.id);
-          F.say("error", S.value.need_licence);
+          F.say("error", r.locked);
           return;
         }
         if (ui2.sel[ui2.tab] !== r.id) {
@@ -7573,10 +7612,13 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
         if (list.value) list.value.scrollTop = 0;
       }
       function tabKey(e) {
-        const i = TABS.indexOf(ui2.tab);
-        if (e.key === "ArrowRight") setTab(TABS[(i + 1) % 3]);
-        if (e.key === "ArrowLeft") setTab(TABS[(i + 2) % 3]);
+        const T = TABS.value, n2 = T.length, i = T.indexOf(ui2.tab);
+        if (e.key === "ArrowRight") setTab(T[(i + 1) % n2]);
+        if (e.key === "ArrowLeft") setTab(T[(i + n2 - 1) % n2]);
       }
+      vue.watch(() => v.value.moved && ui2.tab, () => {
+        if (v.value.moved && ui2.tab !== "repair") ui2.tab = "repair";
+      }, { immediate: true });
       vue.watch([recipes, () => ui2.tab], () => {
         if (ui2.tab === "repair" || !recipes.value.length || recipes.value.find((r) => r.id === ui2.sel[ui2.tab])) return;
         const first = recipes.value.find((r) => !locked(r));
@@ -7599,7 +7641,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
             vue.createElementVNode(
               "h3",
               _hoisted_3$4,
-              vue.toDisplayString(vue.unref(S).make),
+              vue.toDisplayString(v.value.moved ? vue.unref(S).repair : vue.unref(S).make),
               1
               /* TEXT */
             )
@@ -7612,11 +7654,11 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
               onKeydown: tabKey
             },
             [
-              (vue.openBlock(), vue.createElementBlock(
+              (vue.openBlock(true), vue.createElementBlock(
                 vue.Fragment,
                 null,
-                vue.renderList(TABS, (t) => {
-                  return vue.createElementVNode("button", {
+                vue.renderList(TABS.value, (t) => {
+                  return vue.openBlock(), vue.createElementBlock("button", {
                     key: t,
                     class: "c-tab",
                     role: "tab",
@@ -7640,8 +7682,8 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                     ))
                   ], 8, _hoisted_4$4);
                 }),
-                64
-                /* STABLE_FRAGMENT */
+                128
+                /* KEYED_FRAGMENT */
               ))
             ],
             32
@@ -7728,7 +7770,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                           locked(r) ? (vue.openBlock(), vue.createElementBlock("button", {
                             key: 0,
                             class: vue.normalizeClass(["c-lock mk-lock", { "is-rattle": rattling.value === r.id }]),
-                            "aria-label": vue.unref(S).licence,
+                            "aria-label": r.locked,
                             tabindex: "-1"
                           }, _cache[4] || (_cache[4] = [
                             vue.createElementVNode(
@@ -7776,7 +7818,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                         vue.createElementVNode("span", {
                           class: "c-peg-pick",
                           innerHTML: vue.unref(F).ico("peg", "pickaxe")
-                        }, null, 8, _hoisted_21$2)
+                        }, null, 8, _hoisted_21$3)
                       ]),
                       vue.createElementVNode(
                         "div",
@@ -7802,11 +7844,11 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                             vue.withDirectives(vue.createElementVNode("span", {
                               class: "ic",
                               innerHTML: vue.unref(F).ico("rep:" + t.uid, t.item, "tool")
-                            }, null, 8, _hoisted_25$1), [
+                            }, null, 8, _hoisted_25$2), [
                               [vue.unref(vSvgcls), { add: { "wear-85": wearOf(t) >= 85, "wear-50": wearOf(t) >= 50 && wearOf(t) < 85 } }]
                             ])
                           ]),
-                          vue.createElementVNode("div", _hoisted_26$1, [
+                          vue.createElementVNode("div", _hoisted_26$2, [
                             vue.createElementVNode(
                               "h4",
                               _hoisted_27$1,
@@ -8159,30 +8201,39 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
   const _hoisted_6$2 = { class: "c-esc-wrap" };
   const _hoisted_7$2 = { class: "c-esc" };
   const _hoisted_8$2 = ["title", "aria-label"];
-  const _hoisted_9$2 = ["innerHTML"];
-  const _hoisted_10$2 = { class: "fg-tip-body" };
-  const _hoisted_11$2 = { class: "fg-tip-t" };
-  const _hoisted_12$2 = {
+  const _hoisted_9$2 = {
+    key: 0,
+    class: "fg-told"
+  };
+  const _hoisted_10$2 = ["innerHTML"];
+  const _hoisted_11$2 = { class: "fg-tip-body" };
+  const _hoisted_12$2 = { class: "fg-tip-t" };
+  const _hoisted_13$2 = {
     key: 0,
     class: "fg-tip-l"
   };
-  const _hoisted_13$2 = {
+  const _hoisted_14$2 = {
     key: 1,
     class: "fg-tip-n"
   };
-  const _hoisted_14$2 = { class: "slip-host" };
-  const _hoisted_15$2 = { class: "c-slip-h" };
-  const _hoisted_16$2 = ["innerHTML"];
-  const _hoisted_17$2 = { class: "c-slip-name" };
-  const _hoisted_18$2 = { class: "c-slip-of pg-num" };
-  const _hoisted_19$2 = { class: "c-slip-row" };
-  const _hoisted_20$2 = { class: "pg-num" };
+  const _hoisted_15$2 = { class: "slip-host" };
+  const _hoisted_16$2 = { class: "c-slip-h" };
+  const _hoisted_17$2 = ["innerHTML"];
+  const _hoisted_18$2 = { class: "c-slip-name" };
+  const _hoisted_19$2 = { class: "c-slip-of pg-num" };
+  const _hoisted_20$2 = { class: "c-slip-row" };
+  const _hoisted_21$2 = { class: "pg-num" };
   const _sfc_main$2 = {
     __name: "Forge",
     setup(__props) {
       const open = vue.ref(false);
       const view = vue.ref(null);
       const S = vue.ref({});
+      const lessons = vue.ref(null);
+      function ask() {
+        const id = telling.id || (ui$1.tab === "repair" ? "anvil" : "forge");
+        tell(id, lessons.value[id]);
+      }
       const now = vue.ref(0);
       let offset = 0;
       const nowS = () => (Date.now() + offset) / 1e3;
@@ -8254,7 +8305,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       function openRecipe() {
         if (ui$1.tab === "repair" || !view.value) return null;
         const r = (view.value.recipes || []).find((x) => x.category === ui$1.tab && x.id === ui$1.sel[ui$1.tab]);
-        return r && !(r.licence && !licensed.value) ? r : null;
+        return r && !r.locked ? r : null;
       }
       const batchOf = (r) => Math.max(1, Math.floor(ui$1.batches[r.id] || 1));
       function openRepair() {
@@ -8850,7 +8901,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
         if (kind === "rec") {
           const r = (v.recipes || []).find((x) => x.id === a);
           if (!r) return null;
-          const locked = r.licence && !licensed.value, m = most(r);
+          const locked = r.locked, m = most(r);
           const nums = [t(s.tip_time, time(r.seconds))];
           if (r.qty > 1) nums.push(t(s.tip_makes, r.qty));
           if (!locked) nums.push(t(s.tip_can, m));
@@ -8858,7 +8909,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
             item: r.item,
             family: r.category === "tools" ? "tool" : "bar",
             title: r.label,
-            line: locked ? s.need_licence : m < 1 ? s.not_enough : "",
+            line: locked ? locked : m < 1 ? s.not_enough : "",
             warn: locked || m < 1,
             nums
           };
@@ -8948,6 +8999,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
         setVolume(d.sound);
         setResource(d.resource);
         S.value = d.strings || {};
+        lessons.value = d.lessons || null;
         view.value = d.view || null;
         if (!view.value) return;
         stamp(view.value);
@@ -8981,7 +9033,6 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
         tickT = setInterval(tick, 100);
         vue.nextTick(() => {
           syncStage();
-          say("info", running() || orders.value.some((o) => o.startAt <= now.value) ? S.value.welcome : S.value.welcome_cold);
           if (heat.on && running() && heatNow() < heat.hot && stage.value) stage.value.invite(true);
         });
       }
@@ -9019,6 +9070,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       }
       function hide() {
         crackleStop();
+        quiet();
         seqSkip();
         timers.forEach(clearTimeout);
         timers = [];
@@ -9030,7 +9082,13 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       }
       ui.onMessage({
         forgeShow: show,
-        forgeView: (d) => update(d.view),
+        forgeView: (d) => {
+          if (d.kind === "success") {
+            hush();
+            sound.select();
+          }
+          update(d.view);
+        },
         forgeSay: (d) => say(d.kind, d.text),
         forgeHeat: (d) => heatMsg(d.heat),
         forgeHide: hide
@@ -9155,6 +9213,17 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                     -1
                     /* HOISTED */
                   )),
+                  lessons.value ? (vue.openBlock(), vue.createElementBlock(
+                    "button",
+                    {
+                      key: 2,
+                      class: "fg-ask",
+                      onClick: ask
+                    },
+                    vue.toDisplayString(vue.unref(telling).id ? S.value.tell_stop : S.value.tell_how),
+                    1
+                    /* TEXT */
+                  )) : vue.createCommentVNode("v-if", true),
                   vue.createElementVNode("span", _hoisted_6$2, [
                     vue.createElementVNode(
                       "kbd",
@@ -9181,6 +9250,13 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                     ]), 8, _hoisted_8$2)
                   ])
                 ]),
+                vue.unref(telling).words ? (vue.openBlock(), vue.createElementBlock(
+                  "p",
+                  _hoisted_9$2,
+                  vue.toDisplayString(vue.unref(telling).words),
+                  1
+                  /* TEXT */
+                )) : vue.createCommentVNode("v-if", true),
                 vue.createVNode(_sfc_main$7),
                 _cache[9] || (_cache[9] = vue.createElementVNode(
                   "i",
@@ -9229,25 +9305,25 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                         key: 0,
                         class: "fg-tip-pic ic",
                         innerHTML: ico("tip", tip.value.item, tip.value.family)
-                      }, null, 8, _hoisted_9$2)) : vue.createCommentVNode("v-if", true),
-                      vue.createElementVNode("div", _hoisted_10$2, [
+                      }, null, 8, _hoisted_10$2)) : vue.createCommentVNode("v-if", true),
+                      vue.createElementVNode("div", _hoisted_11$2, [
                         vue.createElementVNode(
                           "div",
-                          _hoisted_11$2,
+                          _hoisted_12$2,
                           vue.toDisplayString(tip.value.title),
                           1
                           /* TEXT */
                         ),
                         tip.value.line ? (vue.openBlock(), vue.createElementBlock(
                           "div",
-                          _hoisted_12$2,
+                          _hoisted_13$2,
                           vue.toDisplayString(tip.value.line),
                           1
                           /* TEXT */
                         )) : vue.createCommentVNode("v-if", true),
                         tip.value.nums.length ? (vue.openBlock(), vue.createElementBlock(
                           "div",
-                          _hoisted_13$2,
+                          _hoisted_14$2,
                           vue.toDisplayString(tip.value.nums.join(" · ")),
                           1
                           /* TEXT */
@@ -9292,7 +9368,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                   512
                   /* NEED_PATCH */
                 ),
-                vue.createElementVNode("div", _hoisted_14$2, [
+                vue.createElementVNode("div", _hoisted_15$2, [
                   ui$1.slip ? (vue.openBlock(), vue.createElementBlock(
                     "div",
                     {
@@ -9312,27 +9388,27 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                         -1
                         /* HOISTED */
                       )),
-                      vue.createElementVNode("div", _hoisted_15$2, [
+                      vue.createElementVNode("div", _hoisted_16$2, [
                         vue.createElementVNode("span", {
                           class: "ic",
                           innerHTML: ico("slip:" + ui$1.slip.key, ui$1.slip.entry.item, ui$1.slip.entry.family)
-                        }, null, 8, _hoisted_16$2),
+                        }, null, 8, _hoisted_17$2),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_17$2,
+                          _hoisted_18$2,
                           vue.toDisplayString(ui$1.slip.entry.label),
                           1
                           /* TEXT */
                         ),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_18$2,
+                          _hoisted_19$2,
                           vue.toDisplayString(vue.unref(t)(S.value.of, ui$1.slip.all)),
                           1
                           /* TEXT */
                         )
                       ]),
-                      vue.createElementVNode("div", _hoisted_19$2, [
+                      vue.createElementVNode("div", _hoisted_20$2, [
                         vue.createVNode(_sfc_main$5, {
                           class: "is-sm",
                           value: ui$1.slip.val,
@@ -9373,7 +9449,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                         ),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_20$2,
+                          _hoisted_21$2,
                           vue.toDisplayString(ui$1.slip.val),
                           1
                           /* TEXT */
@@ -9396,32 +9472,37 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
     }
   };
   const _hoisted_1$1 = { class: "jr-found pg-num" };
-  const _hoisted_2$1 = { class: "pg-split jr-split" };
-  const _hoisted_3$1 = { class: "jr-side pg-scroll" };
-  const _hoisted_4$1 = { class: "pg-label" };
-  const _hoisted_5$1 = { class: "jr-min-name" };
-  const _hoisted_6$1 = { class: "pg-num" };
-  const _hoisted_7$1 = ["onClick"];
-  const _hoisted_8$1 = { class: "jr-pic" };
-  const _hoisted_9$1 = ["src", "onError"];
-  const _hoisted_10$1 = { class: "jr-min-name" };
-  const _hoisted_11$1 = { class: "pg-num" };
-  const _hoisted_12$1 = ["title"];
-  const _hoisted_13$1 = ["onClick"];
-  const _hoisted_14$1 = { class: "pg-num" };
-  const _hoisted_15$1 = { class: "jr-tag" };
-  const _hoisted_16$1 = { class: "jr-hint" };
-  const _hoisted_17$1 = { class: "jr-side jr-places" };
-  const _hoisted_18$1 = { class: "pg-label" };
-  const _hoisted_19$1 = {
+  const _hoisted_2$1 = {
+    key: 0,
+    class: "jr-ask"
+  };
+  const _hoisted_3$1 = { key: 0 };
+  const _hoisted_4$1 = { class: "pg-split jr-split" };
+  const _hoisted_5$1 = { class: "jr-side pg-scroll" };
+  const _hoisted_6$1 = { class: "pg-label" };
+  const _hoisted_7$1 = { class: "jr-min-name" };
+  const _hoisted_8$1 = { class: "pg-num" };
+  const _hoisted_9$1 = ["onClick"];
+  const _hoisted_10$1 = { class: "jr-pic" };
+  const _hoisted_11$1 = ["src", "onError"];
+  const _hoisted_12$1 = { class: "jr-min-name" };
+  const _hoisted_13$1 = { class: "pg-num" };
+  const _hoisted_14$1 = ["title"];
+  const _hoisted_15$1 = ["onClick"];
+  const _hoisted_16$1 = { class: "pg-num" };
+  const _hoisted_17$1 = { class: "jr-tag" };
+  const _hoisted_18$1 = { class: "jr-hint" };
+  const _hoisted_19$1 = { class: "jr-side jr-places" };
+  const _hoisted_20$1 = { class: "pg-label" };
+  const _hoisted_21$1 = {
     key: 0,
     class: "pg-text"
   };
-  const _hoisted_20$1 = { class: "pg-row-title" };
-  const _hoisted_21$1 = { class: "pg-row-sub pg-num" };
-  const _hoisted_22$1 = { class: "jr-ores" };
-  const _hoisted_23$1 = { class: "jr-pic sm" };
-  const _hoisted_24$1 = ["src", "onError"];
+  const _hoisted_22$1 = { class: "pg-row-title" };
+  const _hoisted_23$1 = { class: "pg-row-sub pg-num" };
+  const _hoisted_24$1 = { class: "jr-ores" };
+  const _hoisted_25$1 = { class: "jr-pic sm" };
+  const _hoisted_26$1 = ["src", "onError"];
   const TOGETHER = 150;
   const APART = 30;
   const ZOOM_MAX = 2.2;
@@ -9580,6 +9661,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
         vue.nextTick(() => fit(shown.value));
       }
       function close() {
+        quiet();
         if (open.value) {
           open.value = false;
           ui.post("journalClose");
@@ -9590,6 +9672,8 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       }
       ui.onMessage({
         journalShow(m) {
+          setResource(m.resource);
+          setVolume(m.sound);
           d.value = m;
           S.value = m.strings || {};
           wayTo.value = m.way || null;
@@ -9602,6 +9686,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
           wayTo.value = m.id || null;
         },
         journalHide() {
+          quiet();
           open.value = false;
         }
       });
@@ -9633,11 +9718,43 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                 )
               ]),
               default: vue.withCtx(() => [
-                vue.createElementVNode("div", _hoisted_2$1, [
-                  vue.createElementVNode("nav", _hoisted_3$1, [
+                d.value.lessons ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_2$1, [
+                  (vue.openBlock(), vue.createElementBlock(
+                    vue.Fragment,
+                    null,
+                    vue.renderList(["journal", "dig"], (id) => {
+                      return vue.createVNode(_component_PgButton, {
+                        key: id,
+                        variant: "quiet",
+                        onClick: ($event) => vue.unref(tell)(id, d.value.lessons[id])
+                      }, {
+                        default: vue.withCtx(() => [
+                          vue.createTextVNode(
+                            vue.toDisplayString(vue.unref(telling).id === id ? S.value.tell_stop : id === "dig" ? S.value.tell_dig : S.value.tell_how),
+                            1
+                            /* TEXT */
+                          )
+                        ]),
+                        _: 2
+                        /* DYNAMIC */
+                      }, 1032, ["onClick"]);
+                    }),
+                    64
+                    /* STABLE_FRAGMENT */
+                  )),
+                  vue.unref(telling).words ? (vue.openBlock(), vue.createElementBlock(
+                    "span",
+                    _hoisted_3$1,
+                    vue.toDisplayString(vue.unref(telling).words),
+                    1
+                    /* TEXT */
+                  )) : vue.createCommentVNode("v-if", true)
+                ])) : vue.createCommentVNode("v-if", true),
+                vue.createElementVNode("div", _hoisted_4$1, [
+                  vue.createElementVNode("nav", _hoisted_5$1, [
                     vue.createElementVNode(
                       "h2",
-                      _hoisted_4$1,
+                      _hoisted_6$1,
                       vue.toDisplayString(S.value.minerals),
                       1
                       /* TEXT */
@@ -9652,14 +9769,14 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                       [
                         vue.createElementVNode(
                           "span",
-                          _hoisted_5$1,
+                          _hoisted_7$1,
                           vue.toDisplayString(S.value.all),
                           1
                           /* TEXT */
                         ),
                         vue.createElementVNode(
                           "span",
-                          _hoisted_6$1,
+                          _hoisted_8$1,
                           vue.toDisplayString(d.value.rocks.length),
                           1
                           /* TEXT */
@@ -9678,29 +9795,29 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                           class: vue.normalizeClass(["jr-min", { on: want.value === m.item }]),
                           onClick: ($event) => choose(m.item)
                         }, [
-                          vue.createElementVNode("span", _hoisted_8$1, [
+                          vue.createElementVNode("span", _hoisted_10$1, [
                             !noPicture[m.item] ? (vue.openBlock(), vue.createElementBlock("img", {
                               key: 0,
                               src: picture2(m.item),
                               alt: "",
                               onError: ($event) => noPicture[m.item] = true
-                            }, null, 40, _hoisted_9$1)) : vue.createCommentVNode("v-if", true)
+                            }, null, 40, _hoisted_11$1)) : vue.createCommentVNode("v-if", true)
                           ]),
                           vue.createElementVNode(
                             "span",
-                            _hoisted_10$1,
+                            _hoisted_12$1,
                             vue.toDisplayString(label(m.item)),
                             1
                             /* TEXT */
                           ),
                           vue.createElementVNode(
                             "span",
-                            _hoisted_11$1,
+                            _hoisted_13$1,
                             vue.toDisplayString(m.n),
                             1
                             /* TEXT */
                           )
-                        ], 10, _hoisted_7$1);
+                        ], 10, _hoisted_9$1);
                       }),
                       128
                       /* KEYED_FRAGMENT */
@@ -9737,7 +9854,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                         class: "jr-me",
                         title: S.value.you,
                         style: vue.normalizeStyle({ left: me.value.x + "px", top: me.value.y + "px" })
-                      }, null, 12, _hoisted_12$1)) : vue.createCommentVNode("v-if", true),
+                      }, null, 12, _hoisted_14$1)) : vue.createCommentVNode("v-if", true),
                       (vue.openBlock(true), vue.createElementBlock(
                         vue.Fragment,
                         null,
@@ -9753,12 +9870,12 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                           }, [
                             vue.createElementVNode(
                               "span",
-                              _hoisted_14$1,
+                              _hoisted_16$1,
                               vue.toDisplayString(m.places.reduce((n2, p) => n2 + rocksWith(p), 0)),
                               1
                               /* TEXT */
                             ),
-                            vue.createElementVNode("span", _hoisted_15$1, [
+                            vue.createElementVNode("span", _hoisted_17$1, [
                               vue.createTextVNode(
                                 vue.toDisplayString(m.places[0].name),
                                 1
@@ -9778,14 +9895,14 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                 /* STABLE_FRAGMENT */
                               )) : vue.createCommentVNode("v-if", true)
                             ])
-                          ], 46, _hoisted_13$1);
+                          ], 46, _hoisted_15$1);
                         }),
                         128
                         /* KEYED_FRAGMENT */
                       )),
                       vue.createElementVNode(
                         "p",
-                        _hoisted_16$1,
+                        _hoisted_18$1,
                         vue.toDisplayString(S.value.hint),
                         1
                         /* TEXT */
@@ -9794,8 +9911,8 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                     544
                     /* NEED_HYDRATION, NEED_PATCH */
                   ),
-                  vue.createElementVNode("aside", _hoisted_17$1, [
-                    vue.createElementVNode("h2", _hoisted_18$1, [
+                  vue.createElementVNode("aside", _hoisted_19$1, [
+                    vue.createElementVNode("h2", _hoisted_20$1, [
                       vue.createTextVNode(
                         vue.toDisplayString(want.value ? label(want.value) : S.value.places) + " ",
                         1
@@ -9811,7 +9928,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                     ]),
                     !places.value.length ? (vue.openBlock(), vue.createElementBlock(
                       "p",
-                      _hoisted_19$1,
+                      _hoisted_21$1,
                       vue.toDisplayString(S.value.empty),
                       1
                       /* TEXT */
@@ -9838,12 +9955,12 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                               default: vue.withCtx(() => [
                                 vue.createElementVNode(
                                   "div",
-                                  _hoisted_20$1,
+                                  _hoisted_22$1,
                                   vue.toDisplayString(p.name),
                                   1
                                   /* TEXT */
                                 ),
-                                vue.createElementVNode("div", _hoisted_21$1, [
+                                vue.createElementVNode("div", _hoisted_23$1, [
                                   vue.createTextVNode(
                                     vue.toDisplayString(count(rocksWith(p))),
                                     1
@@ -9863,7 +9980,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                     /* STABLE_FRAGMENT */
                                   )) : vue.createCommentVNode("v-if", true)
                                 ]),
-                                vue.createElementVNode("div", _hoisted_22$1, [
+                                vue.createElementVNode("div", _hoisted_24$1, [
                                   (vue.openBlock(true), vue.createElementBlock(
                                     vue.Fragment,
                                     null,
@@ -9875,13 +9992,13 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                           class: vue.normalizeClass(["jr-ore", { on: o === want.value }])
                                         },
                                         [
-                                          vue.createElementVNode("span", _hoisted_23$1, [
+                                          vue.createElementVNode("span", _hoisted_25$1, [
                                             !noPicture[o] ? (vue.openBlock(), vue.createElementBlock("img", {
                                               key: 0,
                                               src: picture2(o),
                                               alt: "",
                                               onError: ($event) => noPicture[o] = true
-                                            }, null, 40, _hoisted_24$1)) : vue.createCommentVNode("v-if", true)
+                                            }, null, 40, _hoisted_26$1)) : vue.createCommentVNode("v-if", true)
                                           ]),
                                           vue.createTextVNode(
                                             vue.toDisplayString(label(o)),
@@ -9938,66 +10055,70 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
       };
     }
   };
-  const _hoisted_1 = { class: "pg-hud mn-card" };
-  const _hoisted_2 = { class: "pg-line mn-head" };
-  const _hoisted_3 = { class: "pg-label mn-name" };
-  const _hoisted_4 = ["viewBox"];
-  const _hoisted_5 = { id: "mn-clip" };
-  const _hoisted_6 = ["d"];
-  const _hoisted_7 = { id: "mn-frame" };
-  const _hoisted_8 = ["width"];
-  const _hoisted_9 = ["r"];
-  const _hoisted_10 = {
+  const _hoisted_1 = {
+    key: "told",
+    class: "pg-hud mn-say mn-told"
+  };
+  const _hoisted_2 = { class: "pg-hud mn-card" };
+  const _hoisted_3 = { class: "pg-line mn-head" };
+  const _hoisted_4 = { class: "pg-label mn-name" };
+  const _hoisted_5 = ["viewBox"];
+  const _hoisted_6 = { id: "mn-clip" };
+  const _hoisted_7 = ["d"];
+  const _hoisted_8 = { id: "mn-frame" };
+  const _hoisted_9 = ["width"];
+  const _hoisted_10 = ["r"];
+  const _hoisted_11 = {
     key: 0,
     "clip-path": "url(#mn-clip)"
   };
-  const _hoisted_11 = ["d"];
   const _hoisted_12 = ["d"];
   const _hoisted_13 = ["d"];
-  const _hoisted_14 = { key: 0 };
-  const _hoisted_15 = ["d"];
+  const _hoisted_14 = ["d"];
+  const _hoisted_15 = { key: 0 };
   const _hoisted_16 = ["d"];
-  const _hoisted_17 = { key: 1 };
-  const _hoisted_18 = ["d"];
+  const _hoisted_17 = ["d"];
+  const _hoisted_18 = { key: 1 };
   const _hoisted_19 = ["d"];
   const _hoisted_20 = ["d"];
   const _hoisted_21 = ["d"];
   const _hoisted_22 = ["d"];
-  const _hoisted_23 = { key: 2 };
-  const _hoisted_24 = ["d"];
+  const _hoisted_23 = ["d"];
+  const _hoisted_24 = { key: 2 };
   const _hoisted_25 = ["d"];
   const _hoisted_26 = ["d"];
-  const _hoisted_27 = ["cx", "cy"];
-  const _hoisted_28 = ["d"];
-  const _hoisted_29 = ["cx", "cy", "r"];
-  const _hoisted_30 = {
+  const _hoisted_27 = ["d"];
+  const _hoisted_28 = ["cx", "cy"];
+  const _hoisted_29 = ["d"];
+  const _hoisted_30 = ["cx", "cy", "r"];
+  const _hoisted_31 = {
     key: 0,
     class: "mn-rest pg-text"
   };
-  const _hoisted_31 = {
+  const _hoisted_32 = {
     key: 1,
     class: "mn-away pg-text"
   };
-  const _hoisted_32 = {
+  const _hoisted_33 = {
     key: 2,
     class: "mn-chosen"
   };
-  const _hoisted_33 = { class: "pg-text mn-dim" };
-  const _hoisted_34 = {
+  const _hoisted_34 = { class: "pg-text mn-dim" };
+  const _hoisted_35 = {
     key: 0,
     class: "mn-dim mn-small"
   };
-  const _hoisted_35 = {
+  const _hoisted_36 = {
     key: 3,
     class: "mn-row"
   };
-  const _hoisted_36 = { class: "pg-text mn-dim mn-row-label" };
-  const _hoisted_37 = { class: "mn-track" };
-  const _hoisted_38 = { class: "pg-num mn-pct" };
-  const _hoisted_39 = { class: "mn-row" };
-  const _hoisted_40 = { class: "pg-text mn-dim mn-row-label" };
-  const _hoisted_41 = { class: "mn-track mn-handle" };
-  const _hoisted_42 = { class: "mn-hint mn-small" };
+  const _hoisted_37 = { class: "pg-text mn-dim mn-row-label" };
+  const _hoisted_38 = { class: "mn-track" };
+  const _hoisted_39 = { class: "pg-num mn-pct" };
+  const _hoisted_40 = { class: "mn-row" };
+  const _hoisted_41 = { class: "pg-text mn-dim mn-row-label" };
+  const _hoisted_42 = { class: "mn-track mn-handle" };
+  const _hoisted_43 = { class: "mn-hint mn-small" };
   const W = 260, H = 300;
   const CX = 130, CY = 176;
   const _sfc_main = {
@@ -10415,9 +10536,19 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
           if (d.text) say(d.text, d.kind);
         },
         sound(d) {
+          setResource(d.resource);
+          setVolume(d.sound);
           if (d.name === "break") sound.pickBreak();
+          else if (d.name === "buy") sound.buy();
+          else if (d.name === "mark") sound.mark();
+        },
+        tell(d) {
+          setResource(d.resource);
+          setVolume(d.sound);
+          tell(d.name, d.words);
         },
         hide() {
+          quiet();
           visible.value = false;
           face.value = null;
           bursts.value = [];
@@ -10437,6 +10568,13 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
               class: "mn-says"
             }, {
               default: vue.withCtx(() => [
+                visible.value && vue.unref(telling).words ? (vue.openBlock(), vue.createElementBlock(
+                  "div",
+                  _hoisted_1,
+                  vue.toDisplayString(vue.unref(telling).words),
+                  1
+                  /* TEXT */
+                )) : vue.createCommentVNode("v-if", true),
                 (vue.openBlock(true), vue.createElementBlock(
                   vue.Fragment,
                   null,
@@ -10472,12 +10610,12 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                   default: vue.withCtx(() => [
                     vue.withDirectives(vue.createElementVNode(
                       "div",
-                      _hoisted_1,
+                      _hoisted_2,
                       [
-                        vue.createElementVNode("div", _hoisted_2, [
+                        vue.createElementVNode("div", _hoisted_3, [
                           vue.createElementVNode(
                             "span",
-                            _hoisted_3,
+                            _hoisted_4,
                             vue.toDisplayString(label.value),
                             1
                             /* TEXT */
@@ -10528,18 +10666,18 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                   -1
                                   /* HOISTED */
                                 )),
-                                vue.createElementVNode("clipPath", _hoisted_5, [
+                                vue.createElementVNode("clipPath", _hoisted_6, [
                                   vue.createElementVNode("path", {
                                     d: stone.value ? stone.value.outline : ""
-                                  }, null, 8, _hoisted_6)
+                                  }, null, 8, _hoisted_7)
                                 ]),
-                                vue.createElementVNode("clipPath", _hoisted_7, [
+                                vue.createElementVNode("clipPath", _hoisted_8, [
                                   vue.createElementVNode("rect", {
                                     x: "-4",
                                     y: "0",
                                     width: W + 8,
                                     height: H
-                                  }, null, 8, _hoisted_8)
+                                  }, null, 8, _hoisted_9)
                                 ])
                               ]),
                               vue.createElementVNode("circle", {
@@ -10549,12 +10687,12 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                 r: lanternReach.value * 1.6,
                                 fill: "url(#mn-glow)",
                                 "clip-path": "url(#mn-frame)"
-                              }, null, 8, _hoisted_9),
-                              stone.value ? (vue.openBlock(), vue.createElementBlock("g", _hoisted_10, [
+                              }, null, 8, _hoisted_10),
+                              stone.value ? (vue.openBlock(), vue.createElementBlock("g", _hoisted_11, [
                                 vue.createElementVNode("path", {
                                   d: stone.value.outline,
                                   class: "mn-back"
-                                }, null, 8, _hoisted_11),
+                                }, null, 8, _hoisted_12),
                                 (vue.openBlock(true), vue.createElementBlock(
                                   vue.Fragment,
                                   null,
@@ -10564,7 +10702,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                       d: f.d,
                                       class: vue.normalizeClass(["mn-facet", [f.shade, { "is-falling": falling.has(f.i) }]]),
                                       style: vue.normalizeStyle({ "--spin": f.spin + "deg", "--drift": f.drift + "px" })
-                                    }, null, 14, _hoisted_12)), [
+                                    }, null, 14, _hoisted_13)), [
                                       [vue.vShow, !fallen.has(f.i)]
                                     ]);
                                   }),
@@ -10576,7 +10714,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                 key: 1,
                                 d: stone.value.outline,
                                 class: "mn-edge"
-                              }, null, 8, _hoisted_13)) : vue.createCommentVNode("v-if", true),
+                              }, null, 8, _hoisted_14)) : vue.createCommentVNode("v-if", true),
                               vue.createCommentVNode(" marks "),
                               (vue.openBlock(true), vue.createElementBlock(
                                 vue.Fragment,
@@ -10589,7 +10727,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                       class: vue.normalizeClass(["mn-mark", ["is-" + m.kind, { "is-chosen": m.id === selected.value }]])
                                     },
                                     [
-                                      m.kind === "crack" && shapes.value[m.id] ? (vue.openBlock(), vue.createElementBlock("g", _hoisted_14, [
+                                      m.kind === "crack" && shapes.value[m.id] ? (vue.openBlock(), vue.createElementBlock("g", _hoisted_15, [
                                         (vue.openBlock(true), vue.createElementBlock(
                                           vue.Fragment,
                                           null,
@@ -10598,7 +10736,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                               key: "s" + i,
                                               d,
                                               class: "mn-fissure"
-                                            }, null, 8, _hoisted_15);
+                                            }, null, 8, _hoisted_16);
                                           }),
                                           128
                                           /* KEYED_FRAGMENT */
@@ -10611,24 +10749,24 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                               key: "h" + i,
                                               d,
                                               class: "mn-fissure-hi"
-                                            }, null, 8, _hoisted_16);
+                                            }, null, 8, _hoisted_17);
                                           }),
                                           128
                                           /* KEYED_FRAGMENT */
                                         ))
-                                      ])) : m.kind === "vein" && shapes.value[m.id] ? (vue.openBlock(), vue.createElementBlock("g", _hoisted_17, [
+                                      ])) : m.kind === "vein" && shapes.value[m.id] ? (vue.openBlock(), vue.createElementBlock("g", _hoisted_18, [
                                         vue.createElementVNode("path", {
                                           d: shapes.value[m.id].seam,
                                           class: "mn-seam-glow"
-                                        }, null, 8, _hoisted_18),
-                                        vue.createElementVNode("path", {
-                                          d: shapes.value[m.id].seam,
-                                          class: "mn-seam"
                                         }, null, 8, _hoisted_19),
                                         vue.createElementVNode("path", {
                                           d: shapes.value[m.id].seam,
-                                          class: "mn-seam-metal"
+                                          class: "mn-seam"
                                         }, null, 8, _hoisted_20),
+                                        vue.createElementVNode("path", {
+                                          d: shapes.value[m.id].seam,
+                                          class: "mn-seam-metal"
+                                        }, null, 8, _hoisted_21),
                                         (vue.openBlock(true), vue.createElementBlock(
                                           vue.Fragment,
                                           null,
@@ -10638,7 +10776,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                               d: c.d,
                                               class: "mn-crystal",
                                               style: vue.normalizeStyle({ animationDelay: c.delay })
-                                            }, null, 12, _hoisted_21);
+                                            }, null, 12, _hoisted_22);
                                           }),
                                           128
                                           /* KEYED_FRAGMENT */
@@ -10652,12 +10790,12 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                               d: c.d,
                                               class: "mn-spark",
                                               style: vue.normalizeStyle({ animationDelay: c.delay })
-                                            }, null, 12, _hoisted_22);
+                                            }, null, 12, _hoisted_23);
                                           }),
                                           128
                                           /* KEYED_FRAGMENT */
                                         ))
-                                      ])) : shapes.value[m.id] ? (vue.openBlock(), vue.createElementBlock("g", _hoisted_23, [
+                                      ])) : shapes.value[m.id] ? (vue.openBlock(), vue.createElementBlock("g", _hoisted_24, [
                                         (vue.openBlock(true), vue.createElementBlock(
                                           vue.Fragment,
                                           null,
@@ -10666,7 +10804,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                               key: "r" + i,
                                               d,
                                               class: "mn-weak-ray"
-                                            }, null, 8, _hoisted_24);
+                                            }, null, 8, _hoisted_25);
                                           }),
                                           128
                                           /* KEYED_FRAGMENT */
@@ -10674,11 +10812,11 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                         vue.createElementVNode("path", {
                                           d: shapes.value[m.id].pit,
                                           class: "mn-pit"
-                                        }, null, 8, _hoisted_25),
+                                        }, null, 8, _hoisted_26),
                                         vue.createElementVNode("path", {
                                           d: shapes.value[m.id].rim,
                                           class: "mn-pit-in"
-                                        }, null, 8, _hoisted_26)
+                                        }, null, 8, _hoisted_27)
                                       ])) : vue.createCommentVNode("v-if", true),
                                       m.id === selected.value ? (vue.openBlock(), vue.createElementBlock("circle", {
                                         key: 3,
@@ -10686,7 +10824,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                         cy: at(m).y,
                                         r: "21",
                                         class: "mn-ring"
-                                      }, null, 8, _hoisted_27)) : vue.createCommentVNode("v-if", true)
+                                      }, null, 8, _hoisted_28)) : vue.createCommentVNode("v-if", true)
                                     ],
                                     2
                                     /* CLASS */
@@ -10711,7 +10849,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                           key: i,
                                           d: l,
                                           class: "mn-burst"
-                                        }, null, 8, _hoisted_28);
+                                        }, null, 8, _hoisted_29);
                                       }),
                                       128
                                       /* KEYED_FRAGMENT */
@@ -10727,7 +10865,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                           r: p.r,
                                           class: "mn-dust",
                                           style: vue.normalizeStyle({ "--dx": p.dx + "px", "--dy": p.dy + "px" })
-                                        }, null, 12, _hoisted_29);
+                                        }, null, 12, _hoisted_30);
                                       }),
                                       128
                                       /* KEYED_FRAGMENT */
@@ -10773,7 +10911,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                                 -1
                                 /* HOISTED */
                               ))
-                            ], 8, _hoisted_4)),
+                            ], 8, _hoisted_5)),
                             (vue.openBlock(true), vue.createElementBlock(
                               vue.Fragment,
                               null,
@@ -10795,7 +10933,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                             )),
                             face.value.resting ? (vue.openBlock(), vue.createElementBlock(
                               "div",
-                              _hoisted_30,
+                              _hoisted_31,
                               vue.toDisplayString(restText.value),
                               1
                               /* TEXT */
@@ -10805,13 +10943,13 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                           /* CLASS */
                         )) : faceEnabled.value ? (vue.openBlock(), vue.createElementBlock(
                           "div",
-                          _hoisted_31,
+                          _hoisted_32,
                           vue.toDisplayString(strings.value.stepUp),
                           1
                           /* TEXT */
                         )) : vue.createCommentVNode("v-if", true),
                         vue.createCommentVNode(" the chosen mark "),
-                        faceEnabled.value && chosen.value && face.value && !face.value.resting ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_32, [
+                        faceEnabled.value && chosen.value && face.value && !face.value.resting ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_33, [
                           vue.createElementVNode(
                             "div",
                             {
@@ -10823,29 +10961,29 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                           ),
                           vue.createElementVNode(
                             "div",
-                            _hoisted_33,
+                            _hoisted_34,
                             vue.toDisplayString(markText(chosen.value)),
                             1
                             /* TEXT */
                           ),
                           chosen.value.hits > 1 ? (vue.openBlock(), vue.createElementBlock(
                             "div",
-                            _hoisted_34,
+                            _hoisted_35,
                             vue.toDisplayString(fill(strings.value.left, chosen.value.hits)),
                             1
                             /* TEXT */
                           )) : vue.createCommentVNode("v-if", true)
                         ])) : vue.createCommentVNode("v-if", true),
                         vue.createCommentVNode(" the rock "),
-                        rockPercent.value !== null && face.value && !face.value.loading ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_35, [
+                        rockPercent.value !== null && face.value && !face.value.loading ? (vue.openBlock(), vue.createElementBlock("div", _hoisted_36, [
                           vue.createElementVNode(
                             "span",
-                            _hoisted_36,
+                            _hoisted_37,
                             vue.toDisplayString(strings.value.rock),
                             1
                             /* TEXT */
                           ),
-                          vue.createElementVNode("div", _hoisted_37, [
+                          vue.createElementVNode("div", _hoisted_38, [
                             vue.createElementVNode(
                               "div",
                               {
@@ -10859,22 +10997,22 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                           ]),
                           vue.createElementVNode(
                             "span",
-                            _hoisted_38,
+                            _hoisted_39,
                             vue.toDisplayString(rockPercent.value) + "%",
                             1
                             /* TEXT */
                           )
                         ])) : vue.createCommentVNode("v-if", true),
                         vue.createCommentVNode(" the pickaxe: a handle that drains "),
-                        vue.createElementVNode("div", _hoisted_39, [
+                        vue.createElementVNode("div", _hoisted_40, [
                           vue.createElementVNode(
                             "span",
-                            _hoisted_40,
+                            _hoisted_41,
                             vue.toDisplayString(strings.value.pickaxe),
                             1
                             /* TEXT */
                           ),
-                          vue.createElementVNode("div", _hoisted_41, [
+                          vue.createElementVNode("div", _hoisted_42, [
                             vue.createElementVNode(
                               "div",
                               {
@@ -10909,7 +11047,7 @@ html[data-pg-tone="light"] .pgi, svg:root[data-pg-tone="light"] {
                         ),
                         vue.createElementVNode(
                           "div",
-                          _hoisted_42,
+                          _hoisted_43,
                           vue.toDisplayString(faceEnabled.value ? strings.value.hint : strings.value.hintPlain),
                           1
                           /* TEXT */

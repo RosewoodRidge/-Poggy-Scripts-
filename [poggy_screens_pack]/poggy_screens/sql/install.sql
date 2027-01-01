@@ -22,6 +22,7 @@
 --   space       1 = a space staff put up for players to rent (owner is its renter, '' = nobody)
 --   price       a space's own price a day (0 = the price of its size)
 --   paid_until  when the rent runs out (milliseconds; 0 = no rent on this screen)
+--   closes_at   the last moment a space's rent may be paid up to (milliseconds; 0 = open, no end)
 --   job         the job a space belongs to: it runs the space and its rent is the job's takings ('' = none)
 CREATE TABLE IF NOT EXISTS `poggy_screens` (
     `id`         INT(11)      NOT NULL AUTO_INCREMENT,
@@ -47,6 +48,7 @@ CREATE TABLE IF NOT EXISTS `poggy_screens` (
     `price`      INT(11)      NOT NULL DEFAULT 0,
     `paid_until` BIGINT       NOT NULL DEFAULT 0,
     `job`        VARCHAR(64)  NOT NULL DEFAULT '',
+    `closes_at`  BIGINT       NOT NULL DEFAULT 0,
     `created_at` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
@@ -66,6 +68,8 @@ ALTER TABLE `poggy_screens` ADD COLUMN `tilt` FLOAT NOT NULL DEFAULT 0;
 ALTER TABLE `poggy_screens` ADD COLUMN `vacant_slides` LONGTEXT NULL DEFAULT NULL;
 -- Added in 0.8.0 (a screen placed before then keeps its style's own look).
 ALTER TABLE `poggy_screens` ADD COLUMN `tint` SMALLINT NOT NULL DEFAULT 0;
+-- Added in 0.9.0 (a space placed before then is open to renters).
+ALTER TABLE `poggy_screens` ADD COLUMN `closes_at` BIGINT NOT NULL DEFAULT 0;
 
 -- Rent paid for a job's spaces, waiting to be collected by the job.
 --   amount     what is waiting now        collected  everything collected so far

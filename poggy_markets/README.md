@@ -106,13 +106,14 @@ store in `config/stores.lua` a `shopId` pointing at its `playershops` row.
 | `/pmshops` | Admins, console | Lists every shop with its ID, owner and ledger. |
 | `/pmreload` | Admins, console | Rebuilds the store index and reloads shops from the database. Config changes still need a restart. |
 | `/pmmanage [shopId]` | Admins | Opens any shop's manager. No ID means the shop you are in. |
-| `/pmadmin` | Admins | The shop admin panel: find any shop, route to it, open its manager, transfer, repossess or restore, adjust the ledger, remove staff, set its job. See [Managing shops](#managing-shops). |
+| `/pmadmin` | Admins | The shop admin panel: find any shop, route to it, open its manager, transfer, repossess or restore, give its owner leave, adjust the ledger, remove staff, set its job. See [Managing shops](#managing-shops). |
 | `/pmmarket` | Admins | Start a boom or a crash, or put prices back to normal: `/pmmarket <market|all|rand|item> <bull|bear|reset> [min%] [max%]`. Needs dynamic pricing. See [Dynamic pricing](#dynamic-pricing). |
 | `/pmgiveshop <serverId>` | Admins, console | Founds a shop at a player's feet. No deed needed. |
 | `/pmdelshop <shopId>` | Admins, console | Deletes a shop permanently. |
 | `/pmmoveshop <shopId> [x y z]` | Admins, console | Moves a shop. No coordinates means where you stand. |
 | `/pmreposhop <shopId>` | Admins, console | Hides a shop from players and keeps all its data. |
 | `/pmunreposhop <shopId>` | Admins, console | Restores a repossessed shop. |
+| `/pmabandoned` | Admins, console | How many days every owned shop has been empty and its owner away. Takes nothing. |
 | `/pmshopjob <shopId> <job\|none\|reset>` | Admins, console | Sets the job a shop gives its owner and staff. Optional: the Shop jobs panel in `/poggy` does the same (see [Shop jobs](#shop-jobs)). No job shows the current one. |
 | `/openstore` | Everyone | Opens the "name your store" prompt where the deed cannot be used from the inventory. The deed is still used up. |
 
@@ -120,7 +121,7 @@ store in `config/stores.lua` a `shopId` pointing at its `playershops` row.
 (`admin`, `superadmin`, `god`, `owner` by default). `/pmadmin` also opens for
 anyone granted the ACE in `Config.Admin.ace` (`poggy_markets.admin`).
 
-The nine commands in `Config.Admin.commands` can be renamed, or removed by
+The ten commands in `Config.Admin.commands` can be renamed, or removed by
 setting them to `false`. `/pmdiag`, `/pmshops`, `/pmreload`, `/pmmanage` and
 `/openstore` have fixed names.
 
@@ -262,6 +263,9 @@ the map as `For Sale: <shop> (<price>)` where its prompt is;
 `purchaseJobs = { "valstables" }` sells it only to characters holding one of
 those jobs: the job they wear, or any job on their poggy_multijob list. Anyone
 else who tries is told which job they need. Admins are never refused.
+
+`onlyItems = { "oil" }` lets the owner stock and buy nothing but those goods.
+`jobLabels = { owner = "Oil Tycoon", manager = "Field Boss", employee = "Roughneck" }` names the three ranks of its `job`.
 
 ### Interface skin
 
@@ -514,10 +518,40 @@ access.
 **Nothing is deleted.** Stock, ledger and staff list all survive, and
 `/pmunreposhop` puts it back. A storefront marked `purchasable` goes back up
 for sale, and whoever buys it gets the stock, ledger and staff still in it.
+With `Config.PlayerShops.tillGoesWithShop = false` the money in the ledger is
+cleared instead.
 `Config.Tax.enabled = false` switches the whole
 thing off.
 
-### Sales tax
+## Abandoned shops
+
+`Config.Abandoned` (off by default) repossesses shops nobody looks after, the
+same way as one that cannot pay its tax. A shop is taken when:
+
+- its owner has not logged in at all, with any character, for `ownerAwayDays`
+  (21), stocked or not; or
+- its owner still plays, but has not played the character that owns the shop for
+  `characterAwayDays` (30); or
+- its shelves have been empty for `emptyDays` (14), even if the owner plays every
+  day. A shop that still buys from customers, or that another script sells for,
+  counts from its last trade. Goods in the storeroom are not on the shelves.
+
+From `warnDays` (7) before an empty shop is taken its owner is told at every
+login, and whoever lost a shop is told why the next time. Days empty count from
+the first check that sees the shop empty; a new owner, or a restored shop, starts
+over. Shops put up against a bank loan and the IDs in `neverTake` are left alone.
+
+Give an owner leave: pick the shop in `/pmadmin` (or `/poggy`, Player shops) and
+enter a number of days, 1 to 365, from today. Until then neither rule takes it.
+Empty days count again from the end of the leave; an owner who has been away too
+long by then loses the shop at the next check. A new number replaces the old one,
+**End leave** stops it, and it does not pass to a new owner. Tax is still due.
+
+`/pmabandoned` lists how every owned shop stands and marks the ones that are due.
+Run it before switching this on: owners who are already away long enough lose
+their shop at the first check, about five minutes after the start.
+
+## Sales tax
 
 `Config.SalesTax` (off by default) keeps back `percent` of every sale at a
 player's shop. Customers pay the shelf price; the owner's ledger gets the rest
@@ -587,11 +621,18 @@ exports.poggy_markets:GetSuggestedPrice(item)  -- { sell, buy, ask, pay }, or ni
 -- its sale, job, staff, till and taxes (1.16.0). The storefront is an entry in
 -- config/stores.lua with a `key`, `purchasable = true`, and nothing to buy or sell.
 exports.poggy_markets:GetStoreShop("my_tailor")      -- { id, name, ownerId, tax = 5 }, or nil when nobody owns it
+exports.poggy_markets:MoveStoreShop("my_tailor", vector3(x, y, z))   -- the owned shop stands there from now on
+exports.poggy_markets:TakeFromStorage(shopId, "cloth", 5)            -- all of them or none: true, or false and why
 exports.poggy_markets:GetShopAccess(src, shopId)     -- { role, admin, can = { setPrices = true, ... } }, or nil
 exports.poggy_markets:RecordShopSale(shopId, { src = src, item = "outfit", label = "Sunday Best", total = 12.50 })
 --   true, or false and why. Call it after the customer paid and has the goods: it charges nobody.
 --   (1.17.0) cost = 2.10 : what the goods cost the shop; taken from the till with the sale, never more than it brings in.
 exports.poggy_markets:RecordShopIncome(shopId, { item = "commission", label = "Commission", total = 2.50 })
+exports.poggy_markets:PayStaff(shopId, src, 1.25, "Raw oil")   -- pays a hired worker from the till; answers what they got
+exports.poggy_markets:TakeFromTill(shopId, 5.00, "A fine")     -- takes a bill or a fine out of the till; answers what it took, one tax payment stays
+exports.poggy_markets:GiveStoreShop(storeKey, src, paid)       -- a new owner without a purchase; answers the shop id, or false and why
+exports.poggy_markets:HoldStoreSale(storeKey, true)            -- (1.22.0) not for sale at the counter while your script sells it; false lets go
+exports.poggy_markets:ReleaseStoreShop(storeKey, ownerCharId)  -- (1.22.0) takes the shop from its owner and empties it; answers { charId, identifier, paid, ledger, goods }, or false and why. Give the money and goods back yourself
 --   (1.17.0) income that is not a purchase: taxed like a sale, one line a day in the books. true and the tax, or false and why.
 exports.poggy_markets:KeepFrontForStaff({ "my_tailor" })   -- (1.17.0) customers get no prompt at these shops' fronts once owned
 exports.poggy_markets:ShopTest("begin", src, "my_tailor")  -- (1.17.0) an admin may now buy it as a test; { price, name }, or false and why

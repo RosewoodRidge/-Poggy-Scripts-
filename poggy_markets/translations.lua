@@ -77,6 +77,7 @@ PM.Locale = {
     buying           = "Buying up to %sx %s at %s each.",
     buying_stopped   = "No longer buying %s.",
     item_not_allowed = "Shops may not trade that.",
+        only_these_goods = "This shop only trades in: %s.",
     item_no_price    = "The owner has not put a price on that yet.",
     webhook_bad      = "That is not a Discord webhook address.",
 
@@ -247,6 +248,19 @@ PM.Locale = {
     sales_tax_label  = "Sales tax",
     materials_label  = "Materials: %s",
     tax_repossessed  = "%s could not pay its tax and has been repossessed.",
+
+    -- ── Abandoned shops (Config.Abandoned) ─────────────────────────────────
+    taken_empty      = "%s stood empty for too long and has been repossessed.",
+    taken_away       = "You were away for too long and %s has been repossessed.",
+    taken_character  = "You had not played this character for too long and %s has been repossessed.",
+    taken_soon       = "%s has nothing for sale. Stock its shelves within %s day(s) or it will be repossessed.",
+
+    admin_leave_days     = "Enter a whole number of days, from 1 to 365.",
+    admin_leave_no_owner = "That shop has no owner to give leave to.",
+    admin_leave_repo     = "Restore the shop first, then give its owner leave.",
+    admin_leave_none     = "The owner is not on leave.",
+    admin_leave_set      = "%s is safe until %s.",
+    admin_leave_ended    = "The leave for %s has ended.",
 
     -- ── Permissions ────────────────────────────────────────────────────────
     no_permission    = "You do not have permission to do that.",

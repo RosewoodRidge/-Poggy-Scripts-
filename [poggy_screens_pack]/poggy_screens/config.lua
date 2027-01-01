@@ -97,8 +97,8 @@ Config.Rent = {
     Spaces = false,
     -- What a day costs for each size of screen: small, medium, large. A space can have its own price.
     Prices = { s = 5, m = 10, l = 25 },
-    -- The money rent is paid in: "money" (cash) or another currency your framework has, such as "gold".
-    Currency = "money",
+    -- The money rent is paid in: "cash" ("money" means the same) or another currency your framework has, such as "gold".
+    Currency = "cash",
     -- The fewest and most days that can be paid for. Nobody can be paid up further ahead than MaxDays.
     MinDays = 1,
     MaxDays = 30,
