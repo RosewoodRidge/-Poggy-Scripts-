@@ -3408,6 +3408,7 @@
         if (!d || !d.view) return;
         clearAll();
         base.value = typeof d.imageBase === "string" ? d.imageBase : "";
+        for (const k of Object.keys(photo)) if (photo[k] === "no") delete photo[k];
         home2 = typeof d.resource === "string" ? d.resource : "";
         setHome(home2 || ui.resource());
         setSound(d.sound);

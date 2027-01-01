@@ -310,7 +310,7 @@ const app = createApp({
 
             // ── Shopping list ──
             shoppingList: [],
-            recipeRawMap: {},
+            recipePerCraft: {},
 
             // ── Gathering tracker ──
             trackedRecipeNames: [],
@@ -987,42 +987,30 @@ const app = createApp({
             .catch(() => {});
         },
 
-        _gatherRawIngredients(recipe, multiplier, result, visited) {
-            if (!recipe || !recipe.Items) return;
-            if (visited.has(recipe.Text)) return;
-
-            const newVisited = new Set(visited);
-            newVisited.add(recipe.Text);
-
+        // What the list asks for: the recipe's own ingredients, as the recipe says
+        // them. It used to swap flour for wheat and butter for milk and salt, also
+        // for somebody who carried the flour and butter, so it looked like another
+        // recipe. How to make an ingredient is on the recipe's own page.
+        // A tool (take = false) is needed once, so it stays out of `perCraft`.
+        listIngredients(recipe) {
+            const all = {}, perCraft = {};
             for (const ing of recipe.Items) {
-                // A tool (take = false) is needed once, not once per craft.
-                const needed = ing.take === false ? ing.count : ing.count * multiplier;
-
-                // Check if this ingredient is itself craftable
-                const subRecipe = this.allCraftablesUnfiltered.find(
-                    r => r.Reward && r.Reward.some(rw => rw.name === ing.name)
-                );
-
-                if (subRecipe && !visited.has(subRecipe.Text)) {
-                    const yieldPerCraft = (subRecipe.Reward.find(rw => rw.name === ing.name) || {}).count || 1;
-                    const craftsNeeded = Math.ceil(needed / yieldPerCraft);
-                    this._gatherRawIngredients(subRecipe, craftsNeeded, result, newVisited);
-                } else {
-                    result[ing.name] = (result[ing.name] || 0) + needed;
-                }
+                const count = ing.count || 1;
+                all[ing.name] = (all[ing.name] || 0) + count;
+                if (ing.take !== false) perCraft[ing.name] = (perCraft[ing.name] || 0) + count;
             }
+            return { all, perCraft };
         },
 
         addToShoppingList(recipe) {
             if (!recipe || !recipe.Items) return;
 
-            const rawMap = {};
-            this._gatherRawIngredients(recipe, 1, rawMap, new Set());
-            this.recipeRawMap[recipe.Text] = rawMap;
+            const { all, perCraft } = this.listIngredients(recipe);
+            this.recipePerCraft[recipe.Text] = perCraft;
 
             const catColorNum = Object.keys(this.categoryColorMap).indexOf(recipe.Category) % 12 + 1;
 
-            Object.entries(rawMap).forEach(([itemName, qty]) => {
+            Object.entries(all).forEach(([itemName, qty]) => {
                 fetch(`https://${GetParentResourceName()}/list:add`, {
                     method: "POST",
                     body: JSON.stringify({
@@ -1090,12 +1078,12 @@ const app = createApp({
         },
 
         getGroupRecipeQty(group) {
-            const rawMap = this.recipeRawMap[group.recipeName];
-            if (!rawMap) return 1;
+            const perCraft = this.recipePerCraft[group.recipeName];
+            if (!perCraft) return 1;
 
             let minQty = Infinity;
             for (const item of group.items) {
-                const perOne = rawMap[item.item_name];
+                const perOne = perCraft[item.item_name];
                 if (perOne && perOne > 0) {
                     minQty = Math.min(minQty, Math.round(item.quantity / perOne));
                 }
@@ -1104,14 +1092,13 @@ const app = createApp({
         },
 
         adjustRecipeQty(group, delta) {
-            let rawMap = this.recipeRawMap[group.recipeName];
+            let perCraft = this.recipePerCraft[group.recipeName];
 
-            if (!rawMap) {
+            if (!perCraft) {
                 const recipe = this.allCraftablesUnfiltered.find(r => r.Text === group.recipeName);
-                if (!recipe) return;
-                rawMap = {};
-                this._gatherRawIngredients(recipe, 1, rawMap, new Set());
-                this.recipeRawMap[group.recipeName] = rawMap;
+                if (!recipe || !recipe.Items) return;
+                perCraft = this.listIngredients(recipe).perCraft;
+                this.recipePerCraft[group.recipeName] = perCraft;
             }
 
             const currentQty = this.getGroupRecipeQty(group);
@@ -1119,7 +1106,7 @@ const app = createApp({
 
             if (newQty !== currentQty) {
                 for (const item of group.items) {
-                    const perOne = rawMap[item.item_name] || 0;
+                    const perOne = perCraft[item.item_name] || 0;
                     if (perOne > 0) {
                         this.setShoppingItemQty(item, Math.ceil(newQty * perOne));
                     }
@@ -1302,6 +1289,14 @@ const app = createApp({
                 : "url('img/placeholder.png')";
         },
 
+        /** Forget the icons that were not there, so they are looked for again. */
+        forgetMissingImages() {
+            const missing = this._buildUrl("", true);
+            for (const name of Object.keys(this.imageCache)) {
+                if (this.imageCache[name] === missing) delete this.imageCache[name];
+            }
+        },
+
         /** Call this to force all images to re-probe (e.g. after adding new item images) */
         clearImageCache() {
             this.imageCache = {};
@@ -1374,6 +1369,7 @@ const app = createApp({
             this.placeNames = placeNames || {};
 
             if (imageBase) this.imageBase = imageBase;
+            this.forgetMissingImages();
             this.shoppingListEnabled = shoppingList !== false;
 
             // Determine which categories are accessible to this player

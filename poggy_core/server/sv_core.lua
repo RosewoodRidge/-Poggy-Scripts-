@@ -940,9 +940,10 @@ local function buildCore(resource)
     end
 
     --- Every group poggy_core can see for a player, lower-cased and deduped:
-    --- the character's group, the framework's own user object (VORP keeps
-    --- admin on the USER, not the character) and, where the adapter can
-    --- list them, every permission level held (RSG's ACE levels).
+    --- the character's group and, where the adapter can list them, every
+    --- other one held (VORP keeps admin on the USER, not the character; RSG
+    --- has ACE levels). The adapter answers from one copy of the player: this
+    --- runs for everybody online, and a copy is expensive on VORP.
     function Core.Perms.Groups(src)
         local seen, out = {}, {}
         local function add(g)
@@ -950,14 +951,6 @@ local function buildCore(resource)
             if g ~= "" and not seen[g] then seen[g] = true; out[#out + 1] = g end
         end
         add(Core.Perms.GetGroup(src))
-        local ch = Core.GetChar(src)
-        if ch then add(ch.group) end
-        local native = Core.Native()
-        local okIdx, getUser = pcall(function() return native and native.getUser end)
-        if okIdx and PoggyCore.IsCallable(getUser) then
-            local ok, u = pcall(getUser, src)
-            if ok and u then add(u.getGroup) end
-        end
         local a = State.adapter
         if a and a.permGroups then
             local ok, groups = pcall(a.permGroups, a, src)

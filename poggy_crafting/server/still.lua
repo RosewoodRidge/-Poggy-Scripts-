@@ -75,10 +75,12 @@ local function decode(text)
     return ok and type(value) == 'table' and value or nil
 end
 
---- The item's label, remembered.
+--- The item's label, remembered once it is known.
 local function labelOf(item)
-    if not labels[item] then labels[item] = PC.ItemLabel(item) end
-    return labels[item]
+    if labels[item] then return labels[item] end
+    local label = PC.ItemLabel(item)
+    if label ~= item then labels[item] = label end   -- the bare name: not in the item database yet
+    return label
 end
 
 --- 75 -> "1m 15s", in the translation's words.

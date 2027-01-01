@@ -16,7 +16,7 @@ local T  = PC.T
 
 PC.uiOpen = false
 
-local itemData = nil   -- labels, limits and imageBase, fetched once per session
+local itemData = nil   -- labels, limits and imageBase, fetched once, and again while items are missing
 local hiddenFetched = false   -- has the hidden-recipe set been asked for yet?
 local recipesSent = false     -- has the page been given the recipe list yet?
 
@@ -51,7 +51,10 @@ end
 function PC.OpenUI(location)
     if PC.uiOpen or PC.stillOpen then return end
 
-    itemData = itemData or ask('poggy_crafting:items') or {}
+    if not itemData or #(itemData.missing or {}) > 0 then
+        itemData = ask('poggy_crafting:items') or itemData
+    end
+    local items     = itemData or {}
     local inventory = ask('poggy_crafting:inventory') or {}
     local job       = ask('poggy_crafting:job')
 
@@ -93,9 +96,9 @@ function PC.OpenUI(location)
         crafttime   = Config.CraftTime,
         style       = Config.Styles,
         language    = PC.Locale,
-        itemLabels  = itemData.labels    or {},
-        itemLimits  = itemData.limits    or {},
-        imageBase   = itemData.imageBase or '',
+        itemLabels  = items.labels    or {},
+        itemLimits  = items.limits    or {},
+        imageBase   = items.imageBase or '',
         inventory   = inventory,
         itemSources = Config.ItemSources or {},
         placeNames  = PC.PlaceNameMap(),

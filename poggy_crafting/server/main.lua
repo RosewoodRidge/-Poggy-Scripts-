@@ -116,14 +116,18 @@ end)
 
 -- Item labels and carry limits change only when the item database does, and
 -- collecting them costs one lookup per distinct item in every recipe. Built
--- once, on the first request, and handed to everyone after that.
+-- once, on the first request, and handed to everyone after that. Items that
+-- were not in the database yet are looked up again: see itemBook.
 local itemCache = nil
+local lookedAt  = 0         -- GetGameTimer() of the last lookup
+local LOOK_AGAIN = 10000    -- ms between two looks for the items still missing
 
 local function buildItemCache()
-    local labels, limits = {}, {}
+    local labels, limits, missing, seen = {}, {}, {}, {}
 
     local function record(name)
-        if not name or labels[name] ~= nil then return end
+        if not name or seen[name] then return end
+        seen[name] = true
         if Config.ItemLabelOverrides and Config.ItemLabelOverrides[name] then
             labels[name] = Config.ItemLabelOverrides[name]
         end
@@ -132,8 +136,9 @@ local function buildItemCache()
             labels[name] = labels[name] or info.label or name
             limits[name] = tonumber(info.limit) or 0
         else
-            labels[name] = labels[name] or name
+            -- No label: the browser shows the recipe's own name meanwhile.
             limits[name] = 0
+            missing[#missing + 1] = name
         end
     end
 
@@ -151,7 +156,32 @@ local function buildItemCache()
         labels    = labels,
         limits    = limits,
         imageBase = okBase and imageBase or nil,
+        missing   = missing,    -- the players' games ask again while this is not empty
     }
+end
+
+--- The cache, with another look at whatever was not there the last time: an
+--- item added while the server runs gets its name without restarting this.
+local function itemBook()
+    local now = GetGameTimer()
+    if not itemCache then
+        lookedAt = now
+        itemCache = buildItemCache()
+    elseif #itemCache.missing > 0 and now - lookedAt >= LOOK_AGAIN then
+        lookedAt = now
+        local still = {}
+        for _, name in ipairs(itemCache.missing) do
+            local ok, info = Poggy('inv.itemInfo', { item = name })
+            if ok and info then
+                itemCache.labels[name] = itemCache.labels[name] or info.label or name
+                itemCache.limits[name] = tonumber(info.limit) or 0
+            else
+                still[#still + 1] = name
+            end
+        end
+        itemCache.missing = still
+    end
+    return itemCache
 end
 
 CreateThread(function()
@@ -184,8 +214,7 @@ CreateThread(function()
     Poggy('callback.register', {
         name = 'poggy_crafting:items',
         fn   = function()
-            itemCache = itemCache or buildItemCache()
-            return itemCache
+            return itemBook()
         end,
     })
 

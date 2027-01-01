@@ -93,6 +93,9 @@ local function pedFor(serverId)
     if player == -1 or not NetworkIsPlayerActive(player) then return 0 end
     local ped = GetPlayerPed(player)
     if ped == 0 or not DoesEntityExist(ped) then return 0 end
+    -- While another script shows somebody through a stand-in (a hippogriff's flight), their own ped waits on the ground here.
+    local shown = tonumber(Entity(ped).state.poggyStandIn)
+    if shown and shown ~= 0 and DoesEntityExist(shown) then return shown end
     return ped
 end
 

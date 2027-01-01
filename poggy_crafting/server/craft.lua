@@ -215,6 +215,13 @@ local function giveAllRewards(src, recipe, reward, quantity, scale)
     PC.PushInventory(src)
 end
 
+--- Tells other scripts that something was made, and what was used up for it.
+local function tellCrafted(src, recipe, quantity, taking)
+    local used = {}
+    for i, fill in ipairs(taking or {}) do used[i] = { item = fill.name, qty = fill.qty } end
+    TriggerEvent('poggy_crafting:crafted', { src = src, recipe = recipe.Text, quantity = quantity, used = used })
+end
+
 -- ===========================================================================
 --  Where the player says they are
 -- ===========================================================================
@@ -383,6 +390,7 @@ RegisterNetEvent('poggy_crafting:craft', function(recipeName, quantity, location
             recipe     = recipe,
             reward     = reward,
             quantity   = quantity,
+            taking     = taking,
             reps       = reps,
             expires    = os.time() + 300,
             explode    = recipe.explodeOnFail or false,
@@ -401,6 +409,7 @@ RegisterNetEvent('poggy_crafting:craft', function(recipeName, quantity, location
     end
 
     giveAllRewards(src, recipe, reward, quantity, 1)
+    tellCrafted(src, recipe, quantity, taking)
     TriggerClientEvent('poggy_crafting:play', src,
         recipe.Animation or 'craft',
         tonumber(recipe.CraftTime) or Config.CraftTime)
@@ -442,6 +451,7 @@ RegisterNetEvent('poggy_crafting:skillcheckResult', function(id, passed, greats)
     local scale = (passed / job.reps) * (1 + greats * bonus)
 
     giveAllRewards(src, job.recipe, job.reward, job.quantity, scale)
+    tellCrafted(src, job.recipe, job.quantity, job.taking)
 
     PC.Notify(src, greats > 0
         and T('skillcheck_greats', passed, job.reps, greats)

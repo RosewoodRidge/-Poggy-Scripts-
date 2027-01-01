@@ -1112,6 +1112,17 @@ function VORP:permGroup(src)
     return char.group or "user"
 end
 
+--- Both places VORP keeps a group: the character and the account. Read from the
+--- same copy as permGroup. Asking vorp_core again here made every admin check
+--- cost two full copies of the player.
+function VORP:permGroups(src)
+    local user, char = self:look(src)
+    local out = {}
+    if char and char.group then out[#out + 1] = char.group end
+    if user and user.getGroup then out[#out + 1] = user.getGroup end   -- a value, not a call
+    return out
+end
+
 -- ---------------------------------------------------------------------------
 -- Notifications
 -- ---------------------------------------------------------------------------

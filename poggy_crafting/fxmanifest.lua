@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_crafting'
 author 'Poggy'
 description 'Crafting benches, stills, campfire cooking and a recipe browser with chains, a shopping list and a gathering tracker.'
-version '2.2.1'
+version '2.3.0'
 poggy_core_min '0.31.1'
 
 dependencies {

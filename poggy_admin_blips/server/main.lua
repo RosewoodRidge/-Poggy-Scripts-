@@ -83,7 +83,7 @@ local function isAdminPlayer(src)
 end
 
 local function charName(src)
-    local ok, ch = Poggy('char.get', { src = src })
+    local ok, ch = Poggy('char.get', { src = src, lite = true })   -- without the framework's own copy: it is large
     if ok and ch and ch.fullName and ch.fullName ~= '' then return ch.fullName end
     return nil
 end
@@ -182,13 +182,16 @@ AddEventHandler('playerDropped', function()
     names[source] = nil
 end)
 
---- The player's character name, or nil while no character has loaded.
-local function knownName(playerId, now)
+--- Is it time to look this player's name up (again)?
+local function nameDue(playerId, now)
     local known = names[playerId]
-    if known and now < known.next then return known.name end
+    return not known or now >= known.next
+end
+
+--- Look a name up and remember it: nil while no character has loaded.
+local function learnName(playerId, now)
     local name = charName(playerId)
     names[playerId] = { name = name, next = now + (name and NAME_REFRESH or PENDING_RETRY_INTERVAL) }
-    return name
 end
 
 --- Where a player is, or nil when they are not in the world yet.
@@ -212,23 +215,40 @@ local function visibleTo(adminId, playerData)
     return out
 end
 
+--- The admins who have the blips on.
+local function watchers()
+    local out = {}
+    for adminId in pairs(admins) do
+        if not adminBlipsHidden[adminId] then out[#out + 1] = adminId end
+    end
+    return out
+end
+
 CreateThread(function()
     while true do
         Wait(State.interval)
 
         local now = GetGameTimer()
-        local watching = {}
-        for adminId in pairs(admins) do
-            if not adminBlipsHidden[adminId] then watching[#watching + 1] = adminId end
-        end
+        local watching = watchers()
 
         -- Nobody is looking at the blips: nothing to work out.
         if #watching > 0 then
+            -- Names first, one look-up per server frame: all of them in the
+            -- same frame held the server up once a minute.
+            for _, playerId in ipairs(GetPlayers()) do
+                playerId = tonumber(playerId)
+                if nameDue(playerId, now) and positionOf(playerId) then
+                    learnName(playerId, now)
+                    Wait(0)
+                end
+            end
+            watching = watchers()   -- somebody may have left meanwhile
+
             local playerData = {}
             for _, playerId in ipairs(GetPlayers()) do
                 playerId = tonumber(playerId)
                 local coords = positionOf(playerId)
-                local name = coords and knownName(playerId, now)
+                local name = coords and names[playerId] and names[playerId].name
                 if name then
                     playerData[#playerData + 1] = { id = playerId, name = name, coords = coords }
                 end

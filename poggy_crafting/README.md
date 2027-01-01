@@ -342,3 +342,14 @@ skillcheck system, the chain view and the poggy_core layer are new, and the
 licence carries over to the whole of it.
 
 Redesign and rework by **Poggy** / [Rosewood Ridge](https://rosewoodridge.xyz).
+
+## For other scripts
+
+After something is made, the server gets this event (server side only, players cannot send it):
+
+```lua
+AddEventHandler('poggy_crafting:crafted', function(d)
+    -- d.src, d.recipe (its Text), d.quantity
+    -- d.used = { { item = 'wood', qty = 2 }, ... }: what was used up
+end)
+```
