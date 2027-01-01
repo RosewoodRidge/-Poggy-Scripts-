@@ -6,7 +6,7 @@ lua54 'yes'
 poggy_id 'poggy_balloon'
 author 'Poggy'
 description 'Hot air balloons with an NPC taxi service to waypoints, self-piloted rentals, owned balloons you call to the road, and passenger animations.'
-version '1.7.0'
+version '1.7.1'
 poggy_core_min '0.14.0'
 
 dependencies {
